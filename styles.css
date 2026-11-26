@@ -1358,10 +1358,23 @@ button {
   display: none;
 }
 
+#student-search-dropdown,
+#recent-students-menu {
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
+  max-width: 200%;
+  overflow: auto;
+}
+
 #student-search-dropdown {
-  position: static;
-  width: 100%;
-  max-width: 100%;
+  position: relative;
+  top: auto;
+}
+
+#recent-students-menu button {
+  white-space: nowrap;
+  overflow-wrap: normal;
 }
 
 .student-search-option {
@@ -9543,14 +9556,16 @@ body.completed-mode .completed:hover::after {
   max-height: calc(100vh - 40px);
 }
 
-.course-map-triage-reminder-heading {
-  margin: -16px -16px 16px;
+#course-map-student-note-modal .course-map-triage-reminder-heading {
+  display: block;
+  grid-column: 1 / -1;
+  margin: 0 0 10px;
   padding: 10px 14px;
   background: #333;
   color: #ff9f1a;
   font-weight: 800;
   font-size: 1.05rem;
-  border-radius: 4px 4px 0 0;
+  border-radius: 4px;
 }
 
 #course-map-student-note-modal .modal-body {
@@ -13981,7 +13996,7 @@ body.completed-mode #clear-selections {
 .recent-students-menu button {
   display: block;
   width: 100%;
-  padding: 8px 10px;
+  padding: 4px 10px;
   border: 0;
   background: transparent;
   color: #f7f7f7;
@@ -13992,6 +14007,18 @@ body.completed-mode #clear-selections {
 }
 .recent-students-menu button:hover, .recent-students-menu button:focus-visible { background: #3b5060; }
 .recent-students-menu .recent-students-clear { border-top: 1px solid #888; }
+#clear-search-history-dialog {
+  width: min(420px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 20px;
+  border: 1px solid #888;
+  border-radius: 8px;
+  background: #242424;
+  color: #f7f7f7;
+}
+#clear-search-history-dialog::backdrop { background: #0008; }
+#clear-search-history-dialog h2 { margin: 0 0 12px; font-size: 1.2rem; }
+#clear-search-history-dialog .modal-actions { flex-wrap: wrap; gap: 8px; }
 #course-map-modal .course-map-student-search { padding-right: 32px; }
 #course-map-modal .student-search-recent {
   position: absolute;

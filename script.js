@@ -421,12 +421,6 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   window.addEventListener('blur', clearPageKeyHints);
   window.addEventListener('scroll', clearPageKeyHints, true);
   const friendlyLauncher = document.getElementById('open-friendly-chat');
-  const chatMode = new URLSearchParams(window.location.search).get('mode')?.toLowerCase();
-  const staffChatDisabled = chatMode !== 'student' && (chatMode === 'staff' ||
-    window.location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname) ||
-    /sharepoint/i.test(window.location.hostname));
-  friendlyLauncher.disabled = staffChatDisabled;
-  if (staffChatDisabled) friendlyLauncher.title = 'Student AI chat is unavailable in staff mode.';
 
   let focusLauncherOnNextTab = true;
   document.addEventListener('keydown', event => {
@@ -1057,7 +1051,10 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   const getSemesterKeyForOffset = (offset) => {
     const startIndex = semesterSequence.indexOf(getPlanningSemesterKey(currentSemesterKey));
     const safeStartIndex = startIndex >= 0 ? startIndex : 0;
-    return semesterSequence[(safeStartIndex + planningSemesterOffset + Math.max(0, offset)) % semesterSequence.length];
+    // Summer's first future planning step is S1; prerequisite forecasts at
+    // offset zero also start from that first regular semester.
+    const regularPlanningOffset = Math.max(0, planningSemesterOffset - (currentSemesterKey === 'SS' ? 1 : 0));
+    return semesterSequence[(safeStartIndex + regularPlanningOffset + Math.max(0, offset)) % semesterSequence.length];
   };
   const getSemesterAvailability = (id) => {
     if (semester1OnlyIds.has(id)) return 'S1';
@@ -1075,7 +1072,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   const isRunningNextSemester = (id) => {
     const availability = getSemesterAvailability(id);
     if (availability === 'Any') return true;
-    return availability === getSemesterKeyForOffset(1);
+    return availability === getSemesterKeyForOffset(isOptionalSummerSemester() ? 0 : 1);
   };
   const unplannedDayAndTimeText = 'Day and time not yet planned';
   const getPlanningTimetableData = (id) => {
@@ -2824,9 +2821,9 @@ const TRIAGE_READ_MAX_ROWS = 0;
   })();
   const TRIAGE_WORKER_URL = (() => {
     try {
-      return new URL('triage-parser-worker.js', window.location.href).toString() + '?v=triage-20261018-23';
+      return new URL('triage-parser-worker.js', window.location.href).toString() + '?v=triage-20261120-smartcalc';
     } catch {
-      return 'triage-parser-worker.js?v=triage-20261018-23';
+      return 'triage-parser-worker.js?v=triage-20261120-smartcalc';
     }
   })();
   let skipTriageParseOnLoad = false;
@@ -2978,7 +2975,30 @@ const TRIAGE_READ_MAX_ROWS = 0;
   ].map(([button, menu]) => ({
     button: document.getElementById(button), menu: document.getElementById(menu),
   })).filter(({ button, menu }) => button && menu);
+  const sizeSidebarStudentDropdowns = () => {
+    const menus = [studentSearchDropdown, document.getElementById('recent-students-menu')]
+      .filter((menu) => menu && !menu.hidden);
+    if (!menus.length) return;
+    const anchorWidth = studentIdInput?.getBoundingClientRect().width;
+    if (!anchorWidth) return;
+    const viewportWidth = document.documentElement.clientWidth;
+    menus.forEach((menu) => {
+      menu.style.left = '0px';
+      menu.style.minWidth = `${Math.min(anchorWidth, viewportWidth - 16)}px`;
+      menu.style.maxWidth = `${Math.min(anchorWidth * 2, viewportWidth - 16)}px`;
+      menu.style.maxHeight = `${Math.max(0, window.innerHeight - 64 - menu.getBoundingClientRect().top)}px`;
+      const rect = menu.getBoundingClientRect();
+      menu.style.left = `${Math.max(8 - rect.left, Math.min(0, viewportWidth - 8 - rect.right))}px`;
+    });
+  };
+  window.addEventListener('resize', sizeSidebarStudentDropdowns, { passive: true });
+  document.addEventListener('scroll', sizeSidebarStudentDropdowns, { capture: true, passive: true });
+  if (studentIdInput && typeof ResizeObserver === 'function') {
+    new ResizeObserver(sizeSidebarStudentDropdowns).observe(studentIdInput);
+  }
   const recentStudentsStorageKey = 'subjectPlanner.recentStudents';
+  const clearSearchHistoryDialog = document.getElementById('clear-search-history-dialog');
+  let recentHistoryToggle = null;
   let recentStudents = [];
   try {
     const stored = JSON.parse(localStorage.getItem(recentStudentsStorageKey) || '[]');
@@ -3018,14 +3038,14 @@ const TRIAGE_READ_MAX_ROWS = 0;
         clear.setAttribute('role', 'menuitem');
         clear.textContent = 'Clear this history';
         clear.addEventListener('click', () => {
-          recentStudents = [];
-          saveRecentStudents();
-          closeRecentStudents();
-          renderRecentStudents();
+          recentHistoryToggle = toggle;
+          clearSearchHistoryDialog.returnValue = 'cancel';
+          clearSearchHistoryDialog.showModal();
         });
         menu.appendChild(clear);
       }
     });
+    sizeSidebarStudentDropdowns();
   };
   const rememberDisplayedStudent = (record) => {
     const id = getStudentRecordId(record);
@@ -3035,6 +3055,17 @@ const TRIAGE_READ_MAX_ROWS = 0;
     saveRecentStudents();
     renderRecentStudents();
   };
+  clearSearchHistoryDialog.addEventListener('close', () => {
+    if (clearSearchHistoryDialog.returnValue !== 'clear') {
+      recentHistoryToggle?.focus();
+      return;
+    }
+    recentStudents = [];
+    saveRecentStudents();
+    closeRecentStudents();
+    renderRecentStudents();
+    (recentHistoryToggle?.parentElement.querySelector('input') || studentIdInput)?.focus();
+  });
   recentStudentControls.forEach(({ button, menu }) => {
     button.disabled = recentStudents.length === 0;
     button.addEventListener('click', () => {
@@ -3043,6 +3074,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       renderRecentStudents();
       menu.hidden = !opening;
       button.setAttribute('aria-expanded', String(opening));
+      sizeSidebarStudentDropdowns();
     });
     menu.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
@@ -3519,6 +3551,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
   const remainingElectivesTable = document.getElementById('remaining-electives-table');
   const remainingElectivesCount = document.getElementById('remaining-electives-count');
   const remainingColoursButton = document.getElementById('remaining-colours');
+  const remainingNextSemesterButton = document.getElementById('remaining-next-semester');
   const courseMapModal = document.getElementById('course-map-modal');
   const courseMapRemainingInfoModal = document.getElementById('course-map-remaining-info-modal');
   const courseMapRemainingInfoContent = document.getElementById('course-map-remaining-info-content');
@@ -6215,8 +6248,6 @@ const TRIAGE_READ_MAX_ROWS = 0;
   const allowCourseMapModeToggle = !isStudentModeParam && (isLocalEnv || isSharePointHost || isStaffModeParam);
   const staffFacing =
     !isStudentModeParam && (isLocalHost || isSharePointHost || isLikelyLocalFile || isStaffModeParam);
-  friendlyLauncher.disabled = !!staffFacing;
-  if (staffFacing && friendlyChat.open) friendlyChat.close();
   courseMapStaffMode = !!staffFacing;
   const shouldShowTeacherCopy = !isStudentModeParam && (isSharePointHost || isStaffModeParam);
   const dropZoneEnabled = !isStudentModeParam && (isLocalEnv || isSharePointHost || isStaffModeParam);
@@ -6991,6 +7022,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
   let courseMapStructureOverviewRects = {};
   let courseMapListColoursOn = false;
   let remainingHideCurrentSelections = false;
+  let remainingNextSemesterOnly = false;
   let remainingNoticeUnlocked = false;
   let majorPulseTimer = null;
 
@@ -12311,7 +12343,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     clearStudentSearchDropdown();
     showCourseMapStudentNoteModal('Add to Triage', buildCourseMapTriageEditFormHtml(current), {
       html: true, triage: true, triageEdit: true,
-      triageReminderHeading: 'Save to Triage before switching students?',
+      triageReminderHeading: `Save to Triage before switching from ${toProperCase(String(current.Given_Name || '').trim().split(/\s+/)[0]) || 'current student'} to ${toProperCase(String(record.Given_Name || '').trim().split(/\s+/)[0]) || 'next student'}?`,
     });
     return true;
   };
@@ -13560,7 +13592,8 @@ const TRIAGE_READ_MAX_ROWS = 0;
     { key: 'alternating-subjects-ba-major', label: 'Alternating subjects – BA' },
     { key: 'alternating-subjects-sd', label: 'Alternating subjects – SD' },
     { key: 'alternating-subjects-sd-and-ba', label: 'Alternating subjects – SD & BA' },
-    { key: 'capstone-explained', label: 'Capstone explained', dividerAfter: true },
+    { key: 'capstone-explained', label: 'Capstone explained' },
+    { key: '5-subjects-in-a-semester', label: '5 subjects in a semester', dividerAfter: true },
     { key: 'student-hub', label: 'Student Hub' },
     { key: 'who-to-contact-for-help', label: 'Who to contact for help?' },
     { key: 'personal-details-change-your-details', label: 'Personal Details – change your details' },
@@ -13724,6 +13757,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     'enrolment-cutoff-dates': ['Enrolment cutoff dates – summer school'],
     'fee-payment-suspension-blocking-enrolment': ['Fees/Suspension blocking enrolment'],
     'capstone-explained': ['Capstone Explained'],
+    '5-subjects-in-a-semester': ['5 subjects in a semester'],
     'completing-the-course-early': ['Completing The Course Early'],
     'summer-school-explained': ['Summer Semester Explained'],
     'summer-semester-only-a-possibility': ['Summer Semester is only a possibility'],
@@ -20180,10 +20214,10 @@ const TRIAGE_READ_MAX_ROWS = 0;
   const getSemesterIdentityAfterOffset = (offset = 0) => {
     const base = getConfiguredSemesterIdentity() || {
       year: new Date().getFullYear(),
-      semester: getPlanningSemesterKey(currentSemesterKey),
+      semester: currentSemesterKey,
     };
     let year = base.year;
-    let semester = getPlanningSemesterKey(base.semester);
+    let semester = base.semester;
     let semestersToAdvance = Math.max(0, offset);
 
     while (semestersToAdvance > 0) {
@@ -20201,15 +20235,9 @@ const TRIAGE_READ_MAX_ROWS = 0;
     const remainingSemesters = getCourseMapRemainingSemesterEstimate();
     const remainingOffset = Math.max(
       0,
-      remainingSemesters - (getPlannedCount() >= Math.max(1, fullLoadCap || 4) ? 0 : 1)
+      remainingSemesters - (isOptionalSummerSemester() || getPlannedCount() >= Math.max(1, fullLoadCap || 4) ? 0 : 1)
     );
-    const graduation = getSemesterIdentityAfterOffset(planningSemesterOffset + remainingOffset);
-    const base = getConfiguredSemesterIdentity();
-    // Remaining regular semesters after Summer begin in the following calendar year.
-    if ((base?.semester || currentSemesterKey) === 'SS' && remainingSemesters > 0) {
-      graduation.year += 1;
-    }
-    return graduation;
+    return getSemesterIdentityAfterOffset(planningSemesterOffset + remainingOffset);
   };
   const getEstimatedGraduationSemesterLabel = () => {
     const { year, semester } = getEstimatedGraduationSemesterIdentity();
@@ -20311,6 +20339,9 @@ const TRIAGE_READ_MAX_ROWS = 0;
       const expectedPeriod = finalPlanningExpectationIdentity || finalCompletionPeriod;
       const completedAsExpected = expectedPeriod.year === finalCompletionPeriod.year
         && expectedPeriod.semester === finalCompletionPeriod.semester;
+      const completedEarly = finalCompletionPeriod.year < expectedPeriod.year
+        || (finalCompletionPeriod.year === expectedPeriod.year
+          && ['S1', 'S2', 'SS'].indexOf(finalCompletionPeriod.semester) < ['S1', 'S2', 'SS'].indexOf(expectedPeriod.semester));
       nextSemesterPlanningNote.classList.add(
         completedAsExpected ? 'is-graduating' : 'is-completion-mismatch'
       );
@@ -20337,14 +20368,14 @@ const TRIAGE_READ_MAX_ROWS = 0;
         );
       }
       if (!completedAsExpected) {
-        if (graduationSmiley) graduationSmiley.textContent = '😐';
-        if (graduationSpeech) graduationSpeech.textContent = 'Graduated, but with delay';
+        if (graduationSmiley) graduationSmiley.textContent = completedEarly ? '🙂' : '😐';
+        if (graduationSpeech) graduationSpeech.textContent = completedEarly ? 'Graduated earlier than expected' : 'Graduated, but with delay';
       }
       if (nextSemesterSelectionPeriod) {
         if (completedAsExpected) {
           nextSemesterSelectionPeriod.textContent = `Graduating in ${formatLongSemesterIdentity(finalCompletionPeriod)}`;
         } else {
-          nextSemesterSelectionPeriod.innerHTML = `<p>Expected to complete in ${formatLongSemesterIdentity(expectedPeriod)}.</p><p>However final subject will be completed ${formatLongSemesterIdentity(finalCompletionPeriod)}.</p>`;
+          nextSemesterSelectionPeriod.innerHTML = `<p>Expected to complete in ${formatLongSemesterIdentity(expectedPeriod)}.</p><p>${completedEarly ? 'Final' : 'However, final'} subject will be completed in ${formatLongSemesterIdentity(finalCompletionPeriod)}.</p>`;
         }
       }
       if (nextSemesterGraduationPeriod) nextSemesterGraduationPeriod.hidden = true;
@@ -21830,6 +21861,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       if (firstOption) firstOption.classList.add('is-active');
       dropdown.hidden = false;
     });
+    sizeSidebarStudentDropdowns();
   };
 
   const moveStudentSearchActive = (direction) => {
@@ -22621,7 +22653,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
       const valueMap = {
         code: resolvedCode,
         name,
-        result,
+        result: isHistoryTable ? normalizeGradeToken(result) : result,
         date,
         stream,
       };
@@ -22629,6 +22661,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
         const td = document.createElement('td');
         td.classList.add('subject-table-col', `subject-table-col-${col}`);
         td.textContent = valueMap[col] ?? '';
+        if (isHistoryTable && col === 'result' && isFailGradeToken(result)) td.style.fontWeight = '700';
         row.appendChild(td);
       });
       tbody.appendChild(row);
@@ -23548,16 +23581,17 @@ function buildStudentRecordsFromWorkbook(workbook) {
 
   const buildStudentFormsReturnedClipboardData = async (record = getActiveStudentRecord()) => {
     const name = toProperCase(record?.Given_Name || '').trim();
-    await parseEmailScripts();
+    const scripts = await parseEmailScripts();
     const section = await extractEmailScriptsSectionByHeadings(getEmailScriptsSectionHeadings('student-dec-returned'));
     if (!section?.text?.trim()) return null;
     const replaceName = text => name ? text.replace(/\bX{4,}\b/gi, () => name) : text;
-    const plain = replaceName(section.text);
+    const signOffName = String(scripts?.preferences?.signOffName || getSettingsSignOffPrefs()?.signOffName || '').trim();
+    const plain = `${replaceName(section.text).trimEnd()}${signOffName ? `\n\n${signOffName}` : ''}`;
     const html = section.html
       ? section.html.split(/(<[^>]+>)/).map(part => part.startsWith('<') ? part :
         (name ? part.replace(/\bX{4,}\b/gi, () => escapeHtml(name)) : part)).join('')
       : `<p>${escapeHtml(plain).replace(/\n/g, '<br>')}</p>`;
-    return { plain, html };
+    return { plain, html: section.html && signOffName ? `${html}<p>${escapeHtml(signOffName)}</p>` : html };
   };
 
   async function launchStudentFormsCreateWorkflow(button = null) {
@@ -25596,29 +25630,61 @@ function buildStudentRecordsFromWorkbook(workbook) {
     }
   }
 
+  const getRemainingDialogRows = () => {
+    const completedSet = new Set(Array.from(subjectState)
+      .filter(([, state]) => state?.completed).map(([code]) => code));
+    const availableNextSemester = ({ id }) => {
+      if (!isRunningNextSemester(id)) return false;
+      if (id === getCapstoneStartCode()) {
+        return getCapstoneRequirement({ completedSet, plannedSet: new Set(), usePlanned: false,
+          completedMajorCount: getBestMajorCountForCodes(completedSet), plannedMajorCount: 0 }).metNow;
+      }
+      const status = getRequisiteStatus({ id, completedSet, plannedSet: new Set(), usePlanned: false });
+      return status.prereqMetNow && (!(corequisites[id] || []).length || status.coreqMetNow);
+    };
+    const keepSelection = (row) => !remainingHideCurrentSelections || !subjectState.get(row.id)?.toggled;
+    const core = getRemainingRows().filter(keepSelection);
+    const electives = getRemainingElectiveRows().filter(keepSelection);
+    const canFilter = [...core, ...electives].some((row) => !availableNextSemester(row));
+    if (!canFilter) remainingNextSemesterOnly = false;
+    return {
+      core: remainingNextSemesterOnly ? core.filter(availableNextSemester) : core,
+      electives: remainingNextSemesterOnly ? electives.filter(availableNextSemester) : electives,
+      canFilter,
+    };
+  };
+
   const renderRemainingModal = () => {
-    const isCurrentSelection = (row) => !!subjectState.get(row?.id)?.toggled;
     const hasCurrentSelections = Array.from(subjectState.values()).some((st) => st?.toggled);
-    const rows = getRemainingRows().filter((row) => !remainingHideCurrentSelections || !isCurrentSelection(row));
+    const view = getRemainingDialogRows();
+    const rows = view.core;
+    if (remainingNextSemesterButton) {
+      remainingNextSemesterButton.textContent = remainingNextSemesterOnly ? 'All remaining' : 'Next semester';
+      remainingNextSemesterButton.disabled = !view.canFilter;
+      remainingNextSemesterButton.setAttribute('aria-pressed', String(remainingNextSemesterOnly));
+    }
+    if (remainingTitleEl) remainingTitleEl.textContent = remainingNextSemesterOnly
+      ? 'Subjects Remaining — Available next semester'
+      : 'Subjects Remaining (not yet completed)';
     if (removeCurrentSelectionsButton) {
       removeCurrentSelectionsButton.disabled = !hasCurrentSelections;
       removeCurrentSelectionsButton.classList.toggle('disabled', !hasCurrentSelections);
       removeCurrentSelectionsButton.setAttribute('aria-disabled', hasCurrentSelections ? 'false' : 'true');
     }
-    renderSubjectTable(remainingTable, rows, 'No remaining core or major subjects to show.');
+    renderSubjectTable(remainingTable, rows, remainingNextSemesterOnly
+      ? 'No remaining core or major subjects are available next semester with satisfied prerequisites.'
+      : 'No remaining core or major subjects to show.');
     if (remainingSummary) {
       const majorName = getMajorDisplayName();
       const coreMajorCount = rows.length;
       const remainingElectives = getRemainingElectiveCount();
-      remainingSummary.innerHTML = `<p>You have <strong><span class="remaining-count">${coreMajorCount}</span> Core </strong>and <strong>${majorName}</strong> subjects remaining. Complete all of these:</p>`;
+      remainingSummary.innerHTML = `<p>You have <strong><span class="remaining-count">${coreMajorCount}</span> Core </strong>and <strong>${majorName}</strong> subjects ${remainingNextSemesterOnly ? 'available next semester with satisfied prerequisites' : 'remaining. Complete all of these'}:</p>`;
       if (remainingElectivesCount) {
-        remainingElectivesCount.innerHTML = `You have <strong><span class="remaining-count">${remainingElectives}</span> Elective${remainingElectives === 1 ? '' : 's'}</strong> remaining.  Complete any ${remainingElectives} from this list:`;
+        remainingElectivesCount.innerHTML = `You have <strong><span class="remaining-count">${remainingElectives}</span> Elective${remainingElectives === 1 ? '' : 's'}</strong> remaining. ${remainingNextSemesterOnly ? 'The options below run next semester and have satisfied prerequisites:' : `Complete any ${remainingElectives} from this list:`}`;
       }
     }
     if (remainingElectivesSection && remainingElectivesTable) {
-      const electiveRows = getRemainingElectiveRows().filter(
-        (row) => !remainingHideCurrentSelections || !isCurrentSelection(row)
-      );
+      const electiveRows = view.electives;
       if (electiveRows.length) {
         renderSubjectTable(remainingElectivesTable, electiveRows, 'No elective subjects to show.');
         remainingElectivesSection.hidden = false;
@@ -29060,6 +29126,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
   const showRemainingModal = () => {
     if (!remainingModal) return;
     remainingHideCurrentSelections = false;
+    remainingNextSemesterOnly = false;
     renderRemainingModal();
     updateSubjectDialogEmailButtons();
     remainingModal.classList.add('show');
@@ -29193,13 +29260,13 @@ function buildStudentRecordsFromWorkbook(workbook) {
       options.returnFocusElement || (options.returnFocusToCourseMapSearch ? courseMapStudentSearchInput : null);
     courseMapStudentNoteReturnFocusToSearch = !!courseMapStudentNoteReturnFocusElement;
     if (options.triageReminderHeading) {
-      const modalBox = courseMapStudentNoteModal.querySelector('.course-map-student-note-modal');
-      const modalHeader = courseMapStudentNoteModal.querySelector('.modal-header');
-      if (modalBox && modalHeader) {
+      const studentHeader = courseMapStudentNoteContent.querySelector('.course-map-triage-email-line') ||
+        courseMapStudentNoteContent.querySelector('.course-map-triage-id-line, .course-map-triage-student-id-field');
+      if (studentHeader) {
         const reminderHeading = document.createElement('div');
         reminderHeading.className = 'course-map-triage-reminder-heading';
         reminderHeading.textContent = options.triageReminderHeading;
-        modalBox.insertBefore(reminderHeading, modalHeader);
+        studentHeader.after(reminderHeading);
       }
     }
     courseMapStudentNoteModal.classList.add('show');
@@ -31925,7 +31992,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
     const values = (rows || []).map((row) => ({
       code: row.displayCode || formatHistoryCode(row.id),
       name: row.displayName ?? getSubjectName(row.id),
-      result: row.result || '',
+      result: normalizeGradeToken(row.result || ''),
       date: row.date || '',
       stream: row.displayStream ?? buildStreamLabel(row.id),
     }));
@@ -31943,7 +32010,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
       .map(
         (row) =>
           `<tr>${columns
-            .map((col) => `<td style="${cellStyle}padding:0 8px;font-weight:400;">${escapeHtml(row[col] || '')}</td>`)
+            .map((col) => `<td style="${cellStyle}padding:0 8px;font-weight:${col === 'result' && isFailGradeToken(row.result) ? '700' : '400'};">${escapeHtml(row[col] || '')}</td>`)
             .join('')}</tr>`
       )
       .join('');
@@ -33635,15 +33702,12 @@ function buildStudentRecordsFromWorkbook(workbook) {
       flashCopyButton(copyRemaining);
       const hasElectivesTable =
         remainingElectivesSection && !remainingElectivesSection.hidden && remainingElectivesTable;
-      const isCurrentSelection = (row) => !!subjectState.get(row?.id)?.toggled;
-      const coreMajorCount = getRemainingRows().filter(
-        (row) => !remainingHideCurrentSelections || !isCurrentSelection(row)
-      ).length;
+      const coreMajorCount = getRemainingDialogRows().core.length;
       const majorName = getMajorDisplayName();
       const remainingElectives = getRemainingElectiveCount();
 
       const titleText = remainingTitleEl?.textContent?.trim() || '';
-      const summaryText = `You have ${coreMajorCount} Core and ${majorName} subjects remaining`;
+      const summaryText = `You have ${coreMajorCount} Core and ${majorName} subjects ${remainingNextSemesterOnly ? 'available next semester with satisfied prerequisites' : 'remaining'}`;
       const electiveHeadingText = 'All students must complete 4 Electives.';
       const electiveCountText = `You have ${remainingElectives} Elective${remainingElectives === 1 ? '' : 's'} to complete`;
 
@@ -33717,6 +33781,12 @@ function buildStudentRecordsFromWorkbook(workbook) {
   if (removeCurrentSelectionsButton) {
     removeCurrentSelectionsButton.addEventListener('click', () => {
       remainingHideCurrentSelections = true;
+      renderRemainingModal();
+    });
+  }
+  if (remainingNextSemesterButton) {
+    remainingNextSemesterButton.addEventListener('click', () => {
+      remainingNextSemesterOnly = !remainingNextSemesterOnly;
       renderRemainingModal();
     });
   }

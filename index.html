@@ -1224,6 +1224,16 @@ Last Modified: 11/07/2026
       </div>
     </div>
   </div>
+  <dialog id="clear-search-history-dialog" aria-labelledby="clear-search-history-title">
+    <form method="dialog">
+      <h2 id="clear-search-history-title">Are you sure?</h2>
+      <p>This will clear your student search history.</p>
+      <div class="modal-actions">
+        <button class="clear-button" value="clear">Yes, clear search history</button>
+        <button class="clear-button secondary" value="cancel" autofocus>Cancel</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="no-subjects-dialog" aria-labelledby="no-subjects-title">
     <header class="no-subjects-header">
       <h2 id="no-subjects-title">No subjects available this semester</h2>
@@ -1387,7 +1397,12 @@ Last Modified: 11/07/2026
               Copy
             </button>
             <button id="email-remaining" class="clear-button secondary" type="button" hidden
-              data-tooltip="Copy this dialog's contents and open an email to both student email addresses.">Email</button>
+              aria-label="Email remaining subjects"
+              data-tooltip="Copy this dialog's contents and open an email to both student email addresses.">
+              <span class="clipboard-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M2 5h20v14H2V5zm2 2 8 6 8-6H4zm16 10V9l-8 6-8-6v8h16z" /></svg></span>
+            </button>
+            <button id="remaining-next-semester" class="clear-button secondary" type="button"
+              aria-pressed="false" title="Show remaining subjects offered next semester with satisfied prerequisites">Next semester</button>
             <button id="remove-current-selections" class="clear-button secondary" type="button">
               Remove current selections
             </button>
@@ -1601,7 +1616,7 @@ Last Modified: 11/07/2026
           &amp; Files</button>
         <button id="course-map-stud-forms" class="clear-button secondary course-map-stud-forms hidden-initial"
           type="button" hidden
-          data-tooltip-html="Create/open this student's folder inside today's Student Forms folder, then copy the Declaration follow up - Thanks text and folder path.">Std
+          data-tooltip-html="Create/open this student's folder inside today's Student Forms folder, then copy the Student Dec returned text with your name and folder path.">Std
           Frms</button>
         <button id="course-map-ct-temp" class="clear-button secondary course-map-ct-temp hidden-initial" type="button"
           hidden data-tooltip-html="Find or prepare this student's credit transfer working folder in temp.">CT -&gt;

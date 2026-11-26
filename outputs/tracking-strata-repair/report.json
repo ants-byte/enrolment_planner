@@ -1,0 +1,137 @@
+{
+  "source_hash": "c8b4a8dc74a65eaf9dcb3772fec556a146e010090beaa85bba939978026ecc40",
+  "backup": "C:\\_me\\workspaces\\site\\outputs\\tracking-strata-repair\\before-f8798458.xlsx",
+  "corrected_year_rows": 4,
+  "applied": true,
+  "full_calculation_seconds": 8.145,
+  "result": {
+    "year": 2026,
+    "semester": "SS",
+    "students_in_paste": 10,
+    "triage_rows_checked": 17,
+    "subjects": {
+      "0411012": [
+        "BIT108",
+        "BIT352"
+      ],
+      "1517882": [
+        "BIT108"
+      ],
+      "1554454": [
+        "BIT355"
+      ],
+      "1567926": [
+        "BIT314"
+      ],
+      "1572768": [
+        "BIT314",
+        "BIT352",
+        "BIT355"
+      ],
+      "1574165": [
+        "BIT108",
+        "BIT314"
+      ],
+      "1574343": [
+        "BIT314",
+        "BIT352"
+      ],
+      "1580600": [
+        "BIT352"
+      ],
+      "1594961": [
+        "BIT108",
+        "BIT352"
+      ],
+      "1606152": [
+        "BIT352"
+      ]
+    }
+  },
+  "input_change_tests": [
+    "Status",
+    "Academic Year",
+    "Student ID"
+  ],
+  "subject_counts": [
+    [
+      "BIT108",
+      4.0
+    ],
+    [
+      "BIT314",
+      4.0
+    ],
+    [
+      "BIT352",
+      6.0
+    ],
+    [
+      "BIT355",
+      2.0
+    ]
+  ],
+  "stats_summary": "   \u2022  13 confirmed enrolments (10 are in Strata, 3 others are on SharePoint)",
+  "warning": null,
+  "reopen_verified": true,
+  "candidate_hash": "1ddc83226d5a80efd65d39fb7661f82f2776c1d5d808dd03847f4066503dffbe",
+  "bytes": 25105402,
+  "new_error_cells": [],
+  "preexisting_error_count": 35,
+  "source_email_id_mismatches": [
+    {
+      "sheet_row": 6,
+      "student_id": "0411012",
+      "institute_email_student_id": "1574165"
+    },
+    {
+      "sheet_row": 7,
+      "student_id": "0411012",
+      "institute_email_student_id": "1594961"
+    },
+    {
+      "sheet_row": 8,
+      "student_id": "1517882",
+      "institute_email_student_id": "1572768"
+    },
+    {
+      "sheet_row": 9,
+      "student_id": "1554454",
+      "institute_email_student_id": "1574165"
+    },
+    {
+      "sheet_row": 11,
+      "student_id": "1572768",
+      "institute_email_student_id": "1574343"
+    },
+    {
+      "sheet_row": 13,
+      "student_id": "1572768",
+      "institute_email_student_id": "1594961"
+    },
+    {
+      "sheet_row": 14,
+      "student_id": "1574165",
+      "institute_email_student_id": "1574343"
+    },
+    {
+      "sheet_row": 15,
+      "student_id": "1574165",
+      "institute_email_student_id": "1572768"
+    },
+    {
+      "sheet_row": 16,
+      "student_id": "1574343",
+      "institute_email_student_id": "1554454"
+    }
+  ],
+  "concurrent_save": {
+    "hash": "c8b4a8dc74a65eaf9dcb3772fec556a146e010090beaa85bba939978026ecc40",
+    "cell_data_and_formulas_unchanged": true,
+    "format_changes": [],
+    "filter_change": "Day filter cleared",
+    "redundant_general_format_flags": 116661
+  },
+  "original_source_hash": "f87984587ea500b31640aea953f2691f66f36c4a80a43391f623ae40d88ee74c",
+  "latest_backup": "C:\\_me\\workspaces\\site\\outputs\\tracking-strata-repair\\latest-before-c8b4a8dc.xlsx"
+}

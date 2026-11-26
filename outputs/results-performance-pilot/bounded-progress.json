@@ -1,0 +1,53 @@
+{
+  "source": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Enrolment System\\Enrolment Data and Tracking.xlsx",
+  "source_hash": "57c3bb4b8b0c031dc2f008bbd8ae3e1bbe82851b986e8f775ee2ad21a144229f",
+  "pilot_workbook": "C:\\_me\\workspaces\\site\\outputs\\results-performance-pilot\\Enrolment Data and Tracking - Results pilot.xlsx",
+  "applied": false,
+  "original_full_seconds": 12.512662600000112,
+  "original_warm_commit_bytes": 13891559424,
+  "original_edit_seconds": 0.42653229999996256,
+  "original_edit_commit_bytes": 571981824,
+  "changed_columns": [
+    {
+      "sheet": "StudentWorkings",
+      "column": "DE",
+      "rows": 1753,
+      "old_formula": "=IF(ROW()-@ROW(CurrentStudents_emails[#Headers])>ROWS(AUTO_CE_C2),\"\",IF(AND([@[Student Number as String]]<>\"\",NOT(ISERROR(MATCH([@[Student Number as String]],ExcludeEmails_StudentDetails[ID],0)))),1,\nIF(AND([@[Personal Trimmed]]<>\"\",NOT(ISERROR(MATCH([@[Personal Trimmed]],EmailExclusionsWorkings!AG:AG,0)))),1,\nIF(AND([@[Institute trimmed]]<>\"\",NOT(ISERROR(MATCH([@[Institute trimmed]],EmailExclusionsWorkings!AG:AG,0)))),1,0))))",
+      "new_formula": "=IF(ROW()-@ROW(CurrentStudents_emails[#Headers])>ROWS(AUTO_CE_C2),\"\",IF(AND([@[Student Number as String]]<>\"\",NOT(ISERROR(MATCH([@[Student Number as String]],ExcludeEmails_StudentDetails[ID],0)))),1,\nIF(AND([@[Personal Trimmed]]<>\"\",NOT(ISERROR(MATCH([@[Personal Trimmed]],MailExclusionLookup,0)))),1,\nIF(AND([@[Institute trimmed]]<>\"\",NOT(ISERROR(MATCH([@[Institute trimmed]],MailExclusionLookup,0)))),1,0))))"
+    },
+    {
+      "sheet": "InternationalOfficeWorkings",
+      "column": "BH",
+      "rows": 1300,
+      "old_formula": "=IF(ROW()-7>ROWS(InternationalsIO[Student ID]),\"\",IF([@[Student ID]]=\"\",\"\",\nIF(AND([@[StudentID as String]]<>\"\",NOT(ISERROR(MATCH([@[StudentID as String]],ExcludeEmails_StudentDetails[ID],0)))),1,\nIF(AND([@[Primary email All]]<>\"\",NOT(ISERROR(MATCH([@[Primary email All]],EmailExclusionsWorkings!AG:AG,0)))),1,\nIF(AND([@[Institute Email All]]<>\"\",NOT(ISERROR(MATCH([@[Institute Email All]],EmailExclusionsWorkings!AG:AG,0)))),1,0)))))",
+      "new_formula": "=IF(ROW()-7>ROWS(InternationalsIO[Student ID]),\"\",IF([@[Student ID]]=\"\",\"\",\nIF(AND([@[StudentID as String]]<>\"\",NOT(ISERROR(MATCH([@[StudentID as String]],ExcludeEmails_StudentDetails[ID],0)))),1,\nIF(AND([@[Primary email All]]<>\"\",NOT(ISERROR(MATCH([@[Primary email All]],MailExclusionLookup,0)))),1,\nIF(AND([@[Institute Email All]]<>\"\",NOT(ISERROR(MATCH([@[Institute Email All]],MailExclusionLookup,0)))),1,0)))))"
+    },
+    {
+      "sheet": "InternationalOfficeWorkings",
+      "column": "BP",
+      "rows": 1300,
+      "old_formula": "=IF(ROW()-7>ROWS(InternationalsIO[Student ID]),\"\",IF([@[Exclude from mailouts (1 means exclude)]]=1,\"\",IF(AND([@[Primary email All]]<>\"\",[@[Primary Email, sans excluded emails]]=\"\"),\"\",IF([@[Institute Email]]=\"\",\"\",IF(ISERROR(MATCH([@[Institute Email]],EmailExclusionsWorkings!AG:AG,0)),[@[Institute Email]],IF(ISERROR(MATCH([@[Institute Email]],EmailExclusionsWorkings!AG:AG,0)),[@[Institute Email]],\"\"))))))",
+      "new_formula": "=IF(ROW()-7>ROWS(InternationalsIO[Student ID]),\"\",IF([@[Exclude from mailouts (1 means exclude)]]=1,\"\",IF(AND([@[Primary email All]]<>\"\",[@[Primary Email, sans excluded emails]]=\"\"),\"\",IF([@[Institute Email]]=\"\",\"\",IF(ISERROR(MATCH([@[Institute Email]],MailExclusionLookup,0)),[@[Institute Email]],IF(ISERROR(MATCH([@[Institute Email]],MailExclusionLookup,0)),[@[Institute Email]],\"\"))))))"
+    },
+    {
+      "sheet": "DiplomaWorkings",
+      "column": "AB",
+      "rows": 1124,
+      "old_formula": "=IF(ROW()-6>ROWS(MPDiplomaGraduates[Student ID]),\"\",IF(OR([@[StudentID as String]]=\"\",MPDiplomaGraduates[@[Do include in mail outs (YN)]]=\"N\"),1,IF([@[Is current student]]=1,0,IF(AND([@[Is  Accepted New International]]<>\"\",NOT(ISERROR(MATCH([@[Is  Accepted New International]],ExcludeEmails_StudentDetails[ID],0)))),1,\nIF(AND(MPDiplomaGraduates[@[Primary Email]]<>\"\",NOT(ISERROR(MATCH(MPDiplomaGraduates[@[Primary Email]],EmailExclusionsWorkings!AG:AG,0)))),1,\nIF(AND(MPDiplomaGraduates[@[Institute Email]]<>\"\",NOT(ISERROR(MATCH(MPDiplomaGraduates[@[Institute Email]],EmailExclusionsWorkings!AG:AG,0)))),1,0))))))",
+      "new_formula": "=IF(ROW()-6>ROWS(MPDiplomaGraduates[Student ID]),\"\",IF(OR([@[StudentID as String]]=\"\",MPDiplomaGraduates[@[Do include in mail outs (YN)]]=\"N\"),1,IF([@[Is current student]]=1,0,IF(AND([@[Is  Accepted New International]]<>\"\",NOT(ISERROR(MATCH([@[Is  Accepted New International]],ExcludeEmails_StudentDetails[ID],0)))),1,\nIF(AND(MPDiplomaGraduates[@[Primary Email]]<>\"\",NOT(ISERROR(MATCH(MPDiplomaGraduates[@[Primary Email]],MailExclusionLookup,0)))),1,\nIF(AND(MPDiplomaGraduates[@[Institute Email]]<>\"\",NOT(ISERROR(MATCH(MPDiplomaGraduates[@[Institute Email]],MailExclusionLookup,0)))),1,0))))))"
+    },
+    {
+      "sheet": "DiplomaWorkings",
+      "column": "DH",
+      "rows": 552,
+      "old_formula": "=IF(AND([@[StudentID as String]]<>\"\",NOT(ISERROR(MATCH([@[StudentID as String]],ExcludeEmails_StudentDetails[ID],0)))),1,\nIF(AND(MP_Dip_Results[@[Primary Email]]<>\"\",NOT(ISERROR(MATCH(MP_Dip_Results[@[Primary Email]],EmailExclusionsWorkings!AG:AG,0)))),1,\nIF(AND(MP_Dip_Results[@[Institute Email Address]]<>\"\",NOT(ISERROR(MATCH(MP_Dip_Results[@[Institute Email Address]],EmailExclusionsWorkings!AG:AG,0)))),1,\"\")))",
+      "new_formula": "=IF(AND([@[StudentID as String]]<>\"\",NOT(ISERROR(MATCH([@[StudentID as String]],ExcludeEmails_StudentDetails[ID],0)))),1,\nIF(AND(MP_Dip_Results[@[Primary Email]]<>\"\",NOT(ISERROR(MATCH(MP_Dip_Results[@[Primary Email]],MailExclusionLookup,0)))),1,\nIF(AND(MP_Dip_Results[@[Institute Email Address]]<>\"\",NOT(ISERROR(MATCH(MP_Dip_Results[@[Institute Email Address]],MailExclusionLookup,0)))),1,\"\")))"
+    }
+  ],
+  "bounded_full_seconds": 13.291005699999914,
+  "bounded_warm_commit_bytes": 12941897728,
+  "lookup_rows": 54.0,
+  "normal_save_bytes": 23799560,
+  "bounded_edit_seconds": 0.9964334999999664,
+  "bounded_edit_commit_bytes": 12732080128
+}

@@ -1,0 +1,118 @@
+{
+  "replacement_formula": "=LET(keys,SORT(RB_ContactIDs),n,ROWS(keys),seq,SEQUENCE(n),previous,INDEX(keys,IF(seq=1,1,seq-1)),following,INDEX(keys,IF(seq=n,n,seq+1)),firstRows,FILTER(seq,(seq=1)+(keys<>previous)),lastRows,FILTER(seq,(seq=n)+(keys<>following)),XLOOKUP(A5#,INDEX(keys,firstRows),lastRows-firstRows+1,0,0,2))",
+  "original_formula": "=MAP(A5#,LAMBDA(id,SUM(--(RB_ContactIDs=id))))",
+  "cases": {
+    "empty": {
+      "same": true,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        20.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "single": {
+      "same": true,
+      "values": [
+        1.0,
+        0.0,
+        0.0,
+        19.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "duplicates": {
+      "same": true,
+      "values": [
+        2.0,
+        1.0,
+        0.0,
+        6.0,
+        2.0,
+        2.0,
+        1.0,
+        1.0,
+        2.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    "number_string_variants": {
+      "same": true,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        12.0,
+        2.0,
+        2.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "mixed_numeric_text_targets": {
+      "same": true,
+      "first_four": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "one_empty_string": {
+      "same": true,
+      "values": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "expected_checked": true
+    },
+    "one_contact": {
+      "same": true,
+      "values": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "expected_checked": true
+    }
+  },
+  "normalization_assumption": "RB_ContactIDs spill contains normalized text IDs or empty strings; true empty source cells converted to empty strings for fixture."
+}

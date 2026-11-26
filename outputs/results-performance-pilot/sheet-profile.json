@@ -1,0 +1,207 @@
+{
+  "Triage": {
+    "seconds": 0.6023608000000422,
+    "commit_bytes": 672796672,
+    "added_commit_bytes": 117071872
+  },
+  "StrataEnrolments": {
+    "seconds": 0.14169240000001082,
+    "commit_bytes": 714870784,
+    "added_commit_bytes": 42061824
+  },
+  "StudentForms": {
+    "seconds": 0.003208000000086031,
+    "commit_bytes": 714887168,
+    "added_commit_bytes": 4096
+  },
+  "Email&PhoneChaser": {
+    "seconds": 0.09093779999989238,
+    "commit_bytes": 715063296,
+    "added_commit_bytes": 167936
+  },
+  "Stats": {
+    "seconds": 1.0567101000001458,
+    "commit_bytes": 825880576,
+    "added_commit_bytes": 110866432
+  },
+  "EmailLists": {
+    "seconds": 0.1419533999999203,
+    "commit_bytes": 826269696,
+    "added_commit_bytes": 417792
+  },
+  "EmailsAdd": {
+    "seconds": 0.032670300000063435,
+    "commit_bytes": 826273792,
+    "added_commit_bytes": 4096
+  },
+  "EmailExclusions": {
+    "seconds": 0.005230799999935698,
+    "commit_bytes": 826281984,
+    "added_commit_bytes": 8192
+  },
+  "Go": {
+    "seconds": 0.0033568999999715743,
+    "commit_bytes": 826241024,
+    "added_commit_bytes": -40960
+  },
+  "Info": {
+    "seconds": 0.041716400000041176,
+    "commit_bytes": 826335232,
+    "added_commit_bytes": 94208
+  },
+  "StudentContradictions": {
+    "seconds": 6.947195599999986,
+    "commit_bytes": 10626998272,
+    "added_commit_bytes": 9800663040
+  },
+  "EmailNextSem": {
+    "seconds": 0.024192699999957767,
+    "commit_bytes": 11738779648,
+    "added_commit_bytes": 1111523328
+  },
+  "StudentFlagsNextSem": {
+    "seconds": 0.02956880000010642,
+    "commit_bytes": 11738783744,
+    "added_commit_bytes": 4096
+  },
+  "StudentFlags": {
+    "seconds": 0.024581500000067535,
+    "commit_bytes": 11738804224,
+    "added_commit_bytes": 20480
+  },
+  "CRT": {
+    "seconds": 0.3112406000000192,
+    "commit_bytes": 11741753344,
+    "added_commit_bytes": 2949120
+  },
+  "APP APR": {
+    "seconds": 0.03008829999998852,
+    "commit_bytes": 11741769728,
+    "added_commit_bytes": 0
+  },
+  "APP APR History": {
+    "seconds": 0.024173400000108813,
+    "commit_bytes": 11741786112,
+    "added_commit_bytes": 12288
+  },
+  "Supps&Holds": {
+    "seconds": 0.028223099999877377,
+    "commit_bytes": 11741806592,
+    "added_commit_bytes": 12288
+  },
+  "Results": {
+    "seconds": 0.01991320000001906,
+    "commit_bytes": 11741827072,
+    "added_commit_bytes": 4096
+  },
+  "Students": {
+    "seconds": 0.023085100000116654,
+    "commit_bytes": 11741839360,
+    "added_commit_bytes": 0
+  },
+  "InternationalOffice": {
+    "seconds": 0.027424599999903876,
+    "commit_bytes": 11741868032,
+    "added_commit_bytes": 8192
+  },
+  "Applications": {
+    "seconds": 0.02278670000009697,
+    "commit_bytes": 11741872128,
+    "added_commit_bytes": 4096
+  },
+  "AcceptedInternational": {
+    "seconds": 0.027461399999992864,
+    "commit_bytes": 11741872128,
+    "added_commit_bytes": 0
+  },
+  "Diploma": {
+    "seconds": 0.031937700000071345,
+    "commit_bytes": 11717029888,
+    "added_commit_bytes": -24842240
+  },
+  "StudentsWebWorkings": {
+    "seconds": 1.6146585999999843,
+    "commit_bytes": 11704283136,
+    "added_commit_bytes": 2629632
+  },
+  "chaserWorkings": {
+    "seconds": 0.0373819999999796,
+    "commit_bytes": 11709247488,
+    "added_commit_bytes": 4956160
+  },
+  "StudentFactsWorkings": {
+    "seconds": 3.5920591999999942,
+    "commit_bytes": 12599566336,
+    "added_commit_bytes": 890310656
+  },
+  "ContactRegisterWorkings": {
+    "seconds": 0.8377645000000484,
+    "commit_bytes": 12586463232,
+    "added_commit_bytes": -13205504
+  },
+  "MailEngineWorkings": {
+    "seconds": 0.6295322000000851,
+    "commit_bytes": 12797001728,
+    "added_commit_bytes": 210538496
+  },
+  "StudentWorkings": {
+    "seconds": 18.554667799999834,
+    "commit_bytes": 12828618752,
+    "added_commit_bytes": 31612928
+  },
+  "EmailsAddWorkings": {
+    "seconds": 0.03690649999998641,
+    "commit_bytes": 12828979200,
+    "added_commit_bytes": 167936
+  },
+  "EmailExclusionsWorkings": {
+    "seconds": 0.18507660000000214,
+    "commit_bytes": 12829356032,
+    "added_commit_bytes": 376832
+  },
+  "EmailNextSemWorkings": {
+    "seconds": 0.03517699999997603,
+    "commit_bytes": 12829511680,
+    "added_commit_bytes": 155648
+  },
+  "StudentFlagsNextSemWorkings": {
+    "seconds": 0.061491700000033234,
+    "commit_bytes": 12829536256,
+    "added_commit_bytes": 24576
+  },
+  "APPHistoryWorkings": {
+    "seconds": 0.07060730000011972,
+    "commit_bytes": 12829605888,
+    "added_commit_bytes": 69632
+  },
+  "SuppsHoldsWorkings": {
+    "seconds": 0.027883700000074896,
+    "commit_bytes": 12829724672,
+    "added_commit_bytes": 12288
+  },
+  "ResultsWorkings": {
+    "seconds": 0.3504692999999861,
+    "commit_bytes": 12844158976,
+    "added_commit_bytes": 14434304
+  },
+  "InternationalOfficeWorkings": {
+    "seconds": 0.2922126999999364,
+    "commit_bytes": 12847157248,
+    "added_commit_bytes": 2994176
+  },
+  "ApplicationsWorkings": {
+    "seconds": 0.16800949999992554,
+    "commit_bytes": 12856569856,
+    "added_commit_bytes": 9404416
+  },
+  "AcceptedInternationalWorkings": {
+    "seconds": 0.033907700000099794,
+    "commit_bytes": 12856659968,
+    "added_commit_bytes": 90112
+  },
+  "DiplomaWorkings": {
+    "seconds": 0.13776559999996607,
+    "commit_bytes": 12857630720,
+    "added_commit_bytes": 962560
+  }
+}

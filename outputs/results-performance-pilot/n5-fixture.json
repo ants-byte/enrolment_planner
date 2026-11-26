@@ -1,0 +1,87 @@
+{
+  "cases": {
+    "mixed": {
+      "values": [
+        1.0,
+        4.0,
+        6.0,
+        8.0,
+        10.0,
+        0.0,
+        14.0,
+        16.0,
+        16.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "same": true,
+      "expected_checked": true,
+      "old_rows": 13,
+      "new_rows": 7
+    },
+    "empty": {
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "same": true,
+      "expected_checked": true,
+      "old_rows": 1,
+      "new_rows": 1
+    },
+    "single": {
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "same": true,
+      "expected_checked": true,
+      "old_rows": 1,
+      "new_rows": 1
+    },
+    "only_blank_fs": {
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "same": true,
+      "expected_checked": true,
+      "old_rows": 1,
+      "new_rows": 1
+    }
+  },
+  "original_N5_formula": "=LET(ids,RB_ResultIDs,pos,SEQUENCE(ROWS(ids)),dates,IFERROR(--AUTO_AR_C18,0),yr,IFERROR(--AUTO_AR_C7,0),sem,BT5#,keep,(ids<>\"\")*(TRIM(AUTO_AR_C13&\"\")<>\"\"),rows,FILTER(HSTACK(ids,pos,--(AUTO_AR_C18=\"\"),dates,yr,sem),keep,HSTACK(\"\",0,0,0,0,0)),SORTBY(TAKE(rows,,2),INDEX(rows,,3),-1,INDEX(rows,,4),-1,INDEX(rows,,5),-1,INDEX(rows,,6),-1,INDEX(rows,,2),-1))",
+  "new_N5_formula": "=LET(ids,RB_ResultIDs,pos,SEQUENCE(ROWS(ids)),dates,IFERROR(--AUTO_AR_C18,0),yr,IFERROR(--AUTO_AR_C7,0),sem,BT5#,keep,(ids<>\"\")*(TRIM(AUTO_AR_C13&\"\")<>\"\"),rows,FILTER(HSTACK(ids,pos,--(AUTO_AR_C18=\"\"),dates,yr,sem),keep,HSTACK(\"\",0,0,0,0,0)),sorted,SORTBY(rows,INDEX(rows,,1),1,INDEX(rows,,3),-1,INDEX(rows,,4),-1,INDEX(rows,,5),-1,INDEX(rows,,6),-1,INDEX(rows,,2),-1),groupIDs,INDEX(sorted,,1),seq,SEQUENCE(ROWS(sorted)),previousIDs,INDEX(groupIDs,IF(seq=1,1,seq-1)),FILTER(TAKE(sorted,,2),(seq=1)+(groupIDs<>previousIDs)))",
+  "new_C5_formula": "=XLOOKUP(A5#,INDEX(N5#,,1),INDEX(N5#,,2),0,0,2)"
+}

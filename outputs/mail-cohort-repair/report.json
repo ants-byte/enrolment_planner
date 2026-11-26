@@ -1,0 +1,344 @@
+{
+  "source_hash": "267c6acf01297458e22f13f0d08dd28d416c6b74cebac805ad649d80f59a7cec",
+  "backup": "C:\\_me\\workspaces\\site\\outputs\\mail-cohort-repair\\before-mail-repair-267c6acf.xlsx",
+  "candidate": "C:\\_me\\workspaces\\site\\outputs\\mail-cohort-repair\\Enrolment Data and Tracking - mail repair.xlsx",
+  "applied": true,
+  "before_full_seconds": 6.3117897000011,
+  "before": {
+    "counts": {
+      "10": [
+        96.0,
+        96.0
+      ],
+      "11": [
+        96.0,
+        191.0
+      ],
+      "12": [
+        0.0,
+        0.0
+      ],
+      "13": [
+        3.0,
+        3.0
+      ],
+      "14": [
+        93.0,
+        93.0
+      ],
+      "15": [
+        83.0,
+        86.0
+      ],
+      "16": [
+        13.0,
+        13.0
+      ],
+      "18": [
+        2.0,
+        2.0
+      ],
+      "19": [
+        0.0,
+        0.0
+      ],
+      "20": [
+        2.0,
+        2.0
+      ],
+      "21": [
+        1.0,
+        1.0
+      ],
+      "22": [
+        1.0,
+        1.0
+      ],
+      "23": [
+        1.0,
+        1.0
+      ],
+      "24": [
+        1.0,
+        1.0
+      ],
+      "26": [
+        15.0,
+        28.0
+      ],
+      "27": [
+        16.0,
+        19.0
+      ],
+      "29": [
+        91.0,
+        181.0
+      ],
+      "30": [
+        91.0,
+        94.0
+      ],
+      "32": [
+        0.0,
+        0.0
+      ],
+      "36": [
+        85.0,
+        168.0
+      ],
+      "37": [
+        99.0,
+        189.0
+      ],
+      "38": [
+        98.0,
+        98.0
+      ],
+      "39": [
+        115.0,
+        208.0
+      ],
+      "40": [
+        130.0,
+        236.0
+      ]
+    },
+    "headings": {
+      "B7": "99 students - current mailing pool, including Unlisted Newbies; excluding Offered and future-semester Accepted students.",
+      "B9": "All ongoing: 97 students identified. Email exclusions apply to the lists below.",
+      "B17": "New students - Domestic and accepted International, including Unlisted Newbies; excludes MP Diploma and Offered. 1 students are identified by email until Student IDs are available. Review Triage or Applications."
+    }
+  },
+  "changes": {
+    "formulas": {
+      "EB2": "=LET(sem,IF(SE_Semester=\"SS\",3,--SE_Semester),prior,SE_Year*3+sem-1,IF(MOD(prior-1,3)=2,prior-1,prior))",
+      "EB5": "=LET(records,StudentFactsWorkings!R5#,pos,INDEX(records,,8),safePos,IF(pos>0,pos,1),ids,INDEX(records,,1),codes,INDEX(RB_ResultCodes,safePos),terms,INDEX(StudentFactsWorkings!BU5#,safePos),passed,FILTER(HSTACK(ids,codes,terms),(pos>0)*(ids<>\"\")*(codes<>\"\")*(INDEX(records,,4)=1),HSTACK(\"\",\"\",0)),ordered,SORTBY(passed,INDEX(passed,,1),1,INDEX(passed,,2),1,INDEX(passed,,3),1),keys,INDEX(ordered,,1)&\"|\"&INDEX(ordered,,2),rowNums,SEQUENCE(ROWS(ordered)),previous,INDEX(keys,IF(rowNums=1,1,rowNums-1)),FILTER(ordered,((rowNums=1)+(keys<>previous))>0))",
+      "EF5": "=LET(ids,ResultsWorkings!T6#,codes,RB_ResultCodes,terms,ResultsWorkings!V6#,subjects,UNIQUE(FILTER(HSTACK(ids,codes),(ids<>\"\")*(codes<>\"\")*(terms=MailingSemester)*(UPPER(TRIM(Results[Status]))<>\"W\"),HSTACK(\"\",\"\"))),priorPasses,COUNTIFS($EB$5:INDEX($EB:$EB,4+ROWS(MailFirstPasses)),INDEX(subjects,,1),$EC$5:INDEX($EC:$EC,4+ROWS(MailFirstPasses)),INDEX(subjects,,2),$ED$5:INDEX($ED:$ED,4+ROWS(MailFirstPasses)),\"<\"&MailingSemester),FILTER(subjects,priorPasses=0,HSTACK(\"\",\"\")))",
+      "EI5": "=MAXIFS(ResultsWorkings!V6#,ResultsWorkings!T6#,ST_ID,ResultsWorkings!V6#,\"<=\"&MailingSemester)",
+      "EJ5": "=IF(ST_CPEarned=\"\",\"\",IFERROR(--ST_CPEarned,999)-12*COUNTIFS($EB$5:INDEX($EB:$EB,4+ROWS(MailFirstPasses)),ST_ID,$ED$5:INDEX($ED:$ED,4+ROWS(MailFirstPasses)),\">=\"&MailingSemester))",
+      "EK5": "=IF(MailCreditsBefore=\"\",\"\",MailCreditsBefore+12*COUNTIF($EF$5:INDEX($EF:$EF,4+ROWS(MailTermSubjects)),ST_ID))",
+      "EL5": "=--((ST_ID<>\"\")*(INT((MailLastSemester-1)/3)=INT((MailingSemester-1)/3))*(UPPER(TRIM(StudentWorkings!D5#))<>\"W\")*(MailCreditsBefore<>\"\")*(MailCreditsBefore<288))",
+      "EM5": "=--((ST_ID<>\"\")*(MailTermPresent=1)*(UPPER(TRIM(StudentWorkings!D5#))<>\"W\")*(MailCreditsBefore<>\"\")*(MailCreditsBefore<288)*(MailPlannedCredits>=288))",
+      "EN5": "=--((ST_ID<>\"\")*(MailLastSemester<MailingSemester)*(MailLastSemester>=MailingSemester-3)*(MailLastSemester>0)*(UPPER(TRIM(StudentWorkings!D5#))<>\"W\")*(MailCreditsBefore<>\"\")*(MailCreditsBefore>=0)*(MailCreditsBefore<288))",
+      "EO5": "=--((ST_ID<>\"\")*(MailTermPresent=1)*(UPPER(TRIM(StudentWorkings!D5#))<>\"W\")*(MailCreditsBefore<>\"\")*(MailPlannedCredits>=0)*(MailPlannedCredits<288))",
+      "EP5": "=--(COUNTIFS(ResultsWorkings!T6#,ST_ID,ResultsWorkings!V6#,MailingSemester)>0)"
+    },
+    "rewired": {
+      "X4": {
+        "old": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,(ST_AllOngoing=1)*(UPPER(TRIM(StudentWorkings!F5#))=\"Y\"),\"\"))",
+        "new": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,(MailOngoing=1)*(UPPER(TRIM(StudentWorkings!F5#))=\"Y\"),\"\"))"
+      },
+      "Y4": {
+        "old": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,(ST_AllOngoing=1)*NOT(UPPER(TRIM(StudentWorkings!F5#))=\"Y\"),\"\"))",
+        "new": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,(MailOngoing=1)*NOT(UPPER(TRIM(StudentWorkings!F5#))=\"Y\"),\"\"))"
+      },
+      "Z4": {
+        "old": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,(ST_AllOngoing=1)*(StudentWorkings!T5#=\"International\"),\"\"),FILTER(StudentWorkings!J5#,(ST_AllOngoing=1)*(StudentWorkings!T5#=\"International\")*(UPPER(TRIM(StudentWorkings!F5#))=\"Y\"),\"\"))",
+        "new": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,(MailOngoing=1)*(StudentWorkings!T5#=\"International\"),\"\"),FILTER(StudentWorkings!J5#,(MailOngoing=1)*(StudentWorkings!T5#=\"International\")*(UPPER(TRIM(StudentWorkings!F5#))=\"Y\"),\"\"))"
+      },
+      "AA4": {
+        "old": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,(ST_AllOngoing=1)*(StudentWorkings!T5#=\"Domestic\"),\"\"),FILTER(StudentWorkings!J5#,(ST_AllOngoing=1)*(StudentWorkings!T5#=\"Domestic\")*(UPPER(TRIM(StudentWorkings!F5#))=\"Y\"),\"\"))",
+        "new": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,(MailOngoing=1)*(StudentWorkings!T5#=\"Domestic\"),\"\"),FILTER(StudentWorkings!J5#,(MailOngoing=1)*(StudentWorkings!T5#=\"Domestic\")*(UPPER(TRIM(StudentWorkings!F5#))=\"Y\"),\"\"))"
+      },
+      "BP4": {
+        "old": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,ST_AllOngoing=1,\"\"))",
+        "new": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,MailOngoing=1,\"\"))"
+      },
+      "BQ4": {
+        "old": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,ST_AllOngoing=1,\"\"),FILTER(StudentWorkings!J5#,ST_AllOngoing=1,\"\"))",
+        "new": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,MailOngoing=1,\"\"),FILTER(StudentWorkings!J5#,MailOngoing=1,\"\"))"
+      },
+      "CJ5": {
+        "old": "=UNIQUE(FILTER(ST_ID,(ST_ID<>\"\")*(ST_AllOngoing=1),\"\"))",
+        "new": "=UNIQUE(FILTER(ST_ID,(ST_ID<>\"\")*(MailOngoing=1),\"\"))"
+      },
+      "CK5": {
+        "old": "=LET(ids,ST_ID,current,ST_AllOngoing=1,recent,(ST_LastSemester>=ST_LatestSemester-3)*(ST_LastSemester>0)*(ST_LastSemester<=ST_LatestSemester)*(ST_CPEarned<288)*(ST_CPEarned<>\"\"),ioIDs,MailEngineWorkings!CC5#,ioNew,(UPPER(TRIM(InternationalsIO[New/Continuing]))=\"NEW\")*ISNUMBER(XMATCH(UPPER(TRIM(InternationalsIO[Accepted/Offered])),{\"ACCEPTED\",\"OFFERED\"})),acceptedIDs,IFERROR(TEXT(--SUBSTITUTE(UPPER(TRIM(InternationalsStrataAccepted[Student ID]&\"\")),\"S\",\"\"),\"0000000\"),\"\"),acceptedNew,ISNUMBER(XMATCH(UPPER(TRIM(InternationalsStrataAccepted[Status])),{\"ACCEPTED\",\"OFFERED\"})),applicants,UNIQUE(VSTACK(FILTER(ioIDs,ioNew*(ioIDs<>\"\"),\"\"),FILTER(acceptedIDs,acceptedNew*(acceptedIDs<>\"\"),\"\"))),keep,(ids<>\"\")*(ST_Class=\"International\")*((current+recent)>0)*(current+ISNA(XMATCH(ids,applicants))>0),UNIQUE(FILTER(ids,keep,\"\")))",
+        "new": "=LET(ids,ST_ID,current,MailOngoing=1,recent,(MailLastSemester>=MailingSemester-3)*(MailLastSemester>0)*(MailLastSemester<=MailingSemester)*(MailCreditsBefore<288)*(MailCreditsBefore<>\"\"),ioIDs,MailEngineWorkings!CC5#,ioNew,(UPPER(TRIM(InternationalsIO[New/Continuing]))=\"NEW\")*ISNUMBER(XMATCH(UPPER(TRIM(InternationalsIO[Accepted/Offered])),{\"ACCEPTED\",\"OFFERED\"})),acceptedIDs,IFERROR(TEXT(--SUBSTITUTE(UPPER(TRIM(InternationalsStrataAccepted[Student ID]&\"\")),\"S\",\"\"),\"0000000\"),\"\"),acceptedNew,ISNUMBER(XMATCH(UPPER(TRIM(InternationalsStrataAccepted[Status])),{\"ACCEPTED\",\"OFFERED\"})),applicants,UNIQUE(VSTACK(FILTER(ioIDs,ioNew*(ioIDs<>\"\"),\"\"),FILTER(acceptedIDs,acceptedNew*(acceptedIDs<>\"\"),\"\"))),keep,(ids<>\"\")*(ST_Class=\"International\")*((current+recent)>0)*(current+ISNA(XMATCH(ids,applicants))>0),UNIQUE(FILTER(ids,keep,\"\")))"
+      },
+      "BR4": {
+        "old": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,StudentWorkings!JG5#=1,\"\"))",
+        "new": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,MailFinalSemester=1,\"\"))"
+      },
+      "BN4": {
+        "old": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,StudentWorkings!JF5#=1,\"\"))",
+        "new": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,MailTermPresent=1,\"\"))"
+      },
+      "BO4": {
+        "old": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,StudentWorkings!JF5#=1,\"\"),FILTER(StudentWorkings!J5#,StudentWorkings!JF5#=1,\"\"))",
+        "new": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,MailTermPresent=1,\"\"),FILTER(StudentWorkings!J5#,MailTermPresent=1,\"\"))"
+      },
+      "A4": {
+        "old": "=SUBSTITUTE(SUBSTITUTE(CONCAT(CurrentStudents_emails[Both if Suspended]),\";\",\"; \"),\"  \",\" \")",
+        "new": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,MailCurrent=1,\"\"))"
+      },
+      "B4": {
+        "old": "=SUBSTITUTE(CONCAT(CurrentStudents_emails[Both Emails]),\";\",\"; \")",
+        "new": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,MailCurrent=1,\"\"),FILTER(StudentWorkings!J5#,MailCurrent=1,\"\"))"
+      },
+      "C4": {
+        "old": "=CONCAT(CurrentStudents_emails[Suspended. Personal email])",
+        "new": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,(MailCurrent=1)*(UPPER(TRIM(StudentWorkings!F5#))=\"Y\"),\"\"))"
+      },
+      "D4": {
+        "old": "=CONCAT(CurrentStudents_emails[Institute emails, not suspended])",
+        "new": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,(MailCurrent=1)*(UPPER(TRIM(StudentWorkings!F5#))<>\"Y\"),\"\"))"
+      },
+      "E4": {
+        "old": "=TEXTJOIN(\"\",TRUE,CurrentStudents_emails[Current and International - both if Suspended])",
+        "new": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,(MailCurrent=1)*(ST_Class=\"International\"),\"\"))"
+      },
+      "F4": {
+        "old": "=TEXTJOIN(\"\",TRUE,CurrentStudents_emails[Current and Domestic - both if Suspended])",
+        "new": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,(MailCurrent=1)*(ST_Class=\"Domestic\"),\"\"))"
+      },
+      "H4": {
+        "old": "=CONCAT(RT_Personal)",
+        "new": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!J5#,MailReturning=1,\"\"))"
+      },
+      "I4": {
+        "old": "=TEXTJOIN(\"\",TRUE,RT_Institute,RT_Personal)",
+        "new": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,MailReturning=1,\"\"),FILTER(StudentWorkings!J5#,MailReturning=1,\"\"))"
+      },
+      "AI4": {
+        "old": "=TEXTJOIN(\";\",TRUE,RT_Institute,RT_Personal,EmailLists!C69,EmailLists!C70)",
+        "new": "=TEXTJOIN(\";\",TRUE,FILTER(StudentWorkings!K5#,MailReturning=1,\"\"),FILTER(StudentWorkings!J5#,MailReturning=1,\"\"),EmailLists!C69,EmailLists!C70)"
+      }
+    },
+    "names": {
+      "MailingSemester": "$EB$2",
+      "MailFirstPasses": "$EB$5#",
+      "MailTermSubjects": "$EF$5#",
+      "MailLastSemester": "$EI$5#",
+      "MailCreditsBefore": "$EJ$5#",
+      "MailPlannedCredits": "$EK$5#",
+      "MailOngoing": "$EL$5#",
+      "MailFinalSemester": "$EM$5#",
+      "MailReturning": "$EN$5#",
+      "MailCurrent": "$EO$5#",
+      "MailTermPresent": "$EP$5#"
+    }
+  },
+  "after_full_seconds": 7.028493100002379,
+  "after": {
+    "counts": {
+      "10": [
+        138.0,
+        138.0
+      ],
+      "11": [
+        138.0,
+        275.0
+      ],
+      "12": [
+        44.0,
+        44.0
+      ],
+      "13": [
+        3.0,
+        3.0
+      ],
+      "14": [
+        135.0,
+        135.0
+      ],
+      "15": [
+        125.0,
+        128.0
+      ],
+      "16": [
+        13.0,
+        13.0
+      ],
+      "18": [
+        2.0,
+        2.0
+      ],
+      "19": [
+        0.0,
+        0.0
+      ],
+      "20": [
+        2.0,
+        2.0
+      ],
+      "21": [
+        1.0,
+        1.0
+      ],
+      "22": [
+        1.0,
+        1.0
+      ],
+      "23": [
+        1.0,
+        1.0
+      ],
+      "24": [
+        1.0,
+        1.0
+      ],
+      "26": [
+        11.0,
+        20.0
+      ],
+      "27": [
+        16.0,
+        19.0
+      ],
+      "29": [
+        20.0,
+        39.0
+      ],
+      "30": [
+        20.0,
+        20.0
+      ],
+      "32": [
+        0.0,
+        0.0
+      ],
+      "36": [
+        140.0,
+        278.0
+      ],
+      "37": [
+        154.0,
+        173.0
+      ],
+      "38": [
+        140.0,
+        140.0
+      ],
+      "39": [
+        170.0,
+        192.0
+      ],
+      "40": [
+        181.0,
+        212.0
+      ]
+    },
+    "headings": {
+      "B7": "154 students - current mailing pool, including Unlisted Newbies; excluding Offered and future-semester Accepted students.",
+      "B9": "All ongoing: 139 students identified. Email exclusions apply to the lists below.",
+      "B17": "New students - Domestic and accepted International, including Unlisted Newbies; excludes MP Diploma and Offered. 1 students are identified by email until Student IDs are available. Review Triage or Applications."
+    }
+  },
+  "stats_changed_cells": [
+    "C16",
+    "D16",
+    "F16",
+    "H16"
+  ],
+  "ongoing_members_verified": 139,
+  "final_members_verified": 44,
+  "returning_members_verified": 21,
+  "current_members_verified": 89,
+  "candidate_hash": "30f744a2f4a0899c1f7a0f54ce173a7eade75d4a110c2512ccb2d620dec75835",
+  "candidate_bytes": 24432652,
+  "protected_outputs_verified": true,
+  "final_grade_update_verified": true,
+  "reopened_verified": true,
+  "checked_package_cells": 850671
+}

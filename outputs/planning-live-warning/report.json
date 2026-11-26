@@ -1,0 +1,19 @@
+{
+  "source_hash": "fa48545651a18b2e5b3848b6c66de634a2e9247463a3257b4c356264a77b52e2",
+  "backup": "C:\\_me\\workspaces\\site\\outputs\\planning-live-warning\\before-fa485456.xlsx",
+  "warning_calc_seconds": 0.11835350000183098,
+  "overlap_count": 10933,
+  "pending_group_count": 479,
+  "message": "Warning: old and new exports overlap in 10,933 attempt groups. Older ungraded rows remain pending review and can affect forecasts.",
+  "verified_cases": [
+    "empty",
+    "overlap",
+    "duplicate copy",
+    "two groups",
+    "new only",
+    "new duplicates only"
+  ],
+  "applied": true,
+  "final_hash": "43a84b752a4c9175a9c1e90fb11bf4b39d6130ee799d40e089eeda0d3afc7418",
+  "bytes": 21061469
+}

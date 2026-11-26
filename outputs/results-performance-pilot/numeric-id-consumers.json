@@ -1,0 +1,44 @@
+{
+  "EmailExclusionsWorkings": {
+    "count": 160,
+    "templates": [
+      [
+        "AD6",
+        "IF(ROW()-5>ROWS(emailsToExclude[]),\"\",\"\"&IF(emailsExclude[[#This Row],[studentID]]<>\"\",emailsExclude[[#This Row],[studentID]],IF(emailsExclude[[#This Row],[Validated and cleaned up]]=\"\",\"\",\nIFERROR(INDEX(InternationalsIO[Student ID],MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],InternationalsIO[Primary Email],0)),\nIFERROR(INDEX(InternationalsIO[Student ID],MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],InternationalsIO[Institute Email],0)),\nIFERROR(INDEX(AUTO_CE_C2,MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],AUTO_CE_C7,0)),\nIFERROR(INDEX(AUTO_CE_C2,MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],AUTO_CE_C6,0)),\nIFERROR(INDEX(AUTO_AP_C4,MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],AUTO_AP_C8,0)),\nIFERROR(INDEX(AR_NumericIDs,MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],RB_ResultIDs,0)),\nIFERROR(INDEX(MPDiplomaGraduates[Student ID],MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],MPDiplomaGraduates[Institute Email],0)),\nIFERROR(INDEX(MP_DP_Results_Working[StudentID as String],MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],MP_Dip_Results[Primary Email],0)),\nIFERROR(INDEX(AUTO_AP_C4,MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],AUTO_AP_C8,0)),\"\"))))\n))))))))"
+      ],
+      [
+        "AD7",
+        "IF(ROW()-5>ROWS(emailsToExclude[]),\"\",\"\"&IF(emailsExclude[[#This Row],[studentID]]<>\"\",emailsExclude[[#This Row],[studentID]],IF(emailsExclude[[#This Row],[Validated and cleaned up]]=\"\",\"\",\nIFERROR(INDEX(InternationalsIO[Student ID],MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],InternationalsIO[Primary Email],0)),\nIFERROR(INDEX(InternationalsIO[Student ID],MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],InternationalsIO[Institute Email],0)),\nIFERROR(INDEX(AUTO_CE_C2,MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],AUTO_CE_C7,0)),\nIFERROR(INDEX(AUTO_CE_C2,MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],AUTO_CE_C6,0)),\nIFERROR(INDEX(AUTO_AP_C4,MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],AUTO_AP_C8,0)),\nIFERROR(INDEX(AR_NumericIDs,MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],RB_ResultIDs,0)),\nIFERROR(INDEX(MPDiplomaGraduates[Student ID],MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],MPDiplomaGraduates[Institute Email],0)),\nIFERROR(INDEX(MP_DP_Results_Working[StudentID as String],MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],MP_Dip_Results[Primary Email],0)),\nIFERROR(INDEX(AUTO_AP_C4,MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],AUTO_AP_C8,0)),\"\"))))\n))))))))"
+      ],
+      [
+        "AD8",
+        "IF(ROW()-5>ROWS(emailsToExclude[]),\"\",\"\"&IF(emailsExclude[[#This Row],[studentID]]<>\"\",emailsExclude[[#This Row],[studentID]],IF(emailsExclude[[#This Row],[Validated and cleaned up]]=\"\",\"\",\nIFERROR(INDEX(InternationalsIO[Student ID],MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],InternationalsIO[Primary Email],0)),\nIFERROR(INDEX(InternationalsIO[Student ID],MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],InternationalsIO[Institute Email],0)),\nIFERROR(INDEX(AUTO_CE_C2,MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],AUTO_CE_C7,0)),\nIFERROR(INDEX(AUTO_CE_C2,MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],AUTO_CE_C6,0)),\nIFERROR(INDEX(AUTO_AP_C4,MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],AUTO_AP_C8,0)),\nIFERROR(INDEX(AR_NumericIDs,MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],RB_ResultIDs,0)),\nIFERROR(INDEX(MPDiplomaGraduates[Student ID],MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],MPDiplomaGraduates[Institute Email],0)),\nIFERROR(INDEX(MP_DP_Results_Working[StudentID as String],MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],MP_Dip_Results[Primary Email],0)),\nIFERROR(INDEX(AUTO_AP_C4,MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],AUTO_AP_C8,0)),\"\"))))\n))))))))"
+      ],
+      [
+        "AD9",
+        "IF(ROW()-5>ROWS(emailsToExclude[]),\"\",\"\"&IF(emailsExclude[[#This Row],[studentID]]<>\"\",emailsExclude[[#This Row],[studentID]],IF(emailsExclude[[#This Row],[Validated and cleaned up]]=\"\",\"\",\nIFERROR(INDEX(InternationalsIO[Student ID],MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],InternationalsIO[Primary Email],0)),\nIFERROR(INDEX(InternationalsIO[Student ID],MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],InternationalsIO[Institute Email],0)),\nIFERROR(INDEX(AUTO_CE_C2,MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],AUTO_CE_C7,0)),\nIFERROR(INDEX(AUTO_CE_C2,MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],AUTO_CE_C6,0)),\nIFERROR(INDEX(AUTO_AP_C4,MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],AUTO_AP_C8,0)),\nIFERROR(INDEX(AR_NumericIDs,MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],RB_ResultIDs,0)),\nIFERROR(INDEX(MPDiplomaGraduates[Student ID],MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],MPDiplomaGraduates[Institute Email],0)),\nIFERROR(INDEX(MP_DP_Results_Working[StudentID as String],MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],MP_Dip_Results[Primary Email],0)),\nIFERROR(INDEX(AUTO_AP_C4,MATCH(emailsExclude[[#This Row],[Validated and cleaned up]],AUTO_AP_C8,0)),\"\"))))\n))))))))"
+      ]
+    ]
+  },
+  "StudentFlagsNextSemWorkings": {
+    "count": 200,
+    "templates": [
+      [
+        "K7",
+        "IF(ROW()-6>ROWS(StudentFlagsNextSemester[Student Number]),\"\",IFERROR(IF(StudentFlagsNextSemester[[#This Row],[Student Number]]=\"\",\"\",IFERROR(INDEX(AUTO_AR_C3,MATCH(\"\"&StudentFlagsNextSemester[[#This Row],[Student Number]],RB_ResultIDs,0)),IFERROR(INDEX(AUTO_AR_C3,MATCH(_xlfn.NUMBERVALUE(StudentFlagsNextSemester[[#This Row],[Student Number]]),AR_NumericIDs,0)),IFERROR(INDEX(AllInternationals_Calculations[Given Name],MATCH(\"\"&StudentFlagsNextSemester[[#This Row],[Student Number]],InternationalsIO[Student ID],0)),INDEX(AllInternationals_Calculations[Given Name],MATCH(_xlfn.NUMBERVALUE(StudentFlagsNextSemester[[#This Row],[Student Number]]),InternationalsIO[Student ID],0)))))),\"\"))"
+      ],
+      [
+        "L7",
+        "IF(ROW()-6>ROWS(StudentFlagsNextSemester[Student Number]),\"\",IFERROR(IF(StudentFlagsNextSemester[[#This Row],[Student Number]]=\"\",\"\",IFERROR(INDEX(AUTO_AR_C2,MATCH(\"\"&StudentFlagsNextSemester[[#This Row],[Student Number]],RB_ResultIDs,0)),IFERROR(INDEX(AUTO_AR_C2,MATCH(_xlfn.NUMBERVALUE(StudentFlagsNextSemester[[#This Row],[Student Number]]),AR_NumericIDs,0)),IFERROR(INDEX(AllInternationals_Calculations[Family Name],MATCH(\"\"&StudentFlagsNextSemester[[#This Row],[Student Number]],InternationalsIO[Student ID],0)),INDEX(AllInternationals_Calculations[Family Name],MATCH(_xlfn.NUMBERVALUE(StudentFlagsNextSemester[[#This Row],[Student Number]]),InternationalsIO[Student ID],0)))))),\"\"))"
+      ],
+      [
+        "K8",
+        "IF(ROW()-6>ROWS(StudentFlagsNextSemester[Student Number]),\"\",IFERROR(IF(StudentFlagsNextSemester[[#This Row],[Student Number]]=\"\",\"\",IFERROR(INDEX(AUTO_AR_C3,MATCH(\"\"&StudentFlagsNextSemester[[#This Row],[Student Number]],RB_ResultIDs,0)),IFERROR(INDEX(AUTO_AR_C3,MATCH(_xlfn.NUMBERVALUE(StudentFlagsNextSemester[[#This Row],[Student Number]]),AR_NumericIDs,0)),IFERROR(INDEX(AllInternationals_Calculations[Given Name],MATCH(\"\"&StudentFlagsNextSemester[[#This Row],[Student Number]],InternationalsIO[Student ID],0)),INDEX(AllInternationals_Calculations[Given Name],MATCH(_xlfn.NUMBERVALUE(StudentFlagsNextSemester[[#This Row],[Student Number]]),InternationalsIO[Student ID],0)))))),\"\"))"
+      ],
+      [
+        "L8",
+        "IF(ROW()-6>ROWS(StudentFlagsNextSemester[Student Number]),\"\",IFERROR(IF(StudentFlagsNextSemester[[#This Row],[Student Number]]=\"\",\"\",IFERROR(INDEX(AUTO_AR_C2,MATCH(\"\"&StudentFlagsNextSemester[[#This Row],[Student Number]],RB_ResultIDs,0)),IFERROR(INDEX(AUTO_AR_C2,MATCH(_xlfn.NUMBERVALUE(StudentFlagsNextSemester[[#This Row],[Student Number]]),AR_NumericIDs,0)),IFERROR(INDEX(AllInternationals_Calculations[Family Name],MATCH(\"\"&StudentFlagsNextSemester[[#This Row],[Student Number]],InternationalsIO[Student ID],0)),INDEX(AllInternationals_Calculations[Family Name],MATCH(_xlfn.NUMBERVALUE(StudentFlagsNextSemester[[#This Row],[Student Number]]),InternationalsIO[Student ID],0)))))),\"\"))"
+      ]
+    ]
+  }
+}

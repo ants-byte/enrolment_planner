@@ -1,0 +1,100 @@
+{
+  "source_hash": "1e04245e9356e7611a9a9c7d1f85407d949ea7be1dd7a03fc864b53994a37a90",
+  "reference_hash": "5239e6ee653e304895a1e7a1f70a2c57c5dae3cd4c4e1fd14fa7a5adbf748ba0",
+  "backup": "C:\\_me\\workspaces\\site\\outputs\\bit371-revised\\before-1e04245e.xlsx",
+  "applied": true,
+  "column_order": [
+    "Row #",
+    "Student ID",
+    "Family Name",
+    "Given Name",
+    "Emails",
+    "Prerequisites",
+    "Stream",
+    "Past-year mean grade",
+    "Semesters Remaining (stream sensitive)",
+    "Count of passed",
+    "NS",
+    "BA",
+    "SD",
+    "BIT242 pass",
+    "Subjects passed - code and grade",
+    "Current enrolments",
+    "Major",
+    "Major count",
+    "Too many electives at graduation?",
+    "Concurrent majors needed",
+    "Eligible major choices",
+    "Subjects remaining",
+    "Requirements still needed",
+    "Planning enrolments",
+    "Planned concurrent subjects",
+    "Candidate"
+  ],
+  "elective_flags": {
+    "Depends on major": 10,
+    "N": 121,
+    "": 116,
+    "Y": 3
+  },
+  "BIT242_counts": {
+    "Y": 112,
+    "N": 22,
+    "": 116
+  },
+  "reopen_verified": true,
+  "candidate_hash": "7539f4f947762981dc3c328d14014d418f536569d4913130f60ef0ba388ee92d",
+  "bytes": 20662529,
+  "independently_verified_students": 134,
+  "elective_examples": [
+    {
+      "student": "0411012",
+      "counts": {
+        "NS": 5,
+        "SD": 3
+      },
+      "flag": "Depends on major"
+    },
+    {
+      "student": "1559614",
+      "counts": {
+        "NS": 5,
+        "BA": 5,
+        "SD": 2
+      },
+      "flag": "Depends on major"
+    },
+    {
+      "student": "1562191",
+      "counts": {
+        "NS": 5
+      },
+      "flag": "Y"
+    },
+    {
+      "student": "1564427",
+      "counts": {
+        "NS": 5,
+        "SD": 3
+      },
+      "flag": "Depends on major"
+    },
+    {
+      "student": "1571542",
+      "counts": {
+        "NS": 3,
+        "SD": 5
+      },
+      "flag": "Depends on major"
+    },
+    {
+      "student": "1574165",
+      "counts": {
+        "NS": 6,
+        "BA": 6,
+        "SD": 4
+      },
+      "flag": "Depends on major"
+    }
+  ]
+}

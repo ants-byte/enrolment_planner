@@ -1,0 +1,53 @@
+{
+  "source_hash": "ffff42557744164362b6bc5bed4474ec128b5de262da8c7b2da8c5aa0bab14a9",
+  "source_bytes": 24507136,
+  "applied": true,
+  "before_full_seconds": [
+    7.299981799995294,
+    7.378838700002234,
+    7.334061100002145
+  ],
+  "before_results_edit_seconds": 5.76178329999675,
+  "old_formula": "=IF(ST_CPEarned=\"\",\"\",IFERROR(--ST_CPEarned,999)-12*COUNTIFS($EB$5:INDEX($EB:$EB,4+ROWS(MailFirstPasses)),ST_ID,$ED$5:INDEX($ED:$ED,4+ROWS(MailFirstPasses)),\">=\"&MailingSemester))",
+  "old_credit_formulas": {
+    "O": "=LET(pos,ResultsWorkings!Y6#,ids,INDEX(ResultsWorkings!T6#,pos),vals,INDEX(Results[Credit Points Enrolled],pos),XLOOKUP(A5#,ids,IF(vals=\"\",\"\",vals),\"\",0))",
+    "P": "=LET(pos,ResultsWorkings!Y6#,ids,INDEX(ResultsWorkings!T6#,pos),vals,INDEX(Results[Credit Points Earned],pos),XLOOKUP(A5#,ids,IF(vals=\"\",\"\",vals),\"\",0))"
+  },
+  "after_full_seconds": [
+    5.264883000003465,
+    5.339689000000362,
+    5.243191599998681
+  ],
+  "after_results_edit_seconds": 5.594686500000535,
+  "median_full_saving": 2.0691780999986804,
+  "candidate_bytes": 24532582,
+  "candidate_hash": "6871646d955f7aeecd28acdc2400586d642b338353f2c657581c467ecc1fc99f",
+  "backup": "C:\\_me\\workspaces\\site\\outputs\\speed-two-seconds\\before-speed-ffff4255.xlsx",
+  "candidate": "C:\\_me\\workspaces\\site\\outputs\\speed-two-seconds\\Enrolment Data and Tracking - speed pilot.xlsx",
+  "qualifies": true,
+  "clean_reference_full_seconds": [
+    7.299981799995294,
+    7.378838700002234,
+    7.334061100002145
+  ],
+  "reopened_full_seconds": [
+    5.264883000003465,
+    5.339689000000362,
+    5.243191599998681
+  ],
+  "reopened_median_saving": 2.0691780999986804,
+  "final_bytes": 24533334,
+  "final_hash": "86ce38f142be41ecd10eb4acc2266cb8ec44e568ea10203705ce816ab82abb41",
+  "reopened_verified": true,
+  "contended_before_full_seconds": [
+    8.378646600001957,
+    15.90103480000107,
+    18.520348900005047
+  ],
+  "contended_after_full_seconds": [
+    5.819681100001617,
+    6.356766500000958,
+    7.023706400002993
+  ],
+  "qualification_basis": "Clean baseline versus saved/reopened pilot, three full recalculations each"
+}

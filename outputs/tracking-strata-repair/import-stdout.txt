@@ -1,0 +1,1 @@
+PASS: old 16-field and reordered 25-field imports, aliases, row orientation, blank new fields, stale-row clearing, missing-header guard

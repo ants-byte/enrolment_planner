@@ -1,0 +1,92 @@
+{
+  "original_hash": "c80003b288f55e811a37e3ee8517facbec4df87d6db6641f95b55944c7f1413f",
+  "original_bytes": 23738302,
+  "prepared_workbook": "C:\\Users\\addve\\AppData\\Local\\Temp\\enrolment-three-fixes-j_d84a_c\\compressed.xlsx",
+  "returning_pool": 3,
+  "ongoing_pool": 94,
+  "breakdown": [
+    [
+      "All students",
+      "Total",
+      "Ongoing",
+      "New",
+      "Returning",
+      "New \n(FMP, F, SHD)",
+      "Returning\n(APP, Incomplete)"
+    ],
+    [
+      "In Strata",
+      6.0,
+      6.0,
+      0.0,
+      0.0,
+      "0 (0, 0, 0)",
+      "0 (0, 0)"
+    ],
+    [
+      "Forms awaiting Strata",
+      5.0,
+      4.0,
+      1.0,
+      0.0,
+      "1 (0, 1, 0)",
+      "0 (0, 0)"
+    ],
+    [
+      "In discussion",
+      6.0,
+      6.0,
+      0.0,
+      0.0,
+      "0 (0, 0, 0)",
+      "0 (0, 0)"
+    ],
+    [
+      "Total turned up",
+      17.0,
+      16.0,
+      1.0,
+      0.0,
+      "1 (0, 1, 0)",
+      "0 (0, 0)"
+    ],
+    [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "The baseline email pool",
+      98.0,
+      94.0,
+      1.0,
+      3.0,
+      "1 (1, 0, 0)",
+      "3 (2, 1)"
+    ],
+    [
+      "Unexpected Arrivals",
+      1.0,
+      null,
+      1.0,
+      null,
+      "1 (0 SHD, 1 F)",
+      null
+    ],
+    [
+      "Declared 'Not enrolling'",
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      "0 (0, 0, 0)",
+      "0 (0, 0)"
+    ]
+  ],
+  "backup": "C:\\Users\\addve\\AppData\\Local\\Temp\\enrolment-three-fixes-j_d84a_c\\before-Enrolment Data and Tracking.xlsx",
+  "compressed_bytes": 18985873
+}

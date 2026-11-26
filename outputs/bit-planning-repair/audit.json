@@ -1,0 +1,15 @@
+{
+  "hash": "942525112989692df67dd3ff01734287cb9eca2ee7ceaf28658344de9c290def",
+  "bytes": 18912545,
+  "counts": {
+    "old": 11072,
+    "new": 23670,
+    "unknown": 0
+  },
+  "old_only_attempts": 131,
+  "overlap_attempt_keys": 10933,
+  "old_duplicate_attempt_keys": 8,
+  "new_duplicate_attempt_keys": 51,
+  "old_exact_attempt_duplicates": 8430,
+  "old_only_samples": []
+}

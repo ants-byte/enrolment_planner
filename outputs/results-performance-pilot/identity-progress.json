@@ -1,0 +1,53 @@
+{
+  "source": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Enrolment System\\Enrolment Data and Tracking.xlsx",
+  "source_hash": "57c3bb4b8b0c031dc2f008bbd8ae3e1bbe82851b986e8f775ee2ad21a144229f",
+  "applied": false,
+  "pilot_workbook": "C:\\_me\\workspaces\\site\\outputs\\results-performance-pilot\\Enrolment Data and Tracking - Results pilot.xlsx",
+  "original_full_seconds": 13.455403800000113,
+  "original_commit_bytes": 12895358976,
+  "changed_formulas": {
+    "Q7": {
+      "old": "=LET(v,INDEX(RB_IdentityRecords,,3),k,INDEX(RB_IdentityRecords,,1),source,INDEX(RB_IdentityRecords,,2),normalised,UPPER(TRIM(v)),display,source&\": \"&v,MAP(P7#,LAMBDA(id,LET(distinct,UNIQUE(FILTER(normalised,(k=id)*(normalised<>\"\"),\"\")),IF(SUM(--(distinct<>\"\"))>1,TEXTJOIN(CHAR(10),TRUE,UNIQUE(FILTER(display,(k=id)*(v<>\"\"),\"\"))),\"\")))))",
+      "new": "=MAP(INDEX(IdentityStudentGroups,,2),INDEX(IdentityStudentGroups,,3),LAMBDA(firstRow,lastRow,LET(records,INDEX($AE:$AQ,6+firstRow,1):INDEX($AE:$AQ,6+lastRow,13),v,INDEX(records,,3),source,INDEX(records,,2),normalised,UPPER(TRIM(v)),display,source&\": \"&v,LET(distinct,UNIQUE(FILTER(normalised,(normalised<>\"\"),\"\")),IF(SUM(--(distinct<>\"\"))>1,TEXTJOIN(CHAR(10),TRUE,UNIQUE(FILTER(display,(v<>\"\"),\"\"))),\"\")))))"
+    },
+    "R7": {
+      "old": "=LET(v,INDEX(RB_IdentityRecords,,4),k,INDEX(RB_IdentityRecords,,1),source,INDEX(RB_IdentityRecords,,2),normalised,UPPER(TRIM(v)),display,source&\": \"&v,MAP(P7#,LAMBDA(id,LET(distinct,UNIQUE(FILTER(normalised,(k=id)*(normalised<>\"\"),\"\")),IF(SUM(--(distinct<>\"\"))>1,TEXTJOIN(CHAR(10),TRUE,UNIQUE(FILTER(display,(k=id)*(v<>\"\"),\"\"))),\"\")))))",
+      "new": "=MAP(INDEX(IdentityStudentGroups,,2),INDEX(IdentityStudentGroups,,3),LAMBDA(firstRow,lastRow,LET(records,INDEX($AE:$AQ,6+firstRow,1):INDEX($AE:$AQ,6+lastRow,13),v,INDEX(records,,4),source,INDEX(records,,2),normalised,UPPER(TRIM(v)),display,source&\": \"&v,LET(distinct,UNIQUE(FILTER(normalised,(normalised<>\"\"),\"\")),IF(SUM(--(distinct<>\"\"))>1,TEXTJOIN(CHAR(10),TRUE,UNIQUE(FILTER(display,(v<>\"\"),\"\"))),\"\")))))"
+    },
+    "S7": {
+      "old": "=LET(v,INDEX(RB_IdentityRecords,,5),k,INDEX(RB_IdentityRecords,,1),source,INDEX(RB_IdentityRecords,,2),normalised,MAP(AB7#,LAMBDA(d,IF(OR(d=\"\",LEFT(d,1)=\"?\"),d,LET(yy,--LEFT(d,4),mm,--MID(d,6,2),dd,--RIGHT(d,2),IF(AND(mm<=12,dd<=12),TEXT(DATE(yy,MIN(mm,dd),MAX(mm,dd)),\"yyyy-mm-dd\"),d))))),display,source&\": \"&v&IF(LEFT(normalised,1)=\"?\",\" [unrecognised date]\",\"\"),MAP(P7#,LAMBDA(id,LET(distinct,UNIQUE(FILTER(normalised,(k=id)*(normalised<>\"\"),\"\")),IF(OR(SUM(--(distinct<>\"\"))>1,SUM(--(LEFT(distinct,1)=\"?\"))>0),TEXTJOIN(CHAR(10),TRUE,UNIQUE(FILTER(display,(k=id)*(v<>\"\"),\"\"))),\"\")))))",
+      "new": "=MAP(INDEX(IdentityStudentGroups,,2),INDEX(IdentityStudentGroups,,3),LAMBDA(firstRow,lastRow,LET(records,INDEX($AE:$AQ,6+firstRow,1):INDEX($AE:$AQ,6+lastRow,13),v,INDEX(records,,5),source,INDEX(records,,2),normalised,MAP(INDEX($AB:$AB,6+INDEX(records,,13)),LAMBDA(d,IF(OR(d=\"\",LEFT(d,1)=\"?\"),d,LET(yy,--LEFT(d,4),mm,--MID(d,6,2),dd,--RIGHT(d,2),IF(AND(mm<=12,dd<=12),TEXT(DATE(yy,MIN(mm,dd),MAX(mm,dd)),\"yyyy-mm-dd\"),d))))),display,source&\": \"&v&IF(LEFT(normalised,1)=\"?\",\" [unrecognised date]\",\"\"),LET(distinct,UNIQUE(FILTER(normalised,(normalised<>\"\"),\"\")),IF(OR(SUM(--(distinct<>\"\"))>1,SUM(--(LEFT(distinct,1)=\"?\"))>0),TEXTJOIN(CHAR(10),TRUE,UNIQUE(FILTER(display,(v<>\"\"),\"\"))),\"\")))))"
+    },
+    "T7": {
+      "old": "=LET(v,INDEX(RB_IdentityRecords,,6),k,INDEX(RB_IdentityRecords,,1),source,INDEX(RB_IdentityRecords,,2),normalised,UPPER(TRIM(v)),display,source&\": \"&v,MAP(P7#,LAMBDA(id,LET(distinct,UNIQUE(FILTER(normalised,(k=id)*(normalised<>\"\"),\"\")),IF(SUM(--(distinct<>\"\"))>1,TEXTJOIN(CHAR(10),TRUE,UNIQUE(FILTER(display,(k=id)*(v<>\"\"),\"\"))),\"\")))))",
+      "new": "=MAP(INDEX(IdentityStudentGroups,,2),INDEX(IdentityStudentGroups,,3),LAMBDA(firstRow,lastRow,LET(records,INDEX($AE:$AQ,6+firstRow,1):INDEX($AE:$AQ,6+lastRow,13),v,INDEX(records,,6),source,INDEX(records,,2),normalised,UPPER(TRIM(v)),display,source&\": \"&v,LET(distinct,UNIQUE(FILTER(normalised,(normalised<>\"\"),\"\")),IF(SUM(--(distinct<>\"\"))>1,TEXTJOIN(CHAR(10),TRUE,UNIQUE(FILTER(display,(v<>\"\"),\"\"))),\"\")))))"
+    },
+    "U7": {
+      "old": "=LET(v,INDEX(RB_IdentityRecords,,7),k,INDEX(RB_IdentityRecords,,1),source,INDEX(RB_IdentityRecords,,2),normalised,UPPER(TRIM(v)),display,source&\": \"&v,MAP(P7#,LAMBDA(id,LET(distinct,UNIQUE(FILTER(normalised,(k=id)*(normalised<>\"\"),\"\")),IF(SUM(--(distinct<>\"\"))>1,TEXTJOIN(CHAR(10),TRUE,UNIQUE(FILTER(display,(k=id)*(v<>\"\"),\"\"))),\"\")))))",
+      "new": "=MAP(INDEX(IdentityStudentGroups,,2),INDEX(IdentityStudentGroups,,3),LAMBDA(firstRow,lastRow,LET(records,INDEX($AE:$AQ,6+firstRow,1):INDEX($AE:$AQ,6+lastRow,13),v,INDEX(records,,7),source,INDEX(records,,2),normalised,UPPER(TRIM(v)),display,source&\": \"&v,LET(distinct,UNIQUE(FILTER(normalised,(normalised<>\"\"),\"\")),IF(SUM(--(distinct<>\"\"))>1,TEXTJOIN(CHAR(10),TRUE,UNIQUE(FILTER(display,(v<>\"\"),\"\"))),\"\")))))"
+    },
+    "V7": {
+      "old": "=LET(v,INDEX(RB_IdentityRecords,,8),k,INDEX(RB_IdentityRecords,,1),source,INDEX(RB_IdentityRecords,,2),normalised,UPPER(TRIM(v)),display,source&\": \"&v,MAP(P7#,LAMBDA(id,LET(distinct,UNIQUE(FILTER(normalised,(k=id)*(normalised<>\"\"),\"\")),IF(SUM(--(distinct<>\"\"))>1,TEXTJOIN(CHAR(10),TRUE,UNIQUE(FILTER(display,(k=id)*(v<>\"\"),\"\"))),\"\")))))",
+      "new": "=MAP(INDEX(IdentityStudentGroups,,2),INDEX(IdentityStudentGroups,,3),LAMBDA(firstRow,lastRow,LET(records,INDEX($AE:$AQ,6+firstRow,1):INDEX($AE:$AQ,6+lastRow,13),v,INDEX(records,,8),source,INDEX(records,,2),normalised,UPPER(TRIM(v)),display,source&\": \"&v,LET(distinct,UNIQUE(FILTER(normalised,(normalised<>\"\"),\"\")),IF(SUM(--(distinct<>\"\"))>1,TEXTJOIN(CHAR(10),TRUE,UNIQUE(FILTER(display,(v<>\"\"),\"\"))),\"\")))))"
+    },
+    "W7": {
+      "old": "=LET(v,INDEX(RB_IdentityRecords,,9),k,INDEX(RB_IdentityRecords,,1),source,INDEX(RB_IdentityRecords,,2),normalised,UPPER(TRIM(v)),display,source&\": \"&v,MAP(P7#,LAMBDA(id,LET(distinct,UNIQUE(FILTER(normalised,(k=id)*(normalised<>\"\"),\"\")),IF(SUM(--(distinct<>\"\"))>1,TEXTJOIN(CHAR(10),TRUE,UNIQUE(FILTER(display,(k=id)*(v<>\"\"),\"\"))),\"\")))))",
+      "new": "=MAP(INDEX(IdentityStudentGroups,,2),INDEX(IdentityStudentGroups,,3),LAMBDA(firstRow,lastRow,LET(records,INDEX($AE:$AQ,6+firstRow,1):INDEX($AE:$AQ,6+lastRow,13),v,INDEX(records,,9),source,INDEX(records,,2),normalised,UPPER(TRIM(v)),display,source&\": \"&v,LET(distinct,UNIQUE(FILTER(normalised,(normalised<>\"\"),\"\")),IF(SUM(--(distinct<>\"\"))>1,TEXTJOIN(CHAR(10),TRUE,UNIQUE(FILTER(display,(v<>\"\"),\"\"))),\"\")))))"
+    },
+    "X7": {
+      "old": "=LET(v,INDEX(RB_IdentityRecords,,10),k,INDEX(RB_IdentityRecords,,1),source,INDEX(RB_IdentityRecords,,2),normalised,MAP(v,LAMBDA(rawPhone,LET(digits,SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(rawPhone&\"\",\" \",\"\"),CHAR(160),\"\"),\"+\",\"\"),\"-\",\"\"),\"(\",\"\"),\")\",\"\"),\".\",\"\"),CHAR(9),\"\"),CHAR(10),\"\"),CHAR(13),\"\"),basePhone,IF(LEFT(digits,2)=\"00\",MID(digits,3,99),digits),localPhone,IF(AND(LEFT(basePhone,2)=\"61\",OR(AND(LEN(basePhone)=11,MID(basePhone,3,1)=\"4\"),AND(LEN(basePhone)=12,MID(basePhone,3,2)=\"04\"))),MID(basePhone,3,99),basePhone),IF(AND(LEN(localPhone)=9,LEFT(localPhone,1)=\"4\"),\"0\"&localPhone,localPhone)))),display,source&\": \"&v,MAP(P7#,LAMBDA(id,LET(distinct,UNIQUE(FILTER(normalised,(k=id)*(normalised<>\"\"),\"\")),IF(SUM(--(distinct<>\"\"))>1,TEXTJOIN(CHAR(10),TRUE,UNIQUE(FILTER(display,(k=id)*(v<>\"\"),\"\"))),\"\")))))",
+      "new": "=MAP(INDEX(IdentityStudentGroups,,2),INDEX(IdentityStudentGroups,,3),LAMBDA(firstRow,lastRow,LET(records,INDEX($AE:$AQ,6+firstRow,1):INDEX($AE:$AQ,6+lastRow,13),v,INDEX(records,,10),source,INDEX(records,,2),normalised,MAP(v,LAMBDA(rawPhone,LET(digits,SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(rawPhone&\"\",\" \",\"\"),CHAR(160),\"\"),\"+\",\"\"),\"-\",\"\"),\"(\",\"\"),\")\",\"\"),\".\",\"\"),CHAR(9),\"\"),CHAR(10),\"\"),CHAR(13),\"\"),basePhone,IF(LEFT(digits,2)=\"00\",MID(digits,3,99),digits),localPhone,IF(AND(LEFT(basePhone,2)=\"61\",OR(AND(LEN(basePhone)=11,MID(basePhone,3,1)=\"4\"),AND(LEN(basePhone)=12,MID(basePhone,3,2)=\"04\"))),MID(basePhone,3,99),basePhone),IF(AND(LEN(localPhone)=9,LEFT(localPhone,1)=\"4\"),\"0\"&localPhone,localPhone)))),display,source&\": \"&v,LET(distinct,UNIQUE(FILTER(normalised,(normalised<>\"\"),\"\")),IF(SUM(--(distinct<>\"\"))>1,TEXTJOIN(CHAR(10),TRUE,UNIQUE(FILTER(display,(v<>\"\"),\"\"))),\"\")))))"
+    },
+    "Y7": {
+      "old": "=LET(v,INDEX(RB_IdentityRecords,,11),k,INDEX(RB_IdentityRecords,,1),source,INDEX(RB_IdentityRecords,,2),normalised,UPPER(TRIM(v)),display,source&\": \"&v,MAP(P7#,LAMBDA(id,LET(distinct,UNIQUE(FILTER(normalised,(k=id)*(normalised<>\"\"),\"\")),IF(SUM(--(distinct<>\"\"))>1,TEXTJOIN(CHAR(10),TRUE,UNIQUE(FILTER(display,(k=id)*(v<>\"\"),\"\"))),\"\")))))",
+      "new": "=MAP(INDEX(IdentityStudentGroups,,2),INDEX(IdentityStudentGroups,,3),LAMBDA(firstRow,lastRow,LET(records,INDEX($AE:$AQ,6+firstRow,1):INDEX($AE:$AQ,6+lastRow,13),v,INDEX(records,,11),source,INDEX(records,,2),normalised,UPPER(TRIM(v)),display,source&\": \"&v,LET(distinct,UNIQUE(FILTER(normalised,(normalised<>\"\"),\"\")),IF(SUM(--(distinct<>\"\"))>1,TEXTJOIN(CHAR(10),TRUE,UNIQUE(FILTER(display,(v<>\"\"),\"\"))),\"\")))))"
+    },
+    "Z7": {
+      "old": "=LET(v,INDEX(RB_IdentityRecords,,12),k,INDEX(RB_IdentityRecords,,1),source,INDEX(RB_IdentityRecords,,2),normalised,UPPER(TRIM(v)),display,source&\": \"&v,MAP(P7#,LAMBDA(id,LET(distinct,UNIQUE(FILTER(normalised,(k=id)*(normalised<>\"\"),\"\")),IF(SUM(--(distinct<>\"\"))>1,TEXTJOIN(CHAR(10),TRUE,UNIQUE(FILTER(display,(k=id)*(v<>\"\"),\"\"))),\"\")))))",
+      "new": "=MAP(INDEX(IdentityStudentGroups,,2),INDEX(IdentityStudentGroups,,3),LAMBDA(firstRow,lastRow,LET(records,INDEX($AE:$AQ,6+firstRow,1):INDEX($AE:$AQ,6+lastRow,13),v,INDEX(records,,12),source,INDEX(records,,2),normalised,UPPER(TRIM(v)),display,source&\": \"&v,LET(distinct,UNIQUE(FILTER(normalised,(normalised<>\"\"),\"\")),IF(SUM(--(distinct<>\"\"))>1,TEXTJOIN(CHAR(10),TRUE,UNIQUE(FILTER(display,(v<>\"\"),\"\"))),\"\")))))"
+    }
+  },
+  "grouped_full_seconds": 8.461924700000054,
+  "grouped_commit_bytes": 2346336256,
+  "normal_save_bytes": 24075452
+}

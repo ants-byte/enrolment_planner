@@ -856,11 +856,11 @@ const removeCalcChainFromWorkbookPackage = (cfb) => {
   if (workbookEntry?.content) {
     let xml = decodeUtf8(workbookEntry.content);
     if (/<calcPr\b[^>]*\/>/.test(xml)) {
-      xml = xml.replace(/<calcPr\b[^>]*\/>/, '<calcPr calcMode="auto" fullCalcOnLoad="1" forceFullCalc="1"/>');
+      xml = xml.replace(/<calcPr\b[^>]*\/>/, '<calcPr calcMode="auto" fullCalcOnLoad="1" forceFullCalc="0"/>');
     } else if (/<calcPr\b[^>]*>[\s\S]*?<\/calcPr>/.test(xml)) {
-      xml = xml.replace(/<calcPr\b[^>]*>[\s\S]*?<\/calcPr>/, '<calcPr calcMode="auto" fullCalcOnLoad="1" forceFullCalc="1"/>');
+      xml = xml.replace(/<calcPr\b[^>]*>[\s\S]*?<\/calcPr>/, '<calcPr calcMode="auto" fullCalcOnLoad="1" forceFullCalc="0"/>');
     } else {
-      xml = xml.replace('</workbook>', '<calcPr calcMode="auto" fullCalcOnLoad="1" forceFullCalc="1"/></workbook>');
+      xml = xml.replace('</workbook>', '<calcPr calcMode="auto" fullCalcOnLoad="1" forceFullCalc="0"/></workbook>');
     }
     workbookEntry.content = encodeUtf8(xml);
     workbookEntry.size = workbookEntry.content.length;
@@ -1430,6 +1430,10 @@ const addTriageRowToWorkbook = (buffer, studentId, values = {}, parseInfo = null
     .filter((row) => row.rowNumber > 4)
     .sort((a, b) => a.rowNumber - b.rowNumber);
   const isFreeRow = (row) => {
+    // Formula-backed names may have no cached value until Excel recalculates.
+    // An ID already written by a previous add still makes this row occupied.
+    const idCell = row.xml.match(new RegExp(`<c\\b[^>]*\\br="${idColName}${row.rowNumber}"[^>]*(?:/>|(?<!/)>[\\s\\S]*?<\\/c>)`))?.[0] || '';
+    if (getCellTextFromXml(idCell, sharedStrings).trim()) return false;
     const freeCell = row.xml.match(new RegExp(`<c\\b[^>]*\\br="${freeColName}${row.rowNumber}"[^>]*(?:/>|(?<!/)>[\\s\\S]*?<\\/c>)`))?.[0] || '';
     return !getCellTextFromXml(freeCell, sharedStrings).trim();
   };

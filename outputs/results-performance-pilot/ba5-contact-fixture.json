@@ -1,0 +1,14 @@
+{
+  "old_formula": "=LET(ids,A2:A10,stIDs,E2:E6,HSTACK(XLOOKUP(ids,stIDs,IF(F2:F6=\"\",\"\",F2:F6),\"\",0),XLOOKUP(ids,stIDs,IF(G2:G6=\"\",\"\",G2:G6),\"\",0),XLOOKUP(ids,stIDs,IF(H2:H6=\"\",\"\",H2:H6),\"\",0)))",
+  "shared_match_formula": "=LET(ids,A2:A10,stIDs,E2:E6,studentRows,IFNA(XMATCH(ids,stIDs,0),0),safeRows,IF(studentRows=0,1,studentRows),HSTACK(IF(studentRows=0,\"\",INDEX(IF(F2:F6=\"\",\"\",F2:F6),safeRows)),IF(studentRows=0,\"\",INDEX(IF(G2:G6=\"\",\"\",G2:G6),safeRows)),IF(studentRows=0,\"\",INDEX(IF(H2:H6=\"\",\"\",H2:H6),safeRows))))",
+  "exact_equal": true,
+  "rows": 9,
+  "cases": [
+    "repeated IDs",
+    "missing ID",
+    "blank ID matching existing blank student ID",
+    "case-insensitive matching",
+    "blank fields remain empty",
+    "numeric0 remains numeric0"
+  ]
+}

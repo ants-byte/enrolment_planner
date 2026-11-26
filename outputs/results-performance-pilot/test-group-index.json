@@ -1,0 +1,54 @@
+{
+  "helper_formula": "=LET(keys,INDEX(R5#,,1),countRows,ROWS(keys),positions,SEQUENCE(countRows),previous,INDEX(keys,IF(positions=1,1,positions-1)),following,INDEX(keys,IF(positions=countRows,countRows,positions+1)),firstRows,FILTER(positions,((positions=1)+(keys<>previous))>0),lastRows,FILTER(positions,((positions=countRows)+(keys<>following))>0),HSTACK(INDEX(keys,firstRows),firstRows,lastRows))",
+  "cases": [
+    {
+      "case": "empty_sentinel",
+      "rows": 1,
+      "groups": 1,
+      "passed": true
+    },
+    {
+      "case": "single_row",
+      "rows": 1,
+      "groups": 1,
+      "passed": true
+    },
+    {
+      "case": "single_group",
+      "rows": 4,
+      "groups": 1,
+      "passed": true
+    },
+    {
+      "case": "groups_unsorted",
+      "rows": 6,
+      "groups": 3,
+      "passed": true
+    },
+    {
+      "case": "blank_group",
+      "rows": 6,
+      "groups": 4,
+      "passed": true
+    },
+    {
+      "case": "case_insensitive",
+      "rows": 6,
+      "groups": 3,
+      "passed": true
+    },
+    {
+      "case": "normalized_strings",
+      "rows": 6,
+      "groups": 5,
+      "passed": true
+    },
+    {
+      "case": "distinct_numeric_text",
+      "rows": 5,
+      "groups": 5,
+      "passed": true
+    }
+  ],
+  "passed": true
+}

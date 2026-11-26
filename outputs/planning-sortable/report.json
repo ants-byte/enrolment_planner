@@ -1,0 +1,225 @@
+{
+  "source_hash": "7539f4f947762981dc3c328d14014d418f536569d4913130f60ef0ba388ee92d",
+  "backup": "C:\\_me\\workspaces\\site\\outputs\\planning-sortable\\before-7539f4f9.xlsx",
+  "sheets": [
+    "graduates",
+    "BIT371",
+    "Next semester - Students",
+    "Next semester - Subjects",
+    "Summer Timetable",
+    "Summer planning - Students",
+    "Summer planning - Subjects",
+    "Timetable Changes",
+    "Timetable clashes"
+  ],
+  "applied": true,
+  "tables": [
+    {
+      "sheet": "graduates",
+      "name": "GraduatesStudents",
+      "range": "$A$9:$N$149"
+    },
+    {
+      "sheet": "BIT371",
+      "name": "BIT371Students",
+      "range": "$A$9:$Z$259"
+    },
+    {
+      "sheet": "Next semester - Students",
+      "name": "NextSemesterStudents",
+      "range": "$A$18:$V$268"
+    },
+    {
+      "sheet": "Next semester - Subjects",
+      "name": "NextCoreDemand",
+      "range": "$A$17:$C$48"
+    },
+    {
+      "sheet": "Next semester - Subjects",
+      "name": "NextMajorDemand",
+      "range": "$E$17:$G$48"
+    },
+    {
+      "sheet": "Next semester - Subjects",
+      "name": "NextElectiveDemand",
+      "range": "$I$17:$K$48"
+    },
+    {
+      "sheet": "Next semester - Subjects",
+      "name": "NextDemand",
+      "range": "$M$17:$S$48"
+    },
+    {
+      "sheet": "Summer Timetable",
+      "name": "SummerTimetableStudents",
+      "range": "$A$18:$AA$268"
+    },
+    {
+      "sheet": "Summer planning - Students",
+      "name": "SummerStudents",
+      "range": "$A$17:$BH$267"
+    },
+    {
+      "sheet": "Summer planning - Subjects",
+      "name": "SummerDemand",
+      "range": "$M$19:$S$50"
+    },
+    {
+      "sheet": "Summer planning - Subjects",
+      "name": "SummerCoreDemand",
+      "range": "$A$19:$C$50"
+    },
+    {
+      "sheet": "Summer planning - Subjects",
+      "name": "SummerMajorDemand",
+      "range": "$E$19:$G$50"
+    },
+    {
+      "sheet": "Summer planning - Subjects",
+      "name": "SummerElectiveDemand",
+      "range": "$I$19:$K$50"
+    },
+    {
+      "sheet": "Timetable Changes",
+      "name": "ProposedTimetableChanges",
+      "range": "$A$8:$I$18"
+    },
+    {
+      "sheet": "Timetable Changes",
+      "name": "TimetableChangeStudents",
+      "range": "$A$29:$AC$279"
+    },
+    {
+      "sheet": "Timetable Changes",
+      "name": "TimetableResolutionLog",
+      "range": "$A$289:$K$489"
+    },
+    {
+      "sheet": "Timetable clashes",
+      "name": "TimetableClashStudents",
+      "range": "$A$16:$AG$266"
+    },
+    {
+      "sheet": "Timetable clashes",
+      "name": "TimetableChangeInputs",
+      "range": "$A$8:$B$14"
+    }
+  ],
+  "candidate_hash": "8cab45c54d8d89fddbb4ff4d084538e684df28cf5eaa368b61923cfb2b45c1cc",
+  "bytes": 20729996,
+  "sort_checks": [
+    {
+      "sheet": "graduates",
+      "table": "GraduatesStudents",
+      "value_and_colour_sort": true,
+      "populated_rows": 43
+    },
+    {
+      "sheet": "BIT371",
+      "table": "BIT371Students",
+      "value_and_colour_sort": true,
+      "populated_rows": 134
+    },
+    {
+      "sheet": "Next semester - Students",
+      "table": "NextSemesterStudents",
+      "value_and_colour_sort": true,
+      "populated_rows": 134
+    },
+    {
+      "sheet": "Next semester - Subjects",
+      "table": "NextCoreDemand",
+      "value_and_colour_sort": true,
+      "populated_rows": 14
+    },
+    {
+      "sheet": "Next semester - Subjects",
+      "table": "NextMajorDemand",
+      "value_and_colour_sort": true,
+      "populated_rows": 16
+    },
+    {
+      "sheet": "Next semester - Subjects",
+      "table": "NextElectiveDemand",
+      "value_and_colour_sort": true,
+      "populated_rows": 17
+    },
+    {
+      "sheet": "Next semester - Subjects",
+      "table": "NextDemand",
+      "value_and_colour_sort": true,
+      "populated_rows": 31
+    },
+    {
+      "sheet": "Summer Timetable",
+      "table": "SummerTimetableStudents",
+      "value_and_colour_sort": true,
+      "populated_rows": 134
+    },
+    {
+      "sheet": "Summer planning - Students",
+      "table": "SummerStudents",
+      "value_and_colour_sort": true,
+      "populated_rows": 134
+    },
+    {
+      "sheet": "Summer planning - Subjects",
+      "table": "SummerDemand",
+      "value_and_colour_sort": true,
+      "populated_rows": 31
+    },
+    {
+      "sheet": "Summer planning - Subjects",
+      "table": "SummerCoreDemand",
+      "value_and_colour_sort": true,
+      "populated_rows": 12
+    },
+    {
+      "sheet": "Summer planning - Subjects",
+      "table": "SummerMajorDemand",
+      "value_and_colour_sort": true,
+      "populated_rows": 16
+    },
+    {
+      "sheet": "Summer planning - Subjects",
+      "table": "SummerElectiveDemand",
+      "value_and_colour_sort": true,
+      "populated_rows": 17
+    },
+    {
+      "sheet": "Timetable Changes",
+      "table": "ProposedTimetableChanges",
+      "value_and_colour_sort": true,
+      "populated_rows": 0
+    },
+    {
+      "sheet": "Timetable Changes",
+      "table": "TimetableChangeStudents",
+      "value_and_colour_sort": true,
+      "populated_rows": 134
+    },
+    {
+      "sheet": "Timetable Changes",
+      "table": "TimetableResolutionLog",
+      "value_and_colour_sort": true,
+      "populated_rows": 0
+    },
+    {
+      "sheet": "Timetable clashes",
+      "table": "TimetableClashStudents",
+      "value_and_colour_sort": true,
+      "populated_rows": 134
+    },
+    {
+      "sheet": "Timetable clashes",
+      "table": "TimetableChangeInputs",
+      "value_and_colour_sort": true,
+      "populated_rows": 4
+    }
+  ],
+  "full_recalculation_and_reopen": true,
+  "verified_staging_mirrors": [
+    "Timetable working!AP7:AU12",
+    "Timetable working!AY7:BA256"
+  ]
+}

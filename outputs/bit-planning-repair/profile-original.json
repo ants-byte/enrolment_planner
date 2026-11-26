@@ -1,0 +1,48 @@
+{
+  "source_hash": "942525112989692df67dd3ff01734287cb9eca2ee7ceaf28658344de9c290def",
+  "backup": "C:\\_me\\workspaces\\site\\outputs\\bit-planning-repair\\before-94252511.xlsx",
+  "source_bytes": 18912545,
+  "manual_open_seconds": 24.72990390000632,
+  "full_seconds": 36.38124609999795,
+  "settings": [
+    [
+      479.0
+    ],
+    [
+      479.0
+    ],
+    [
+      0.0
+    ],
+    [
+      2027.0
+    ],
+    [
+      1.0
+    ],
+    [
+      479.0
+    ],
+    [
+      null
+    ],
+    [
+      null
+    ],
+    [
+      20262.0
+    ],
+    [
+      null
+    ],
+    [
+      null
+    ]
+  ],
+  "active_students": 132.0,
+  "ranges": {
+    "Students working!A11:YR11": 0.42985139999655075,
+    "Changes working!A4:PN4": 0.031747499997436535,
+    "Timetable working!BU7:DA7": 0.52054859999771
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "summary": {
+    "completed": "   \u2022  11 completed (6 on Strata, 5 others on SharePoint)",
+    "discussion": "   \u2022  5 still in discussion",
+    "subject_counts": [
+      [
+        "BIT108",
+        2.0,
+        2.0,
+        4.0
+      ],
+      [
+        "BIT314",
+        4.0,
+        2.0,
+        6.0
+      ],
+      [
+        "BIT352",
+        3.0,
+        4.0,
+        7.0
+      ],
+      [
+        "BIT355",
+        2.0,
+        0.0,
+        2.0
+      ]
+    ],
+    "triage_alert": ""
+  },
+  "matched_students": [
+    {
+      "student_id": "1554454",
+      "folder_name": "1554454 MANNICK, Himesh Krishn Done"
+    },
+    {
+      "student_id": "1594961",
+      "folder_name": "1594961 Shing Shing OOI Done"
+    },
+    {
+      "student_id": "1574165",
+      "folder_name": "1574165 GONZALEZ CAMACHO Iker done"
+    },
+    {
+      "student_id": "1567926",
+      "folder_name": "1567926 HAROON, Umair done"
+    },
+    {
+      "student_id": "1572768",
+      "folder_name": "1572768 AHMED, Fahim done"
+    },
+    {
+      "student_id": "1606152",
+      "folder_name": "1606152 Hettiarachchi Panchal"
+    },
+    {
+      "student_id": "1517882",
+      "folder_name": "1517882 GASBARRO Gabriel done"
+    },
+    {
+      "student_id": "1580600",
+      "folder_name": "1580600 THAPA MAGAR Kiran done"
+    },
+    {
+      "student_id": "1574343",
+      "folder_name": "1574343 SAPKOTA, Debu done"
+    },
+    {
+      "student_id": "1539148",
+      "folder_name": "1539148 BAIRD, Kai"
+    },
+    {
+      "student_id": "0411012",
+      "folder_name": "0411012 KALAF, Michael Phillip"
+    },
+    {
+      "student_id": "1533706",
+      "folder_name": "1533706 SUMARNA, Mahran Arkanuddin"
+    }
+  ],
+  "unmatched": [],
+  "backup": "C:\\Users\\addve\\AppData\\Local\\Temp\\student-forms-os_npt06\\before-Enrolment Data and Tracking.xlsx",
+  "prepared_workbook": "C:\\Users\\addve\\AppData\\Local\\Temp\\enrolment-performance-z8r4drmn\\Enrolment Data and Tracking.xlsx",
+  "original_hash": "4dfcc5059e53ef2b4132beb6ef45d95d2af34a2e69f0d16726a3ae8eb802cd8a",
+  "paste_before_seconds": 18.279564299999038,
+  "paste_after_seconds": 16.062375199995586,
+  "optimized_sheets": [],
+  "verified_output_ranges": 13,
+  "optimization": "Normal dependency-based calculation; existing exclusion formulas retained"
+}

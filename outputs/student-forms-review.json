@@ -1,0 +1,376 @@
+{
+  "workbook": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Enrolment System\\Enrolment Data and Tracking.xlsx",
+  "forms": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Student Forms",
+  "running_subjects": [
+    "BIT108",
+    "BIT314",
+    "BIT352",
+    "BIT355"
+  ],
+  "matches": [
+    {
+      "student_id": "1554454",
+      "folder_name": "1554454 MANNICK, Himesh Krishn Done",
+      "subjects": [
+        "BIT355"
+      ],
+      "file": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Student Forms\\26 11 02 Monday\\1554454 MANNICK, Himesh Krishn Done\\Re SECOFFICIAL Student Declaration 26 SS.msg",
+      "action": "enrolment",
+      "referenced_subjects": [
+        "BIT355"
+      ],
+      "withdrawn_subjects": []
+    },
+    {
+      "student_id": "1594961",
+      "folder_name": "1594961 Shing Shing OOI Done",
+      "subjects": [
+        "BIT108",
+        "BIT352"
+      ],
+      "file": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Student Forms\\26 11 02 Monday\\1594961 Shing Shing OOI Done\\Re SECOFFICIAL Enrolment Summer Semester 2026.msg",
+      "action": "enrolment",
+      "referenced_subjects": [
+        "BIT108",
+        "BIT352"
+      ],
+      "withdrawn_subjects": []
+    },
+    {
+      "student_id": "1574165",
+      "folder_name": "1574165 GONZALEZ CAMACHO Iker done",
+      "subjects": [
+        "BIT108",
+        "BIT314"
+      ],
+      "file": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Student Forms\\26 11 13 Fri\\1574165 GONZALEZ CAMACHO Iker done\\Fw_ Re_ [SEC=OFFICIAL] Enrolment Summer Semester 2026.pdf",
+      "action": "enrolment",
+      "referenced_subjects": [
+        "BIT108",
+        "BIT314"
+      ],
+      "withdrawn_subjects": []
+    },
+    {
+      "student_id": "1574165",
+      "folder_name": "1574165 GONZALEZ CAMACHO Iker done",
+      "subjects": [
+        "BIT108",
+        "BIT314"
+      ],
+      "file": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Student Forms\\26 11 13 Fri\\1574165 GONZALEZ CAMACHO Iker done\\Re SECOFFICIAL Enrolment Summer Semester 2026.msg",
+      "action": "enrolment",
+      "referenced_subjects": [
+        "BIT108",
+        "BIT314"
+      ],
+      "withdrawn_subjects": []
+    },
+    {
+      "student_id": "1567926",
+      "folder_name": "1567926 HAROON, Umair done",
+      "subjects": [
+        "BIT314"
+      ],
+      "file": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Student Forms\\26 11 15 Sunday\\1567926 HAROON, Umair done\\Fw_ Re_ [SEC=OFFICIAL] Enrolment Summer Semester 2026.pdf",
+      "action": "enrolment",
+      "referenced_subjects": [
+        "BIT314"
+      ],
+      "withdrawn_subjects": []
+    },
+    {
+      "student_id": "1567926",
+      "folder_name": "1567926 HAROON, Umair done",
+      "subjects": [
+        "BIT314"
+      ],
+      "file": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Student Forms\\26 11 15 Sunday\\1567926 HAROON, Umair done\\Re SECOFFICIAL Enrolment Summer Semester 2026.msg",
+      "action": "enrolment",
+      "referenced_subjects": [
+        "BIT314"
+      ],
+      "withdrawn_subjects": []
+    },
+    {
+      "student_id": "1572768",
+      "folder_name": "1572768 AHMED, Fahim done",
+      "subjects": [
+        "BIT314",
+        "BIT352",
+        "BIT355"
+      ],
+      "file": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Student Forms\\26 11 15 Sunday\\1572768 AHMED, Fahim done\\Fw_ Re_ [SEC=OFFICIAL] Enrolment Summer Semester 2026.pdf",
+      "action": "enrolment",
+      "referenced_subjects": [
+        "BIT314",
+        "BIT352",
+        "BIT355"
+      ],
+      "withdrawn_subjects": []
+    },
+    {
+      "student_id": "1572768",
+      "folder_name": "1572768 AHMED, Fahim done",
+      "subjects": [
+        "BIT314",
+        "BIT352",
+        "BIT355"
+      ],
+      "file": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Student Forms\\26 11 15 Sunday\\1572768 AHMED, Fahim done\\Re SECOFFICIAL Enrolment Summer Semester 2026.msg",
+      "action": "enrolment",
+      "referenced_subjects": [
+        "BIT314",
+        "BIT352",
+        "BIT355"
+      ],
+      "withdrawn_subjects": []
+    },
+    {
+      "student_id": "1606152",
+      "folder_name": "1606152 Hettiarachchi Panchal",
+      "subjects": [
+        "BIT352"
+      ],
+      "file": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Student Forms\\26 11 16 Monday\\1606152 Hettiarachchi Panchal\\Fw_ Re_ [SEC=OFFICIAL] Student Declaration 26 SS.pdf",
+      "action": "enrolment",
+      "referenced_subjects": [
+        "BIT352"
+      ],
+      "withdrawn_subjects": []
+    },
+    {
+      "student_id": "1606152",
+      "folder_name": "1606152 Hettiarachchi Panchal",
+      "subjects": [
+        "BIT352"
+      ],
+      "file": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Student Forms\\26 11 16 Monday\\1606152 Hettiarachchi Panchal\\Re SECOFFICIAL Student Declaration 26 SS.msg",
+      "action": "enrolment",
+      "referenced_subjects": [
+        "BIT352"
+      ],
+      "withdrawn_subjects": []
+    },
+    {
+      "student_id": "1517882",
+      "folder_name": "1517882 GASBARRO Gabriel done",
+      "subjects": [
+        "BIT108"
+      ],
+      "file": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Student Forms\\26 11 17 Tuesday\\1517882 GASBARRO Gabriel done\\Re SECOFFICIAL Student Declaration 26 SS.msg",
+      "action": "enrolment",
+      "referenced_subjects": [
+        "BIT108"
+      ],
+      "withdrawn_subjects": []
+    },
+    {
+      "student_id": "1580600",
+      "folder_name": "1580600 THAPA MAGAR Kiran done",
+      "subjects": [
+        "BIT352"
+      ],
+      "file": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Student Forms\\26 11 17 Tuesday\\1580600 THAPA MAGAR Kiran done\\Re SECOFFICIAL Student Declaration 26 SS.msg",
+      "action": "enrolment",
+      "referenced_subjects": [
+        "BIT352"
+      ],
+      "withdrawn_subjects": []
+    },
+    {
+      "student_id": "1574343",
+      "folder_name": "1574343 SAPKOTA, Debu done",
+      "subjects": [
+        "BIT314",
+        "BIT352"
+      ],
+      "file": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Student Forms\\26 11 18 Wednesday\\1574343 SAPKOTA, Debu done\\Re SECOFFICIAL Student Declaration 26 SS.msg",
+      "action": "enrolment",
+      "referenced_subjects": [
+        "BIT314",
+        "BIT352"
+      ],
+      "withdrawn_subjects": []
+    },
+    {
+      "student_id": "1539148",
+      "folder_name": "1539148 BAIRD, Kai",
+      "subjects": [
+        "BIT314"
+      ],
+      "file": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Student Forms\\26 11 19 Thursday\\1539148 BAIRD, Kai\\Re_ [SEC=OFFICIAL] Student Declaration 26 SS.pdf",
+      "action": "enrolment",
+      "referenced_subjects": [
+        "BIT314"
+      ],
+      "withdrawn_subjects": []
+    },
+    {
+      "student_id": "0411012",
+      "folder_name": "0411012 KALAF, Michael Phillip",
+      "subjects": [
+        "BIT108",
+        "BIT352"
+      ],
+      "file": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Student Forms\\26 11 20 Friday\\0411012 KALAF, Michael Phillip\\Re SECOFFICIAL Student Declaration 26 SS done.msg",
+      "action": "enrolment",
+      "referenced_subjects": [
+        "BIT108",
+        "BIT352"
+      ],
+      "withdrawn_subjects": []
+    },
+    {
+      "student_id": "1533706",
+      "folder_name": "1533706 SUMARNA, Mahran Arkanuddin",
+      "subjects": [
+        "BIT314",
+        "BIT352"
+      ],
+      "file": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Student Forms\\26 11 20 Friday\\1533706 SUMARNA, Mahran Arkanuddin\\Re SECOFFICIAL Student Declaration 26 SS.msg",
+      "action": "enrolment",
+      "referenced_subjects": [
+        "BIT314",
+        "BIT352"
+      ],
+      "withdrawn_subjects": []
+    }
+  ],
+  "warnings": [],
+  "meaning": "Distinct student/subject references in saved emails and Add documents, less Withdrawal documents. Withdrawals take precedence over Add documents and duplicate emails; references do not prove enrolment approval.",
+  "student_subjects": {
+    "1554454": [
+      "BIT355"
+    ],
+    "1594961": [
+      "BIT108",
+      "BIT352"
+    ],
+    "1574165": [
+      "BIT108",
+      "BIT314"
+    ],
+    "1567926": [
+      "BIT314"
+    ],
+    "1572768": [
+      "BIT314",
+      "BIT352",
+      "BIT355"
+    ],
+    "1606152": [
+      "BIT352"
+    ],
+    "1517882": [
+      "BIT108"
+    ],
+    "1580600": [
+      "BIT352"
+    ],
+    "1574343": [
+      "BIT314",
+      "BIT352"
+    ],
+    "1539148": [
+      "BIT314"
+    ],
+    "0411012": [
+      "BIT108",
+      "BIT352"
+    ],
+    "1533706": [
+      "BIT314",
+      "BIT352"
+    ]
+  },
+  "sharepoint_subject_counts": {
+    "BIT108": 4,
+    "BIT314": 6,
+    "BIT352": 7,
+    "BIT355": 2
+  },
+  "summary": {
+    "completed": "   •  11 completed (6 on Strata, 5 others on SharePoint)",
+    "discussion": "   •  5 still in discussion",
+    "subject_counts": [
+      [
+        "BIT108",
+        2.0,
+        2.0,
+        4.0
+      ],
+      [
+        "BIT314",
+        4.0,
+        2.0,
+        6.0
+      ],
+      [
+        "BIT352",
+        3.0,
+        4.0,
+        7.0
+      ],
+      [
+        "BIT355",
+        2.0,
+        0.0,
+        2.0
+      ]
+    ],
+    "triage_alert": ""
+  },
+  "matched_students": [
+    {
+      "student_id": "1554454",
+      "folder_name": "1554454 MANNICK, Himesh Krishn Done"
+    },
+    {
+      "student_id": "1594961",
+      "folder_name": "1594961 Shing Shing OOI Done"
+    },
+    {
+      "student_id": "1574165",
+      "folder_name": "1574165 GONZALEZ CAMACHO Iker done"
+    },
+    {
+      "student_id": "1567926",
+      "folder_name": "1567926 HAROON, Umair done"
+    },
+    {
+      "student_id": "1572768",
+      "folder_name": "1572768 AHMED, Fahim done"
+    },
+    {
+      "student_id": "1606152",
+      "folder_name": "1606152 Hettiarachchi Panchal"
+    },
+    {
+      "student_id": "1517882",
+      "folder_name": "1517882 GASBARRO Gabriel done"
+    },
+    {
+      "student_id": "1580600",
+      "folder_name": "1580600 THAPA MAGAR Kiran done"
+    },
+    {
+      "student_id": "1574343",
+      "folder_name": "1574343 SAPKOTA, Debu done"
+    },
+    {
+      "student_id": "1539148",
+      "folder_name": "1539148 BAIRD, Kai"
+    },
+    {
+      "student_id": "0411012",
+      "folder_name": "0411012 KALAF, Michael Phillip"
+    },
+    {
+      "student_id": "1533706",
+      "folder_name": "1533706 SUMARNA, Mahran Arkanuddin"
+    }
+  ],
+  "unmatched": [],
+  "backup": "C:\\Users\\addve\\AppData\\Local\\Temp\\student-forms-os_npt06\\before-Enrolment Data and Tracking.xlsx"
+}

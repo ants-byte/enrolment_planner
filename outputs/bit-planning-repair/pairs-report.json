@@ -1,0 +1,219 @@
+{
+  "aligned": {
+    "source_hash": "942525112989692df67dd3ff01734287cb9eca2ee7ceaf28658344de9c290def",
+    "candidate": "C:\\_me\\workspaces\\site\\outputs\\bit-planning-repair\\BIT planning - aligned.xlsx",
+    "merge": false,
+    "rows": 34742,
+    "affected_formulas": [
+      [
+        "settings",
+        "B160",
+        "=COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[Enrolment Unit],\"BIT*\")+COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[Enrolment Unit],\"USE*\")+COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[Code],\"HEBSIT\",AllResultsExport[Enrolment Unit],\"<>BIT*\",AllResultsExport[Enrolment Unit],\"<>USE*\")"
+      ],
+      [
+        "settings",
+        "L160",
+        "=MAX(MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J160,AllResultsExport[Enrolment Unit],\"BIT*\"),MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J160,AllResultsExport[Enrolment Unit],\"USE*\"),MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J160,AllResultsExport[Code],\"HEBSIT\"))"
+      ],
+      [
+        "settings",
+        "M160",
+        "=COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J160,AllResultsExport[Enrolment Unit],\"BIT*\")+COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J160,AllResultsExport[Enrolment Unit],\"USE*\")+COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J160,AllResultsExport[Code],\"HEBSIT\",AllResultsExport[Enrolment Unit],\"<>BIT*\",AllResultsExport[Enrolment Unit],\"<>USE*\")"
+      ],
+      [
+        "settings",
+        "L161",
+        "=MAX(MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J161,AllResultsExport[Enrolment Unit],\"BIT*\"),MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J161,AllResultsExport[Enrolment Unit],\"USE*\"),MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J161,AllResultsExport[Code],\"HEBSIT\"))"
+      ],
+      [
+        "settings",
+        "M161",
+        "=COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J161,AllResultsExport[Enrolment Unit],\"BIT*\")+COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J161,AllResultsExport[Enrolment Unit],\"USE*\")+COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J161,AllResultsExport[Code],\"HEBSIT\",AllResultsExport[Enrolment Unit],\"<>BIT*\",AllResultsExport[Enrolment Unit],\"<>USE*\")"
+      ],
+      [
+        "settings",
+        "L162",
+        "=MAX(MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J162,AllResultsExport[Enrolment Unit],\"BIT*\"),MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J162,AllResultsExport[Enrolment Unit],\"USE*\"),MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J162,AllResultsExport[Code],\"HEBSIT\"))"
+      ],
+      [
+        "settings",
+        "M162",
+        "=COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J162,AllResultsExport[Enrolment Unit],\"BIT*\")+COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J162,AllResultsExport[Enrolment Unit],\"USE*\")+COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J162,AllResultsExport[Code],\"HEBSIT\",AllResultsExport[Enrolment Unit],\"<>BIT*\",AllResultsExport[Enrolment Unit],\"<>USE*\")"
+      ],
+      [
+        "settings",
+        "L163",
+        "=MAX(MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J163,AllResultsExport[Enrolment Unit],\"BIT*\"),MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J163,AllResultsExport[Enrolment Unit],\"USE*\"),MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J163,AllResultsExport[Code],\"HEBSIT\"))"
+      ],
+      [
+        "settings",
+        "M163",
+        "=COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J163,AllResultsExport[Enrolment Unit],\"BIT*\")+COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J163,AllResultsExport[Enrolment Unit],\"USE*\")+COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J163,AllResultsExport[Code],\"HEBSIT\",AllResultsExport[Enrolment Unit],\"<>BIT*\",AllResultsExport[Enrolment Unit],\"<>USE*\")"
+      ],
+      [
+        "settings",
+        "L164",
+        "=MAX(MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J164,AllResultsExport[Enrolment Unit],\"BIT*\"),MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J164,AllResultsExport[Enrolment Unit],\"USE*\"),MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J164,AllResultsExport[Code],\"HEBSIT\"))"
+      ],
+      [
+        "settings",
+        "M164",
+        "=COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J164,AllResultsExport[Enrolment Unit],\"BIT*\")+COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J164,AllResultsExport[Enrolment Unit],\"USE*\")+COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J164,AllResultsExport[Code],\"HEBSIT\",AllResultsExport[Enrolment Unit],\"<>BIT*\",AllResultsExport[Enrolment Unit],\"<>USE*\")"
+      ],
+      [
+        "settings",
+        "B165",
+        "=SUMPRODUCT(--('Results working'!V9#=B168),--('Results working'!W9#),--(AllResultsExport[Status]=\"E\"),--(AllResultsExport[Result ID]=\"\"),--(AllResultsExport[Final Mark]=\"\"))"
+      ],
+      [
+        "settings",
+        "L165",
+        "=MAX(MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J165,AllResultsExport[Enrolment Unit],\"BIT*\"),MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J165,AllResultsExport[Enrolment Unit],\"USE*\"),MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J165,AllResultsExport[Code],\"HEBSIT\"))"
+      ],
+      [
+        "settings",
+        "M165",
+        "=COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J165,AllResultsExport[Enrolment Unit],\"BIT*\")+COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J165,AllResultsExport[Enrolment Unit],\"USE*\")+COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J165,AllResultsExport[Code],\"HEBSIT\",AllResultsExport[Enrolment Unit],\"<>BIT*\",AllResultsExport[Enrolment Unit],\"<>USE*\")"
+      ],
+      [
+        "settings",
+        "L166",
+        "=MAX(MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J166,AllResultsExport[Enrolment Unit],\"BIT*\"),MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J166,AllResultsExport[Enrolment Unit],\"USE*\"),MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J166,AllResultsExport[Code],\"HEBSIT\"))"
+      ],
+      [
+        "settings",
+        "M166",
+        "=COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J166,AllResultsExport[Enrolment Unit],\"BIT*\")+COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J166,AllResultsExport[Enrolment Unit],\"USE*\")+COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J166,AllResultsExport[Code],\"HEBSIT\",AllResultsExport[Enrolment Unit],\"<>BIT*\",AllResultsExport[Enrolment Unit],\"<>USE*\")"
+      ],
+      [
+        "settings",
+        "L167",
+        "=MAX(MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J167,AllResultsExport[Enrolment Unit],\"BIT*\"),MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J167,AllResultsExport[Enrolment Unit],\"USE*\"),MAXIFS(AllResultsExport[Year],AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J167,AllResultsExport[Code],\"HEBSIT\"))"
+      ],
+      [
+        "settings",
+        "M167",
+        "=COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J167,AllResultsExport[Enrolment Unit],\"BIT*\")+COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J167,AllResultsExport[Enrolment Unit],\"USE*\")+COUNTIFS(AllResultsExport[Status],\"E\",AllResultsExport[Result ID],\"\",AllResultsExport[Final Mark],\"\",AllResultsExport[CN],J167,AllResultsExport[Code],\"HEBSIT\",AllResultsExport[Enrolment Unit],\"<>BIT*\",AllResultsExport[Enrolment Unit],\"<>USE*\")"
+      ],
+      [
+        "Results working",
+        "I9",
+        "=LET(sourceRows,PR_SourceRows,safeRows,IF(sourceRows>0,sourceRows-8,1),blankMarks,INDEX(AllResultsExport[Final Mark]=\"\",safeRows),termMatch,INDEX(V9#,safeRows)=settings!$B$168,IF(sourceRows=0,\"\",(CurrentPeriodReady*(PR_Statuses=\"E\")*(PR_Grades=\"\")*blankMarks*termMatch)>0))"
+      ],
+      [
+        "Results working",
+        "P9",
+        "=LET(srcRows,PR_SourceRows,safeRows,IF(srcRows>0,srcRows-8,1),course,UPPER(TRIM(INDEX(AllResultsExport[Code]&\"\",safeRows))),scope,((course=\"HEBSIT\")+(LEFT(UPPER(PR_OriginalCodes),3)=\"BIT\")+(LEFT(UPPER(PR_OriginalCodes),3)=\"USE\"))>0,marks,INDEX(AllResultsExport[Final Mark]&\"\",safeRows),IF(srcRows=0,\"\",IF(((PR_GradeRanks=0)+NOT(scope))>0,\"\",IF(TRIM(PR_Grades)=\"PS\",50,IF(TRIM(PR_Grades)=\"NS\",48,IF(TRIM(marks)=\"\",\"\",IFERROR(--TRIM(SUBSTITUTE(marks,CHAR(160),\" \")),\"\")))))))"
+      ],
+      [
+        "Results working",
+        "U9",
+        "=LET(clean,TRIM(SUBSTITUTE(AllResultsExport[Student ID]&\"\",CHAR(160),\" \")),IF(clean=\"\",\"\",IFERROR(TEXT(--clean,\"0000000\"),clean)))"
+      ],
+      [
+        "Results working",
+        "V9",
+        "=LET(classes,UPPER(TRIM(AllResultsExport[CN]&\"\")),yr,IFERROR(--AllResultsExport[Year],0),term,IF(((classes=\"SS\")+(classes=\"CS\"))>0,0,IF(((LEFT(classes,1)=\"1\")+(classes=\"S1\")+(classes=\"C1\"))>0,1,IF(((LEFT(classes,1)=\"2\")+(classes=\"S2\")+(classes=\"C2\"))>0,2,-1))),IF((yr>1900)*(term>=0),yr*10+term,0))"
+      ],
+      [
+        "Results working",
+        "W9",
+        "=LET(unit,UPPER(TRIM(AllResultsExport[Enrolment Unit]&\"\")),course,UPPER(TRIM(AllResultsExport[Code]&\"\")),status,UPPER(TRIM(AllResultsExport[Status]&\"\")),grade,UPPER(TRIM(AllResultsExport[Result ID]&\"\")),((U9#<>\"\")*(V9#>0)*(((LEFT(unit,3)=\"BIT\")+(LEFT(unit,3)=\"USE\")+(course=\"HEBSIT\"))>0)*ISNUMBER(XMATCH(status,{\"E\",\"C\",\"H\"}))*ISNA(XMATCH(grade,{\"CRT\",\"RPL\",\"W\",\"WN\",\"WE\",\"WNA\",\"CNI\"})))>0)"
+      ],
+      [
+        "Changes working",
+        "A400",
+        "=LET(ids,PR_StudentIDs,zeroes,0*SEQUENCE(ROWS(ids)),IF(NOT(CurrentPeriodReady),zeroes,LET(classes,PR_Classes,sourceRows,PR_SourceRows,safeRows,IF(sourceRows>8,sourceRows-8,1),semester,IF(((LEFT(classes,1)=\"1\")+(classes=\"S1\")+(classes=\"C1\"))>0,1,IF(((LEFT(classes,1)=\"2\")+(classes=\"S2\")+(classes=\"C2\"))>0,2,0)),--((ids<>\"\")*(PR_Years=CurrentTeachingYear)*(semester=CurrentTeachingSemester)*(((PR_Statuses=\"E\")+(PR_Statuses=\"H\"))>0)*(((PR_Grades=\"\")+(PR_Grades=\"H\"))>0)*(sourceRows<>0)*INDEX(AllResultsExport[Final Mark]=\"\",safeRows)))))"
+      ]
+    ],
+    "affected_names": {
+      "_OptARCN": "=AllResultsExport[CN]",
+      "_OptARCode": "=AllResultsExport[Code]",
+      "_OptAREnrolmentUnit": "=AllResultsExport[Enrolment Unit]",
+      "_OptARFinalMark": "=AllResultsExport[Final Mark]",
+      "_OptARResultDate": "=AllResultsExport[Result Date]",
+      "_OptARResultID": "=AllResultsExport[Result ID]",
+      "_OptARStatus": "=AllResultsExport[Status]",
+      "_OptARStudentID": "=AllResultsExport[Student ID]",
+      "_OptARYear": "=AllResultsExport[Year]"
+    },
+    "full_seconds": 57.842899399998714,
+    "active_students": 134.0,
+    "hash": "91deb2f6eba346c9308e7a4832ca1fcee77a4d33316245b427026719fe579a0a",
+    "bytes": 19100624
+  },
+  "candidate": "C:\\_me\\workspaces\\site\\outputs\\bit-planning-repair\\BIT planning - pairs pilot.xlsx",
+  "changed_names": {},
+  "applied": false,
+  "manual_open_seconds": 24.242713599996932,
+  "changed_ranges": [
+    "$K$11:$K$260",
+    "$L$11:$L$260",
+    "$M$11:$M$260",
+    "$N$11:$N$260",
+    "$O$11:$O$260",
+    "$P$11:$P$260",
+    "$Q$11:$Q$260",
+    "$R$11:$R$260",
+    "$S$11:$S$260",
+    "$T$11:$T$260",
+    "$U$11:$U$260",
+    "$V$11:$V$260",
+    "$W$11:$W$260",
+    "$X$11:$X$260",
+    "$Y$11:$Y$260",
+    "$Z$11:$Z$260",
+    "$AA$11:$AA$260",
+    "$AB$11:$AB$260",
+    "$AC$11:$AC$260",
+    "$AD$11:$AD$260",
+    "$AE$11:$AE$260",
+    "$AF$11:$AF$260",
+    "$AG$11:$AG$260",
+    "$AH$11:$AH$260",
+    "$AI$11:$AI$260",
+    "$AJ$11:$AJ$260",
+    "$AK$11:$AK$260",
+    "$AL$11:$AL$260",
+    "$AM$11:$AM$260",
+    "$AN$11:$AN$260",
+    "$AO$11:$AO$260",
+    "$AP$11:$AP$260",
+    "$AQ$11:$AQ$260",
+    "$AR$11:$AR$260",
+    "$AS$11:$AS$260",
+    "$AT$11:$AT$260",
+    "$AU$11:$AU$260",
+    "$AV$11:$AV$260",
+    "$AW$11:$AW$260",
+    "$AX$11:$AX$260",
+    "$AY$11:$AY$260",
+    "$AZ$11:$AZ$260",
+    "$BA$11:$BA$260",
+    "$BB$11:$BB$260",
+    "$BC$11:$BC$260",
+    "$BD$11:$BD$260",
+    "$BE$11:$BE$260",
+    "$BF$11:$BF$260",
+    "$BG$11:$BG$260",
+    "$BH$11:$BH$260",
+    "$BI$11:$BI$260",
+    "$BJ$11:$BJ$260",
+    "$BK$11:$BK$260",
+    "$BL$11:$BL$260",
+    "$BM$11:$BM$260",
+    "$BN$11:$BN$260",
+    "$BO$11:$BO$260",
+    "$BP$11:$BP$260",
+    "$BQ$11:$BQ$260",
+    "$BR$11:$BR$260",
+    "$BS$11:$BS$260",
+    "$BT$11:$BT$260"
+  ],
+  "full_seconds": [
+    55.781427999994776,
+    54.7809436000025
+  ],
+  "bytes": 19138553,
+  "hash": "51bbc0df17e38f1a9f25d1ca63ecbcbf10ec843d0b4f32e7d84e4596b8b4cf91"
+}

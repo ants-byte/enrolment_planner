@@ -1,0 +1,129 @@
+{
+  "source": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Enrolment System\\Enrolment Data and Tracking.xlsx",
+  "source_hash": "57c3bb4b8b0c031dc2f008bbd8ae3e1bbe82851b986e8f775ee2ad21a144229f",
+  "prepared_workbook": "C:\\Users\\addve\\AppData\\Local\\Temp\\strata-spill-pilot-zv_iro4l\\Enrolment Data and Tracking.xlsx",
+  "source_bytes": 23800244,
+  "names": {
+    "Student ID": "StrataEnrolmentStudentIDs",
+    "Family Name": "StrataEnrolmentFamilyNames",
+    "Given Name": "StrataEnrolmentGivenNames",
+    "Module/UoC ID": "StrataEnrolmentSubjectCodes",
+    "CN": "StrataEnrolmentClassCodes",
+    "Status": "StrataEnrolmentStatuses",
+    "Academic Year": "StrataEnrolmentAcademicYears",
+    "Final Mark": "StrataEnrolmentFinalMarks",
+    "Result Code": "StrataEnrolmentResultCodes",
+    "Cmp": "StrataEnrolmentCampuses",
+    "Institute Email Address": "StrataEnrolmentInstituteEmails",
+    "Primary Email": "StrataEnrolmentPrimaryEmails",
+    "FSrc": "StrataEnrolmentFundingSources",
+    "Course ID": "StrataEnrolmentCourseCodes",
+    "Suspension Flag": "StrataEnrolmentSuspensionFlags",
+    "Credit Points Enrolled": "StrataEnrolmentCreditPoints",
+    "PreEnrolled": "StrataEnrolmentPreEnrolledIDs",
+    "ReEnrolled": "StrataEnrolmentReEnrolledIDs",
+    "Column1": "StrataEnrolmentBlankColumn"
+  },
+  "raw_table_preserved": "SharePoint_Paste",
+  "converted_table": "StrataEnrolments",
+  "before_seconds": {
+    "paste_and_calculate": [
+      1.0070018999977037,
+      0.9562953999993624,
+      0.9860773000036716,
+      0.9282765999960247,
+      0.970854799998051
+    ],
+    "write": [
+      0.169062799999665,
+      0.17581490000156919,
+      0.17394480000075419,
+      0.18868939999811118,
+      0.17512410000199452
+    ],
+    "calculate": [
+      0.8379390999980387,
+      0.7804804999977932,
+      0.8121325000029174,
+      0.7395871999979136,
+      0.7957306999960565
+    ]
+  },
+  "before_full_calculation_seconds": 8.718190499996126,
+  "after_seconds": {
+    "paste_and_calculate": [
+      1.0005017000003136,
+      1.0230414000034216,
+      1.1498561000043992,
+      0.9516693000041414,
+      1.0377439000003505
+    ],
+    "write": [
+      0.22409370000241324,
+      0.2227327000000514,
+      0.275390900002094,
+      0.22644230000150856,
+      0.3255124999996042
+    ],
+    "calculate": [
+      0.7764079999979003,
+      0.8003087000033702,
+      0.8744652000023052,
+      0.7252270000026328,
+      0.7122314000007464
+    ]
+  },
+  "after_full_calculation_seconds": 12.559736199997133,
+  "responsiveness_verified": false,
+  "first_save_bytes": 22914033,
+  "second_save_bytes": 22912238,
+  "verified_cases": [
+    "original",
+    "empty",
+    "mixed"
+  ],
+  "external_reference_cells": 12,
+  "accuracy_verified": true,
+  "verified": false,
+  "reopened_seconds": {
+    "paste_and_calculate": [
+      0.9606090000015683,
+      0.9232176000004984,
+      0.9101997000034316,
+      0.878762899999856,
+      0.8688863000061247
+    ],
+    "write": [
+      0.12364489999890793,
+      0.1316865000044345,
+      0.13943220000510337,
+      0.1394326000008732,
+      0.13545830000657588
+    ],
+    "calculate": [
+      0.8369641000026604,
+      0.7915310999960639,
+      0.7707674999983283,
+      0.7393302999989828,
+      0.7334279999995488
+    ]
+  },
+  "reopened_full_calculation_seconds": [
+    10.516722899999877,
+    12.534170500002801
+  ],
+  "pilot_workbook": "C:\\_me\\workspaces\\site\\outputs\\strata-spill-pilot\\Enrolment Data and Tracking - spill pilot.xlsx",
+  "source_unchanged": true,
+  "applied": false,
+  "decision": "Keep original: daily paste improves slightly, but full recalculation regresses.",
+  "preservation_verified": true,
+  "preservation_checks": [
+    "sheet names/order/visibility",
+    "retained table ranges/headers",
+    "existing defined names",
+    "connections XML",
+    "decoded Power Query source",
+    "calculation settings",
+    "source SHA256 unchanged"
+  ]
+}
