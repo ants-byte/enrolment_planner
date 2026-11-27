@@ -113,7 +113,7 @@ Last Modified: 11/07/2026
         <button id="shrink-folder-status" type="button" aria-label="Shrink file status" aria-expanded="true" aria-controls="folder-load-details"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14"/><path class="shrink-vertical" d="M12 5v14"/></svg></button>
         <button id="reload-folder-status" type="button" aria-label="Reload files" title="Reload files" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 4v6h-6M20 10a8 8 0 1 0 0 5"/></svg></button>
         <div id="compact-folder-actions" hidden>
-          <button id="compact-email-actions" type="button" aria-label="Open Email Scripts dialog" title="Open Email Scripts dialog"><svg viewBox="0 0 36 24" width="30" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h10v16H2V5h2V2h8v3M20 6h14v14H20zM20 6l7 7 7-7"/></svg></button>
+          <button id="compact-email-actions" type="button" aria-label="Open Email Scripts dialog" title="Open Email Scripts dialog"><span class="clipboard-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><path fill="currentColor" d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"/></svg></span><span class="email-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" focusable="false" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="2"/><polygon points="4.25,5 12,14.25 19.75,5" fill="currentColor"/><path d="M4 5l8 9.5L20 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
           <button id="compact-enrolment-folder" type="button" aria-label="Open Enrolment System folder" title="Open Enrolment System folder"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7M21 3L10 14M10 5H4v15h15v-6"/></svg></button>
         </div>
         <div id="folder-load-details">
@@ -303,7 +303,7 @@ Last Modified: 11/07/2026
             </div>
             <div class="semester-timetable-section dim-when-complete">
               <button id="show-semester-timetable" class="clear-button secondary" type="button"
-                data-tooltip="See the complete semester offering from our school.">BIT Timetable</button>
+                data-tooltip="See the complete semester offering from our school.">Full BIT Timetable</button>
             </div>
 
             <button id="open-course-map" class="clear-button secondary" type="button" data-tooltip-html="Open the course map.
@@ -344,6 +344,8 @@ Last Modified: 11/07/2026
       <div class="sheet">
         <div class="title">
           <div id="skip-semester-banner" class="skip-semester-banner" hidden>
+            <button id="next-semester-issues" class="title-btn btn-info hidden" type="button"
+              aria-haspopup="dialog" aria-controls="alert-modal" aria-expanded="false">Issues arising</button>
             <button id="copy-next-semester-selection" class="clear-button secondary" type="button" hidden
               data-tooltip="Copy selected subject codes and names, one subject per line.">Copy</button>
             <button id="next-semester-planning-options" class="clear-button secondary" type="button"
@@ -1025,11 +1027,11 @@ Last Modified: 11/07/2026
                     id="help-summer-maximum-subjects"></span> Summer Semester subjects. You can
                   study in Summer Semester at any point during your course (some students begin their studies in Summer
                   Semester).</p>
-                <p>There is no guarantee that Summer Semester will be offered. We normally offer only <span
-                    id="help-summer-typical-count"></span> subjects,
-                  depending on student demand.</p>
+                <p>It is increasingly likely that no subjects will run over Summer because there is not enough
+                  student interest. If BIT Summer does run in future, expect no more than two subjects, probably
+                  the same ones each year.</p>
                 <p>The subjects currently considered most likely to run are <em id="help-summer-likely-subjects"></em>.
-                  Other subjects may also be offered.</p>
+                  Future offerings must be confirmed.</p>
                 <p>When at least <span id="help-summer-minimum-demand"></span> students want to enrol in one of the
                   subjects, we then run it. If fewer than that are
                   interested, we withdraw it from the semester.</p>
@@ -1091,11 +1093,15 @@ Last Modified: 11/07/2026
             prerequisites.</p>
           <p>There are two possibilities:</p>
           <ul>
-            <li>You may be able to study subjects during Summer School, but only if suitable subjects are running and
-              you are eligible to enrol in them. We only run <span id="early-summer-typical-count"></span> subjects. It
-              depends on how many students are
-              interested. Students can enrol in a maximum of <span id="early-summer-maximum-subjects"></span> subjects
-              over summer. It is completely optional.</li>
+            <li>A Summer option is considered only when two eligible BIT core subjects and one approved Civil
+              elective, combined with five subjects in your final semester, bring graduation forward. Civil Engineering
+              is the only Melbourne Polytechnic (MP) course that has recently run a Summer program containing subjects
+              for which BIT students meet the prerequisites; only BET207 Engineering Management 1 was suitable.
+              These three Summer subjects must be spread across Summers: students can enrol in a maximum of
+              <span id="early-summer-maximum-subjects"></span> subjects in any one Summer. It is increasingly likely
+              that no Summer subjects will run because there is not enough student interest. If BIT Summer does run,
+              expect no more than two subjects, probably the same ones each year. All offerings and approvals must
+              be confirmed.</li>
             <li>The only time you can study <span id="early-overload-subject-count"></span> subjects in a semester is
               when it will allow you to graduate that year and
               when your average grade for the past year has been at least <span id="early-overload-grade"></span>.</li>
@@ -1136,7 +1142,7 @@ Last Modified: 11/07/2026
           <span class="clipboard-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" role="img" focusable="false">
               <path
-                d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1H9z"
+                d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
                 fill="currentColor" />
             </svg>
           </span>
@@ -1148,7 +1154,7 @@ Last Modified: 11/07/2026
           <span class="clipboard-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" role="img" focusable="false">
               <path
-                d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1H9z"
+                d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
                 fill="currentColor" />
             </svg>
           </span>
@@ -1160,7 +1166,7 @@ Last Modified: 11/07/2026
           <span class="clipboard-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" role="img" focusable="false">
               <path
-                d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1H9z"
+                d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
                 fill="currentColor" />
             </svg>
           </span>
@@ -1172,7 +1178,7 @@ Last Modified: 11/07/2026
           <span class="clipboard-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" role="img" focusable="false">
               <path
-                d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1H9z"
+                d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
                 fill="currentColor" />
             </svg>
           </span>
@@ -1184,7 +1190,7 @@ Last Modified: 11/07/2026
           <span class="clipboard-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" role="img" focusable="false">
               <path
-                d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1H9z"
+                d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
                 fill="currentColor" />
             </svg>
           </span>
@@ -1381,7 +1387,7 @@ Last Modified: 11/07/2026
             <span class="clipboard-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" role="img" focusable="false">
                 <path
-                  d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1H9z"
+                  d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
                   fill="currentColor" />
               </svg>
             </span>
@@ -1391,7 +1397,7 @@ Last Modified: 11/07/2026
               <span class="clipboard-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" role="img" focusable="false">
                   <path
-                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1H9z"
+                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
                     fill="currentColor" />
                 </svg>
               </span>
@@ -1452,7 +1458,7 @@ Last Modified: 11/07/2026
             <span class="clipboard-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" role="img" focusable="false">
                 <path
-                  d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1H9z"
+                  d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
                   fill="currentColor" />
               </svg>
             </span>
@@ -1462,7 +1468,7 @@ Last Modified: 11/07/2026
               <span class="clipboard-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" role="img" focusable="false">
                   <path
-                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1H9z"
+                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
                     fill="currentColor" />
                 </svg>
               </span>
@@ -1735,7 +1741,7 @@ Last Modified: 11/07/2026
           <span class="clipboard-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" role="img" focusable="false">
               <path
-                d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1H9z"
+                d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
                 fill="currentColor" />
             </svg>
           </span>
@@ -1922,7 +1928,7 @@ Last Modified: 11/07/2026
             <span class="clipboard-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" role="img" focusable="false">
                 <path
-                  d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1H9z"
+                  d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
                   fill="currentColor" />
               </svg>
             </span>
@@ -1932,7 +1938,7 @@ Last Modified: 11/07/2026
               <span class="clipboard-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" role="img" focusable="false">
                   <path
-                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1H9z"
+                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
                     fill="currentColor" />
                 </svg>
               </span>
@@ -1994,7 +2000,7 @@ Last Modified: 11/07/2026
               <span class="clipboard-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" role="img" focusable="false">
                   <path
-                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1H9z"
+                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
                     fill="currentColor" />
                 </svg>
               </span>
@@ -2004,7 +2010,7 @@ Last Modified: 11/07/2026
               <span class="clipboard-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" role="img" focusable="false">
                   <path
-                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1H9z"
+                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
                     fill="currentColor" />
                 </svg>
               </span>
@@ -2014,7 +2020,7 @@ Last Modified: 11/07/2026
               <span class="clipboard-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" role="img" focusable="false">
                   <path
-                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1H9z"
+                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
                     fill="currentColor" />
                 </svg>
               </span>
@@ -2092,7 +2098,7 @@ Last Modified: 11/07/2026
               <span class="clipboard-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" role="img" focusable="false">
                   <path
-                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1H9z"
+                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
                     fill="currentColor" />
                 </svg>
               </span>
@@ -2116,7 +2122,7 @@ Last Modified: 11/07/2026
               <span class="clipboard-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" role="img" focusable="false">
                   <path
-                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1H9z"
+                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
                     fill="currentColor" />
                 </svg>
               </span>
