@@ -7,6 +7,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
 
 */
 (() => {
+  const isProspectiveDemo = document.documentElement.classList.contains('prospective-demo-mode');
   const friendlyChat = document.getElementById('friendly-chat');
   ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].forEach(direction => {
     const edge = document.createElement('div');
@@ -216,7 +217,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   let friendlyPendingState = null;
   let friendlyResetUndo = null;
   function describeFriendlyPlannerChanges(state) {
-    if (!state) return '';
+    if (!state || isProspectiveDemo) return '';
     const main = getAcademicPlannerContext();
     const previousHistory = friendlyPendingState?.history || main;
     const previousMajor = friendlyPendingState?.history?.major || main.major;
@@ -257,7 +258,9 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     friendlyLog.replaceChildren();
     const greeting = document.createElement('p');
     greeting.className = 'friendly-bubble assistant';
-    greeting.textContent = 'Hi! 👋 I can help you plan your timetable and answer general course related queries.\n\nYou may wish to paste in a list of subjects you passed, or paste in your Credit Transfers, then ask what\'s available for you to study this semester.';
+    greeting.textContent = isProspectiveDemo
+      ? "Hi! Thinking about studying IT at Melbourne Polytechnic?\n\nI can help you explore our Bachelor of Information Technology, compare Network Security, Software Development and Business Analytics, and understand subjects, career pathways and study options.\n\nWhat interests you, or what would you like to know before you apply?"
+      : 'Hi! 👋 I can help you plan your timetable and answer general course related queries.\n\nYou may wish to paste in a list of subjects you passed, or paste in your Credit Transfers, then ask what\'s available for you to study this semester.';
     friendlyLog.append(greeting);
     if (friendlyResetUndo) {
       const cleared = document.createElement('div');
@@ -322,7 +325,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       const bubble = document.createElement('p');
       bubble.className = `friendly-bubble ${message.role}`;
       bubble.textContent = message.role === 'user'
-        ? message.content.replace(/^Main planner context \(student-entered\):\n[^\n]*\n\n/, '')
+        ? message.content.replace(/^(?:Main planner context \(student-entered\)|Prospective student context):\n[^\n]*\n\n/, '')
         : message.content;
       if (message.role === 'assistant') {
         const lines = message.content.split('\n');
@@ -380,7 +383,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     friendlyLog.scrollTop = friendlyLog.scrollHeight;
   };
   const pageShortcuts = {
-    a: 'open-friendly-chat', i: 'open-instructions-modal', r: 'clear-selections',
+    a: isProspectiveDemo ? 'open-demo-chat' : 'open-friendly-chat', i: 'open-instructions-modal', r: 'clear-selections',
     c: 'toggle-completed-mode', t: 'open-code-modal', y: 'select-by-typing-button',
     d: 'main-grid-details', u: 'pass-for-enrolments', p: 'open-instructions-help', f: 'show-semester-timetable',
     m: 'open-course-map', e: 'settings-button',
@@ -420,7 +423,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   document.addEventListener('keyup', event => { if (event.key === 'Alt') clearPageKeyHints(); });
   window.addEventListener('blur', clearPageKeyHints);
   window.addEventListener('scroll', clearPageKeyHints, true);
-  const friendlyLauncher = document.getElementById('open-friendly-chat');
+  const friendlyLauncher = document.getElementById(isProspectiveDemo ? 'open-demo-chat' : 'open-friendly-chat');
 
   let focusLauncherOnNextTab = true;
   document.addEventListener('keydown', event => {
@@ -433,7 +436,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   }, true);
   document.addEventListener('pointerdown', () => { focusLauncherOnNextTab = false; }, true);
   friendlyChat.addEventListener('close', () => { focusLauncherOnNextTab = true; });
-  document.getElementById('open-friendly-chat').addEventListener('click', () => {
+  friendlyLauncher.addEventListener('click', () => {
     if (friendlyLauncher.disabled) return;
     seedFriendlyChatFromPlanner();
     if (window.location.hash !== '#ask-course-planner') window.location.hash = '#ask-course-planner';
@@ -639,7 +642,10 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const draft = friendlyInput.value;
     friendlyUnlock.hidden = true;
     friendlyError.hidden = true; friendlyError.replaceChildren();
-    friendlyMessages.push({ role: 'user', content: friendlyMessages.length ? draft.trim() : `${friendlyMainSummary && friendlyMainContext ? `Main planner context (student-entered):\n${friendlyMainContext}\n\n` : ''}${draft.trim()}` });
+    const initialContext = isProspectiveDemo
+      ? "Prospective student context:\nI am exploring Melbourne Polytechnic's Bachelor of Information Technology before applying. No study history or current enrolments have been supplied. Help me understand the course, majors, career pathways and study options without assuming I have completed any subjects.\n\n"
+      : friendlyMainSummary && friendlyMainContext ? `Main planner context (student-entered):\n${friendlyMainContext}\n\n` : '';
+    friendlyMessages.push({ role: 'user', content: friendlyMessages.length ? draft.trim() : `${initialContext}${draft.trim()}` });
     renderFriendlyChat(); friendlyInput.value = '';
     friendlyBusy = true; friendlySend.disabled = true; friendlyReset.disabled = true; friendlyInput.disabled = true;
     const workingStarted = Date.now();
@@ -1040,10 +1046,13 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   };
   let currentSemesterKey = getCurrentSemesterKey();
   let planningSemesterOffset = 0;
+  let skipSemesterPlanning = false;
   const isOptionalSummerSemester = () => currentSemesterKey === 'SS' && planningSemesterOffset === 0;
   let finalPlanningExpectationIdentity = null;
   let planningSemesterSelectionHistory = [];
   let futurePlanningSnapshot = null;
+  const wasSelectedBeforeNextSemester = (id) => skipSemesterPlanning && planningSemesterOffset > 0
+    && !!futurePlanningSnapshot?.subjectState.get(id)?.toggled;
   let moveButtonFullLoadWasReady = false;
   const semesterSequence = ['S1', 'S2'];
   const getPlanningSemesterKey = (semester) => (semester === 'SS' ? 'S1' : semester);
@@ -1182,7 +1191,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
 
   const updateAlertBoxVisibility = () => {
     if (!titleAlerts) return;
-    const hasVisible = [errorButton, warningButton, infoButton, codesButton].some(
+    const hasVisible = [errorButton, warningButton, infoButton, dataErrorButton, codesButton].some(
       (btn) => btn && !btn.classList.contains('hidden')
     );
     titleAlerts.classList.toggle('is-collapsed', !hasVisible);
@@ -1545,6 +1554,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   let activeTriageThreeMeLane = DEFAULT_TRIAGE_THREE_ME_LANE;
   let showSemCounts = getShowSemCountsFromQuery();
   let triageSaveReminder = { studentId: '', armed: false, dismissed: false };
+  let triageSavedPlannerFingerprint = '';
   let activeStudentPreviouslyExplored = false;
   let pendingStudentSelection = null;
   let triageWorkbookLocked = false;
@@ -1678,7 +1688,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       if (plannerStateUrlReady) {
         if (shouldOmitPlannerStateFromUrl()) {
           deletePlannerStateUrlParams(params);
-        } else {
+        } else if (planningSemesterOffset === 0) {
           appendPlannerStateToParams(params);
         }
       }
@@ -2855,12 +2865,18 @@ const TRIAGE_READ_MAX_ROWS = 0;
   };
   const renderDropZoneStatus = (lines) => {
     if (!dropZoneTextEl) return;
+    const reloadButton = document.getElementById('reload-folder-status');
+    const filesLoaded = !!(lastDroppedFileInfo?.fileName || emailScriptsInfo?.fileName || triageFileInfo?.fileName);
+    if (reloadButton) reloadButton.hidden = !filesLoaded;
+    const compactActions = document.getElementById('compact-folder-actions');
+    if (compactActions) compactActions.hidden = !filesLoaded;
     if (dropZone) {
       const hasSourceAndTriage = !!(
         lastDroppedFileInfo?.fileName &&
         triageFileInfo?.fileName
       );
       dropZone.classList.toggle('is-compact-loaded', hasSourceAndTriage);
+
     }
     dropZoneTextEl.innerHTML = '';
     (lines || []).forEach((line) => {
@@ -3054,6 +3070,18 @@ const TRIAGE_READ_MAX_ROWS = 0;
     recentStudents = [{ id, label }, ...recentStudents.filter((entry) => entry.id !== id)].slice(0, 30);
     saveRecentStudents();
     renderRecentStudents();
+  };
+  const openRecentStudentsAfterLoad = () => {
+    setTimeout(() => {
+      closeRecentStudents();
+      renderRecentStudents();
+      if (!recentStudents.length) return;
+      const control = recentStudentControls.find(({ button }) => button.offsetParent !== null);
+      if (!control) return;
+      control.menu.hidden = false;
+      control.button.setAttribute('aria-expanded', 'true');
+      sizeSidebarStudentDropdowns();
+    }, 0);
   };
   clearSearchHistoryDialog.addEventListener('close', () => {
     if (clearSearchHistoryDialog.returnValue !== 'clear') {
@@ -3516,6 +3544,16 @@ const TRIAGE_READ_MAX_ROWS = 0;
   const historyButton = document.getElementById('open-history');
   const remainingButton = document.getElementById('open-remaining');
   const moveToNextSemesterButton = document.getElementById('move-to-next-semester');
+  const skipSemesterButton = document.getElementById('skip-semester');
+  const nextSemesterConfirmDialog = document.getElementById('next-semester-confirm-dialog');
+  const skipSemesterSection = document.getElementById('skip-semester-section');
+  const skipSemesterBanner = document.getElementById('skip-semester-banner');
+  const planningAlertHomes = [titleAlerts, dataErrorButton, codesButton].filter(Boolean)
+    .map(element => ({ element, parent: element.parentElement, next: element.nextSibling }));
+  const skipSemesterLabel = document.getElementById('skip-semester-label');
+  const exitSkipSemesterButton = document.getElementById('exit-skip-semester');
+  const copyNextSemesterSelectionButton = document.getElementById('copy-next-semester-selection');
+  const nextSemesterPlanningOptionsButton = document.getElementById('next-semester-planning-options');
   const nextSemesterPlanningNote = document.getElementById('next-semester-planning-note');
   const moveToNextSemesterOriginalParent = moveToNextSemesterButton?.parentElement || null;
   const moveToNextSemesterOriginalNextSibling = moveToNextSemesterButton?.nextSibling || null;
@@ -3546,10 +3584,10 @@ const TRIAGE_READ_MAX_ROWS = 0;
   const remainingModal = document.getElementById('remaining-modal');
   const remainingTitleEl = document.getElementById('remaining-title');
   const remainingSummary = document.getElementById('remaining-summary');
+  const remainingCoreHeading = document.getElementById('remaining-core-heading');
   const remainingTable = document.getElementById('remaining-table');
   const remainingElectivesSection = document.getElementById('remaining-electives-section');
   const remainingElectivesTable = document.getElementById('remaining-electives-table');
-  const remainingElectivesCount = document.getElementById('remaining-electives-count');
   const remainingColoursButton = document.getElementById('remaining-colours');
   const remainingNextSemesterButton = document.getElementById('remaining-next-semester');
   const courseMapModal = document.getElementById('course-map-modal');
@@ -3681,6 +3719,10 @@ const TRIAGE_READ_MAX_ROWS = 0;
   const nextSemesterModal = document.getElementById('next-semester-modal');
   const nextSemesterTitleEl = document.getElementById('next-semester-title');
   const nextSemesterTable = document.getElementById('next-semester-table');
+  const nextSemesterSummary = document.getElementById('next-semester-summary');
+  const nextSemesterCoreHeading = document.getElementById('next-semester-core-heading');
+  const nextSemesterElectivesSection = document.getElementById('next-semester-electives-section');
+  const nextSemesterElectivesTable = document.getElementById('next-semester-electives-table');
   const closeNextSemester = document.getElementById('close-next-semester');
   const closeNextSemesterCta = document.getElementById('close-next-semester-cta');
   const copyNextSemester = document.getElementById('copy-next-semester');
@@ -4572,6 +4614,13 @@ const TRIAGE_READ_MAX_ROWS = 0;
       courseMapLoadFilesButton.setAttribute('aria-busy', loading ? 'true' : 'false');
       courseMapLoadFilesButton.dataset.mode = buttonMode;
       courseMapLoadFilesButton.textContent = buttonMode === 'clear' ? 'Clear' : 'Load';
+      const searchWrap = courseMapStudentSearchInput?.closest('.course-map-header-search-wrap');
+      const header = courseMapModal?.querySelector('.modal-header');
+      if (buttonMode === 'clear' && searchWrap && courseMapLoadFilesButton.parentElement !== searchWrap) {
+        searchWrap.appendChild(courseMapLoadFilesButton);
+      } else if (buttonMode !== 'clear' && header && courseMapLoadFilesButton.parentElement !== header) {
+        header.prepend(courseMapLoadFilesButton);
+      }
       if (buttonMode === 'clear') {
         courseMapLoadFilesButton.setAttribute('aria-label', 'Clear selected student');
         courseMapLoadFilesButton.setAttribute('title', hasStudent
@@ -7977,10 +8026,14 @@ const TRIAGE_READ_MAX_ROWS = 0;
   const updateVaryLoadLabel = () => {
     const loadLabel = document.getElementById('load-label');
     const loadCount = isOptionalSummerSemester() ? summerLoadCap : (fullLoadCap || 4);
+    const defaultLoad = isOptionalSummerSemester() ? 2 : (planningGuidance.earlyCompletion.standardSemesterLoad || 4);
+    [varyLoadButton, courseMapVaryLoadButton, timetableVaryLoadButton].forEach(button => {
+      button?.classList.toggle('is-nondefault-load', loadCount !== defaultLoad);
+    });
     const loadRow = varyLoadButton?.closest?.('.load-row') || loadLabel?.closest?.('.load-row') || null;
     if (loadRow) loadRow.classList.toggle('load-row-nonstandard', loadCount !== 4);
     if (loadLabel) {
-      loadLabel.textContent = 'How many subjects will study?';
+      loadLabel.textContent = 'How many subjects will you study?';
     }
     if (varyLoadButton) {
       varyLoadButton.textContent = `${loadCount}`;
@@ -7992,7 +8045,10 @@ const TRIAGE_READ_MAX_ROWS = 0;
       courseMapVaryLoadButton.disabled = false;
       courseMapVaryLoadButton.classList.remove('disabled');
     }
-    if (courseMapLoadLabel) courseMapLoadLabel.textContent = 'How many subjects will study?';
+    if (courseMapLoadLabel) {
+      courseMapLoadLabel.textContent = `How many subjects will you study?${loadCount !== defaultLoad ? ' (Not a full load)' : ''}`;
+      courseMapLoadLabel.classList.toggle('load-label-nonstandard', loadCount !== defaultLoad);
+    }
     if (timetableVaryLoadButton) timetableVaryLoadButton.textContent = String(loadCount);
 
   };
@@ -8082,7 +8138,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
   }
 
   const applyPlannerStateFromUrl = () => {
-    if (typeof URLSearchParams === 'undefined') return false;
+    if (isProspectiveDemo || typeof URLSearchParams === 'undefined') return false;
     const params = new URLSearchParams(window.location.search || '');
     const selectedEntries = getPlannerUrlList(params, SETTINGS_QUERY_SELECTED_SUBJECTS_KEY);
     const historyEntries = getPlannerUrlList(params, SETTINGS_QUERY_HISTORY_KEY);
@@ -8612,7 +8668,10 @@ const TRIAGE_READ_MAX_ROWS = 0;
     const { subjects, majors, core, completed, current, start, electiveLimit, useCredits, capstone } = input;
     const periods = [];
     let period = { ...start };
-    for (let i = 0; i < 21; i += 1) {
+    const horizon = input.standardLoad
+      ? Math.max(21, Math.ceil((core.length + majors[input.major].length + electiveLimit) / input.standardLoad * 1.5) + 6)
+      : 21;
+    for (let i = 0; i < horizon; i += 1) {
       periods.push({ ...period, index: i });
       period = period.semester === 'SS' ? { year: period.year + 1, semester: 'S1' }
         : { year: period.year, semester: period.semester === 'S1' ? 'S2' : 'SS' };
@@ -8629,8 +8688,8 @@ const TRIAGE_READ_MAX_ROWS = 0;
     const run = (major, mode) => {
       const required = new Set([...core, ...majors[major]]);
       const electiveCount = done => useCredits + [...done].filter(code => code.startsWith('USE:') || (subjects[code] && !required.has(code))).length;
-      if (electiveCount(new Set([...completed, ...current])) > electiveLimit) return null;
-      const finished = done => [...required].every(code => done.has(code)) && electiveCount(done) === electiveLimit;
+      if (!input.finalOverloadOnly && electiveCount(new Set([...completed, ...current])) > electiveLimit) return null;
+      const finished = done => [...required].every(code => done.has(code)) && electiveCount(done) >= electiveLimit;
       const priority = code => [...required].filter(id => (subjects[id]?.prerequisites || []).includes(code)).length * 10
         + (required.has(code) ? 5 : 0) + (subjects[code]?.availability !== 'Any' ? 2 : 0);
       let states = [{ done: new Set(completed), plan: [], overloadYear: null, summerBits: 0, external: 0 }];
@@ -8639,7 +8698,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
         for (const state of states) {
           if (state.overloadYear !== null && term.year > state.overloadYear) continue;
           const summer = term.semester === 'SS';
-          const room = electiveLimit - electiveCount(state.done);
+          const room = Math.max(0, electiveLimit - electiveCount(state.done));
           const mandatory = term.index === 0 ? current.filter(code => !state.done.has(code)) : [];
           const summerAllowed = mode !== 'baseline' && mode !== 'overload';
           let eligible = Object.keys(subjects).filter(code => {
@@ -8658,7 +8717,10 @@ const TRIAGE_READ_MAX_ROWS = 0;
           // Current enrolments/selections are commitments, not extra completions.
           if (mandatory.some(code => !eligible.includes(code))) continue;
           if (summer && !summerAllowed) eligible = mandatory;
-          const caps = summer ? [2] : mode !== 'baseline' && state.overloadYear === null ? [4, 5] : [4];
+          const load = input.standardLoad || 4;
+          const allowOverload = !input.finalOverloadOnly || (mode === 'overload' && load === 4);
+          const caps = summer ? [2] : input.finalOverloadOnly && mandatory.length === 5 ? [5]
+            : mode !== 'baseline' && allowOverload && state.overloadYear === null ? [load, 5] : [load];
           for (const cap of caps) {
             if (mandatory.length > cap) continue;
             const ordered = eligible.filter(code => !mandatory.includes(code)).sort((a, b) => priority(b) - priority(a) || a.localeCompare(b));
@@ -8672,7 +8734,8 @@ const TRIAGE_READ_MAX_ROWS = 0;
             for (const n of sizes) for (const choice of combinations(pool, n)) {
               const chosen = [...mandatory, ...choice];
               const done = new Set([...state.done, ...chosen]);
-              if (electiveCount(done) > electiveLimit) continue;
+              if (electiveCount(done) > Math.max(electiveLimit, electiveCount(state.done))) continue;
+              if (input.finalOverloadOnly && chosen.length === 5 && mandatory.length < 5 && !finished(done)) continue;
               if (chosen.some(code => (subjects[code]?.corequisites || []).some(pre => !done.has(pre)))) continue;
               const majorBefore = majors[major].filter(code => state.done.has(code)).length;
               const majorAfter = majors[major].filter(code => done.has(code)).length;
@@ -8685,6 +8748,8 @@ const TRIAGE_READ_MAX_ROWS = 0;
               const plan = [...state.plan, { ...term, codes: chosen }];
               const overloadYear = chosen.length === 5 ? term.year : state.overloadYear;
               const summerBits = state.summerBits + (summer ? chosen.filter(code => !code.startsWith('USE:')).length : 0);
+              if (input.maximumExtraSummerSubjects !== undefined &&
+                  summerBits - (start.semester === 'SS' ? current.length : 0) > input.maximumExtraSummerSubjects) continue;
               const external = state.external + chosen.filter(code => code.startsWith('USE:')).length;
               const result = { done, plan, overloadYear, summerBits, external, major, mode, finish: term.index };
               if (finished(done)) return result;
@@ -8711,9 +8776,9 @@ const TRIAGE_READ_MAX_ROWS = 0;
     const baseline = run(input.major, 'baseline');
     if (!baseline) return { baseline: null, options: [] };
     const options = [];
-    for (const major of Object.keys(majors)) {
+    for (const major of input.majorOptions || Object.keys(majors)) {
       if (major !== input.major && [...completed, ...current].includes(capstone.start)) continue;
-      for (const mode of ['overload', 'bit', 'civil', 'other']) {
+      for (const mode of input.planningModes || ['overload', 'bit', 'civil', 'other']) {
         const option = run(major, mode);
         if (option && option.finish < baseline.finish &&
           (mode !== 'civil' || option.done.has('USE:CIVIL')) &&
@@ -8724,14 +8789,79 @@ const TRIAGE_READ_MAX_ROWS = 0;
   };
 
   let earlyGradCache = { key: '', value: null };
-  const getEarlyGradAnalysis = () => {
+  let graduationPlanCache = { key: '', value: null };
+  let graduationRefreshTimer = null;
+  const cancelGraduationAnalysis = cache => {
+    cache.worker?.terminate();
+    clearTimeout(cache.timer);
+    cache.resolve?.(null);
+  };
+  const refreshGraduationAnalysisViews = () => {
+    const active = uiTooltipActiveTarget;
+    const summaryOpen = active && (active === subjectCountsEl || subjectCountsEl?.contains(active)) &&
+      uiTooltipEl?.style.display === 'block';
+    const label = active?.getAttribute('aria-label');
+    const hadFocus = document.activeElement === active;
+    updateWarnings();
+    updateSubjectCounts();
+    if (!summaryOpen) return;
+    const target = label ? [...subjectCountsEl.querySelectorAll('[aria-label]')]
+      .find(element => element.getAttribute('aria-label') === label) : subjectCountsEl;
+    if (!target) return;
+    uiTooltipActiveTarget = target;
+    uiTooltipEl.innerHTML = target.getAttribute('data-tooltip-html');
+    const rect = uiTooltipEl.getBoundingClientRect();
+    uiTooltipEl.style.top = `${Math.max(8, Math.min(rect.top, window.innerHeight - rect.height - 8))}px`;
+    uiTooltipEl.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - rect.width - 8))}px`;
+    if (hadFocus) target.focus({ preventScroll: true });
+  };
+  const startGraduationAnalysis = (cache, input, graduationTooltip) => {
+    cache.ready = new Promise(resolve => { cache.resolve = resolve; });
+    const finish = result => {
+      if (cache !== (graduationTooltip ? graduationPlanCache : earlyGradCache)) return;
+      cache.worker?.terminate();
+      cache.worker = null;
+      cache.value = { ...result, input, pending: false };
+      cache.resolve(cache.value);
+      if (getEarlyGradAnalysis({ graduationTooltip }) !== cache.value) return;
+      clearTimeout(graduationRefreshTimer);
+      graduationRefreshTimer = setTimeout(refreshGraduationAnalysisViews, 0);
+    };
+    // Restricted browsers retain the calculation after a pause, never inside a click handler.
+    const fallback = () => {
+      if (cache !== (graduationTooltip ? graduationPlanCache : earlyGradCache)) return;
+      cache.worker?.terminate();
+      cache.worker = null;
+      clearTimeout(cache.timer);
+      cache.timer = setTimeout(() => {
+        try { finish(calculateEarlyGradPlans(input)); }
+        catch { finish({ baseline: null, options: [] }); }
+      }, 300);
+    };
+    try {
+      const url = URL.createObjectURL(new Blob([
+        `onmessage = ({ data }) => postMessage((${calculateEarlyGradPlans.toString()})(data));`,
+      ], { type: 'text/javascript' }));
+      try { cache.worker = new Worker(url); }
+      finally { URL.revokeObjectURL(url); }
+      cache.worker.onmessage = event => finish(event.data);
+      cache.worker.onerror = fallback;
+      cache.worker.postMessage(input);
+    } catch { fallback(); }
+  };
+  const getEarlyGradAnalysis = ({ graduationTooltip = false } = {}) => {
     const current = [...getCurrentStudyCodes()].filter(code => validSubjectCodes.has(code));
     const completed = [...subjectState].filter(([code, state]) => state.completed && validSubjectCodes.has(code) && !current.includes(code)).map(([code]) => code);
     const usedCivil = [...manualEntryResults, ...manualEntryUnknown].some(entry =>
       /\bBET207\b/i.test(entry.displayCode || entry.id || '') && (getGradeStatus(entry.result) === 'pass' || /CRT|RPL/i.test(entry.result || '')))
       || [...manualEntryAliases].some(([code, aliases]) => subjectState.get(code)?.completed && [...aliases].some(alias => /\bBET207\b/i.test(alias)));
     const start = isOptionalSummerSemester() ? getConfiguredSemesterIdentity() : getSemesterIdentityAfterOffset(planningSemesterOffset);
-    if (!start || completed.length + current.length + electivePlaceholderState.filter(Boolean).length === 0 || getRemainingSubjectsNotPlanned() <= 0) return null;
+    if (!start || completed.length + current.length + electivePlaceholderState.filter(Boolean).length === 0 || getRemainingSubjectsNotPlanned() <= 0) {
+      cancelGraduationAnalysis(graduationTooltip ? graduationPlanCache : earlyGradCache);
+      if (graduationTooltip) graduationPlanCache = { key: '', value: null };
+      else earlyGradCache = { key: '', value: null };
+      return null;
+    }
     const input = {
       subjects: Object.fromEntries([...validSubjectCodes].map(code => [code, {
         prerequisites: prerequisites[code] || [], corequisites: corequisites[code] || [], availability: getSemesterAvailability(code),
@@ -8744,10 +8874,20 @@ const TRIAGE_READ_MAX_ROWS = 0;
       civilUsed: usedCivil, capstone: { start: getCapstoneStartCode(), end: capstoneGuidance.subjects[1],
         minimumCompleted: getCapstoneStartSpecialRequirement()?.minimumCompletedMajorSubjects ?? Infinity,
         minimumConcurrent: getCapstoneStartSpecialRequirement()?.minimumCompletedOrConcurrentMajorSubjects ?? Infinity },
+      ...(graduationTooltip ? { standardLoad: Math.min(4, Math.max(1, fullLoadCap || 4)),
+        finalOverloadOnly: true, maximumExtraSummerSubjects: 2,
+        majorOptions: [getMajorKeyFromUi()], planningModes: ['overload', 'bit'] } : {}),
     };
     const key = JSON.stringify(input);
-    if (earlyGradCache.key !== key) earlyGradCache = { key, value: { ...calculateEarlyGradPlans(input), input } };
-    return earlyGradCache.value;
+    let cache = graduationTooltip ? graduationPlanCache : earlyGradCache;
+    if (cache.key !== key) {
+      cancelGraduationAnalysis(cache);
+      cache = { key, value: { baseline: null, options: [], input, pending: true } };
+      if (graduationTooltip) graduationPlanCache = cache;
+      else earlyGradCache = cache;
+      startGraduationAnalysis(cache, input, graduationTooltip);
+    }
+    return cache.value;
   };
 
   const getEarlyGradChatContext = () => {
@@ -10616,6 +10756,66 @@ const TRIAGE_READ_MAX_ROWS = 0;
       .map(({ newCode }) => newCode)
       .filter((code) => !!subjectState.get(code)?.completed);
 
+  const buildGraduationTooltipHtml = () => {
+    const analysis = getEarlyGradAnalysis({ graduationTooltip: true });
+    const baseline = analysis?.baseline;
+    const history = getCourseMapCompletedBreakdownCounts();
+    const useCredits = getUseCreditsCount();
+    const excess = getExcessCompletedElectiveCount();
+    const counted = history.completedTotal - excess;
+    const majorKey = getMajorKeyFromUi();
+    const majorName = escapeHtml(getMajorNameFromKey(majorKey));
+    const coreCodes = [...validSubjectCodes].filter(code => subjectMeta[code]?.classes?.includes('core'));
+    const majorCodes = (majorLayouts[majorKey] || []).filter(code => !coreCodes.includes(code));
+    const progress = (label, codes, required) => {
+      const completed = codes.filter(code => subjectState.get(code)?.completed).length;
+      const selected = codes.filter(code => !subjectState.get(code)?.completed && subjectState.get(code)?.toggled).length;
+      return `<li>${label}: ${completed} of ${required} completed/credited; ${selected} selected; ${Math.max(0, required - completed - selected)} remaining.</li>`;
+    };
+    const completedElectives = getCompletedElectiveCount();
+    const selectedElectives = Math.min(programRequirements.elective - completedElectives,
+      new Set(getActiveElectiveCodes().filter(code => !getCompletedElectiveCodes().has(code))).size);
+    const subjectLine = code => {
+      const type = coreCodes.includes(code) ? 'core' : majorCodes.includes(code) ? 'major' : 'elective';
+      return `${escapeHtml(code)} ${escapeHtml(getSubjectName(code))} (${type})`;
+    };
+    const wrap = content => `<div class="course-structure-explanation graduation-guidance">${content}<p>Click the summary box to copy this explanation and study plan.</p></div>`;
+    const renderPlan = plan => plan.plan.filter(term => term.codes.length || term.semester !== 'SS').map(term =>
+      `<section class="graduation-plan-semester"><p><strong>${escapeHtml(formatLongSemesterIdentity(term))}</strong></p>${term.codes.length
+        ? `<ul>${term.codes.map(code => `<li>${subjectLine(code)}</li>`).join('')}</ul>`
+        : '<p>No subjects can be added in this example while waiting for prerequisites or the next offering.</p>'}</section>`
+    ).join('');
+    const finish = plan => escapeHtml(formatLongSemesterIdentity(plan.plan.at(-1)));
+    let html = `<p><strong>${baseline ? `Expected graduation: ${finish(baseline)}`
+      : getRemainingSubjectsNotPlanned() === 0 ? 'Your course requirements are complete'
+        : `Approximate graduation: ${escapeHtml(formatLongSemesterIdentity(getEstimatedGraduationSemesterIdentity()))}`}</strong></p>`;
+    html += `<p>You have passed ${history.passed + history.specialPass} subjects and received credit for ${history.creditTransfers}, giving you ${history.completedTotal} completed/credited subjects in total. ${counted} count toward the ${programRequirements.total} subjects in your course.</p>`;
+    if (excess) html += `<p>${excess} completed Elective${excess === 1 ? ' is' : 's are'} above the course limit and cannot count toward graduation.</p>`;
+    html += `<p>${getSelectedMajorKey() ? 'Your major is' : 'This estimate uses'} <strong>${majorName}</strong>${getSelectedMajorKey() ? '.' : ' as a guide while you are unsure.'} If you switch your major in <strong>Step 2 in the sidebar</strong>, your subject options, remaining requirements and expected graduation date can change.</p>`;
+    html += `<ul>${progress('Core', coreCodes, programRequirements.core)}${progress(`<strong>${majorName}</strong> major`, majorCodes, programRequirements.major)}<li>Electives: ${completedElectives} of ${programRequirements.elective} completed/credited; ${selectedElectives} selected; ${Math.max(0, programRequirements.elective - completedElectives - selectedElectives)} remaining.</li></ul>`;
+    if (useCredits) html += `<p>Your ${useCredits} Unspecified Elective (USE) credit${useCredits === 1 ? '' : 's'} from previous study ${useCredits === 1 ? 'fills' : 'fill'} ${useCredits} of the ${programRequirements.elective} Elective boxes and ${useCredits === 1 ? 'is' : 'are'} included in the completed Electives above. You still need to complete ${programRequirements.elective - completedElectives} Elective subject${programRequirements.elective - completedElectives === 1 ? '' : 's'}${selectedElectives ? `, including ${selectedElectives} already selected` : ''}.</p>`;
+    const provisionalPasses = [...passForEnrolmentsOverrides].filter(code => subjectState.get(code)?.completed).length;
+    if (provisionalPasses) html += `<p>The totals include ${provisionalPasses} current enrolment${provisionalPasses === 1 ? '' : 's'} treated as passed by your current settings. ${provisionalPasses === 1 ? 'It has' : 'They have'} not yet been confirmed as passed.</p>`;
+    const assumedPreviousSelections = [...subjectState.keys()].filter(wasSelectedBeforeNextSemester).length;
+    if (assumedPreviousSelections) html += `<p>In Next Semester mode, this example also assumes you pass the ${assumedPreviousSelections} subject${assumedPreviousSelections === 1 ? '' : 's'} selected before entering this mode.</p>`;
+    if (!baseline) {
+      if (analysis?.pending) html += '<p>Your semester-by-semester plan is being calculated. The date above is an initial workload estimate and will update when the plan is ready.</p>';
+      else if (getRemainingSubjectsNotPlanned() > 0) html += '<p>A complete semester-by-semester example could not be found for your current history, selections and study load. The date above is a workload estimate; check your prerequisites and selections with us before relying on it.</p>';
+      return wrap(html);
+    }
+    const load = analysis.input.standardLoad;
+    html += `<p><strong>A sample path to graduation</strong></p><p>This example allows up to ${load} subjects per regular semester, includes your current selections/enrolments, and assumes you pass each subject and the planned offerings remain available. It adds no future Summer study.</p>${renderPlan(baseline)}`;
+    const summer = analysis.options.find(option => option.mode === 'bit' && option.summerBits > 0);
+    const overload = analysis.options.find(option => option.mode === 'overload' && option.plan.at(-1).codes.length === 5);
+    if (summer || overload) html += '<p><strong>Could you finish sooner?</strong></p>';
+    if (summer) {
+      const summerTerms = summer.plan.filter(term => term.semester === 'SS' && term.codes.length);
+      html += `<p>Adding one or two suitable subjects through Summer study could bring completion forward to <strong>${finish(summer)}</strong>. One example uses ${summerTerms.map(term => `${escapeHtml(formatLongSemesterIdentity(term))}: ${term.codes.map(subjectLine).join('; ')}`).join('. ')}. Summer subjects and places must be confirmed; future Summer offerings are not guaranteed.</p>`;
+    }
+    if (overload) html += `<p>Taking five subjects in your final semester could bring completion forward to <strong>${finish(overload)}</strong>. This requires approval and a ${escapeHtml(planningGuidance.earlyCompletion.minimumGrade.label)} average or better over the past year. The five subjects in this example are ${overload.plan.at(-1).codes.map(subjectLine).join('; ')}.</p>`;
+    return wrap(html);
+  };
+
   const updateSubjectCounts = () => {
     renderSasFootnote();
     if (!subjectCountsEl) return;
@@ -10656,6 +10856,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     if (!hasAny) {
       subjectCountsEl.innerHTML = '';
       subjectCountsEl.classList.remove('is-visible', 'all-complete');
+      if (activeRecord) renderStudentPreviewHtml(formatStudentSummary(activeRecord));
       document.querySelectorAll('.student-summary-credit').forEach((el) => {
         el.classList.remove('counts-mismatch');
       });
@@ -10664,66 +10865,40 @@ const TRIAGE_READ_MAX_ROWS = 0;
       passCurrentEnrolmentsError = null;
       refreshErrorAlerts();
       setAlertMessages('data', []);
+      const { codes, info } = splitInfoMessages(buildInfoMessages(activeRecord, activeRecord ? getFeeStatusDetails(activeRecord) : {}));
+      setAlertMessages('info', info);
+      setAlertMessages('codes', codes);
       renderAlertButton('data');
       updateMajorStreamInsights();
       return;
     }
     const completedCodes = new Set();
-    subjectState.forEach((st, code) => {
-      if (st?.completed) completedCodes.add(code);
+    subjectState.forEach((state, code) => {
+      if (state?.completed) completedCodes.add(code);
     });
-    electivePlaceholderState.forEach((code) => {
+    electivePlaceholderState.forEach(code => {
       if (code && (validSubjectCodes.has(code) || validUseCodes.has(code))) completedCodes.add(code);
     });
-    const selectedCodes = Array.from(subjectState.entries())
-      .filter(([, st]) => st?.toggled)
-      .map(([code]) => code);
-    const remainingCoreMajorCodes = Array.from(
-      new Set(getRemainingRows().map((row) => row.id))
-    ).filter((code) => !selectedCodes.includes(code));
-    const remainingElectiveCodes = Array.from(
-      new Set(getRemainingElectiveRows().map((row) => row.id))
-    );
-
-    const formatListRows = (codes) =>
-      codes
-        .map((code) => {
-          if (/^USE\d{3}$/i.test(code)) {
-            const useCode = code.toUpperCase();
-            const useName = useDisplayNames[useCode] || 'Unspecified Elective (USE)';
-            return `${useCode} ${useName}`.trim();
-          }
-          return `${formatHistoryCode(code)} ${getSubjectName(code)}`.trim();
-        })
-        .sort((a, b) => a.localeCompare(b))
-        .map((line) => `<div class="ui-tooltip-row">${escapeHtml(line)}</div>`)
-        .join('');
-
-    const formatListHtml = (title, codes) => {
-      if (!codes.length) {
-        return `<div class="ui-tooltip-row ui-tooltip-title">${escapeHtml(title)}: none</div>`;
-      }
-      return `<div class="ui-tooltip-row ui-tooltip-title">${escapeHtml(title)}</div>${formatListRows(
-        codes
-      )}`;
+    const selectedCodes = [...subjectState].filter(([, state]) => state?.toggled).map(([code]) => code);
+    const listTooltip = (title, codes, notes = '') => {
+      const lines = [...codes].map(code => /^USE\d{3}$/i.test(code)
+        ? `${code} ${useDisplayNames[code] || 'Unspecified Elective (USE)'}`
+        : `${formatHistoryCode(code)} ${getSubjectName(code)}`).sort((a, b) => a.localeCompare(b));
+      return `<div class="course-structure-explanation graduation-guidance"><p><strong>${escapeHtml(title)}</strong></p>${lines.length
+        ? `<ul>${lines.map(line => `<li>${escapeHtml(line)}</li>`).join('')}</ul>` : '<p>None.</p>'}${notes}<p>Click this summary item to copy its tooltip.</p></div>`;
     };
-
-    const completedCodesList = Array.from(completedCodes);
-    const hasCompletedUse = completedCodesList.some((code) => /^USE\d{3}$/i.test(code));
-    const useTooltipNote = hasCompletedUse
-      ? '<div class="ui-tooltip-separator"></div><div class="ui-tooltip-row">USE credits are used for electives when subjects completed at your previous school<br>do not map directly to Melbourne Polytechnic subjects.</div>'
-      : '';
-    const excessElectiveTooltipNote = excessCompletedElectives > 0
-      ? `<div class="ui-tooltip-separator"></div><div class="ui-tooltip-row"><strong>${excessCompletedElectives} completed elective${excessCompletedElectives === 1 ? '' : 's'} cannot count toward graduation because only ${programRequirements.elective} electives are allowed.</strong></div>`
-      : '';
-    const completedTooltip = `${formatListHtml('Completed', completedCodesList)}${useTooltipNote}${excessElectiveTooltipNote}`;
-    const selectedTooltip = formatListHtml('Selected', selectedCodes);
-    const currentHoldTooltip = formatListHtml('Current H enrolments', currentHoldCodes);
-    const remainingTooltip = [
-      formatListHtml('Core and Major remaining', remainingCoreMajorCodes),
-      '<div class="ui-tooltip-separator"></div>',
-      formatListHtml('Electives remaining', remainingElectiveCodes),
-    ].join('');
+    const completedNotes = `${useCredits ? '<p>Your Unspecified Elective (USE) credits fill Elective boxes for previous study that does not map directly to a named subject in this course.</p>' : ''}${excessCompletedElectives
+      ? `<p>${excessCompletedElectives} completed Elective${excessCompletedElectives === 1 ? '' : 's'} cannot count toward graduation because only ${programRequirements.elective} Electives are allowed.</p>` : ''}`;
+    const remainingTooltip = buildGraduationTooltipHtml();
+    subjectCountsEl.setAttribute('data-tooltip-html', remainingTooltip);
+    subjectCountsEl.setAttribute('data-tooltip-interactive', 'true');
+    const setCopyableTooltip = (element, label, html) => {
+      element.tabIndex = 0;
+      element.setAttribute('role', 'button');
+      element.setAttribute('aria-label', label);
+      element.setAttribute('data-tooltip-html', html);
+      element.setAttribute('data-tooltip-interactive', 'true');
+    };
 
     subjectCountsEl.innerHTML = '';
     const lineOne = document.createElement('div');
@@ -10737,26 +10912,26 @@ const TRIAGE_READ_MAX_ROWS = 0;
     }
     completedSpan.appendChild(completedNumberSpan);
     completedSpan.appendChild(document.createTextNode(' subjects completed'));
-    completedSpan.setAttribute('data-tooltip-html', completedTooltip);
+    setCopyableTooltip(completedSpan, 'Copy completed subjects', listTooltip('Completed subjects and credits', completedCodes, completedNotes));
     if (creditMismatch) {
       completedSpan.classList.add('counts-mismatch');
     }
     const selectedSpan = document.createElement('span');
     selectedSpan.className = 'subject-counts-item';
     selectedSpan.textContent = `${selected} selected`;
-    selectedSpan.setAttribute('data-tooltip-html', selectedTooltip);
+    setCopyableTooltip(selectedSpan, 'Copy selected subjects', listTooltip('Selected subjects', selectedCodes));
     lineOne.appendChild(completedSpan);
 
     const lineTwo = document.createElement('div');
     lineTwo.className = 'subject-counts-line';
     const remainingSpan = document.createElement('span');
-    remainingSpan.className = 'subject-counts-item';
+    remainingSpan.className = 'subject-counts-item subject-counts-graduation';
     const graduationSemesterLabel = getEstimatedGraduationSemesterLabel();
     remainingSpan.textContent = `${remaining} remaining${graduationSemesterLabel ? `. ${graduationSemesterLabel}` : ''}`;
+    setCopyableTooltip(remainingSpan, 'Copy graduation estimate and sample study plan', remainingTooltip);
     if (excessCompletedElectives > 0) {
       remainingSpan.classList.add('subject-counts-graduation-warning');
     }
-    remainingSpan.setAttribute('data-tooltip-html', remainingTooltip);
     lineTwo.appendChild(selectedSpan);
     lineTwo.appendChild(document.createTextNode(', '));
     lineTwo.appendChild(remainingSpan);
@@ -10764,7 +10939,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       const currentHoldSpan = document.createElement('span');
       currentHoldSpan.className = 'subject-counts-item';
       currentHoldSpan.textContent = `${currentHoldCodes.length} current H`;
-      currentHoldSpan.setAttribute('data-tooltip-html', currentHoldTooltip);
+      setCopyableTooltip(currentHoldSpan, 'Copy current ungraded enrolments', listTooltip('Current ungraded enrolments', currentHoldCodes));
       lineTwo.appendChild(document.createTextNode(', '));
       lineTwo.appendChild(currentHoldSpan);
     }
@@ -11136,9 +11311,11 @@ const TRIAGE_READ_MAX_ROWS = 0;
 
   const updateCompletedModeUI = () => {
     if (!completedModeButton) return;
-    completedModeButton.textContent = completedMode ? 'Finish entering history' : 'Click in grid';
+    completedModeButton.textContent = completedMode ? 'Done' : 'Mark history';
+    const modeStatus = document.getElementById('history-mode-status');
+    if (modeStatus) modeStatus.hidden = !completedMode;
     completedModeButton.setAttribute('aria-pressed', completedMode ? 'true' : 'false');
-    completedModeButton.classList.toggle('completed-mode-wide', completedMode);
+    completedModeButton.classList.remove('completed-mode-wide');
     if (!completedMode) {
       completedModeStickyTop = null;
       completedModeButton.classList.remove('completed-mode-stuck');
@@ -11157,6 +11334,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     };
     disableOthers(clearButton, completedMode);
     disableOthers(openCodeModal, completedMode);
+    disableOthers(skipSemesterButton, completedMode);
   };
 
   const updateWithdrawCurrentEnrolmentUI = () => {
@@ -11218,6 +11396,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       courseMapPassForEnrolmentsLabel,
     ].filter(Boolean);
     labels.forEach((label) => {
+      label.textContent = passForEnrolmentsEnabled ? 'Pass current enrolments (active)' : 'Pass any current enrolments';
       label.classList.toggle('pass-enrolments-highlight', highlight);
       label.classList.toggle('pass-enrolments-summer', isOptionalSummerSemester());
     });
@@ -11396,6 +11575,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
   };
 
   const buildTooltipCompletionSemestersHtml = (id, cell = null) => {
+    if (wasSelectedBeforeNextSemester(id)) return '';
     const state = subjectState.get(id);
     const withdrawalPrefix = withdrawnCurrentEnrolments.has(id) ? 'Marked for withdrawal. ' : '';
     if (currentEnrolmentStudentRecord.has(id) && !withdrawalPrefix) {
@@ -11405,7 +11585,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       return '<div class="tooltip-gap"></div><div class="tooltip-completion-semesters">Selected now and completing this semester</div>';
     }
     if (state?.completed) {
-      return '<div class="tooltip-gap"></div><div class="tooltip-completion-semesters">Already completed</div>';
+      return '';
     }
     const countLabel = getTooltipCompletionSemesterCountLabel(id, cell);
     if (!countLabel) {
@@ -11418,6 +11598,50 @@ const TRIAGE_READ_MAX_ROWS = 0;
     }
     return `<div class="tooltip-gap"></div><div class="tooltip-completion-semesters">${withdrawalPrefix}Can complete in ${countLabel} semesters</div>`;
   };
+  const buildSubjectScheduleHtml = (id) => {
+    if (wasSelectedBeforeNextSemester(id)) {
+      const { year, semester } = planningSemesterSelectionHistory[0] || getSemesterIdentityAfterOffset(0);
+      return `<div class="tooltip-prior-selection">You selected this as a subject you will complete in ${getSemesterLabel(semester)} ${year}.</div>`;
+    }
+    if (subjectState.get(id)?.completed) return '<div>Completed.</div>';
+    if (planningSemesterOffset > 0) {
+      return '<div>Room, day, time, and teacher will be announced approximately a month before the semester start date.</div>';
+    }
+    return '<div class="tooltip-day"><strong class="tooltip-day-text">Time?  Not set</strong></div>'
+      + '<div class="tooltip-room"><span class="inline-strong">Room:</span> <span class="tooltip-room-name">TBA</span></div>'
+      + '<div class="tooltip-lecturer"><span class="inline-strong">Lecturer:</span> <span class="tooltip-lecturer-name">TBA</span></div>';
+  };
+  const buildElectivePlaceholderTooltipHtml = (cell) => {
+    const placeholders = getElectivePlaceholders();
+    const index = placeholders.indexOf(cell);
+    const bitCode = electiveBitState[index];
+    const useCode = electivePlaceholderState[index];
+    const heading = '<div class="inline-electives-heading">Elective</div>';
+    if (bitCode) {
+      const subject = escapeHtml(`${bitCode} ${getSubjectName(bitCode)}`);
+      return `${heading}<p>You've chosen to fill this Elective box with '${subject}'.</p>`
+        + (wasSelectedBeforeNextSemester(bitCode) ? buildSubjectScheduleHtml(bitCode) : '');
+    }
+    if (useCode) {
+      return `${heading}<p>You've received credit for study in a previous course. It doesn't directly match one of our subjects, so we've counted it as an 'Unspecified Elective', named '${escapeHtml(useCode)}'.</p>`;
+    }
+    if (completedMode) {
+      return `${heading}<p>To fill these boxes, click subjects you've completed in the streams below. Or click an empty box to add an Unspecified Elective (USE) credit from your previous study.</p>`;
+    }
+    const useCount = electivePlaceholderState.filter(Boolean).length;
+    const subjectCount = placeholders.length - useCount;
+    const boxes = `${subjectCount === 1 ? 'this' : 'these'} ${subjectCount} Elective ${subjectCount === 1 ? 'box' : 'boxes'}`;
+    const majorKey = getSelectedMajorKey();
+    const majorName = (key) => escapeHtml(majorConfig[key].configKey.replace(/\s*\([^)]+\)\s*$/, ''));
+    const streams = Object.keys(majorConfig).filter((key) => key !== majorKey);
+    const choices = majorKey
+      ? `You've chosen '${majorName(majorKey)}' as your major. You can fill ${boxes} with subjects from the '${majorName(streams[0])}' and '${majorName(streams[1])}' streams.`
+      : `Choose your major to see which two streams you can use to fill ${boxes}.`;
+    const credits = useCount
+      ? `<p>The other ${useCount} ${useCount === 1 ? 'box is' : 'boxes are'} filled with credit for your previous study (${useCount === 1 ? 'an Unspecified Elective' : 'Unspecified Electives'}).</p>`
+      : '';
+    return `${heading}<p>${choices}</p>${credits}`;
+  };
   const attachTooltip = (cell) => {
     if (!cell) return;
     const existingTooltip = cell.querySelector('.subject-tooltip');
@@ -11425,6 +11649,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     if (existingTooltip) existingTooltip.remove();
     if (existingHover) existingHover.remove();
     const id = cell.dataset.subject || '';
+    cell.classList.toggle('prior-semester-selection', wasSelectedBeforeNextSemester(cell.dataset.electiveCode || id));
     const tooltip = document.createElement('div');
     tooltip.className = 'subject-tooltip';
     const hoverZone = document.createElement('div');
@@ -11435,10 +11660,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       return !currentId || isPlaceholder(cell);
     };
     const setPlaceholderTooltip = () => {
-      const msg = completedMode
-        ? '<div class="inline-electives-heading">Electives</div><br>You have <b>2 options</b> for marking these 4 Elective boxes as complete:<br><br><b>1.</b>&nbsp; Click on the subjects in the streams below to have them appear in these 4 Elective boxes.<br><b>2.</b>&nbsp; If you click on these 4 boxes when they are empty, they will be marked as completed as "Unspecified Electives (USE)"'
-        : '<div class="inline-electives-heading">Electives</div><br>Fill these Elective boxes with the subjects from the below Electives section (or with any subject that you have completed at diploma level or higher.").';
-      tooltip.innerHTML = msg;
+      tooltip.innerHTML = buildElectivePlaceholderTooltipHtml(cell);
     };
     const isEventInsideCell = (event) => {
       if (!event || typeof event.clientX !== 'number' || typeof event.clientY !== 'number') return true;
@@ -11478,7 +11700,6 @@ const TRIAGE_READ_MAX_ROWS = 0;
           : `<div class="pre-block"><span class="inline-strong">Prerequisites:</span> ${escapeHtml(
             prerequisiteDisplay
           )}</div>`;
-      const timeHtml = '<div class="tooltip-day"><strong class="tooltip-day-text">Time?  Not set</strong></div>';
       const hasTooltipTime = true;
       const availability = getSemesterAvailability(id);
       const canSelectThisSemesterForTooltip = () => {
@@ -11533,8 +11754,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       const streamLabel = buildStreamLabel(id);
       const categoryInfo = describeSubjectCategory(id);
       const majorCoreText = categoryInfo.category === 'Core' ? 'Core' : categoryInfo.stream || 'Elective';
-      const roomHtml = '<div class="tooltip-room"><span class="inline-strong">Room:</span> <span class="tooltip-room-name">TBA</span></div>';
-      const lecturerHtml = '<div class="tooltip-lecturer"><span class="inline-strong">Lecturer:</span> <span class="tooltip-lecturer-name">TBA</span></div>';
+      const scheduleHtml = `<div class="tooltip-schedule">${buildSubjectScheduleHtml(id)}</div>`;
       const depsList =
         dependents[id] && dependents[id].length
           ? dependents[id].filter((d) => !String(d).toUpperCase().startsWith('ELECTIVE'))
@@ -11553,7 +11773,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
             : `<div class="pre-block">${streamLabel}</div>`;
       tooltip.insertAdjacentHTML(
         'beforeend',
-        `${hasTooltipTime ? timeHtml : availabilityHtml}${roomHtml}${lecturerHtml}<div class="tooltip-gap"></div>${id === 'BIT245'
+        `${scheduleHtml}<div class="tooltip-gap"></div>${id === 'BIT245'
           ? `${streamHtml}`
           : `<div class="pre-block"><span class="inline-strong">Major/Core:</span> ${majorCoreText}</div>`
         }<div class="tooltip-gap"></div>${prereqHtml}<div class="tooltip-gap"></div>${neededHtml}`
@@ -11612,6 +11832,8 @@ const TRIAGE_READ_MAX_ROWS = 0;
     const showTooltip = (event) => {
       if (!isPlaceholderCell()) {
         const currentId = cell.dataset.subject || id;
+        const schedule = tooltip.querySelector('.tooltip-schedule');
+        if (schedule) schedule.innerHTML = buildSubjectScheduleHtml(currentId);
         const currentData = getPlanningTimetableData(currentId);
         const currentRange = formatTimeRange(getDisplayTimeRange(currentData.slot));
         const currentTime = currentData.slot === 'Time?'
@@ -12196,6 +12418,19 @@ const TRIAGE_READ_MAX_ROWS = 0;
     return { loaded: false, pickerUsed: true, pickerSelected: !!pickerSelected };
   };
 
+  const applyAntonyPanelDefault = () => {
+    if (!dropZone || dropZone.dataset.panelDefaultApplied || dropZone.dataset.userToggled) return;
+    let profile = getSettingsTriageMeDisplayName();
+    if (!profile) {
+      try { profile = localStorage.getItem('subjectPlannerProfile') || ''; } catch { }
+    }
+    if (!/\bantony\b|^addve$/i.test(profile)) return;
+    dropZone.dataset.panelDefaultApplied = 'true';
+    dropZone.classList.add('is-shrunk');
+    const button = document.getElementById('shrink-folder-status');
+    button?.setAttribute('aria-expanded', 'false');
+    button?.setAttribute('aria-label', 'Restore file status');
+  };
   const initDropZone = () => {
     if (!dropZone) return;
     if (dropSidebar) {
@@ -12206,6 +12441,31 @@ const TRIAGE_READ_MAX_ROWS = 0;
     if (loadFromFolderButton) loadFromFolderButton.style.display = dropZoneEnabled ? '' : 'none';
     dropZone.classList.toggle('load-from-folder-hidden', !dropZoneEnabled);
     if (!dropZoneEnabled) return;
+    const shrinkStatusButton = document.getElementById('shrink-folder-status');
+    applyAntonyPanelDefault();
+    shrinkStatusButton?.addEventListener('click', event => {
+      event.stopPropagation();
+      dropZone.dataset.userToggled = 'true';
+      const shrunk = dropZone.classList.toggle('is-shrunk');
+      shrinkStatusButton.setAttribute('aria-expanded', String(!shrunk));
+      shrinkStatusButton.setAttribute('aria-label', shrunk ? 'Restore file status' : 'Shrink file status');
+    });
+    shrinkStatusButton?.addEventListener('dblclick', event => event.stopPropagation());
+    document.getElementById('reload-folder-status')?.addEventListener('click', event => {
+      event.stopPropagation();
+      dropZone.click();
+    });
+    document.getElementById('reload-folder-status')?.addEventListener('dblclick', event => event.stopPropagation());
+    document.getElementById('compact-email-actions')?.addEventListener('click', event => {
+      event.stopPropagation();
+      handleDropZoneActionClick('email-actions');
+    });
+    document.getElementById('compact-enrolment-folder')?.addEventListener('click', async event => {
+      event.stopPropagation();
+      const semesterPath = await getOperationalSemesterFolderPath();
+      if (semesterPath) launchEnrolProtocol(joinPath(semesterPath, 'Enrolment System'));
+    });
+    document.getElementById('compact-folder-actions')?.addEventListener('dblclick', event => event.stopPropagation());
     const hideLoadFromFolderButton = () => {
       if (loadFromFolderButton) loadFromFolderButton.style.display = 'none';
       dropZone.classList.add('load-from-folder-hidden');
@@ -12543,7 +12803,8 @@ const TRIAGE_READ_MAX_ROWS = 0;
         'ui-tooltip-interactive',
         'ui-tooltip-alert-button',
         'ui-tooltip-course-map-triage',
-        'ui-tooltip-course-map-remaining'
+        'ui-tooltip-course-map-remaining',
+        'ui-tooltip-sidebar-sentence'
       );
       uiTooltipActiveTarget = null;
     };
@@ -12603,11 +12864,17 @@ const TRIAGE_READ_MAX_ROWS = 0;
       const text = target?.getAttribute('data-tooltip') || '';
       const trimmedText = String(text).trim();
       if ((!trimmedText && !html) || (!html && trimmedText === '?')) return;
-      const isCounts = target.classList.contains('subject-counts-item');
+      const isCounts = target.classList.contains('subject-counts-item') || target === subjectCountsEl;
       const isAlertButton = target.classList.contains('alert-tooltip-unread');
       const isCourseMapTriage = target.classList.contains('course-map-info-triage');
       const isCourseMapRemaining = target.classList.contains('course-map-info-remaining');
-      const interactive = target?.getAttribute('data-tooltip-interactive') === 'true';
+      const sentenceSidebar = target.classList.contains('sidebar-sentence-tooltip')
+        ? target.closest('.sidebar') : null;
+      const interactive = target?.getAttribute('data-tooltip-interactive') === 'true' || !!sentenceSidebar;
+      uiTooltipEl.classList.toggle('ui-tooltip-sidebar-sentence', !!sentenceSidebar);
+      if (sentenceSidebar) {
+        uiTooltipEl.style.setProperty('--sidebar-tooltip-width', `${sentenceSidebar.getBoundingClientRect().width}px`);
+      }
       uiTooltipEl.classList.toggle('ui-tooltip-counts', isCounts);
       uiTooltipEl.classList.toggle('ui-tooltip-alert-button', isAlertButton);
       uiTooltipEl.classList.toggle('ui-tooltip-interactive', interactive);
@@ -12624,6 +12891,9 @@ const TRIAGE_READ_MAX_ROWS = 0;
     };
 
     const bindTarget = (target) => {
+      target.classList.toggle('sidebar-sentence-tooltip', !!target.closest('.sidebar') && target.matches(
+        '.sidebar-section-descriptor, .sidebar-heading-with-text, .toggle-row, .history-withdraw-check, #semester-options-heading, #load-label'
+      ));
       if (target.dataset.tooltipBound === 'true') return;
       target.dataset.tooltipBound = 'true';
       target.addEventListener('mouseenter', (event) => {
@@ -12756,6 +13026,11 @@ const TRIAGE_READ_MAX_ROWS = 0;
       currentCodes: sorted(currentCodes),
     });
   };
+  const getTriagePlannerFingerprint = () => {
+    const snapshot = captureStudentSnapshot();
+    return JSON.stringify([courseMapHistoryFingerprint(snapshot), snapshot.majorValue,
+      [...snapshot.subjectState].filter(([, state]) => state.toggled).map(([code]) => code).sort()]);
+  };
   function updateCourseMapHistoryResetAvailability() {
     if (!courseMapResetHistoryButton) return;
     const studentLoaded = !!staffWorkbookState.getStudentRecord();
@@ -12876,6 +13151,8 @@ const TRIAGE_READ_MAX_ROWS = 0;
   };
 
   const resetStudentSelections = () => {
+    skipSemesterPlanning = false;
+    clearAlertState();
     timetableClashError = null;
     if (planningSemesterOffset > 0 && futurePlanningSnapshot) {
       const snapshot = futurePlanningSnapshot;
@@ -12976,7 +13253,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     if (timetableModal?.classList.contains('show')) refreshTimetableModalState();
   };
 
-  const moveToNextPlanningSemester = () => {
+  const moveToNextPlanningSemester = ({ allowEmpty = false } = {}) => {
     const advancingCodes = new Set(
       Array.from(subjectState.entries())
         .filter(([, st]) => st?.toggled)
@@ -12985,7 +13262,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     currentEnrolmentStudentRecord.forEach((code) => {
       if (!withdrawnCurrentEnrolments.has(code)) advancingCodes.add(code);
     });
-    if (!advancingCodes.size) return;
+    if (!advancingCodes.size && !allowEmpty) return;
 
     if (planningSemesterOffset === 0) {
       futurePlanningSnapshot = captureStudentSnapshot();
@@ -13110,6 +13387,47 @@ const TRIAGE_READ_MAX_ROWS = 0;
     });
   }
   nextSemesterBackToTodayButton?.addEventListener('click', resetStudentSelections);
+  skipSemesterButton?.addEventListener('click', () => {
+    if (skipSemesterPlanning) {
+      resetStudentSelections();
+      skipSemesterButton.focus();
+    } else {
+      nextSemesterConfirmDialog.returnValue = 'cancel';
+      nextSemesterConfirmDialog.showModal();
+    }
+  });
+  nextSemesterConfirmDialog?.addEventListener('close', () => {
+    if (nextSemesterConfirmDialog.returnValue !== 'ok') return;
+    skipSemesterPlanning = true;
+    moveToNextPlanningSemester({ allowEmpty: true });
+    exitSkipSemesterButton?.focus();
+  });
+  nextSemesterConfirmDialog?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    nextSemesterConfirmDialog.close(event.key === 'Enter' ? 'ok' : 'cancel');
+  });
+  nextSemesterConfirmDialog?.addEventListener('click', (event) => {
+    if (event.target !== nextSemesterConfirmDialog) return;
+    const rect = nextSemesterConfirmDialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right
+      || event.clientY < rect.top || event.clientY > rect.bottom) nextSemesterConfirmDialog.close('cancel');
+  });
+  exitSkipSemesterButton?.addEventListener('click', () => {
+    resetStudentSelections();
+    skipSemesterButton?.focus();
+  });
+  copyNextSemesterSelectionButton?.addEventListener('click', async () => {
+    if (!skipSemesterPlanning) return;
+    const text = Array.from(subjectState.entries())
+      .filter(([, state]) => state?.toggled)
+      .map(([code]) => `${code} ${getSubjectName(code)}`)
+      .join('\n');
+    if (!text) return;
+    if (await copyPlainText(text)) flashCopyButton(copyNextSemesterSelectionButton);
+    else window.alert('Could not copy selected subjects to the clipboard.');
+  });
   if (moveToNextSemesterButton) {
     moveToNextSemesterButton.addEventListener('click', moveToNextPlanningSemester);
   }
@@ -15497,6 +15815,10 @@ const TRIAGE_READ_MAX_ROWS = 0;
 
   const localStudentKeys = new Map();
   function getAcademicPlannerContext() {
+    if (isProspectiveDemo) {
+      return { passed: [], credited: [], failed: [], current: [], selected: [],
+        unspecifiedElectiveCredits: 0, major: 'undecided', earlyCompletion: null };
+    }
     const completed = Array.from(subjectState.entries()).filter(([code, state]) => state.completed && !currentEnrolmentStudentRecord.has(code)).map(([code]) => code);
     const credited = completed.filter(code => /CRT|RPL/.test(manualEntryMeta.get(code)?.result || ''));
     const passed = completed.filter(code => !credited.includes(code));
@@ -15548,6 +15870,17 @@ const TRIAGE_READ_MAX_ROWS = 0;
     };
   }
   function seedFriendlyChatFromPlanner() {
+    if (isProspectiveDemo) {
+      if (friendlyMainContext === 'prospective-demo') return;
+      friendlyMainContext = 'prospective-demo';
+      friendlyMainSummary = '';
+      friendlyHistoryBreakdown = '';
+      friendlyResetUndo = null;
+      friendlyPendingState = null;
+      friendlyMessages = [];
+      renderFriendlyChat();
+      return;
+    }
     const history = getAcademicPlannerContext();
     const { passed, credited, current, selected, failed } = history;
     const completed = [...passed, ...credited];
@@ -15586,6 +15919,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
   }
 
   function applyFriendlyChatToPlanner() {
+    if (isProspectiveDemo) return;
     const state = friendlyPendingState;
     if (!state) return;
     friendlyPendingState = null;
@@ -15675,7 +16009,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       hideSelectByTypingModal();
       showOneOffAlertModal(
         'Typed selections',
-        '<p>Switch out of <strong>Click in grid</strong> (History mode) to select subjects for this semester.</p>'
+        '<p>Choose <strong>Done</strong> to leave History mode and select subjects for this semester.</p>'
       );
       return;
     }
@@ -17163,20 +17497,6 @@ const TRIAGE_READ_MAX_ROWS = 0;
     setText('load-overload-grade-range', gradeRange);
     setText('load-confirm-grade-label', grade.label);
 
-    const capstoneStartCodes = Object.keys(specialRequirements);
-    const capstoneCodes = Array.from(
-      new Set([
-        ...capstoneStartCodes,
-        ...Object.entries(prerequisites)
-          .filter(([, requiredCodes]) =>
-            requiredCodes.some((code) => capstoneStartCodes.includes(code))
-          )
-          .map(([code]) => code),
-      ])
-    ).sort();
-    const capstoneRequirements = capstoneCodes
-      .map((code) => `${code} requires ${getPrerequisiteDisplayValue(code)}.`)
-      .join(' ');
     const cardThemeGuidance = document.querySelector(
       '[data-guidance-template*="[[ELECTIVE_COUNT]]"]'
     );
@@ -17185,15 +17505,6 @@ const TRIAGE_READ_MAX_ROWS = 0;
         'data-tooltip',
         (cardThemeGuidance.dataset.guidanceTemplate || '')
           .replace(/\[\[ELECTIVE_COUNT\]\]/g, String(programRequirements.elective))
-      );
-    }
-    if (majorSectionDescriptor) {
-      const template = majorSectionDescriptor.dataset.guidanceTemplate || '';
-      majorSectionDescriptor.setAttribute(
-        'data-tooltip-html',
-        template
-          .replace(/\[\[CAPSTONE_CODES\]\]/g, escapeHtml(subjectList(capstoneCodes)))
-          .replace(/\[\[CAPSTONE_REQUIREMENTS\]\]/g, escapeHtml(capstoneRequirements))
       );
     }
   };
@@ -19758,7 +20069,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
         }
         if (triage.onSharePoint) {
           const displayRaw = String(triage.onSharePoint || '').trim();
-          const display = escapeHtml(displayRaw);
+          const display = escapeHtml(displayRaw.replace(/(?:^|[\\/])\d{7}(?:[ _-][^\\/]*)?[\\/]?$/, '') || 'Open folder');
           const sharePointInfo = getSharePointParentInfo(sharePoint);
           const sourceSharePointUrl = sharePointInfo?.studentUrl || '';
           const sourceSharePointRaw = String(sharePoint || '').trim();
@@ -19882,7 +20193,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
           lines.push(
             `<div class="student-summary-triage"><div class="student-summary-triage-heading">Triage details${triageOrderSuffix}:</div><div class="student-summary-triage-body">${triageLines.join(
               ''
-            )}</div><button type="button" class="student-summary-triage-title student-summary-triage-action${useTriageWriter ? '' : ' disabled'}" data-triage-action="open"${useTriageWriter ? '' : ' disabled aria-disabled="true"'}>Update Triage</button></div>`
+            )}</div><button type="button" class="student-summary-triage-title student-summary-triage-action${triageSavedPlannerFingerprint && triageSavedPlannerFingerprint !== getTriagePlannerFingerprint() ? ' has-planner-changes' : ''}${useTriageWriter ? '' : ' disabled'}" data-triage-action="open"${useTriageWriter ? '' : ' disabled aria-disabled="true"'}>Update Triage</button></div>`
           );
         }
       } else if (triageFileInfo?.fileName) {
@@ -20038,17 +20349,14 @@ const TRIAGE_READ_MAX_ROWS = 0;
         )}</div>`
       );
     }
-    if (crtLocation) {
-      const crtClass = creditTransferWarningActive ? 'crt-form-link crt-form-link-warning' : 'crt-form-link';
-      lines.push(
-        `<a class="${crtClass}" href="${escapeHtml(crtLocation)}" target="_blank" rel="noopener noreferrer">CRT form</a>`
-      );
-    }
+    const crtAction = crtLocation
+      ? `<a class="crt-form-link${creditTransferWarningActive ? ' crt-form-link-warning' : ''}" href="${escapeHtml(crtLocation)}" target="_blank" rel="noopener noreferrer">CRT form</a>`
+      : '';
     if (record) {
       lines.push(
-        '<div class="student-summary-temp-actions"><button type="button" class="clear-button secondary student-summary-stud-forms" title="Create/open this student folder inside today&apos;s Student Forms folder.">Std Frms</button><button type="button" class="clear-button secondary student-summary-ct-temp" title="Find or prepare this student credit transfer working folder.">CT -&gt; Temp</button><button type="button" class="clear-button secondary student-summary-temp-create" title="Create and open this student folder in the teacher temp folder. If a folder for this student ID already exists in any teacher temp folder, creation is blocked and that existing folder is opened instead.">Temp Create</button></div>'
+        '<div class="student-summary-temp-actions"><button type="button" class="clear-button secondary student-summary-stud-forms" title="Create/open this student folder inside today&apos;s Student Forms folder.">Std Frms</button><button type="button" class="clear-button secondary student-summary-ct-temp" title="Find or prepare this student credit transfer working folder.">CT -&gt; Temp</button><button type="button" class="clear-button secondary student-summary-temp-create" title="Create and open this student folder in the teacher temp folder. If a folder for this student ID already exists in any teacher temp folder, creation is blocked and that existing folder is opened instead.">Temp Create</button>' + crtAction + '</div>'
       );
-    }
+    } else if (crtAction) lines.push(crtAction);
     return lines.filter(Boolean).map((line) => (line.startsWith('<div') ? line : `<div>${line}</div>`)).join('');
   };
 
@@ -20232,6 +20540,11 @@ const TRIAGE_READ_MAX_ROWS = 0;
     return { year, semester };
   };
   const getEstimatedGraduationSemesterIdentity = () => {
+    const plan = getEarlyGradAnalysis({ graduationTooltip: true })?.baseline;
+    if (plan?.plan.length) {
+      const { year, semester } = plan.plan.at(-1);
+      return { year, semester };
+    }
     const remainingSemesters = getCourseMapRemainingSemesterEstimate();
     const remainingOffset = Math.max(
       0,
@@ -20265,6 +20578,50 @@ const TRIAGE_READ_MAX_ROWS = 0;
       : `Timetable for ${semesterLabel}`;
   };
   const updateNextSemesterPlanningNote = () => {
+    const isSkipping = skipSemesterPlanning && planningSemesterOffset > 0;
+    document.body.classList.toggle('skip-semester-mode', isSkipping);
+    if (skipSemesterButton) {
+      skipSemesterButton.textContent = isSkipping ? 'Exit' : 'Next Semester';
+      skipSemesterButton.classList.toggle('planning-exit-button', isSkipping);
+      skipSemesterButton.setAttribute('aria-pressed', String(isSkipping));
+      skipSemesterButton.dataset.tooltip = isSkipping
+        ? 'Exit next semester planning and restore current semester selections.'
+        : 'Keep current semester selections and plan next semester, even if nothing is selected.';
+      skipSemesterButton.disabled = completedMode || (planningSemesterOffset > 0 && !isSkipping);
+    }
+    if (skipSemesterBanner) skipSemesterBanner.hidden = !isSkipping;
+    if (skipSemesterBanner && titleAlerts) {
+      if (isSkipping) {
+        if (titleAlerts.parentElement !== skipSemesterBanner) skipSemesterBanner.prepend(titleAlerts);
+        const buttons = titleAlerts.querySelector('.title-buttons');
+        [dataErrorButton, codesButton].filter(Boolean).forEach(button => {
+          if (buttons && button.parentElement !== buttons) buttons.appendChild(button);
+        });
+      } else {
+        [...planningAlertHomes].reverse().forEach(({ element, parent, next }) => {
+          if (element.parentElement === parent) return;
+          if (next?.parentElement === parent) parent.insertBefore(element, next);
+          else parent.appendChild(element);
+        });
+      }
+    }
+    if (copyNextSemesterSelectionButton) {
+      copyNextSemesterSelectionButton.hidden = !isSkipping
+        || !Array.from(subjectState.values()).some((state) => state?.toggled);
+    }
+    if (isSkipping && skipSemesterLabel) {
+      skipSemesterLabel.textContent = `Planning for next semester: ${getTimetableSemesterLabel()}`;
+    }
+    if (skipSemesterSection) {
+      Array.from(skipSemesterSection.parentElement.children).forEach((section) => {
+        if (section !== skipSemesterSection) section.inert = isSkipping;
+      });
+    }
+    if (skipSemesterBanner) {
+      Array.from(skipSemesterBanner.parentElement.children).forEach((section) => {
+        if (section !== skipSemesterBanner) section.inert = isSkipping;
+      });
+    }
     if (!nextSemesterPlanningNote) return;
     const graduationSmiley = document.querySelector('.main-grid .graduation-smiley');
     const graduationSpeech = document.querySelector('.main-grid .graduation-speech');
@@ -21520,6 +21877,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       staffWorkbookState.setStudentRecord(null);
     }
     triageSaveReminder = { studentId: nextId, armed: false, dismissed: false };
+    triageSavedPlannerFingerprint = '';
     resetStudentSelections();
     staffWorkbookState.setStudentRecord(record);
     const feeDetails = getFeeStatusDetails(record);
@@ -21712,6 +22070,8 @@ const TRIAGE_READ_MAX_ROWS = 0;
     syncLoadFormState();
     updateVaryLoadLabel();
     loadedStudentSnapshot = captureStudentSnapshot();
+    triageSavedPlannerFingerprint = getTriagePlannerFingerprint();
+    updateStudentPreview();
     updateBookmarkableSettingsUrl();
     if (courseMapModal?.classList.contains('show')) {
       updateCourseMapStatuses();
@@ -22602,6 +22962,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
         updateStudentPreview();
         updateBookmarkableSettingsUrl();
         stopSpinner();
+        openRecentStudentsAfterLoad();
       } catch (error) {
         renderStudentPreview(`Workbook parse error: ${error.message}`);
         stopSpinner();
@@ -22950,6 +23311,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
       rawLines,
       parsed,
     });
+    applyAntonyPanelDefault();
     return parsed;
   };
 
@@ -25630,6 +25992,109 @@ function buildStudentRecordsFromWorkbook(workbook) {
     }
   }
 
+  const getSubjectOptionsCounts = (excludeSelections = false) => {
+    const coreMajor = getRemainingRows()
+      .filter(({ id }) => !excludeSelections || !subjectState.get(id)?.toggled).length;
+    const usedElectives = excludeSelections
+      ? new Set(getActiveElectiveCodes()).size
+      : getCompletedElectiveCount();
+    const electives = Math.max(0, programRequirements.elective - usedElectives);
+    return { total: coreMajor + electives, coreMajor, electives };
+  };
+
+  const buildCourseStructureTooltipHtml = (kind, remainingElectives = getRemainingElectiveCount(), includeMajorSelection = true) => {
+    const selectedMajor = getSelectedMajorKey();
+    const majorKey = getMajorKeyFromUi();
+    const majorName = getMajorNameFromKey(majorKey);
+    const { total, core, major, elective } = programRequirements;
+    const render = (paragraphs) => `<div class="course-structure-explanation">${paragraphs.map((text) => {
+      const html = Object.keys(majorConfig).reduce((html, key) => {
+        const name = escapeHtml(getMajorNameFromKey(key));
+        return html.replaceAll(name, `<strong>${name}</strong>`);
+      }, escapeHtml(text));
+      return `<p>${html}</p>`;
+    }).join('')}</div>`;
+    if (kind === 'core') {
+      return render([
+        `There are ${core} core subjects in this course. Every student must complete all ${core}.`,
+        `For the remaining ${total - core} subjects, students must complete one of the major streams (${major} subjects) plus ${elective} Electives. Electives can come from previous study or from the two non-major streams.`,
+      ]);
+    }
+    if (kind === 'electives') {
+      const streams = Object.keys(majorConfig).filter((key) => key !== majorKey).map(getMajorNameFromKey);
+      const paragraphs = [
+        `You have ${remainingElectives} Elective subject${remainingElectives === 1 ? '' : 's'} to complete.`,
+        ...(selectedMajor
+          ? [`You have selected ${majorName} as your major. So, the main grid shows subjects from the ${joinWithFinalWord(streams)} streams as your Elective options.`]
+          : ['Your options will become clear once you nominate your major.',
+            `As a guide, we're using the ${majorName} stream as your major, so the main grid shows subjects from the ${joinWithFinalWord(streams)} streams as your Elective options.`]),
+      ];
+      const useCount = electivePlaceholderState.filter(Boolean).length;
+      if (useCount) {
+        paragraphs.push(`Your ${useCount} Unspecified Elective (USE) credit${useCount === 1 ? '' : 's'} from previous study ${useCount === 1 ? 'counts' : 'count'} toward the ${elective} Elective boxes. You have ${remainingElectives} Elective ${remainingElectives === 1 ? 'box' : 'boxes'} left to fill.`);
+      }
+      return render(paragraphs);
+    }
+    const paragraphs = includeMajorSelection ? [selectedMajor
+      ? `You have selected ${majorName} as your major.`
+      : "You haven't selected a major yet. The current list uses Network Security as a guide."] : [];
+    const alternatives = Object.keys(majorConfig).filter((key) => key !== selectedMajor);
+    const canSwitch = alternatives.filter((key) => new Set(getActiveElectiveCodes(key)).size <= elective);
+    if (canSwitch.length) {
+      paragraphs.push(`Based on your completed and selected subjects, you can ${selectedMajor ? 'switch to' : 'choose'} ${joinWithFinalWord(canSwitch.map(getMajorNameFromKey), 'or')} without going over the ${elective} Elective slots. You would need to complete every required subject in the new major.`);
+    }
+    alternatives.filter((key) => !canSwitch.includes(key)).forEach((key) => {
+      const count = new Set(getActiveElectiveCodes(key)).size;
+      const excess = count - elective;
+      const missing = majorConfig[key].codes.filter((code) => {
+        const state = subjectState.get(code);
+        return !state?.completed && !state?.toggled;
+      }).length;
+      paragraphs.push(`Switching to ${getMajorNameFromKey(key)} would put ${count} completed or selected subjects/credits into only ${elective} Elective slots. You can still choose that major, but ${excess} of those subjects/credits would not count toward the ${total}-subject degree.${missing ? ` You would also need ${missing} more ${getMajorNameFromKey(key)} major subjects.` : ''}`);
+    });
+    return render(paragraphs);
+  };
+
+  const buildMajorSidebarTooltipHtml = () => {
+    const completed = Array.from(subjectState.entries()).filter(([code, state]) =>
+      state?.completed && validSubjectCodes.has(code) && !passForEnrolmentsOverrides.has(code)
+    ).length + getUseCreditsCount();
+    const selectedMajor = getSelectedMajorKey();
+    const majorKey = getMajorKeyFromUi();
+    const majorName = `<strong>${escapeHtml(getMajorNameFromKey(majorKey))}</strong>`;
+    const electiveStreams = ['sd', 'ba', 'ns'].filter((key) => key !== majorKey)
+      .map((key) => `<strong>${escapeHtml(getMajorNameFromKey(key))}</strong>`);
+    const selection = selectedMajor
+      ? `You have selected ${majorName} as your major`
+      : `It is currently defaulting to &ldquo;${majorName}&rdquo;`;
+    const opening = `<p>When you select one of the three streams, you'll see that the subject cards in the main grid (to the right) reorder. ${selection}, so the ${majorName} subjects are showing in the main grid and the ${joinWithFinalWord(electiveStreams)} subjects have been shifted to the &ldquo;Electives&rdquo; area below.</p>`;
+    let guidance;
+    if (completed <= 4) {
+      guidance = `<p>This is your 1st semester, so:</p><ul>
+        <li>You don't need to make a choice here. You can leave it as 'Unsure (using <strong>Network Security</strong>)'.</li>
+        <li>By 2nd semester or 2nd year, you should have decided on your major and started enrolling in one or two of its subjects.</li>
+      </ul>`;
+    } else if (completed < 8) {
+      guidance = `<p>You have completed ${completed} subjects, so you're entering your 2nd year. This is the time to select your major and start completing its ${programRequirements.major || 6} subjects.</p>`;
+    } else {
+      guidance = `<p>You have completed ${completed} subjects, so you must make a decision now about your major and be working through that stream's ${programRequirements.major || 6} subjects.</p>`;
+    }
+    const caution = `<p>Be careful not to study too many subjects from the two streams that aren't your major. Remember, you only have ${programRequirements.elective || 4} Elective boxes to fill.</p>`;
+    const switching = completed >= 8 ? buildCourseStructureTooltipHtml('major', undefined, false) : '';
+    const capstone = "<p>By 3rd year, you must have at least 3 major subjects completed so you can begin your 1-year Capstone project (BIT371 and BIT372). It's safer to have 5 completed, because that is a prerequisite for BIT372.</p>";
+    return `<div class="course-structure-explanation major-sidebar-guidance">${opening}${guidance}${caution}${switching}${capstone}</div>`;
+  };
+
+  const buildSubjectOptionsSummaryHtml = (counts, availableCount = null) => {
+    const term = (label, kind) => `<span class="course-structure-term" tabindex="0" data-tooltip-interactive="true" data-tooltip-html="${escapeHtml(buildCourseStructureTooltipHtml(kind, counts.electives))}">${label}</span>`;
+    const intro = `<p>You have ${counts.total} subject${counts.total === 1 ? '' : 's'} remaining (${counts.coreMajor} ${term('Core', 'core')}/${term('Major', 'major')} and ${counts.electives} ${term('Electives', 'electives')}).</p>`;
+    if (availableCount === null) return intro;
+    const availability = availableCount
+      ? `You've met the prerequisites for the following ${availableCount} subject${availableCount === 1 ? '' : 's'}, and we currently plan to offer ${availableCount === 1 ? 'it' : `all ${availableCount}`} next semester.`
+      : 'There are currently no subjects with satisfied prerequisites planned for next semester.';
+    return `${intro}<p>${availability}</p>`;
+  };
+
   const getRemainingDialogRows = () => {
     const completedSet = new Set(Array.from(subjectState)
       .filter(([, state]) => state?.completed).map(([code]) => code));
@@ -25657,6 +26122,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
   const renderRemainingModal = () => {
     const hasCurrentSelections = Array.from(subjectState.values()).some((st) => st?.toggled);
     const view = getRemainingDialogRows();
+    const counts = getSubjectOptionsCounts(remainingHideCurrentSelections);
     const rows = view.core;
     if (remainingNextSemesterButton) {
       remainingNextSemesterButton.textContent = remainingNextSemesterOnly ? 'All remaining' : 'Next semester';
@@ -25675,18 +26141,16 @@ function buildStudentRecordsFromWorkbook(workbook) {
       ? 'No remaining core or major subjects are available next semester with satisfied prerequisites.'
       : 'No remaining core or major subjects to show.');
     if (remainingSummary) {
-      const majorName = getMajorDisplayName();
-      const coreMajorCount = rows.length;
-      const remainingElectives = getRemainingElectiveCount();
-      remainingSummary.innerHTML = `<p>You have <strong><span class="remaining-count">${coreMajorCount}</span> Core </strong>and <strong>${majorName}</strong> subjects ${remainingNextSemesterOnly ? 'available next semester with satisfied prerequisites' : 'remaining. Complete all of these'}:</p>`;
-      if (remainingElectivesCount) {
-        remainingElectivesCount.innerHTML = `You have <strong><span class="remaining-count">${remainingElectives}</span> Elective${remainingElectives === 1 ? '' : 's'}</strong> remaining. ${remainingNextSemesterOnly ? 'The options below run next semester and have satisfied prerequisites:' : `Complete any ${remainingElectives} from this list:`}`;
-      }
+      remainingSummary.innerHTML = buildSubjectOptionsSummaryHtml(counts,
+        remainingNextSemesterOnly ? rows.length + view.electives.length : null);
     }
+    if (remainingCoreHeading) remainingCoreHeading.textContent = `Core and ${getMajorDisplayName()}`;
     if (remainingElectivesSection && remainingElectivesTable) {
       const electiveRows = view.electives;
-      if (electiveRows.length) {
-        renderSubjectTable(remainingElectivesTable, electiveRows, 'No elective subjects to show.');
+      if (counts.electives > 0) {
+        renderSubjectTable(remainingElectivesTable, electiveRows, remainingNextSemesterOnly
+          ? 'No elective options with satisfied prerequisites are available next semester.'
+          : 'No additional elective options to show.');
         remainingElectivesSection.hidden = false;
       } else {
         remainingElectivesSection.hidden = true;
@@ -25696,6 +26160,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
         }
       }
     }
+    initTooltips();
   };
 
   const getOldCodeRows = () => {
@@ -30125,6 +30590,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
     const triage = triageRecords.get(studentId) || {};
     triageRecords.set(studentId, { ...triage, ...savedValues });
     triageSaveReminder = { studentId, armed: false, dismissed: true };
+    triageSavedPlannerFingerprint = getTriagePlannerFingerprint();
     const record = findStudentRecordById(studentId) || staffWorkbookState.getStudentRecord?.();
     if (record && getStudentRecordId(record) === studentId) {
       if (Object.prototype.hasOwnProperty.call(savedValues, 'familyName')) record.Family_Name = savedValues.familyName;
@@ -30586,11 +31052,22 @@ function buildStudentRecordsFromWorkbook(workbook) {
   const showNextSemesterModal = () => {
     if (!nextSemesterModal) return;
     const rows = getNextSemTableRows();
-    renderSubjectTable(nextSemesterTable, rows, 'No subjects available next semester.');
+    const counts = getSubjectOptionsCounts(true);
+    const requiredCodes = new Set(getRemainingRows().map(({ id }) => id));
+    const coreRows = rows.filter(({ id }) => requiredCodes.has(id));
+    const electiveRows = counts.electives > 0 ? rows.filter(({ id }) => !requiredCodes.has(id)) : [];
+    renderSubjectTable(nextSemesterTable, coreRows, 'No Core or major subjects are available next semester with satisfied prerequisites.');
+    renderSubjectTable(nextSemesterElectivesTable, electiveRows, 'No elective options are available next semester with satisfied prerequisites.');
+    if (nextSemesterSummary) {
+      nextSemesterSummary.innerHTML = buildSubjectOptionsSummaryHtml(counts, coreRows.length + electiveRows.length);
+    }
+    if (nextSemesterCoreHeading) nextSemesterCoreHeading.textContent = `Core and ${getMajorDisplayName()}`;
+    if (nextSemesterElectivesSection) nextSemesterElectivesSection.hidden = counts.electives === 0;
     updateSubjectDialogEmailButtons();
     nextSemesterModal.classList.add('show');
     nextSemesterModal.setAttribute('aria-hidden', 'false');
     syncSubjectTableActions(nextSemesterTable);
+    initTooltips();
   };
 
   const hideNextSemesterModal = () => {
@@ -31964,6 +32441,28 @@ function buildStudentRecordsFromWorkbook(workbook) {
     return { text, html };
   };
 
+  const buildSubjectOptionsDialogCopyData = (title, summary, coreHeading, coreTable, electivesSection, electivesTable) => {
+    const options = { preserveHeaderColours: true, preserveBodyCellColours: true, preserveCodeBandBorder: true };
+    const corePart = buildSimpleTableCopyData(coreTable, '', options);
+    const paragraphs = [title?.textContent?.trim(),
+      ...Array.from(summary?.querySelectorAll('p') || []).map((p) => p.textContent.trim()),
+      coreHeading?.textContent?.trim()].filter(Boolean);
+    const paragraphHtml = (text) => `<p style="font-family:Calibri,sans-serif;font-size:11pt;font-weight:400;color:#111;margin:0 0 8px;">${escapeHtml(text)}</p>`;
+    const textParts = [...paragraphs, corePart.text];
+    const htmlParts = [...paragraphs.map(paragraphHtml), corePart.html];
+    if (electivesSection && !electivesSection.hidden && electivesTable) {
+      const electivePart = buildSimpleTableCopyData(electivesTable, '', options);
+      textParts.push('Electives', electivePart.text);
+      htmlParts.push(paragraphHtml('Electives'), electivePart.html);
+    }
+    return { text: textParts.filter(Boolean).join('\n\n'), html: htmlParts.filter(Boolean).join('') };
+  };
+  const copySubjectOptionsDialog = (...elements) => {
+    if (!clipboardAvailable) return;
+    const { text, html } = buildSubjectOptionsDialogCopyData(...elements);
+    if (text) void copyGraduationPanelContent(text, html);
+  };
+
   const copySimpleTablesToClipboard = (tables, headings = []) => {
     if (!clipboardAvailable) return;
     const parts = tables
@@ -32104,10 +32603,12 @@ function buildStudentRecordsFromWorkbook(workbook) {
         button.dataset.codesBound = 'true';
         button.addEventListener('click', () => {
           flashCopyButton(button);
-          if (button === copyRemainingCodes) {
-            const tables = [remainingTable];
-            if (remainingElectivesSection && !remainingElectivesSection.hidden && remainingElectivesTable) {
-              tables.push(remainingElectivesTable);
+          if (button === copyRemainingCodes || button === copyNextSemesterCodes) {
+            const tables = [table];
+            const section = button === copyRemainingCodes ? remainingElectivesSection : nextSemesterElectivesSection;
+            const electiveTable = button === copyRemainingCodes ? remainingElectivesTable : nextSemesterElectivesTable;
+            if (section && !section.hidden && electiveTable) {
+              tables.push(electiveTable);
             }
             copySubjectCodesFromTables(tables);
             return;
@@ -32362,11 +32863,11 @@ function buildStudentRecordsFromWorkbook(workbook) {
   const buildModifiedLine = (name, modifiedMs) => {
     if (!name) return null;
     if (!Number.isFinite(modifiedMs)) {
-      return `${name}\nLast modified: Unknown`;
+      return `${name.replace(/\.(?:xlsx?|html?)$/i, '')} - Modified: Unknown`;
     }
     const daysAgo = Math.max(0, Math.floor((Date.now() - modifiedMs) / (1000 * 60 * 60 * 24)));
     const label = `${daysAgo} day${daysAgo === 1 ? '' : 's'} ago`;
-    return `${name}\nLast modified: ${new Date(modifiedMs).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' })}`;
+    return `${name.replace(/\.(?:xlsx?|html?)$/i, '')} - Modified: ${new Date(modifiedMs).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' })}`;
   };
   const getBestKnownActionPath = (type, fallbackPath = '') => {
     const fromLocations =
@@ -32433,7 +32934,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
       const emailLine = buildModifiedLine(emailScriptsInfo.fileName, emailScriptsInfo.modifiedMs);
       if (emailLine) {
         lines.push({
-          text: String(emailScriptsInfo.fileName || ''),
+          text: String(emailScriptsInfo.fileName || '').replace(/\.(?:xlsx?|html?)$/i, ''),
           tooltip: emailLine,
           actions: [
             {
@@ -32470,6 +32971,12 @@ function buildStudentRecordsFromWorkbook(workbook) {
             ? `Triage sheet - ${triageRowsText}`
             : 'Triage sheet',
           tooltip: triageLine,
+          action: {
+            key: 'triage',
+            fileName: triageFileInfo.fileName,
+            path: getBestKnownActionPath('triage', triageFileInfo.path),
+            disabled: getTriageOpenCooldownRemainingMs() > 0,
+          },
         });
       }
     }
@@ -32543,6 +33050,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
       lastStudentCountLine = `${records.length} students listed`;
       renderDropZoneStatus(buildDropZoneStatusLines());
       updateStudentPreview();
+      openRecentStudentsAfterLoad();
     } catch (error) {
       // ignore auto-load failures; user can still drop the workbook manually
     } finally {
@@ -32744,7 +33252,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
     }).filter(Boolean).sort((a, b) => a.code.localeCompare(b.code));
   };
   function scheduleNoSubjectsPopup() {
-    if (!noSubjectsDialog) return;
+    if (isProspectiveDemo || !noSubjectsDialog) return;
     clearTimeout(noSubjectsPopupTimer);
     noSubjectsPopupTimer = setTimeout(() => {
       if (semesterConfigError || getAvailableRows().length || getRemainingSubjectsCount() === 0 || isActiveStudentGraduated() ||
@@ -32755,7 +33263,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
       }
       if (completedMode || courseMapHistoryEntryOn || friendlyChat.open ||
           codeModal?.classList.contains('show') || selectByTypingModal?.classList.contains('show') ||
-          courseMapAnimateChooser?.open) return;
+          courseMapAnimateChooser?.open || nextSemesterConfirmDialog?.open) return;
       if (courseMapMajorSwitchAnimating) { scheduleNoSubjectsPopup(); return; }
       const completedSet = new Set(Array.from(subjectState).filter(([, state]) => state.completed).map(([code]) => code));
       const candidates = [...getRemainingRows(), ...getRemainingElectiveRows()].map(row => row.id);
@@ -32815,6 +33323,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
   const updateSelectedList = () => {
     scheduleNoSubjectsPopup();
     if (majorSectionDescriptor) {
+      majorSectionDescriptor.setAttribute('data-tooltip-html', buildMajorSidebarTooltipHtml());
       const completed = getCompletedCount() + getUseCreditsCount() - getExcessCompletedElectiveCount();
       majorSectionDescriptor.textContent = 'Choose your major';
       if (!staffFacing) {
@@ -33137,6 +33646,27 @@ function buildStudentRecordsFromWorkbook(workbook) {
     }
     return copyPlainText(plainText);
   };
+  const copySubjectCountsTooltip = async (target) => {
+    let html = target?.getAttribute('data-tooltip-html');
+    if (!html) return;
+    if (target === subjectCountsEl || target.classList.contains('subject-counts-graduation')) {
+      if (getEarlyGradAnalysis({ graduationTooltip: true })?.pending && !await graduationPlanCache.ready) return;
+      html = buildGraduationTooltipHtml();
+      target = subjectCountsEl.querySelector('.subject-counts-graduation') || subjectCountsEl;
+    }
+    const text = htmlToPlainText(html.replace(/<\/li>/gi, '\n').replace(/<\/(?:p|section|ul)>/gi, '\n\n'));
+    if (await copyGraduationPanelContent(text, html)) flashCopyButton(target.isConnected ? target : subjectCountsEl);
+  };
+  subjectCountsEl?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    void copySubjectCountsTooltip(event.target.closest('[data-tooltip-html]'));
+  });
+  subjectCountsEl?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    event.stopPropagation();
+    void copySubjectCountsTooltip(event.target.closest('[data-tooltip-html]'));
+  });
   copyNextSemesterPlanningNoteButton?.addEventListener('click', async (event) => {
     event.stopPropagation();
     const selectionHistoryText = planningSemesterSelectionHistory.map(
@@ -33646,6 +34176,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
   if (courseMapOldCodesButton) courseMapOldCodesButton.addEventListener('click', showOldCodesModal);
   if (courseMapButton) courseMapButton.addEventListener('click', showCourseMapModal);
   if (nextSemesterButton) nextSemesterButton.addEventListener('click', showNextSemesterModal);
+  nextSemesterPlanningOptionsButton?.addEventListener('click', showNextSemesterModal);
   if (courseMapNextSemesterButton) courseMapNextSemesterButton.addEventListener('click', showNextSemesterModal);
   if (historySortButtons.length) {
     historySortButtons.forEach((button) => {
@@ -33700,77 +34231,8 @@ function buildStudentRecordsFromWorkbook(workbook) {
   if (copyRemaining) {
     copyRemaining.addEventListener('click', () => {
       flashCopyButton(copyRemaining);
-      const hasElectivesTable =
-        remainingElectivesSection && !remainingElectivesSection.hidden && remainingElectivesTable;
-      const coreMajorCount = getRemainingDialogRows().core.length;
-      const majorName = getMajorDisplayName();
-      const remainingElectives = getRemainingElectiveCount();
-
-      const titleText = remainingTitleEl?.textContent?.trim() || '';
-      const summaryText = `You have ${coreMajorCount} Core and ${majorName} subjects ${remainingNextSemesterOnly ? 'available next semester with satisfied prerequisites' : 'remaining'}`;
-      const electiveHeadingText = 'All students must complete 4 Electives.';
-      const electiveCountText = `You have ${remainingElectives} Elective${remainingElectives === 1 ? '' : 's'} to complete`;
-
-      const remainingCopyStyleOptions = {
-        preserveHeaderColours: true,
-        preserveCodeBandBorder: true,
-      };
-      const corePart = buildSimpleTableCopyData(remainingTable, '', remainingCopyStyleOptions);
-      const electivePart = hasElectivesTable
-        ? buildSimpleTableCopyData(remainingElectivesTable, '', remainingCopyStyleOptions)
-        : null;
-      if (!corePart.text && !titleText && !summaryText) return;
-
-      const textLines = [];
-      if (titleText) textLines.push(titleText);
-      if (summaryText) textLines.push('', summaryText);
-      if (corePart.text) textLines.push(corePart.text);
-      if (hasElectivesTable) textLines.push('', electiveHeadingText, '', electiveCountText);
-      if (electivePart?.text) textLines.push(electivePart.text);
-      const text = textLines.join('\n').trim();
-
-      const fontBase = 'font-family: Calibri, sans-serif;';
-      const blue = 'style="color:#1f6fd6;"';
-      const lineHtml = (line, size = 11, marginBottomPt = 0, weight = 700) =>
-        `<p style="${fontBase}font-weight:${weight};font-size:${size}pt;margin:0 0 ${marginBottomPt}pt 0;">${line}</p>`;
-      const summaryHtml = `<p style="${fontBase}font-weight:700;font-size:11pt;margin:0;">You have <span ${blue}>${coreMajorCount}</span> Core and ${escapeHtml(
-        majorName
-      )} subjects remaining</p>`;
-      const electiveCountHtml = `<p style="${fontBase}font-weight:700;font-size:11pt;margin:0;">You have <span ${blue}>${remainingElectives}</span> Elective${remainingElectives === 1 ? '' : 's'} to complete</p>`;
-      const topHtml = [
-        titleText ? lineHtml(escapeHtml(titleText), 12, 12, 400) : '',
-        summaryText ? summaryHtml : '',
-      ]
-        .filter(Boolean)
-        .join('');
-      const spacerPara = `<p style="${fontBase}font-size:11pt;margin:0 0 12pt 0;">&nbsp;</p>`;
-      const midHtml = hasElectivesTable
-        ? [
-          spacerPara,
-          lineHtml(escapeHtml(electiveHeadingText), 11, 0),
-          electiveCountHtml,
-        ].join('')
-        : '';
-
-      const htmlParts = [
-        topHtml,
-        corePart.html ? `<div class="remaining-copy-indent" style="margin-left:24px;">${corePart.html}</div>` : '',
-        midHtml,
-        electivePart?.html ? `<div class="remaining-copy-indent" style="margin-left:24px;">${electivePart.html}</div>` : '',
-      ].filter(Boolean);
-      const html = htmlParts.join('');
-
-      if (window.ClipboardItem) {
-        const blobInput = {
-          'text/html': new Blob([html], { type: 'text/html' }),
-          'text/plain': new Blob([text], { type: 'text/plain' }),
-        };
-        navigator.clipboard.write([new ClipboardItem(blobInput)]).catch(() => {
-          navigator.clipboard.writeText(text).catch(() => { });
-        });
-      } else {
-        navigator.clipboard.writeText(text).catch(() => { });
-      }
+      copySubjectOptionsDialog(remainingTitleEl, remainingSummary, remainingCoreHeading,
+        remainingTable, remainingElectivesSection, remainingElectivesTable);
     });
   }
   if (emailRemainingButton) {
@@ -34486,11 +34948,8 @@ function buildStudentRecordsFromWorkbook(workbook) {
   if (copyNextSemester) {
     copyNextSemester.addEventListener('click', () => {
       flashCopyButton(copyNextSemester);
-      copySimpleTableToClipboard(nextSemesterTable, nextSemesterTitleEl?.textContent || 'Available next semester', {
-        preserveHeaderColours: true,
-        preserveBodyCellColours: true,
-        preserveCodeBandBorder: true,
-      });
+      copySubjectOptionsDialog(nextSemesterTitleEl, nextSemesterSummary, nextSemesterCoreHeading,
+        nextSemesterTable, nextSemesterElectivesSection, nextSemesterElectivesTable);
     });
   }
   if (emailNextSemesterButton) {
@@ -35021,7 +35480,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
     sheet.classList.remove('major-ba', 'major-sd');
     const val = majorDropdown.dataset.value || 'undecided';
     majorDropdown.classList.remove('major-network', 'major-ba', 'major-sd', 'major-undecided');
-    if (majorCaret) majorCaret.textContent = val === 'undecided' ? '?' : '';
+    if (majorCaret) majorCaret.textContent = '▾';
     if (val === 'network') {
       majorLabel.textContent = 'Network Security';
       majorDropdown.classList.add('major-network');
@@ -35037,7 +35496,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
       sheet.classList.add('major-sd');
       if (dualRow) dualRow.style.display = 'none';
     } else {
-      majorLabel.textContent = 'Unsure (using Network Security)';
+      majorLabel.textContent = 'Unsure - using Network Security';
       majorDropdown.classList.add('major-undecided');
       if (dualRow) dualRow.style.display = '';
     }
@@ -35482,6 +35941,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
       syncCourseMapSemCountBadgesFromMainGrid();
     });
   document.addEventListener('keydown', (e) => {
+    if (isProspectiveDemo) return;
     if (e.key === 'Escape') {
       if (loadModal?.classList?.contains('show')) {
         e.preventDefault();
@@ -35578,8 +36038,8 @@ function buildStudentRecordsFromWorkbook(workbook) {
     electiveOptionsButton.hidden = true;
     mainGrid.appendChild(electiveOptionsButton);
     const pageSectionShortcuts = [
-      { button: document.getElementById('scroll-to-colour-key'), section: plannerContainer?.querySelector('.key-row'), heading: '.key > div:first-child' },
-      { button: document.getElementById('scroll-to-sas-subjects'), section: document.getElementById('sas-footnote'), heading: '#sas-footnote .sas-heading-line1' },
+      { button: document.getElementById('scroll-to-colour-key'), section: document.getElementById('colour-key-details'), heading: '#colour-key-details > summary' },
+      { button: document.getElementById('scroll-to-sas-subjects'), section: document.getElementById('sas-details'), heading: '#sas-details > summary' },
     ].filter(entry => entry.button && entry.section);
     const getElectiveScrollRoot = () => {
       for (let parent = mainGrid.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
@@ -35670,6 +36130,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
     ], { duration: 500 });
     pageSectionShortcuts.forEach(({ button, section }) => {
       button.addEventListener('click', () => {
+        section.open = true;
         const root = getElectiveScrollRoot();
         animatePlannerScroll(root, root.scrollHeight - root.clientHeight, () => {
           highlightPlannerSection(section);

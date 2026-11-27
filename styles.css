@@ -576,6 +576,45 @@ button {
   font-family: inherit;
 }
 
+#prospective-demo { display: none; }
+html.prospective-demo-mode body { overflow: hidden; }
+html.prospective-demo-mode body > :not(#prospective-demo):not(#friendly-chat) { display: none !important; }
+html.prospective-demo-mode #prospective-demo {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 14000;
+  overflow: auto;
+  background: #fff;
+}
+.prospective-demo-page { position: relative; width: 100%; }
+.prospective-demo-page > img { display: block; width: 100%; height: auto; }
+#open-demo-chat {
+  --button-font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  position: absolute;
+  top: 3.77%;
+  right: 14.1%;
+  width: 12.05%;
+  min-width: 110px;
+  height: calc(2.45% + 12px);
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 9px 6px;
+  border: 1px solid #ff5a00;
+  border-radius: 4px;
+  background: #ff5a00;
+  color: #fff;
+  font: 400 clamp(10px, 1.05vw, 16px)/1.15 Arial, sans-serif;
+  cursor: pointer;
+}
+#open-demo-chat:hover { background: #d94c00; border-color: #d94c00; }
+#open-demo-chat svg { order: -1; flex: 0 0 21.6px; width: 21.6px; height: 21.6px; margin-right: 12px; }
+#open-demo-chat:focus-visible { outline: 3px solid #000b3d; outline-offset: 3px; }
+
 .skip-link {
   position: absolute;
   left: -999px;
@@ -1870,7 +1909,7 @@ body.staff-mode .drop-sidebar.is-active {
   padding-top: 6px;
 }
 
-.major-picker > .sidebar-heading-with-text {
+.reset-section + .sidebar-section > .sidebar-heading-with-text {
   margin-top: 9px;
 }
 
@@ -1881,6 +1920,15 @@ body.staff-mode .drop-sidebar.is-active {
 .sidebar-section-descriptor {
   display: inline-block;
   font-weight: 400;
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar #load-label { flex: 1; min-width: 0; }
+.sidebar-sentence-tooltip { cursor: help; }
+.sidebar-sentence-tooltip:hover {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
 }
 
 .sidebar-section-descriptor .inline-strong {
@@ -2022,6 +2070,50 @@ body.next-semester-planning-mode #move-to-next-semester {
   justify-content: center;
   width: 100%;
   margin: 12px 0 0;
+}
+
+body.skip-semester-mode #skip-semester-section {
+  position: relative;
+  z-index: 41;
+}
+
+body.skip-semester-mode #reset-section,
+body.skip-semester-mode #move-to-next-semester {
+  z-index: auto;
+}
+
+body.skip-semester-mode #next-semester-planning-note {
+  display: none;
+}
+
+body.skip-semester-mode .title > :not(#skip-semester-banner) {
+  visibility: hidden;
+}
+
+.skip-semester-banner:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 8px 12px;
+  background: #111;
+  color: #fff;
+  font-size: clamp(16px, 2vw, 26px);
+}
+
+.skip-semester-banner .clear-button {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+#copy-next-semester-selection,
+#next-semester-planning-options {
+  align-self: center;
+  padding: 3px 14px;
+  font-size: 1rem;
 }
 
 body.next-semester-planning-mode .next-semester-planning-note {
@@ -3047,6 +3139,7 @@ body.next-semester-planning-mode #btn-codes {
 }
 
 .completed-mode #toggle-completed-mode {
+  --button-font-weight: 700;
   box-shadow: var(--action-ring);
   border-color: var(--action-ring-colour);
 }
@@ -3408,7 +3501,7 @@ body.next-semester-planning-mode #btn-codes {
 
 .triage-sharepoint-link,
 .triage-sharepoint-link:visited {
-  color: #66c2ff;
+  color: #fff;
   text-decoration: none;
 }
 
@@ -3783,6 +3876,10 @@ input:checked+.slider:before {
   font-weight: 800;
 }
 
+.toggle-row:has(#toggle-sem-counts:checked) > .switch-label {
+  font-weight: 400;
+}
+
 .switch-label.pass-enrolments-highlight {
   color: #ffd54f;
 }
@@ -3808,6 +3905,14 @@ input:checked+.slider:before {
 
 .ui-tooltip.ui-tooltip-interactive {
   pointer-events: auto;
+}
+
+.ui-tooltip.ui-tooltip-sidebar-sentence {
+  width: min(var(--sidebar-tooltip-width), calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  box-sizing: border-box;
+  overflow-y: auto;
 }
 
 .ui-tooltip .tooltip-line-gap {
@@ -4094,8 +4199,19 @@ input:checked+.slider:before {
   white-space: nowrap;
 }
 
+.subject-counts,
 .subject-counts-item {
-  cursor: default;
+  cursor: pointer;
+}
+
+.subject-counts-item:hover {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.subject-counts.copy-flash,
+.subject-counts-item.copy-flash {
+  animation: copyFlash 0.55s ease;
 }
 
 .subject-counts .subject-counts-graduation-warning {
@@ -4120,11 +4236,7 @@ input:checked+.slider:before {
 }
 
 .ui-tooltip.ui-tooltip-counts {
-  background: #ededed;
-  color: #111;
-  border-color: #bdbdbd;
-  max-width: none;
-  white-space: pre;
+  white-space: normal;
 }
 
 .ui-tooltip.ui-tooltip-counts .ui-tooltip-separator {
@@ -6086,6 +6198,10 @@ body:has(.modal-overlay.show) .not-running-tooltip {
   word-break: break-word;
 }
 
+.subject-card.prior-semester-selection > :is(.subject-code, .subject-note, .prerequsites-note) {
+  font-weight: 700;
+}
+
 
 .prerequsites-note {
   font-size: 0.85em !important;
@@ -7417,10 +7533,58 @@ body.history-graduated #btn-codes {
   margin-bottom: 0;
 }
 
-.remaining-count {
-  color: #2400a7;
-  font-weight: 900;
+.subject-options-heading {
+  margin: 8px 0 6px;
+  font-weight: 400;
 }
+
+.course-structure-term {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+.ui-tooltip:has(.course-structure-explanation) {
+  max-width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.course-structure-explanation p {
+  margin: 0 0 8px;
+}
+
+.course-structure-explanation p:last-child {
+  margin-bottom: 0;
+}
+
+.graduation-guidance {
+  white-space: normal;
+}
+
+.graduation-guidance .graduation-plan-semester {
+  margin: 12px 0;
+}
+
+.graduation-guidance .graduation-plan-semester p {
+  margin-bottom: 4px;
+}
+
+.course-structure-explanation ul {
+  margin: 0 0 8px;
+  padding-left: 24px;
+  white-space: normal;
+}
+
+.major-sidebar-guidance { white-space: normal; }
+.major-sidebar-guidance p,
+.major-sidebar-guidance ul,
+.major-sidebar-guidance li { margin: 0; }
+.major-sidebar-guidance p + p,
+.major-sidebar-guidance ul + p,
+.major-sidebar-guidance .course-structure-explanation,
+.major-sidebar-guidance .course-structure-explanation + p { margin-top: 1.25em; }
 
 .remaining-electives-count {
   margin: 0 0 6px;
@@ -14007,7 +14171,8 @@ body.completed-mode #clear-selections {
 }
 .recent-students-menu button:hover, .recent-students-menu button:focus-visible { background: #3b5060; }
 .recent-students-menu .recent-students-clear { border-top: 1px solid #888; }
-#clear-search-history-dialog {
+#clear-search-history-dialog,
+#next-semester-confirm-dialog {
   width: min(420px, calc(100vw - 32px));
   box-sizing: border-box;
   padding: 20px;
@@ -14016,9 +14181,12 @@ body.completed-mode #clear-selections {
   background: #242424;
   color: #f7f7f7;
 }
-#clear-search-history-dialog::backdrop { background: #0008; }
-#clear-search-history-dialog h2 { margin: 0 0 12px; font-size: 1.2rem; }
+#clear-search-history-dialog::backdrop,
+#next-semester-confirm-dialog::backdrop { background: #0008; }
+#clear-search-history-dialog h2,
+#next-semester-confirm-dialog h2 { margin: 0 0 12px; font-size: 1.2rem; }
 #clear-search-history-dialog .modal-actions { flex-wrap: wrap; gap: 8px; }
+.next-semester-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
 #course-map-modal .course-map-student-search { padding-right: 32px; }
 #course-map-modal .student-search-recent {
   position: absolute;
@@ -14043,6 +14211,23 @@ body.completed-mode #clear-selections {
 .planner-chat-launchers { display: flex; gap: 0; }
 .course-planner-launch { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
 .course-planner-launch svg { flex: 0 0 auto; }
+.planner-robot-eyes { transform-box: view-box; transform-origin: 16px 19px; }
+.planner-robot-antenna { transform-box: view-box; transform-origin: 16px 10px; }
+:is(.course-planner-launch, #open-demo-chat):is(:hover, :focus-visible) .planner-robot-eyes {
+  animation: planner-robot-blink 2.8s ease-in-out infinite;
+}
+:is(.course-planner-launch, #open-demo-chat):is(:hover, :focus-visible) .planner-robot-antenna {
+  animation: planner-robot-wiggle 1.2s ease-in-out infinite;
+}
+@keyframes planner-robot-blink {
+  0%, 12%, 100% { transform: scaleY(1); }
+  5%, 8% { transform: scaleY(0); }
+}
+@keyframes planner-robot-wiggle {
+  0%, 60%, 100% { transform: rotate(0); }
+  12%, 36% { transform: rotate(-18deg); }
+  24%, 48% { transform: rotate(18deg); }
+}
 .planner-chat-launchers #open-planner-chat { flex: 1; min-width: 0; border-radius: 4px 0 0 4px; }
 .planner-chat-launchers #open-friendly-chat { width: 36px; flex: 0 0 36px; border-radius: 0 4px 4px 0; border-left: 1px solid #ffffff66; }
 #friendly-chat { box-sizing: border-box; width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid #c8d7e5; border-radius: 20px; background: #f3f7fb; color: #183047; box-shadow: 0 24px 80px #0005; }
@@ -14115,7 +14300,7 @@ body.completed-mode #clear-selections {
 :root[data-appearance="dark"] .friendly-chat-input-shell { background: #223344; }
 #friendly-chat[data-chat-theme] { background: var(--chat-bg); color: var(--chat-text); color-scheme: light; }
 #friendly-chat[data-chat-theme="light"] { --chat-bg: #fff; --chat-text: #202123; --chat-panel: #f5f5f5; --chat-user: #eaeaea; --chat-muted: #777; }
-#friendly-chat[data-chat-theme="dark"] { --chat-bg: #171717; --chat-text: #eee; --chat-panel: #262626; --chat-user: #333; --chat-muted: #aaa; color-scheme: dark; }
+#friendly-chat[data-chat-theme="dark"] { --chat-bg: #171717; --chat-text: #eee; --chat-panel: #262626; --chat-user: #244c70; --chat-muted: #aaa; color-scheme: dark; }
 #friendly-chat[data-chat-theme] .friendly-chat-header { background: var(--chat-bg); }
 #friendly-chat[data-chat-theme] .friendly-bubble, #friendly-chat[data-chat-theme] .friendly-chat-input-shell { background: var(--chat-panel); color: var(--chat-text); }
 #friendly-chat[data-chat-theme] .friendly-bubble.user { background: var(--chat-user); }
@@ -14131,7 +14316,7 @@ body.completed-mode #clear-selections {
 #friendly-chat[data-chat-density="compact"] .friendly-chat-compose { padding: 4px 16px 10px; }
 #friendly-chat[data-chat-density="compact"] .friendly-chat-input-shell { padding: 4px 8px; }
 #friendly-chat[data-chat-contrast="high"][data-chat-theme="light"] { --chat-bg: #fff; --chat-text: #000; --chat-panel: #fff; --chat-user: #e4e4e4; --chat-muted: #333; }
-#friendly-chat[data-chat-contrast="high"][data-chat-theme="dark"] { --chat-bg: #000; --chat-text: #fff; --chat-panel: #000; --chat-user: #222; --chat-muted: #ddd; }
+#friendly-chat[data-chat-contrast="high"][data-chat-theme="dark"] { --chat-bg: #000; --chat-text: #fff; --chat-panel: #000; --chat-user: #244c70; --chat-muted: #ddd; }
 #friendly-chat[data-chat-contrast="high"] .friendly-bubble, #friendly-chat[data-chat-contrast="high"] .friendly-chat-input-shell, #friendly-chat[data-chat-contrast="high"] button { border: 2px solid currentColor; }
 #friendly-chat[data-chat-contrast="high"] .friendly-chat-compose small { opacity: 1; }
 #friendly-chat[data-chat-contrast="high"] .friendly-table-scroll th, #friendly-chat[data-chat-contrast="high"] .friendly-table-scroll td { border-color: currentColor; }
@@ -14344,6 +14529,7 @@ body.completed-mode #clear-selections {
 #course-map-modal .course-map-structure-duplicate-top { visibility: hidden; pointer-events: none; }
 #course-map-reset-history { width: auto; padding: 3px 12px; }
 #course-map-add-history[aria-pressed="true"] {
+  --button-font-weight: 700;
   outline: 0;
   margin-left: 5px;
   border-color: var(--action-ring-colour);
@@ -14375,14 +14561,22 @@ body.completed-mode #clear-selections {
 
 #major-section-descriptor, #history-section-descriptor, #sidebar-section-descriptor { font-weight: 700; }
 
-.semester-options-heading { color: #fff; font-weight: 400; margin: 4px 0 2px; padding-left: 5px; }
+.semester-options-heading { color: #fff; font-weight: 400; margin: 6.5px 0 1px; padding-left: 5px; }
 
+#skip-semester.planning-exit-button,
+.skip-semester-banner .planning-exit-button,
 #main-grid-details.subject-details-ready,
 #course-map-modal .course-map-staff-open-window.subject-details-ready {
+  --button-font-weight: 700;
   border: 1px solid var(--action-ring-colour);
   box-shadow: var(--action-ring);
   padding-top: 8px;
   padding-bottom: 8px;
+}
+
+#skip-semester.planning-exit-button,
+.skip-semester-banner .clear-button {
+  padding: 4px 32px;
 }
 
 #course-map-modal .course-map-staff-actions .course-map-staff-open-window.subject-details-ready {
@@ -14394,7 +14588,7 @@ body.completed-mode #clear-selections {
 
 .next-sem-actions > .semester-timetable-section { margin-top: 8px; }
 
-.semester-options-heading + #selected-list { margin-top: 3px; padding-top: 2px; }
+.semester-options-heading + #selected-list { margin-top: 1.5px; padding-top: 1px; }
 
 #friendly-chat .friendly-reset-card button { background: linear-gradient(to bottom, var(--btn-primary-start), var(--btn-primary-end)); border-color: var(--btn-primary-border); color: #fff; }
 #friendly-chat .friendly-reset-card button:hover { background: linear-gradient(to bottom, var(--btn-primary-hover-start), var(--btn-primary-hover-end)); }
@@ -14412,3 +14606,442 @@ body.completed-mode #clear-selections {
 #timetable-modal .timetable-load-row:not([hidden]) { display: flex; flex-wrap: nowrap; margin: 12px 0; }
 #timetable-modal .timetable-load-row[hidden] { display: none; }
 #timetable-modal .timetable-load-row #timetable-colours { width: auto; flex: 0 0 auto; padding-left: 32px; padding-right: 32px; margin-left: 0; }
+
+button,
+button *,
+input[type="button"],
+input[type="submit"],
+input[type="reset"] {
+  font-weight: var(--button-font-weight, 400) !important;
+}
+
+:root .subject-card .subject-tooltip .tooltip-prior-selection {
+  color: #1c8dff !important;
+}
+
+/* Shared compact controls and supporting information. */
+:root :is(#skip-semester, #settings-accessible-colours, #settings-reset-colours,
+  #settings-default-sidebar-widths, #settings-reset-page, #settings-triage-writing-explanation,
+  .drop-sidebar button):not(.planning-exit-button):not(:disabled):not(.disabled):not(.is-disabled) {
+  background: var(--sidebar-bg, #161616) !important;
+  color: var(--sidebar-text, #fff) !important;
+  border: 1px solid #8292a6;
+  box-shadow: none;
+}
+:root :is(#skip-semester, #settings-accessible-colours, #settings-reset-colours,
+  #settings-default-sidebar-widths, #settings-reset-page, #settings-triage-writing-explanation,
+  .drop-sidebar button):not(.planning-exit-button):not(:disabled):not(.disabled):not(.is-disabled):hover {
+  background: #333 !important;
+  border-color: #b9cee5;
+}
+:root { --control-height: 34px; --control-gap: 8px; }
+:root .clear-button {
+  box-sizing: border-box;
+  min-height: var(--control-height);
+  padding: 5px 12px;
+  font-size: 1rem;
+  line-height: 1.25;
+  border-radius: 5px;
+  background: var(--btn-primary-end);
+  overflow-wrap: anywhere;
+}
+:root .clear-button:hover { background: var(--btn-primary-hover-end); }
+:root :is(#open-instructions-modal, #open-history, #open-remaining, #show-semester-timetable,
+  #open-course-map, #open-old-codes, #clear-selections, #open-code-modal, #select-by-typing-button,
+  #scroll-to-colour-key, #scroll-to-sas-subjects, #open-next-semester) {
+  background: transparent;
+  color: var(--sidebar-text, #fff);
+  border: 1px solid #8292a6;
+  box-shadow: none;
+}
+:root :is(#open-instructions-modal, #open-history, #open-remaining, #show-semester-timetable,
+  #open-course-map, #open-old-codes, #clear-selections, #open-code-modal, #select-by-typing-button,
+  #scroll-to-colour-key, #scroll-to-sas-subjects, #open-next-semester):hover {
+  background: #ffffff18;
+  border-color: #b9cee5;
+}
+:root .sidebar :is(.buttons, .available-heading-row) { display: flex; gap: var(--control-gap); }
+:root .sidebar :is(.buttons, .available-heading-row) > button {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 0;
+  padding-inline: 5px;
+  white-space: normal;
+}
+.sidebar .sidebar-heading { white-space: nowrap; }
+:root .modal-actions { flex-wrap: wrap; gap: var(--control-gap); }
+:root .modal-actions > .clear-button { width: auto; min-width: 0; max-width: 100%; }
+:root :is(.modal, dialog) .clear-button:is([id^="close-"], [id^="cancel-"], [value="cancel"]):not(.planning-exit-button) {
+  background: transparent;
+  color: inherit;
+  border-color: #8292a6;
+}
+.history-mode-status {
+  padding: 8px;
+  margin: 8px 0 0;
+  border-left: 3px solid var(--action-ring-colour);
+  background: #ffffff0c;
+  line-height: 1.4;
+}
+.supporting-details { min-width: 0; margin-block: 8px; }
+.supporting-details > summary { cursor: pointer; padding-block: 7px; font-weight: 400; }
+.supporting-details > summary:hover { text-decoration: underline dotted; text-underline-offset: 3px; }
+.key > .supporting-details { grid-column: 1 / -1; width: 100%; }
+#folder-load-details { text-align: left; width: 100%; margin-top: 46px; }
+.load-from-folder-hidden #folder-load-details { margin-top: 0; }
+#folder-load-details .drop-zone-text { padding-top: 8px; }
+.drop-sidebar.is-active .drop-zone { box-sizing: border-box; }
+.drop-sidebar.is-active .drop-zone.is-shrunk { min-height: 38px; }
+.drop-zone.is-shrunk #folder-load-details { display: none; }
+#shrink-folder-status { position: absolute; right: 4px; top: 4px; width: 26px; height: 26px; padding: 3px; border: 1px solid #8292a6; border-radius: 4px; color: inherit; background: transparent; cursor: pointer; }
+#shrink-folder-status svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; }
+#shrink-folder-status .shrink-vertical { display: none; }
+.is-shrunk #shrink-folder-status .shrink-vertical { display: inline; }
+#folder-load-details .drop-zone-line { margin-bottom: 1px; line-height: 1.2; white-space: normal; }
+#folder-load-details .drop-zone-line.is-blank { height: 3px; margin: 0; }
+.load-from-folder-hidden #folder-load-details { padding-top: 24px; }
+.load-from-folder-hidden #folder-load-details .drop-zone-text { padding-top: 0; }
+#folder-load-details .drop-zone-line .drop-zone-action { top: 50%; transform: translateY(-50%); }
+:root .subject-card > .subject-code { flex-wrap: wrap; column-gap: 5px; row-gap: 2px; }
+:root .subject-card > .subject-code::after { order: 2; }
+:root :is(.main-grid, .electives-grid) .subject-card { isolation: isolate; }
+:root :is(.main-grid, .electives-grid) .subject-card:is(.completed, .toggled) > .subject-code::before {
+  position: absolute;
+  left: 50%;
+  top: var(--card-band-height);
+  transform: translateX(-50%);
+  z-index: -1;
+  padding: 1px 3px;
+  border: 1px solid #7b8ea5;
+  border-top: 0;
+  border-radius: 0 0 7px 7px;
+  margin: 0;
+  background: #e4edf7;
+  color: #16304d !important;
+  font: 400 10px/1.25 Arial, sans-serif;
+  white-space: nowrap;
+}
+:root :is(.main-grid, .electives-grid) .subject-card.completed > .subject-code::before { content: 'Completed'; }
+:root :is(.main-grid, .electives-grid) .subject-card.toggled:not(.completed) > .subject-code::before { content: 'Selected'; }
+:root .subject-card > :is(.subject-note, .subject-title) { max-width: 100%; overflow-wrap: anywhere; }
+@media (max-width: 1100px) {
+  .subject-card .alternate-semester-label { position: static; align-self: flex-end; max-width: 100%; box-sizing: border-box; }
+  :root .page { flex-wrap: wrap; box-sizing: border-box; padding-inline: 8px; }
+  :root body .page > .main-content { flex: 1 1 100%; width: 100%; max-width: 100%; box-sizing: border-box; overflow: visible; }
+  :root body .page > :is(.sidebar, .drop-sidebar.is-active) { flex: 1 1 260px; width: auto; max-width: 100%; box-sizing: border-box; }
+  :root .modal { max-width: calc(100vw - 32px); box-sizing: border-box; }
+}
+@media (max-width: 600px) {
+  :root body .page > :is(.sidebar, .drop-sidebar.is-active) { flex-basis: 100%; }
+  :root .modal-actions > button { flex-shrink: 1; white-space: normal; }
+}
+
+/* A quieter button palette for the white Course Map surface. */
+:root #course-map-modal button:not(:disabled):not(.disabled):not(:is(.title-btn, #course-map-add-history, .course-map-staff-open-window, .is-nondefault-load)) {
+  background: #fff !important;
+  color: #222 !important;
+  box-shadow: none;
+}
+:root #course-map-modal button:not(:disabled):not(.disabled):not(:is(.title-btn, #course-map-add-history, .course-map-staff-open-window, .is-nondefault-load)):not([aria-pressed="true"]):not(.subject-details-ready):not(.planning-exit-button) {
+  border-color: #222;
+}
+:root #course-map-modal button:not(:disabled):not(.disabled):not(:is(.title-btn, #course-map-add-history, .course-map-staff-open-window, .is-nondefault-load)):is(:hover, :focus-visible) {
+  background: #f1f1f1 !important;
+  color: #111 !important;
+}
+:root #course-map-modal button[aria-pressed="true"]:not(:disabled):not(:is(.title-btn, #course-map-add-history, .course-map-staff-open-window, .is-nondefault-load)) {
+  background: #e5e5e5 !important;
+}
+
+/* Shared Close-button appearance for Course Map and dialog footers. */
+:root :is(.modal-actions, .timetable-actions, .semester-timetable-actions, .subject-table-actions) button:not(:disabled):not(.disabled):not(:is(.title-btn, #course-map-add-history, .course-map-staff-open-window, .is-nondefault-load)) {
+  background: #fff !important;
+  color: #222 !important;
+  border: 1px solid #222;
+  border-radius: 5px;
+  box-shadow: none;
+}
+:root :is(.modal-actions, .timetable-actions, .semester-timetable-actions, .subject-table-actions) button:not(:disabled):not(.disabled):not(:is(.title-btn, #course-map-add-history, .course-map-staff-open-window, .is-nondefault-load)):hover {
+  background: #f1f1f1 !important;
+}
+:root #course-map-modal button:not(:disabled):not(.disabled):not(:is(.title-btn, #course-map-add-history, .course-map-staff-open-window, .is-nondefault-load)):not(.subject-details-ready):not(.planning-exit-button):not(#course-map-add-history[aria-pressed="true"]) {
+  border: 1px solid #222;
+  border-radius: 5px;
+}
+:root :is(.modal-actions, .timetable-actions, .semester-timetable-actions, .subject-table-actions) button[id^="close-"] {
+  margin-inline-start: auto !important;
+  order: 100 !important;
+}
+:root .subject-table-actions .modal-action-group {
+  grid-column: 2 / -1;
+  justify-self: stretch;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+/* The major launcher is an action button; stream colours remain in its menu. */
+:root .major-dropdown .major-toggle {
+  min-height: var(--control-height, 34px);
+  box-sizing: border-box;
+  padding: 5px 12px;
+  border: 1px solid var(--btn-primary-border);
+  border-radius: 5px;
+  background: var(--btn-primary-end);
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+:root .major-dropdown .major-toggle:hover { background: var(--btn-primary-hover-end); }
+:root .major-dropdown .major-toggle #major-current-label { flex: 1; text-align: left; }
+
+:root #vary-load {
+  background: var(--sidebar-bg, #161616);
+  color: var(--sidebar-text, #fff);
+  border: 1px solid #8292a6;
+  box-shadow: none;
+}
+:root #vary-load:hover { background: #333; border-color: #b9cee5; }
+:root :is(#override-toggle, #toggle-sem-counts) + .slider {
+  background: #181818;
+  border-color: #8292a6;
+  box-shadow: none;
+}
+:root :is(#override-toggle, #toggle-sem-counts) + .slider::before { background: #a9b3be; }
+:root :is(#override-toggle, #toggle-sem-counts):checked + .slider { background: #596676; border-color: #b9cee5; }
+:root :is(#override-toggle, #toggle-sem-counts):checked + .slider::before { background: #fff; }
+
+/* Keep search actions in their own cells, inside the input outline. */
+:root .student-search-input-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px max-content;
+  column-gap: 4px;
+}
+:root #student-id-input {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-width: 0;
+  min-height: var(--control-height, 34px);
+  box-sizing: border-box;
+  padding-right: 42px;
+}
+:root .student-search-input-wrap:has(.student-search-clear:not([hidden])) #student-id-input { padding-right: 116px; }
+:root .student-search-input-wrap > :is(.student-search-recent, .student-search-clear) {
+  position: static;
+  grid-row: 1;
+  align-self: center;
+  transform: none;
+  min-height: 0;
+  height: calc(100% - 6px);
+  min-width: 0;
+  margin: 0;
+  line-height: 1;
+}
+:root .student-search-input-wrap > .student-search-recent { grid-column: 2; width: 30px; padding: 0; }
+:root .student-search-input-wrap > .student-search-clear { grid-column: 3; width: auto; padding: 0 8px; margin-right: 3px; }
+:root .student-search-input-wrap > :is(.student-search-recent, .student-search-clear):active { transform: none; }
+:root .recent-students-menu button { border: 0 !important; }
+:root .recent-students-menu button.recent-students-clear { border-top: 1px solid #888 !important; }
+
+:root #student-data-preview button.student-summary-triage-action.has-planner-changes:not(:disabled):not(.disabled) {
+  background: var(--btn-primary-end) !important;
+  color: #fff !important;
+  border-color: var(--btn-primary-border);
+}
+:root #student-data-preview button.student-summary-triage-action.has-planner-changes:not(:disabled):not(.disabled):hover {
+  background: var(--btn-primary-hover-end) !important;
+}
+
+:root .student-data-preview .student-summary-temp-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 8px;
+  width: 100%;
+}
+:root .student-data-preview .student-summary-temp-actions > :is(button, a) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height, 34px);
+  margin: 0;
+  padding: 5px 8px;
+  font: inherit;
+  font-weight: 400;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.student-summary-temp-actions .student-summary-stud-forms { grid-area: 1 / 1; }
+.student-summary-temp-actions .student-summary-temp-create { grid-area: 1 / 2; }
+.student-summary-temp-actions .crt-form-link { grid-area: 2 / 1; background: var(--sidebar-bg, #161616); color: #fff; border: 1px solid #8292a6; border-radius: 5px; }
+.student-summary-temp-actions .crt-form-link-warning { border: 2px solid var(--alert-caution); }
+.student-summary-temp-actions .student-summary-ct-temp { grid-area: 2 / 2; }
+.student-summary-temp-actions .crt-form-link:hover { background: #333; }
+
+#reload-folder-status { position: absolute; right: 34px; top: 4px; width: 26px; height: 26px; padding: 3px; border: 1px solid #8292a6; border-radius: 4px; color: inherit; background: transparent; cursor: pointer; }
+#reload-folder-status svg { display: block; }
+#compact-folder-actions { display: none; }
+.drop-zone.is-shrunk #compact-folder-actions { display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; margin-top: 48px; }
+.drop-zone.is-shrunk.load-from-folder-hidden #compact-folder-actions { margin-top: 32px; }
+#compact-folder-actions button { display: inline-flex; justify-content: center; align-items: center; width: auto; height: 28px; padding: 3px 8px; border: 1px solid #8292a6; border-radius: 4px; cursor: pointer; }
+
+#reload-folder-status[hidden] { display: none; }
+.drop-sidebar.is-active .drop-zone.is-shrunk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26px 26px;
+  align-items: center;
+  column-gap: 4px;
+  padding: 4px;
+  min-height: 38px;
+}
+:root .drop-zone.is-shrunk #compact-folder-actions {
+  grid-column: 1;
+  grid-row: 1;
+  margin-top: 0;
+  width: 100%;
+}
+.drop-zone.is-shrunk #reload-folder-status,
+.drop-zone.is-shrunk #shrink-folder-status { position: static; grid-row: 1; }
+.drop-zone.is-shrunk #reload-folder-status { grid-column: 2; }
+.drop-zone.is-shrunk #shrink-folder-status { grid-column: 3; }
+.drop-zone.is-shrunk #load-from-folder { display: none; }
+
+/* Active override and provisional-pass controls share the same emphasis. */
+:root :is(#override-toggle, #course-map-override-toggle):checked + .slider {
+  background: #1d6fd1;
+  border-color: #0f4c94;
+  box-shadow: 0 0 6px rgba(29, 111, 209, .6);
+}
+:root :is(#override-toggle, #course-map-override-toggle):checked + .slider::before { background: #f7f9ff; }
+:root .toggle-row:has(:is(#override-toggle, #course-map-override-toggle, #pass-for-enrolments, #course-map-pass-for-enrolments):checked) > .switch-label {
+  color: #ffd54f !important;
+  font-weight: 700;
+}
+:root #course-map-modal .toggle-row:has(:is(#course-map-override-toggle, #course-map-pass-for-enrolments):checked) > .switch-label {
+  color: #806000 !important;
+}
+
+:root :is(#vary-load, #course-map-vary-load, #timetable-vary-load).is-nondefault-load,
+:root #course-map-modal :is(#course-map-add-history, .course-map-staff-open-window):not(:disabled) {
+  background: var(--btn-primary-end) !important;
+  color: #fff !important;
+}
+:root :is(#vary-load, #course-map-vary-load, #timetable-vary-load).is-nondefault-load:hover,
+:root #course-map-modal :is(#course-map-add-history, .course-map-staff-open-window):not(:disabled):hover {
+  background: var(--btn-primary-hover-end) !important;
+}
+:root #course-map-override-toggle:not(:checked) + .slider { background: #181818; border-color: #8292a6; box-shadow: none; }
+:root #course-map-override-toggle:not(:checked) + .slider::before { background: #a9b3be; }
+
+/* Let planning alerts take space alongside the planning controls. */
+body.skip-semester-mode .title { min-height: 68px; }
+body.skip-semester-mode .skip-semester-banner:not([hidden]) {
+  position: relative;
+  inset: auto;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  width: 100%;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+body.skip-semester-mode .skip-semester-banner #title-alerts { flex: 0 1 auto; min-width: 0; margin-right: auto; }
+body.skip-semester-mode .skip-semester-banner #title-alerts.is-collapsed { display: none; }
+body.skip-semester-mode .skip-semester-banner .title-buttons { flex-wrap: wrap; }
+body.skip-semester-mode .title > :not(#skip-semester-banner) { grid-row: 1; }
+
+:root #compact-folder-actions[hidden] { display: none !important; }
+
+/* Important interaction rules live in a layer so neutral default palettes stay independent. */
+@layer button-interactions {
+  :is(.clear-button, .major-toggle, .title-settings-action, .title-settings-icon-action,
+    .title-settings-mini-action, .drop-sidebar button, #course-map-modal button,
+    .modal-actions button, .modal-close):not(.title-btn):not(:disabled):not(.disabled):not(.is-disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) {
+    background: var(--btn-primary-end, #1459a8) !important;
+    color: #fff !important;
+  }
+  :is(.clear-button, .major-toggle, .title-settings-action, .title-settings-icon-action,
+    .title-settings-mini-action, .drop-sidebar button, #course-map-modal button,
+    .modal-actions button, .modal-close):not(.title-btn):not(:disabled):not(.disabled):not(.is-disabled):not([aria-disabled="true"]):active {
+    background: var(--btn-primary-hover-end, #10467f) !important;
+    color: #fff !important;
+  }
+  :is(.clear-button, .major-toggle, .drop-sidebar button, #course-map-modal button, .modal-actions button, .modal-close):not(:disabled):focus-visible {
+    outline: 2px solid var(--focus-colour, #2980e8);
+    outline-offset: 2px;
+  }
+}
+
+:root #course-map-load-label.load-label-nonstandard { color: #806000 !important; font-weight: 700; }
+
+:root #course-map-modal .course-map-student-search { box-sizing: border-box; height: 34px; padding-right: 35px; }
+:root #course-map-modal .student-search-recent {
+  top: 3px;
+  right: 3px;
+  height: calc(100% - 6px);
+  min-height: 0;
+  width: 26px;
+  min-width: 0;
+  padding: 0;
+  transform: none;
+  font-size: .85rem;
+  line-height: 1;
+}
+button :is(svg, .clipboard-icon, .email-icon, .folder-icon) { color: inherit !important; }
+button svg :is([fill="#fff" i], [fill="#ffffff" i], [fill="white" i]) { fill: currentColor !important; }
+button svg :is([stroke="#fff" i], [stroke="#ffffff" i], [stroke="white" i]) { stroke: currentColor !important; }
+#email-scripts-access-modal button .email-icon :is(.email-outline, .email-fold) { stroke: currentColor; }
+#email-scripts-access-modal button .email-icon .email-flap { fill: currentColor; }
+
+:root #course-map-modal .course-map-header-search-wrap:has(#course-map-load-files[data-mode="clear"]) {
+  width: 240px;
+  min-width: 0;
+  max-width: 65vw;
+}
+:root #course-map-modal .course-map-header-search-wrap #course-map-load-files[data-mode="clear"] {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 4rem;
+  min-width: 0;
+  min-height: 0;
+  height: calc(100% - 6px);
+  padding: 0 6px;
+  margin: 0;
+  font-size: .85rem;
+  line-height: 1;
+  transform: none;
+}
+:root #course-map-modal .course-map-header-search-wrap:has(#course-map-load-files[data-mode="clear"]) .student-search-recent { right: calc(4rem + 7px); }
+:root #course-map-modal .course-map-header-search-wrap:has(#course-map-load-files[data-mode="clear"]) .course-map-student-search { padding-right: calc(4rem + 39px); }
+
+/* Copyable student identity stays visually quiet, with precise copy feedback. */
+@layer button-interactions {
+  #course-map-modal #course-map-student-info-strip button.course-map-info-id {
+    background: transparent !important;
+    color: #222 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+}
+:root #course-map-modal .course-map-info-id.student-summary-id,
+:root #course-map-modal .course-map-info-id.student-summary-id:is(:hover, :focus-visible, :focus-within) {
+  max-width: min(34vw, 360px);
+  overflow: hidden;
+  transition: none;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M2 1v20l5-5 4 8 3-2-4-8h8Z' fill='%23000' stroke='%23fff' stroke-width='1.2'/%3E%3Crect x='20' y='18' width='12' height='15' rx='2' fill='%23fff' stroke='%23000' stroke-width='1.5'/%3E%3Crect x='23' y='16' width='6' height='4' rx='1' fill='%23fff' stroke='%23000'/%3E%3C/svg%3E") 2 1, copy;
+}
+:root #course-map-modal .course-map-info-id.student-summary-id * { cursor: inherit; }
+:root #course-map-modal .course-map-info-id.student-summary-id .course-map-info-name-part {
+  max-width: 140px;
+  overflow: hidden;
+}
+:root #course-map-modal .course-map-info-id.student-summary-id .course-map-info-name-part.is-truncated::after { opacity: 1; }
+:root #course-map-modal .course-map-info-id:hover:not(:has(.student-summary-id-value:hover)),
+:root #course-map-modal .course-map-info-id .student-summary-id-value:hover {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}

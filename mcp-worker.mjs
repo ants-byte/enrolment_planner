@@ -154,6 +154,11 @@ const error = (id, code, message, status = 200) => json({ jsonrpc: '2.0', id, er
 
 export default {
   async fetch(request, env, context) {
+    const url = new URL(request.url);
+    if (/^\/demo\/?$/.test(url.pathname)) {
+      url.pathname = '/';
+      return env.ASSETS.fetch(new Request(url, request));
+    }
     if (new URL(request.url).pathname === '/chat') return handleChat(request, env, [tool, ...informationTools], {
       plan_subjects: planSubjects, get_course_information: getCourseInformation,
       search_enrolment_rules: searchEnrolmentRules, search_email_scripts: searchEmailScripts,

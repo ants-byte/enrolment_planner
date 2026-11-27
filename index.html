@@ -12,6 +12,14 @@ Last Modified: 11/07/2026
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    if (/^\/demo\/?$/.test(window.location.pathname)) {
+      document.documentElement.classList.add('prospective-demo-mode');
+      const base = document.createElement('base');
+      base.href = '/';
+      document.head.append(base);
+    }
+  </script>
   <meta name="description"
     content="Use the Subject Planner to select your timetable for the coming semester of your Melbourne Polytechnic Bachelor of Information Technology course, explore majors and choose subjects for your semester timetable.">
   <link rel="canonical" href="https://timetableplanner.adiserio.workers.dev/">
@@ -28,7 +36,7 @@ Last Modified: 11/07/2026
   <link
     href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500;700&family=Merriweather:wght@400;700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261116-semester-pills">
+  <link rel="stylesheet" href="styles.css?v=20261127-compact-controls">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0b0b0b">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -37,6 +45,27 @@ Last Modified: 11/07/2026
 </head>
 
 <body>
+  <section id="prospective-demo" aria-label="Explore Melbourne Polytechnic's Bachelor of Information Technology">
+    <div class="prospective-demo-page">
+      <img src="images/prospective-student-demo.png" width="1162" height="1246"
+        alt="Melbourne Polytechnic Bachelor of Information Technology course overview">
+      <button id="open-demo-chat" type="button" aria-haspopup="dialog" aria-controls="friendly-chat"
+        aria-label="Ask our AI about studying Information Technology">Ask our AI about IT <svg viewBox="0 0 32 32" width="22" height="22"
+            aria-hidden="true" focusable="false">
+            <g class="planner-robot-antenna" fill="currentColor">
+              <path d="M16 10V5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <circle cx="16" cy="3" r="2.2" />
+            </g>
+            <rect x="5" y="10" width="22" height="18" rx="7" fill="none" stroke="currentColor" stroke-width="3" />
+            <rect x="1.5" y="16" width="4" height="8" rx="2" fill="currentColor" />
+            <rect x="26.5" y="16" width="4" height="8" rx="2" fill="currentColor" />
+            <g class="planner-robot-eyes" fill="currentColor">
+              <ellipse cx="12" cy="19" rx="1.4" ry="2.2" />
+              <ellipse cx="20" cy="19" rx="1.4" ry="2.2" />
+            </g>
+          </svg></button>
+    </div>
+  </section>
   <div class="cb-palette" style="display:none">
     <div class="cb-swatch swatch-a">#FFF1E6</div>
     <div class="cb-swatch swatch-b">#E9FFF0</div>
@@ -81,8 +110,16 @@ Last Modified: 11/07/2026
         <button id="load-from-folder" class="clear-button secondary load-from-folder-button" type="button"
           data-tooltip-html="For full functionality, select the &quot;General - Bachelor of Information Technology Operations&quot; folder. The app will first look in the current semester's &quot;Enrolment System&quot; folder for Enrolment Data and Tracking and Email Scripts.">Load
           from folder</button>
+        <button id="shrink-folder-status" type="button" aria-label="Shrink file status" aria-expanded="true" aria-controls="folder-load-details"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14"/><path class="shrink-vertical" d="M12 5v14"/></svg></button>
+        <button id="reload-folder-status" type="button" aria-label="Reload files" title="Reload files" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 4v6h-6M20 10a8 8 0 1 0 0 5"/></svg></button>
+        <div id="compact-folder-actions" hidden>
+          <button id="compact-email-actions" type="button" aria-label="Open Email Scripts dialog" title="Open Email Scripts dialog"><svg viewBox="0 0 36 24" width="30" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h10v16H2V5h2V2h8v3M20 6h14v14H20zM20 6l7 7 7-7"/></svg></button>
+          <button id="compact-enrolment-folder" type="button" aria-label="Open Enrolment System folder" title="Open Enrolment System folder"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7M21 3L10 14M10 5H4v15h15v-6"/></svg></button>
+        </div>
+        <div id="folder-load-details">
         <div class="drop-zone-text">(Or for reduced functionality, drag-and-drop 'Enrolment Data and Tracking.xlsx'
           and 'Email Scripts.htm' here.<br>Double-clicking here also gives reduced functionality.)</div>
+        </div>
       </div>
       <div class="student-id-section hidden-initial" id="student-id-section">
         <label for="student-id-input">Student ID, email, or name</label>
@@ -105,9 +142,19 @@ Last Modified: 11/07/2026
     <aside class="sidebar">
       <div class="sidebar-section instructions-section">
         <button id="open-friendly-chat" class="clear-button course-planner-launch" type="button" aria-haspopup="dialog"
-          aria-controls="friendly-chat">Ask the Subject Planner <svg viewBox="0 0 24 24" width="18" height="18"
-            aria-hidden="true">
-            <path fill="currentColor" d="M12 2 14.5 9.5 22 12 14.5 14.5 12 22 9.5 14.5 2 12 9.5 9.5Z" />
+          aria-controls="friendly-chat">Ask the Subject Planner <svg viewBox="0 0 32 32" width="22" height="22"
+            aria-hidden="true" focusable="false">
+            <g class="planner-robot-antenna" fill="currentColor">
+              <path d="M16 10V5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <circle cx="16" cy="3" r="2.2" />
+            </g>
+            <rect x="5" y="10" width="22" height="18" rx="7" fill="none" stroke="currentColor" stroke-width="3" />
+            <rect x="1.5" y="16" width="4" height="8" rx="2" fill="currentColor" />
+            <rect x="26.5" y="16" width="4" height="8" rx="2" fill="currentColor" />
+            <g class="planner-robot-eyes" fill="currentColor">
+              <ellipse cx="12" cy="19" rx="1.4" ry="2.2" />
+              <ellipse cx="20" cy="19" rx="1.4" ry="2.2" />
+            </g>
           </svg></button>
       </div>
       <div class="sidebar-section instructions-section">
@@ -121,18 +168,38 @@ Last Modified: 11/07/2026
         <button id="undo-reset" class="clear-button" type="button" hidden><span aria-hidden="true">↶</span>
           Undo</button>
       </div>
+      <div class="sidebar-section ">
+        <div class="sidebar-heading-with-text dim-when-complete">
+          <span class="sidebar-heading">Step 1.</span>
+          <span class="sidebar-section-descriptor" id="history-section-descriptor"
+            data-tooltip-html="Mouse over the '<b>Mark history</b>' and '<b>Type / Paste</b>' buttons to see what they do."><span
+              class="inline-strong">History.</span> Enter your passes & credits</span>
+        </div>
+        <div class="buttons">
+          <button id="toggle-completed-mode" class="clear-button" aria-pressed="false" data-tooltip-html="Go into '<b>History mode</b>'.
+            <br>Then you'll be able to add subjects to your history by clicking on subject cards in the main grid to the right.<br>
+            Then click on this button again to go back to normal mode.">Mark history</button>
+          <button id="open-code-modal" class="clear-button dim-when-complete" aria-expanded="false"
+            data-tooltip-html="This will open a window that you can enter your history into.<br>You can paste or type.<br><br>The format is not important - subject codes will be extracted.<br><br>If you paste in a table containing your grades and dates, these too will be captured.  You will be able to see them via the 'History' button">Type
+            / Paste</button>
+        </div>
+        <p id="history-mode-status" class="history-mode-status" role="status" hidden>History mode: click cards to mark completed subjects, then choose Done.</p>
+        <label id="withdraw-current-enrolment-control" class="history-withdraw-check" hidden
+          data-tooltip="If you withdraw a student from a current Strata enrolment, a Withdrawal form will need to be prepared">
+          <input id="withdraw-current-enrolment" type="checkbox" />
+          <span id="withdraw-current-enrolment-label">Withdraw from current enrolment mode (is inactive)</span>
+        </label>
+      </div>
       <div class="sidebar-section major-picker dim-when-complete">
-        <div class="sidebar-heading-with-text"><span class="sidebar-heading">1.</span><span
+        <div class="sidebar-heading-with-text"><span class="sidebar-heading">Step 2.</span><span
             id="major-section-descriptor" class="sidebar-section-descriptor"
-            data-guidance-template="If this is your <b>1st semester</b>, this is not important.<br> - You can leave it as 'Unsure (using Network Security)' or choose something else<br>
-            By <b>2nd semester or 2nd year</b><br> - You should have decided what your major will be.  You'll need to start completing those subjects, being careful not to study too many Electives (which will be subjects from the other 2 streams) and preparing yourself for Capstone
-            <br>What is <b>Capstone</b>?<br>Capstone is [[CAPSTONE_CODES]].<br>It is a 1 year project focused on your major. [[CAPSTONE_REQUIREMENTS]]<br><br>Mouse over the '<b>Click in grid</b>' and '<b>Typing mode</b>' buttons to see what they do."
-            data-tooltip-html=""><b>Major.</b>
+            data-tooltip-interactive="true"
+            data-tooltip-html="When you select one of the three streams, you'll see that the subject cards in the main grid (to the right) reorder."><b>Major.</b>
             Select what's likely for you.</span></div>
         <div class="major-dropdown" id="major-select" data-value="undecided">
           <button type="button" class="major-toggle" id="major-toggle" aria-haspopup="listbox" aria-expanded="false">
-            <span id="major-current-label">Unsure (using Network Security)</span>
-            <span class="major-caret">?</span>
+            <span id="major-current-label">Unsure - using Network Security</span>
+            <span class="major-caret" aria-hidden="true">▾</span>
           </button>
           <ul class="major-options" role="listbox">
             <li role="option" data-value="network">Network Security</li>
@@ -142,27 +209,6 @@ Last Modified: 11/07/2026
           </ul>
         </div>
       </div>
-      <div class="sidebar-section ">
-        <div class="sidebar-heading-with-text dim-when-complete">
-          <span class="sidebar-heading">2.</span>
-          <span class="sidebar-section-descriptor" id="history-section-descriptor"
-            data-tooltip-html="Mouse over the '<b>Click in grid</b>' and '<b>Typing mode</b>' buttons to see what they do."><span
-              class="inline-strong">History.</span> Enter your passes & credits</span>
-        </div>
-        <div class="buttons">
-          <button id="toggle-completed-mode" class="clear-button" aria-pressed="false" data-tooltip-html="Go into '<b>History mode</b>'.
-            <br>Then you'll be able to add subjects to your history by clicking on subject cards in the main grid to the right.<br>
-            Then click on this button again to go back to normal mode.">Click in grid</button>
-          <button id="open-code-modal" class="clear-button dim-when-complete" aria-expanded="false"
-            data-tooltip-html="This will open a window that you can enter your history into.<br>You can paste or type.<br><br>The format is not important - subject codes will be extracted.<br><br>If you paste in a table containing your grades and dates, these too will be captured.  You will be able to see them via the 'History' button">Type
-            / Paste</button>
-        </div>
-        <label id="withdraw-current-enrolment-control" class="history-withdraw-check" hidden
-          data-tooltip="If you withdraw a student from a current Strata enrolment, a Withdrawal form will need to be prepared">
-          <input id="withdraw-current-enrolment" type="checkbox" />
-          <span id="withdraw-current-enrolment-label">Withdraw from current enrolment mode (is inactive)</span>
-        </label>
-      </div>
 
       <div class="sidebar-section timetable-panel dim-when-complete">
         <div class="sidebar-heading-with-text" data-tooltip-html="You have 3 Options for selecting your subjects.
@@ -170,7 +216,7 @@ Last Modified: 11/07/2026
         2. Click on subjects in the main grid to the right.
         3. Click the 'Select' button and select subjects in the window that opens up.
         <br>After you select your full load of subjects, you will see a '<b>My times</b>' button appear">
-          <span class="sidebar-heading">3.</span>
+          <span class="sidebar-heading">Step 3.</span>
           <span class="sidebar-section-descriptor" id="sidebar-section-descriptor">Select your subjects. Click among the
             subjects below or in grid to right, or use this 'Select' popup.</span>
         </div>
@@ -178,8 +224,7 @@ Last Modified: 11/07/2026
           <div class="available-heading-row">
             <button class="clear-button available-heading" id="available-heading" type="button"
               aria-label="Highlight available subjects in the grid"
-              data-tooltip-html="Wiggle the subjects available to select this semester. Click those cards in the grid to choose your timetable.">Click
-              in grid</button>
+              data-tooltip-html="Wiggle the subjects available to select this semester. Click those cards in the grid to choose your timetable.">Choose subjects</button>
             <button class="clear-button available-heading" id="select-by-typing-button" type="button"
               aria-label="Select subjects by typing or pasting"
               data-tooltip-html="Opens a new window where you can type or paste in the subjects you will study this semester.<br><br>Subject codes are needed e.g., BIT121 or even 121. Subject names will be ignored.">Type
@@ -258,7 +303,7 @@ Last Modified: 11/07/2026
             </div>
             <div class="semester-timetable-section dim-when-complete">
               <button id="show-semester-timetable" class="clear-button secondary" type="button"
-                data-tooltip="See the complete semester offering from our school.">Semester Timetable</button>
+                data-tooltip="See the complete semester offering from our school.">BIT Timetable</button>
             </div>
 
             <button id="open-course-map" class="clear-button secondary" type="button" data-tooltip-html="Open the course map.
@@ -274,6 +319,10 @@ Last Modified: 11/07/2026
       </div>
       <div class="sidebar-section semester-timetable-section dim-when-complete">
         <button id="open-old-codes" class="clear-button secondary" type="button">Old codes</button>
+      </div>
+      <div id="skip-semester-section" class="sidebar-section">
+        <button id="skip-semester" class="clear-button secondary" type="button" aria-pressed="false"
+          data-tooltip="Keep current semester selections and plan next semester, even if nothing is selected.">Next Semester</button>
       </div>
       <div id="next-semester-planning-note" class="next-semester-planning-note" hidden
         data-tooltip="Every time you press the &quot;Move to next semester&quot; button, this is recalculated.">
@@ -294,6 +343,14 @@ Last Modified: 11/07/2026
     <main id="main-content" role="main" class="main-content">
       <div class="sheet">
         <div class="title">
+          <div id="skip-semester-banner" class="skip-semester-banner" hidden>
+            <button id="copy-next-semester-selection" class="clear-button secondary" type="button" hidden
+              data-tooltip="Copy selected subject codes and names, one subject per line.">Copy</button>
+            <button id="next-semester-planning-options" class="clear-button secondary" type="button"
+              aria-haspopup="dialog" aria-controls="next-semester-modal">Options</button>
+            <button id="exit-skip-semester" class="clear-button secondary planning-exit-button" type="button">Exit</button>
+            <span id="skip-semester-label" role="status"></span>
+          </div>
           <div id="title-alerts" class="title-alerts">
             <div class="title-buttons">
               <button id="btn-error" class="title-btn btn-error hidden" aria-expanded="false"
@@ -679,7 +736,7 @@ Last Modified: 11/07/2026
           </div>
 
           <div class="key">
-            <div><strong>Key</strong></div>
+            <details id="colour-key-details" class="supporting-details"><summary>Subject colours and states</summary>
             <div class="key-row">
               <div class="key-item">
                 <div class="swatch core"></div>
@@ -714,7 +771,10 @@ Last Modified: 11/07/2026
                 <span id="main-key-can-select-label">Bright subject card = this subject is available to you now</span>
               </div>
             </div>
+            </details>
+            <details id="sas-details" class="supporting-details"><summary>SAS certificates and badges</summary>
             <div class="footnote" id="sas-footnote"></div>
+            </details>
           </div>
         </div>
       </div>
@@ -775,11 +835,42 @@ Last Modified: 11/07/2026
           <li class="instructions-step">
             <button type="button" class="instructions-step-toggle" id="instructions-step-1-toggle" aria-expanded="false"
               aria-controls="instructions-step-1-panel">
-              <span class="instructions-step-heading">Step 1 - Your major?</span>
+              <span class="instructions-step-heading">Step 1 - Enter your history</span>
             </button>
             <div class="instructions-step-panel" id="instructions-step-1-panel" role="region"
               aria-labelledby="instructions-step-1-toggle" hidden>
-              <p class="instructions-step-title">Pick your major from the colourful dropdown at the top of the sidebar.
+              <p class="instructions-step-title"><strong>Enter your passes and credits.</strong></p>
+              <p>There are two easy ways:</p>
+              <ul class="instructions-sublist">
+                <li><strong>Mark history:</strong> Click the "Mark history" button in the sidebar to go into
+                  <i>History Mode</i>. You can then click subjects in the grid to mark them completed.
+                </li>
+                <li><strong>Type / Paste:</strong> Open a panel by clicking the "Type / Paste" button. Then paste or type
+                  in
+                  subject codes (e.g. BIT111, USE101). If you provide a block of text, any subjects codes within will be
+                  extraced
+                </li>
+              </ul>
+              <p>Only enter your <strong>completed subjects</strong> - passes and credit transfers. That is, don't enter
+                failed subjects or withdrawals.</p>
+              <p>You'll see that when you add a subject, the main the grid and sidebar change:</p>
+              <ul class="instructions-sublist">
+                <li>Its subject card greys-out.</li>
+                <li>Subjects that are <strong>available to you now</strong>, to study this semester, changes. You'll see
+                  them highlighted with background shadows in the main grid, and in the
+                  sidebar list. Subjects with prerequisites become available as their requirements are completed.
+                </li>
+              </ul>
+            </div>
+          </li>
+          <li class="instructions-step">
+            <button type="button" class="instructions-step-toggle" id="instructions-step-2-toggle" aria-expanded="false"
+              aria-controls="instructions-step-2-panel">
+              <span class="instructions-step-heading">Step 2 - Your major?</span>
+            </button>
+            <div class="instructions-step-panel" id="instructions-step-2-panel" role="region"
+              aria-labelledby="instructions-step-2-toggle" hidden>
+              <p class="instructions-step-title">Pick your major from the colourful dropdown in Step 2 of the sidebar.
                 You'll see that as you choose a different option that the arrangement of subjects in the main grid
                 changes.</p>
               <p>You'll see that the 3 options are:</p>
@@ -809,37 +900,6 @@ Last Modified: 11/07/2026
                 certain about which major stream will be yours. Your goal now is to complete <span
                   id="guidance-major-minimum"></span> of your major's subjects,
                 but preferably <span id="guidance-major-preferred"></span> of them, by the end of your 2nd year.</p>
-            </div>
-          </li>
-          <li class="instructions-step">
-            <button type="button" class="instructions-step-toggle" id="instructions-step-2-toggle" aria-expanded="false"
-              aria-controls="instructions-step-2-panel">
-              <span class="instructions-step-heading">Step 2 - Enter your history</span>
-            </button>
-            <div class="instructions-step-panel" id="instructions-step-2-panel" role="region"
-              aria-labelledby="instructions-step-2-toggle" hidden>
-              <p class="instructions-step-title"><strong>Enter your passes and credits.</strong></p>
-              <p>There are two easy ways:</p>
-              <ul class="instructions-sublist">
-                <li><strong>Click in grid:</strong> Click the "Click in grid" button in the sidebar to go into
-                  <i>History Mode</i>. You can then click subjects in the grid to mark them completed.
-                </li>
-                <li><strong>Typing mode:</strong> Open a panel by clicking the "Type / Paste" button. Then paste or type
-                  in
-                  subject codes (e.g. BIT111, USE101). If you provide a block of text, any subjects codes within will be
-                  extraced
-                </li>
-              </ul>
-              <p>Only enter your <strong>completed subjects</strong> - passes and credit transfers. That is, don't enter
-                failed subjects or withdrawals.</p>
-              <p>You'll see that when you add a subject, the main the grid and sidebar change:</p>
-              <ul class="instructions-sublist">
-                <li>Its subject card greys-out.</li>
-                <li>Subjects that are <strong>available to you now</strong>, to study this semester, changes. You'll see
-                  them highlighted with background shadows in the main grid, and in the
-                  sidebar list. Subjects with prerequisites become available as their requirements are completed.
-                </li>
-              </ul>
             </div>
           </li>
           <li class="instructions-step">
@@ -1234,6 +1294,18 @@ Last Modified: 11/07/2026
       </div>
     </form>
   </dialog>
+  <dialog id="next-semester-confirm-dialog" aria-labelledby="next-semester-confirm-title"
+    aria-describedby="next-semester-confirm-message">
+    <form method="dialog">
+      <h2 id="next-semester-confirm-title">Plan for next semester</h2>
+      <p id="next-semester-confirm-message">Use the next screen to plan your subjects for next semester. Please keep in
+        mind that a subject may not run if too few students enrol.</p>
+      <div class="next-semester-confirm-actions">
+        <button class="clear-button" value="ok" autofocus>OK</button>
+        <button class="clear-button secondary" value="cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="no-subjects-dialog" aria-labelledby="no-subjects-title">
     <header class="no-subjects-header">
       <h2 id="no-subjects-title">No subjects available this semester</h2>
@@ -1346,6 +1418,7 @@ Last Modified: 11/07/2026
       </div>
       <div class="modal-body">
         <div id="remaining-summary" class="remaining-summary"></div>
+        <div id="remaining-core-heading" class="subject-options-heading"></div>
         <div class="timetable-table-wrapper">
           <table id="remaining-table" class="subject-table">
             <thead>
@@ -1359,8 +1432,7 @@ Last Modified: 11/07/2026
           </table>
         </div>
         <div id="remaining-electives-section" class="remaining-electives-section" hidden>
-          <div class="semester-timetable-subtitle">All students must complete 4 Elecitives.</div>
-          <div id="remaining-electives-count" class="remaining-electives-count"></div>
+          <div id="remaining-electives-count" class="remaining-electives-count subject-options-heading">Electives</div>
           <div class="timetable-table-wrapper">
             <table id="remaining-electives-table" class="subject-table">
               <thead>
@@ -1576,7 +1648,7 @@ Last Modified: 11/07/2026
             </div>
             <div class="toggle-row course-map-mode-row">
               <button id="course-map-vary-load" class="clear-button secondary load-button" type="button">4</button>
-              <span id="course-map-load-label" class="switch-label">Subjects this semester?</span>
+              <span id="course-map-load-label" class="switch-label">How many subjects will you study?</span>
             </div>
 
 
@@ -1815,6 +1887,8 @@ Last Modified: 11/07/2026
         <button class="modal-close" id="close-next-semester" aria-label="Close next semester modal">X</button>
       </div>
       <div class="modal-body">
+        <div id="next-semester-summary" class="remaining-summary"></div>
+        <div id="next-semester-core-heading" class="subject-options-heading"></div>
         <div class="timetable-table-wrapper">
           <table id="next-semester-table" class="subject-table">
             <thead>
@@ -1826,6 +1900,21 @@ Last Modified: 11/07/2026
             </thead>
             <tbody></tbody>
           </table>
+        </div>
+        <div id="next-semester-electives-section" class="remaining-electives-section">
+          <div class="subject-options-heading">Electives</div>
+          <div class="timetable-table-wrapper">
+            <table id="next-semester-electives-table" class="subject-table">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Name</th>
+                  <th>Core/Stream</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
         </div>
         <div class="timetable-actions subject-table-actions">
           <button id="copy-next-semester-codes" class="clear-button secondary modal-copy-codes" type="button"
@@ -1896,7 +1985,7 @@ Last Modified: 11/07/2026
         <div id="timetable-load-row" class="toggle-row load-row load-row-nonstandard timetable-load-row" hidden>
           <button id="timetable-vary-load" class="clear-button secondary load-button" type="button"
             aria-label="Toggle Summer subject count between 1 and 2">2</button>
-          <span>How many subjects will study?</span>
+          <span>How many subjects will you study?</span>
         </div>
         <div class="timetable-actions subject-table-actions">
           <div class="modal-action-group">
@@ -2223,7 +2312,7 @@ Last Modified: 11/07/2026
   </dialog>
   <script src="vendor/xlsx.full.min.js"></script>
   <script src="vendor/mammoth.browser.min.js"></script>
-  <script src="script.js?v=20261116-legend-wording"></script>
+  <script src="script.js?v=20261127-compact-controls"></script>
   <footer class="site-footer">
     <div>Created by Antony Di Serio for Melbourne Polytechnic</div>
     <div id="site-modified">Last modified: <time datetime="2026-11-09T03:08:34.556Z">2:08 PM, 09/11/2026</time>
