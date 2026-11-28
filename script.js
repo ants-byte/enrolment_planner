@@ -936,15 +936,25 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     if (!includeCompletedMinimum) return `${totalMinimum} ${subjectLabel}`;
     const concurrentCount = Math.max(0, totalMinimum - completedMinimum);
     const concurrentText = concurrentCount
-      ? `; remaining ${concurrentCount === 1 ? 'subject' : 'subjects'} can be concurrent`
-      : '; all must be completed';
-    return `${totalMinimum} ${subjectLabel} (at least ${completedMinimum} completed${concurrentText})`;
+      ? `or at least ${completedMinimum} completed with remaining done concurrently`
+      : 'all must be completed';
+    return `${totalMinimum} ${subjectLabel} (${concurrentText})`;
   };
-  const getPrerequisiteDisplayValue = (code, { includeCompletedMinimum = true } = {}) => {
+  const getPrerequisiteDisplayValue = (code, { includeCompletedMinimum = true, forTooltip = false } = {}) => {
     const prereqText = (prerequisites[code] || []).join(', ');
     if (code !== getCapstoneStartCode()) return prereqText || 'None';
-    const majorText = getCapstoneMajorRequirementText({ includeCompletedMinimum });
-    return [prereqText, majorText].filter(Boolean).join(' & ') || 'None';
+    const majorText = getCapstoneMajorRequirementText({ includeCompletedMinimum: forTooltip ? false : includeCompletedMinimum });
+    if (forTooltip) {
+      const requirement = getCapstoneStartSpecialRequirement();
+      const concurrentCount = requirement
+        ? Math.max(0, requirement.minimumCompletedOrConcurrentMajorSubjects - requirement.minimumCompletedMajorSubjects)
+        : 0;
+      const concurrentText = concurrentCount
+        ? ` (although up to ${concurrentCount} major ${concurrentCount === 1 ? 'subject' : 'subjects'} can be completed while enrolled in ${code}).`
+        : '';
+      return ([prereqText, majorText].filter(Boolean).join(' & ') || 'None') + concurrentText;
+    }
+    return [majorText, prereqText].filter(Boolean).join(' & ') || 'None';
   };
   const programRequirements = { total: 0, core: 0, major: 0, elective: 0 };
   const creditTransferRestrictions = {
@@ -1155,6 +1165,9 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   const settingsTriageWritingExplanationButton = document.getElementById('settings-triage-writing-explanation');
   const settingsRootFontSizeSlider = document.getElementById('settings-root-font-size');
   const settingsRootFontSizeLabel = document.getElementById('settings-font-size-label');
+  const settingsFontSizeDecrease = document.getElementById('settings-font-size-decrease');
+  const settingsFontSizeIncrease = document.getElementById('settings-font-size-increase');
+  const settingsFontSizeReset = document.getElementById('settings-font-size-reset');
   const settingsFontFamilyButtons = Array.from(document.querySelectorAll('.title-settings-font-family'));
   const settingsDefaultSidebarWidthsButton = document.getElementById('settings-default-sidebar-widths');
   const settingsResetPageButton = document.getElementById('settings-reset-page');
@@ -1225,9 +1238,11 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   };
   const updateMainTitleWrapState = () => {
     if (!mainTitleHeading || !mainTitleBar) return;
-    mainTitleHeading.classList.remove('title-h1-compact', 'title-h1-bottom-docked');
+    mainTitleHeading.classList.remove('title-h1-tight', 'title-h1-compact', 'title-h1-bottom-docked');
     mainTitleBar.classList.remove('title-h1-bottom-docked');
 
+    if (!isElementTextWrapping(mainTitleHeading)) return;
+    mainTitleHeading.classList.add('title-h1-tight');
     if (!isElementTextWrapping(mainTitleHeading)) return;
     mainTitleHeading.classList.add('title-h1-compact');
     if (!isElementTextWrapping(mainTitleHeading)) return;
@@ -1760,6 +1775,8 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     if (settingsRootFontSizeLabel) {
       settingsRootFontSizeLabel.textContent = `Font size: ${normalizeRootFontSizePx(activeRootFontSizePx)}px`;
     }
+    if (settingsFontSizeDecrease) settingsFontSizeDecrease.disabled = activeRootFontSizePx <= MIN_ROOT_FONT_SIZE_PX;
+    if (settingsFontSizeIncrease) settingsFontSizeIncrease.disabled = activeRootFontSizePx >= MAX_ROOT_FONT_SIZE_PX;
     settingsFontFamilyButtons.forEach((button) => {
       const raw = String(button.dataset.fontFamily || '').trim().toLowerCase();
       const key = normalizeFontFamily(raw);
@@ -3550,6 +3567,11 @@ const TRIAGE_READ_MAX_ROWS = 0;
   const historyButton = document.getElementById('open-history');
   const remainingButton = document.getElementById('open-remaining');
   const moveToNextSemesterButton = document.getElementById('move-to-next-semester');
+  const suggestedCompletionPlanButton = document.getElementById('open-suggested-completion-plan');
+  const suggestedCompletionPlanModal = document.getElementById('suggested-completion-plan-modal');
+  const suggestedCompletionPlanContent = document.getElementById('suggested-completion-plan-content');
+  const copySuggestedCompletionPlanButton = document.getElementById('copy-suggested-completion-plan');
+  const copyAllSuggestedCompletionPlanButton = document.getElementById('copy-all-suggested-completion-plan');
   const skipSemesterButton = document.getElementById('skip-semester');
   const nextSemesterConfirmDialog = document.getElementById('next-semester-confirm-dialog');
   const skipSemesterSection = document.getElementById('skip-semester-section');
@@ -3863,12 +3885,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
   const hoverTooltip = document.createElement('div');
   hoverTooltip.className = 'hover-tooltip';
   document.body.appendChild(hoverTooltip);
-  const whitespaceHintTooltip = document.createElement('div');
-  whitespaceHintTooltip.className = 'hover-tooltip';
-  whitespaceHintTooltip.textContent = 'Double click on white space to open this grid in its own panel';
-  document.body.appendChild(whitespaceHintTooltip);
   let hoverTooltipTimer = null;
-  let whitespaceHintTimer = null;
   const subjectMeta = {};
   const getSubjectRequisiteNote = (code) => {
     const prereqList = prerequisites[code] || [];
@@ -4765,6 +4782,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     if (!target || target.disabled) return;
     event.preventDefault();
     target.focus();
+    target.select();
   });
 
   const buildCourseMapAprTooltipHtml = (record) => {
@@ -7019,7 +7037,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
   let overrideMode = false;
   let livePrereqUpdates = false;
   let livePrereqEnabled = false;
-  let passForEnrolmentsEnabled = isOptionalSummerSemester();
+  let passForEnrolmentsEnabled = false;
   let fullLoadCap = 4;
   let summerLoadCap = 2;
   let studentType = 'international';
@@ -7058,6 +7076,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
   let loadedStudentSnapshot = null;
   let noSubjectsPopupTimer = null;
   let lastNoSubjectsNotice = '';
+  let suppressNextNoSubjectsNotice = false;
   let suppressNextFullLoadAutoModal = false;
   let nextSemWarning = null;
   let finalSemWarning = null;
@@ -7118,12 +7137,6 @@ const TRIAGE_READ_MAX_ROWS = 0;
       hoverTooltipTimer = null;
     }
     hoverTooltip.style.display = 'none';
-    if (whitespaceHintTimer) {
-      clearTimeout(whitespaceHintTimer);
-      whitespaceHintTimer = null;
-    }
-    whitespaceHintTooltip.style.display = 'none';
-    whitespaceHintTooltip.style.visibility = 'hidden';
 
     if (sidebarTooltipTimer) {
       clearTimeout(sidebarTooltipTimer);
@@ -8042,9 +8055,19 @@ const TRIAGE_READ_MAX_ROWS = 0;
     if (loadRow) loadRow.classList.toggle('load-row-nonstandard', loadCount !== 4);
     if (loadLabel) {
       loadLabel.textContent = 'How many subjects will you study?';
+      loadLabel.setAttribute('data-tooltip-html', isOptionalSummerSemester()
+        ? `<b>Summer Semester is optional.</b> You can choose to study 1 or 2 subjects.<br><br><b>The maximum Summer load is ${summerSchoolGuidance.maximumSubjects || 2} subjects across all schools.</b> Select only subjects offered in Summer whose prerequisites you meet.<br><br>Set this count to the number of subjects you intend to study this Summer. The planner uses it to recognise when you have finished choosing your subjects.`
+        : (loadLabel.dataset.guidanceTemplate || '')
+          .replace(/\[\[STANDARD_LOAD\]\]/g, String(planningGuidance.earlyCompletion.standardSemesterLoad || 4))
+          .replace(/\[\[OVERLOAD_COUNT\]\]/g, String(planningGuidance.earlyCompletion.overloadSubjectCount))
+          .replace(/\[\[GRADE_LABEL\]\]/g, escapeHtml(planningGuidance.earlyCompletion.minimumGrade.label)));
     }
     if (varyLoadButton) {
       varyLoadButton.textContent = `${loadCount}`;
+      varyLoadButton.setAttribute('data-tooltip', isOptionalSummerSemester()
+        ? 'How many subjects will you study this Summer? Click to switch between 1 and 2.'
+        : (varyLoadButton.dataset.guidanceTemplate || '')
+          .replace(/\[\[STANDARD_LOAD\]\]/g, String(planningGuidance.earlyCompletion.standardSemesterLoad || 4)));
       varyLoadButton.disabled = false;
       varyLoadButton.classList.remove('disabled');
     }
@@ -8222,6 +8245,15 @@ const TRIAGE_READ_MAX_ROWS = 0;
     return true;
   };
 
+  const shouldDefaultPassCurrentEnrolments = (now = new Date()) => {
+    const count = currentEnrolmentStudentRecord.size;
+    if (!count || planningSemesterOffset > 0) return false;
+    if (isOptionalSummerSemester()) return count > 2;
+    if (!['S1', 'S2'].includes(currentSemesterKey)) return false;
+    const start = getConfiguredSemesterDate('semester_Start_Date');
+    return !!start && getDateOnly(now) < addDays(start, -14);
+  };
+
   const refreshCurrentEnrolmentStudentRecord = () => {
     const hadCurrentEnrolments = currentEnrolmentStudentRecord.size > 0;
     currentEnrolmentStudentRecord.clear();
@@ -8233,7 +8265,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       if (validSubjectCodes.has(code)) currentEnrolmentStudentRecord.add(code);
     });
     if (!hadCurrentEnrolments && currentEnrolmentStudentRecord.size > 0) {
-      passForEnrolmentsEnabled = isOptionalSummerSemester();
+      passForEnrolmentsEnabled = shouldDefaultPassCurrentEnrolments();
     }
     updatePassForEnrolmentsAvailability();
     updateWithdrawCurrentEnrolmentUI();
@@ -8694,16 +8726,42 @@ const TRIAGE_READ_MAX_ROWS = 0;
       walk(0, []);
       return out;
     };
-    const run = (major, mode) => {
+    const run = (major, mode, allowNetworkPair = false) => {
       const required = new Set([...core, ...majors[major]]);
       const electiveCount = done => useCredits + [...done].filter(code => code.startsWith('USE:') || (subjects[code] && !required.has(code))).length;
       if (!input.finalOverloadOnly && electiveCount(new Set([...completed, ...current])) > electiveLimit) return null;
       const finished = done => [...required].every(code => done.has(code)) && electiveCount(done) >= electiveLimit;
       const priority = code => [...required].filter(id => (subjects[id]?.prerequisites || []).includes(code)).length * 10
         + (required.has(code) ? 5 : 0) + (subjects[code]?.availability !== 'Any' ? 2 : 0);
+      let randomState = [...String(input.planSeed || '')].reduce((seed, char) => Math.imul(seed ^ char.charCodeAt(0), 16777619) >>> 0, 2166136261);
+      const random = () => {
+        randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
+        return randomState / 4294967296;
+      };
+      const preferredTerms = input.planSeed ? {
+        BIT112: Math.floor(random() * 4), BIT108: Math.floor(random() * 4), BIT105: Math.floor(random() * 3),
+        ...(['sd', 'ba'].includes(major.toLowerCase())
+          ? { BIT121: !(input.hasPriorHistory ?? (completed.length + useCredits > 0)) ? 1 : 1 + Math.floor(random() * 2) } : {}),
+      } : {};
+      const planPenalty = state => {
+        const regular = state.plan.filter(term => term.semester !== 'SS');
+        const capstoneIndex = regular.findIndex(term => term.codes.includes(capstone.start));
+        // Prefer Capstone in the final two semesters, with electives spread earlier.
+        const capstoneGap = capstoneIndex < 0 ? 0 : Math.max(0, regular.length - capstoneIndex - 2);
+        const distributionPenalty = Object.entries(preferredTerms).reduce((sum, [code, preferred]) => {
+          if (completed.includes(code) || current.includes(code)) return sum;
+          const index = regular.findIndex(term => term.codes.includes(code));
+          return sum + (index < 0 ? Math.max(0, regular.length - preferred) : Math.abs(index - preferred)) * (code === 'BIT121' ? 40 : 6);
+        }, 0);
+        return capstoneGap * 1000 + distributionPenalty + regular.reduce((sum, term, index) => {
+          const electives = term.codes.filter(code => !required.has(code)).length;
+          return sum + electives * index + Math.max(0, electives - 1) ** 2 * 10;
+        }, 0);
+      };
       let states = [{ done: new Set(completed), plan: [], overloadYear: null, summerBits: 0, external: 0 }];
       for (const term of periods) {
         const next = new Map();
+        let bestFinish = null;
         for (const state of states) {
           if (state.overloadYear !== null && term.year > state.overloadYear) continue;
           const summer = term.semester === 'SS';
@@ -8734,14 +8792,19 @@ const TRIAGE_READ_MAX_ROWS = 0;
             if (mandatory.length > cap) continue;
             const ordered = eligible.filter(code => !mandatory.includes(code)).sort((a, b) => priority(b) - priority(a) || a.localeCompare(b));
             // Retain alternatives that preserve USE capacity and prerequisite chains.
-            const pool = [...new Set([...ordered.slice(0, 8), ...ordered.filter(code => code.startsWith('USE:'))])];
+            const pool = [...new Set([...ordered.slice(0, 8), ...ordered.filter(code => !required.has(code)).slice(0, 2),
+              ...ordered.filter(code => code.startsWith('USE:'))])];
             const mandatoryElectives = mandatory.filter(code => !required.has(code)).length;
             const selectable = pool.filter(code => required.has(code)).length +
               Math.min(Math.max(0, room - mandatoryElectives), pool.filter(code => !required.has(code)).length);
             const size = Math.min(cap - mandatory.length, selectable);
-            const sizes = summer ? [...new Set([0, 1, size])].filter(n => n <= size) : [size];
+            const sizes = summer ? [...new Set([0, 1, size])].filter(n => n <= size)
+              : !allowNetworkPair && eligible.includes('BIT121') && eligible.includes('BIT213')
+                ? [...new Set([size, Math.max(0, size - 1)])] : [size];
             for (const n of sizes) for (const choice of combinations(pool, n)) {
               const chosen = [...mandatory, ...choice];
+              if (!allowNetworkPair && chosen.includes('BIT121') && chosen.includes('BIT213') &&
+                !(mandatory.includes('BIT121') && mandatory.includes('BIT213'))) continue;
               const done = new Set([...state.done, ...chosen]);
               if (electiveCount(done) > Math.max(electiveLimit, electiveCount(state.done))) continue;
               if ((input.finalOverloadOnly || mode === 'civil') && chosen.length === 5 && mandatory.length < 5 && !finished(done)) continue;
@@ -8762,22 +8825,24 @@ const TRIAGE_READ_MAX_ROWS = 0;
               const result = { done, plan, overloadYear, summerBits, external, major, mode, finish: term.index };
               if (finished(done)) {
                 if (mode === 'civil' && (summerBits !== 2 || external !== 1 || summer || chosen.length !== 5)) continue;
-                return result;
+                if (!bestFinish || planPenalty(result) < planPenalty(bestFinish)) bestFinish = result;
+                continue;
               }
               const key = [...done].sort().join(',') + ':' + overloadYear + ':' + summerBits;
-              if (!next.has(key)) next.set(key, result);
+              if (!next.has(key) || planPenalty(result) < planPenalty(next.get(key))) next.set(key, result);
             }
           }
         }
+        if (bestFinish) return bestFinish;
         const ranked = [...next.values()].sort((a, b) => {
-          const score = state => [...required].filter(code => state.done.has(code)).length * 10 + electiveCount(state.done);
-          return score(b) - score(a) || a.external - b.external;
+          const score = state => [...state.done].filter(code => subjects[code]).length;
+          return score(b) - score(a) || planPenalty(a) - planPenalty(b) || a.external - b.external;
         });
         const lanes = new Map();
         states = ranked.filter(state => {
           const summerCapacity = mode === 'civil' ? Math.min(2 - state.summerBits,
             core.filter(code => subjects[code]?.futureSummer && !state.done.has(code)).length) : 0;
-          const lane = `${state.overloadYear}:${state.external}:${state.summerBits}:${summerCapacity}`;
+          const lane = `${state.overloadYear}:${state.external}:${state.summerBits}:${summerCapacity}:${electiveCount(state.done)}:${state.done.has(capstone.start)}:${state.done.has(capstone.end)}`;
           const count = lanes.get(lane) || 0;
           lanes.set(lane, count + 1);
           return count < 12;
@@ -8786,7 +8851,14 @@ const TRIAGE_READ_MAX_ROWS = 0;
       }
       return null;
     };
-    const baseline = run(input.major, 'baseline');
+    const findPlan = (major, mode) => {
+      const separated = run(major, mode);
+      if (completed.includes('BIT121') || completed.includes('BIT213')) return separated;
+      const fallback = run(major, mode, true);
+      // Pair these subjects only when separating them would postpone completion.
+      return fallback && (!separated || fallback.finish < separated.finish) ? fallback : separated;
+    };
+    const baseline = findPlan(input.major, 'baseline');
     if (!baseline || (start.semester === 'S1' && !(input.hasPriorHistory ?? (completed.length + useCredits > 0)))) {
       return { baseline, options: [] };
     }
@@ -8794,7 +8866,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     for (const major of input.majorOptions || Object.keys(majors)) {
       if (major !== input.major && [...completed, ...current].includes(capstone.start)) continue;
       for (const mode of input.planningModes || ['overload', 'civil']) {
-        const option = run(major, mode);
+        const option = findPlan(major, mode);
         if (option && option.finish < baseline.finish) options.push(option);
       }
     }
@@ -8803,6 +8875,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     return { baseline, options: usefulOptions.sort((a, b) => a.finish - b.finish || a.external - b.external) };
   };
 
+  const suggestedPlanRandomSeed = Math.random().toString(36).slice(2);
   let earlyGradCache = { key: '', value: null };
   let graduationPlanCache = { key: '', value: null };
   let graduationRefreshTimer = null;
@@ -8875,7 +8948,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       /\bBET207\b/i.test(entry.displayCode || entry.id || '') && (getGradeStatus(entry.result) === 'pass' || /CRT|RPL/i.test(entry.result || '')))
       || [...manualEntryAliases].some(([code, aliases]) => subjectState.get(code)?.completed && [...aliases].some(alias => /\bBET207\b/i.test(alias)));
     const start = isOptionalSummerSemester() ? getConfiguredSemesterIdentity() : getSemesterIdentityAfterOffset(planningSemesterOffset);
-    if (!start || completed.length + current.length + electivePlaceholderState.filter(Boolean).length === 0 || getRemainingSubjectsNotPlanned() <= 0) {
+    if (!start || (!graduationTooltip && completed.length + current.length + electivePlaceholderState.filter(Boolean).length === 0) || getRemainingSubjectsNotPlanned() <= 0) {
       cancelGraduationAnalysis(graduationTooltip ? graduationPlanCache : earlyGradCache);
       if (graduationTooltip) graduationPlanCache = { key: '', value: null };
       else earlyGradCache = { key: '', value: null };
@@ -8896,6 +8969,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
         minimumCompleted: getCapstoneStartSpecialRequirement()?.minimumCompletedMajorSubjects ?? Infinity,
         minimumConcurrent: getCapstoneStartSpecialRequirement()?.minimumCompletedOrConcurrentMajorSubjects ?? Infinity },
       ...(graduationTooltip ? { standardLoad: Math.min(4, Math.max(1, fullLoadCap || 4)),
+        planSeed: `${suggestedPlanRandomSeed}:${activeStudentId || 'student'}`,
         finalOverloadOnly: true,
         majorOptions: [getMajorKeyFromUi()], planningModes: ['overload', 'civil'] } : {}),
     };
@@ -8944,7 +9018,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     const remainingSubjects = baseline.plan.reduce((sum, term) => sum + term.codes.length, 0);
     const completedSubjects = input.completed.length + input.useCredits;
     const planHtml = (plan, title) => `<p class="alert-inline-text"><strong>${escapeHtml(title)}</strong><br>${plan.plan.filter(term => term.codes.length).map(term =>
-      `${escapeHtml(formatLongSemesterIdentity(term))}${term.semester === 'SS' && term.index > 0 ? ' (offerings unconfirmed)' : ''}: ${term.codes.length === 5 ? '<strong>5</strong>' : term.codes.length} (${term.codes.map(code => code === 'USE:CIVIL' ? 'BET207 as USE' : code).join(', ')})`).join('<br>')}</p>`;
+      `${term === plan.plan.at(-1) ? `<strong><u>${escapeHtml(formatLongSemesterIdentity(term))}</u></strong>` : escapeHtml(formatLongSemesterIdentity(term))}${term.semester === 'SS' && term.index > 0 ? ' (offerings unconfirmed)' : ''}: ${term.codes.length === 5 ? '<strong>5</strong>' : term.codes.length} (${term.codes.map(code => code === 'USE:CIVIL' ? 'BET207 as USE' : code).join(', ')})`).join('<br>')}</p>`;
     let html = `<p><strong class="alert-inline-title alert-title-info">Early graduation options</strong> <span class="alert-inline-text">The standard-load example finishes in <strong>${escapeHtml(finishLabel(baseline))}</strong>. That is, it is expected that under normal progression and pass rates you will graduate in ${escapeHtml(finishLabel(baseline))}.</span></p><p class="alert-inline-text">The following shows that you <strong>may</strong> have options for completing ${earlierText} &mdash; <strong>${escapeHtml(finishLabel(best))}</strong> &mdash; if every required offering, pass, credit and approval is secured.</p>`;
     html += planHtml(baseline, 'Standard-load example');
     chosen.forEach(option => {
@@ -10771,13 +10845,14 @@ const TRIAGE_READ_MAX_ROWS = 0;
       .map(({ newCode }) => newCode)
       .filter((code) => !!subjectState.get(code)?.completed);
 
-  const buildGraduationTooltipHtml = () => {
+  const buildGraduationTooltipHtml = ({ includeCopyHint = true } = {}) => {
     const analysis = getEarlyGradAnalysis({ graduationTooltip: true });
     const baseline = analysis?.baseline;
     const history = getCourseMapCompletedBreakdownCounts();
     const useCredits = getUseCreditsCount();
     const excess = getExcessCompletedElectiveCount();
     const counted = history.completedTotal - excess;
+    const remainingToComplete = Math.max(0, programRequirements.total - counted);
     const majorKey = getMajorKeyFromUi();
     const majorName = escapeHtml(getMajorNameFromKey(majorKey));
     const coreCodes = [...validSubjectCodes].filter(code => subjectMeta[code]?.classes?.includes('core'));
@@ -10795,20 +10870,28 @@ const TRIAGE_READ_MAX_ROWS = 0;
       const type = coreCodes.includes(code) ? 'core' : majorCodes.includes(code) ? 'major' : 'elective';
       return `${escapeHtml(code)} ${escapeHtml(getSubjectName(code))} (${type})`;
     };
-    const wrap = content => `<div class="course-structure-explanation graduation-guidance">${content}<p>Click the summary box to copy this explanation and study plan.</p></div>`;
+    const wrap = content => `<div class="course-structure-explanation graduation-guidance">${content}${includeCopyHint ? '<p>Click the summary box to copy this explanation and study plan.</p>' : ''}</div>`;
     const renderPlan = plan => plan.plan.filter(term => term.codes.length || term.semester !== 'SS').map(term =>
       `<section class="graduation-plan-semester"><p><strong>${escapeHtml(formatLongSemesterIdentity(term))}</strong></p>${term.codes.length
         ? `<ul>${term.codes.map(code => `<li>${subjectLine(code)}</li>`).join('')}</ul>`
-        : '<p>No subjects can be added in this example while waiting for prerequisites or the next offering.</p>'}</section>`
+        : '<p>No subjects can be added in this example while waiting for prerequisites or the next offering.</p>'}${term.codes.includes('BIT121') && term.codes.includes('BIT213')
+          ? `<p>${analysis.input.current.includes('BIT121') && analysis.input.current.includes('BIT213')
+            ? 'Your current selections/enrolments pair BIT121 and BIT213.'
+            : 'BIT121 and BIT213 are suggested together here only as a fallback to avoid delaying graduation.'} Student feedback indicates this pairing is difficult because BIT213 relies on knowledge taught in BIT121. You will need to put your best foot forward and allow extra study time to keep up.</p>`
+          : ''}</section>`
     ).join('');
     const finish = plan => escapeHtml(formatLongSemesterIdentity(plan.plan.at(-1)));
     let html = `<p><strong>${baseline ? `Expected graduation: ${finish(baseline)}`
       : getRemainingSubjectsNotPlanned() === 0 ? 'Your course requirements are complete'
         : `Approximate graduation: ${escapeHtml(formatLongSemesterIdentity(getEstimatedGraduationSemesterIdentity()))}`}</strong></p>`;
-    html += `<p>You have passed ${history.passed + history.specialPass} subjects and received credit for ${history.creditTransfers}, giving you ${history.completedTotal} completed/credited subjects in total. ${counted} count toward the ${programRequirements.total} subjects in your course.</p>`;
+    html += `<p>You have passed ${history.passed + history.specialPass} subjects and received credit for ${history.creditTransfers}, giving you ${history.completedTotal} completed/credited subjects in total. You have ${remainingToComplete} subject${remainingToComplete === 1 ? '' : 's'} remaining out of the ${programRequirements.total} required for your course.</p>`;
     if (excess) html += `<p>${excess} completed Elective${excess === 1 ? ' is' : 's are'} above the course limit and cannot count toward graduation.</p>`;
     html += `<p>${getSelectedMajorKey() ? 'Your major is' : 'This estimate uses'} <strong>${majorName}</strong>${getSelectedMajorKey() ? '.' : ' as a guide while you are unsure.'} If you switch your major in <strong>Step 2 in the sidebar</strong>, your subject options, remaining requirements and expected graduation date can change.</p>`;
     html += `<ul>${progress('Core', coreCodes, programRequirements.core)}${progress(`<strong>${majorName}</strong> major`, majorCodes, programRequirements.major)}<li>Electives: ${completedElectives} of ${programRequirements.elective} completed/credited; ${selectedElectives} selected; ${Math.max(0, programRequirements.elective - completedElectives - selectedElectives)} remaining.</li></ul>`;
+    const streamElectives = [...new Set(getFilledElectiveSlotCodes())].filter(code =>
+      validSubjectCodes.has(code) && (subjectState.get(code)?.completed || subjectState.get(code)?.toggled));
+    if (useCredits && streamElectives.length) html += '<p><strong>Electives</strong></p>';
+    if (streamElectives.length) html += `<p>Your Elective count includes ${streamElectives.length} subject${streamElectives.length === 1 ? '' : 's'} from outside your major: ${streamElectives.map(code => `${escapeHtml(code)} ${escapeHtml(getSubjectName(code))}`).join(', ')}.</p>`;
     if (useCredits) html += `<p>Your ${useCredits} Unspecified Elective (USE) credit${useCredits === 1 ? '' : 's'} from previous study ${useCredits === 1 ? 'fills' : 'fill'} ${useCredits} of the ${programRequirements.elective} Elective boxes and ${useCredits === 1 ? 'is' : 'are'} included in the completed Electives above. You still need to complete ${programRequirements.elective - completedElectives} Elective subject${programRequirements.elective - completedElectives === 1 ? '' : 's'}${selectedElectives ? `, including ${selectedElectives} already selected` : ''}.</p>`;
     const provisionalPasses = [...passForEnrolmentsOverrides].filter(code => subjectState.get(code)?.completed).length;
     if (provisionalPasses) html += `<p>The totals include ${provisionalPasses} current enrolment${provisionalPasses === 1 ? '' : 's'} treated as passed by your current settings. ${provisionalPasses === 1 ? 'It has' : 'They have'} not yet been confirmed as passed.</p>`;
@@ -10820,7 +10903,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       return wrap(html);
     }
     const load = analysis.input.standardLoad;
-    html += `<p><strong>A sample path to graduation</strong></p><p>This example allows up to ${load} subjects per regular semester, includes your current selections/enrolments, and assumes you pass each subject and the planned offerings remain available. It adds no future Summer study.</p>${renderPlan(baseline)}`;
+    html += `<div class="suggested-completion-plan"><p><strong>A sample path to graduation</strong></p><p>This example assumes your major is ${majorName}, allows up to ${load} subjects per regular semester, includes your current selections/enrolments, and assumes you pass each subject. We expect these subjects to run in the semesters listed, but offerings may change. It adds no future Summer study.</p>${renderPlan(baseline)}</div>`;
     const summer = analysis.options.find(option => option.mode === 'civil');
     const overload = analysis.options.find(option => option.mode === 'overload' && option.plan.at(-1).codes.length === 5);
     if (summer || overload) html += '<p><strong>Could you finish sooner?</strong></p>';
@@ -10979,11 +11062,11 @@ const TRIAGE_READ_MAX_ROWS = 0;
         creditSubjects === null ? '' : formatCountValue(creditSubjects);
       dataAlerts.push({
         title: 'Credit points mismatch',
-        html: `<p><strong class="alert-inline-title alert-title-error">Credit points mismatch</strong> <span class="alert-inline-text">Credit points earned (${escapeHtml(
+        html: `<p><strong class="alert-inline-title alert-title-error">Credit points mismatch</strong> <span class="alert-inline-text">The Strata record shows ${escapeHtml(
           creditPointsLabel
-        )}) = ${escapeHtml(creditSubjectsLabel)} subject${creditSubjects === 1 ? '' : 's'}, but completed count is ${escapeHtml(
+        )} credit points earned, equivalent to ${escapeHtml(creditSubjectsLabel)} subject${creditSubjects === 1 ? '' : 's'}. Activity on this website suggests ${escapeHtml(
           completedTotal
-        )}.</span></p>`,
+        )} subject${completedTotal === 1 ? '' : 's'} completed.</span></p>`,
       });
     }
     setAlertMessages('data', dataAlerts);
@@ -11149,21 +11232,24 @@ const TRIAGE_READ_MAX_ROWS = 0;
     if (moveToNextSemesterButton) {
       const fullFutureSemesterReady = planningSemesterOffset > 0 && hasSelected;
       if (fullFutureSemesterReady && !moveButtonFullLoadWasReady) {
-        moveToNextSemesterButton.classList.remove('full-semester-pulse');
+        moveToNextSemesterButton.classList.remove('full-semester-pulse', 'full-semester-ready');
         void moveToNextSemesterButton.offsetWidth;
         moveToNextSemesterButton.classList.add('full-semester-pulse');
       } else if (!fullFutureSemesterReady) {
-        moveToNextSemesterButton.classList.remove('full-semester-pulse');
+        moveToNextSemesterButton.classList.remove('full-semester-pulse', 'full-semester-ready');
       }
       moveButtonFullLoadWasReady = fullFutureSemesterReady;
-      moveToNextSemesterButton.textContent = planningSemesterOffset > 0
-        ? 'Move to next semester'
-        : 'Plan for future semesters';
       const hasCurrentEnrolments = Array.from(currentEnrolmentStudentRecord.values()).some(
         (code) => !withdrawnCurrentEnrolments.has(code)
       );
-      const canAdvanceSemester = selectedCount > 0 || hasCurrentEnrolments;
-      const showMoveToNextSemester = planningSemesterOffset > 0 || hasSelected;
+      moveToNextSemesterButton.textContent = planningSemesterOffset > 0
+        ? 'Move to next semester'
+        : isOptionalSummerSemester() && selectedCount === 0 && !hasCurrentEnrolments
+          ? 'Plan all semesters without Summer'
+          : 'Plan all semesters…';
+      moveToNextSemesterButton.classList.toggle('planning-action-muted', planningSemesterOffset === 0 && !hasSelected);
+      const canAdvanceSemester = isOptionalSummerSemester() || selectedCount > 0 || hasCurrentEnrolments;
+      const showMoveToNextSemester = isOptionalSummerSemester() || planningSemesterOffset > 0 || hasSelected || hasCurrentEnrolments;
       moveToNextSemesterButton.hidden = !showMoveToNextSemester;
       moveToNextSemesterButton.style.display = showMoveToNextSemester ? '' : 'none';
       moveToNextSemesterButton.disabled = !canAdvanceSemester;
@@ -11174,9 +11260,10 @@ const TRIAGE_READ_MAX_ROWS = 0;
     const hasAnyUse = electivePlaceholderState.some(Boolean);
     const hasAnyBit = electiveBitState.some(Boolean);
     const hasAny = hasAnyState || hasAnyUse || hasAnyBit;
-    clearButton.disabled = !hasAny;
-    clearButton.classList.toggle('disabled', !hasAny);
-    clearButton.style.display = hasAny ? '' : 'none';
+    const canResetOrExit = planningSemesterOffset > 0 || hasAny;
+    clearButton.disabled = !canResetOrExit;
+    clearButton.classList.toggle('disabled', !canResetOrExit);
+    clearButton.style.display = canResetOrExit ? '' : 'none';
     if (mainGridDetailsButton) {
       const hasFullSelection = isOptionalSummerSemester()
         ? getPlannedCount() >= 1 && getPlannedCount() <= 2
@@ -11544,6 +11631,10 @@ const TRIAGE_READ_MAX_ROWS = 0;
     cell.classList.remove('clickable');
     cell.tabIndex = 0;
     ensureSemesterBadgeUI(cell);
+    if (isOptionalSummerSemester()) {
+      cell.querySelector('.not-running-tooltip')?.remove();
+      return;
+    }
     if (!cell.querySelector('.not-running-tooltip')) {
       const tip = document.createElement('div');
       tip.className = 'not-running-tooltip';
@@ -11556,9 +11647,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       cell.appendChild(tip);
     }
   };
-  const getTooltipCompletionSemesterCountLabel = (id, cell = null) => {
-    const badgeText = String(cell?.querySelector?.('.sem-count')?.textContent || '').trim();
-    if (/^\d+$/.test(badgeText) || badgeText === '?') return badgeText;
+  const getTooltipCompletionSemesterCountLabel = (id) => {
     if (!id || !subjectState.has(id)) return '';
 
     const completedSet = new Set();
@@ -11580,10 +11669,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       lockCurrentSemester,
       new Map()
     );
-    let dist = rawDist;
-    if (lockCurrentSemester && Number.isFinite(dist) && dist > 0) {
-      dist = Math.max(1, dist - 1);
-    }
+    const dist = rawDist;
     if (dist === Infinity) return '?';
     if (!Number.isFinite(dist) || dist < 0) return '';
     return String(dist);
@@ -11593,25 +11679,30 @@ const TRIAGE_READ_MAX_ROWS = 0;
     if (wasSelectedBeforeNextSemester(id)) return '';
     const state = subjectState.get(id);
     const withdrawalPrefix = withdrawnCurrentEnrolments.has(id) ? 'Marked for withdrawal. ' : '';
-    if (currentEnrolmentStudentRecord.has(id) && !withdrawalPrefix) {
-      return '<div class="tooltip-gap"></div><div class="tooltip-completion-semesters">Currently enrolled in this subject for this semester</div>';
-    }
-    if (state?.toggled && !withdrawalPrefix) {
-      return '<div class="tooltip-gap"></div><div class="tooltip-completion-semesters">Selected now and completing this semester</div>';
-    }
-    if (state?.completed) {
+    const completingNow = !withdrawalPrefix && (currentEnrolmentStudentRecord.has(id) || state?.toggled);
+    if (state?.completed && !completingNow) {
       return '';
     }
-    const countLabel = getTooltipCompletionSemesterCountLabel(id, cell);
+    const countLabel = completingNow ? '1' : getTooltipCompletionSemesterCountLabel(id);
     if (!countLabel) {
       return withdrawalPrefix
         ? '<div class="tooltip-gap"></div><div class="tooltip-completion-semesters">Marked for withdrawal.</div>'
         : '';
     }
-    if (countLabel === '1') {
-      return `<div class="tooltip-gap"></div><div class="tooltip-completion-semesters">${withdrawalPrefix}Can be completed this semester</div>`;
+    if (countLabel === '?') {
+      return `<div class="tooltip-gap"></div><div class="tooltip-completion-semesters">${withdrawalPrefix}<span class="inline-strong">Potential completion:</span> semester unknown</div>`;
     }
-    return `<div class="tooltip-gap"></div><div class="tooltip-completion-semesters">${withdrawalPrefix}Can complete in ${countLabel} semesters</div>`;
+    let count = Math.max(1, Number(countLabel));
+    // Summer forecasts start in the next regular semester unless this subject can finish now.
+    if (isOptionalSummerSemester() && !completingNow
+      && !(count === 1 && isRunningThisSemester(id))) count += 1;
+    const completion = getSemesterIdentityAfterOffset(planningSemesterOffset + count - 1);
+    const completionLabel = formatLongSemesterIdentity(completion);
+    // Approximate semester ends: June for S1, November for S2, December for Summer.
+    const completionDate = new Date(completion.year, completion.semester === 'S1' ? 6 : completion.semester === 'S2' ? 11 : 12, 0);
+    const beyondCutoff = completionDate.getTime() - Date.now() > 1.3 * 365.25 * 24 * 60 * 60 * 1000;
+    const countText = beyondCutoff ? ` (${count} more semester${count === 1 ? '' : 's'} including the current)` : '';
+    return `<div class="tooltip-gap"></div><div class="tooltip-completion-semesters">${withdrawalPrefix}<span class="inline-strong">Potential completion:</span> ${escapeHtml(completionLabel)}${countText}</div>`;
   };
   const buildSubjectScheduleHtml = (id) => {
     if (wasSelectedBeforeNextSemester(id)) {
@@ -11622,7 +11713,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     if (planningSemesterOffset > 0) {
       return '<div>Room, day, time, and teacher will be announced approximately a month before the semester start date.</div>';
     }
-    return '<div class="tooltip-day"><strong class="tooltip-day-text">Time?  Not set</strong></div>'
+    return '<div class="tooltip-day"><span class="inline-strong tooltip-where-label">Where:</span> <span class="tooltip-day-text">Time?  Not set</span></div>'
       + '<div class="tooltip-room"><span class="inline-strong">Room:</span> <span class="tooltip-room-name">TBA</span></div>'
       + '<div class="tooltip-lecturer"><span class="inline-strong">Lecturer:</span> <span class="tooltip-lecturer-name">TBA</span></div>';
   };
@@ -11708,7 +11799,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       titleBlock.className = 'tooltip-title';
       titleBlock.innerHTML = `<div class="tooltip-code">${id}</div><div class="tooltip-name">${name}</div>`;
       tooltip.appendChild(titleBlock);
-      const prerequisiteDisplay = getPrerequisiteDisplayValue(id);
+      const prerequisiteDisplay = getPrerequisiteDisplayValue(id, { forTooltip: true });
       const prereqHtml =
         prerequisiteDisplay === 'None'
           ? '<div class="pre-block"><span class="inline-strong">Prerequisites:</span> None</div>'
@@ -11782,7 +11873,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       const completionSemestersHtml = buildTooltipCompletionSemestersHtml(id, cell);
       const streamHtml =
         id === 'BIT245'
-          ? `<div class="pre-block"><span class="inline-strong">Major/Core:</span> Both Business Analytics | Software Development</div>`
+          ? `<div class="pre-block"><span class="inline-strong">Stream/Core:</span> Both Business Analytics | Software Development</div>`
           : streamLabel === 'Elective'
             ? ''
             : `<div class="pre-block">${streamLabel}</div>`;
@@ -11790,7 +11881,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
         'beforeend',
         `${scheduleHtml}<div class="tooltip-gap"></div>${id === 'BIT245'
           ? `${streamHtml}`
-          : `<div class="pre-block"><span class="inline-strong">Major/Core:</span> ${majorCoreText}</div>`
+          : `<div class="pre-block"><span class="inline-strong">Stream/Core:</span> ${majorCoreText}</div>`
         }<div class="tooltip-gap"></div>${prereqHtml}<div class="tooltip-gap"></div>${neededHtml}`
       );
       if (previousCodeByNew[id]) {
@@ -11851,21 +11942,29 @@ const TRIAGE_READ_MAX_ROWS = 0;
         if (schedule) schedule.innerHTML = buildSubjectScheduleHtml(currentId);
         const currentData = getPlanningTimetableData(currentId);
         const currentRange = formatTimeRange(getDisplayTimeRange(currentData.slot));
+        const scheduleNotSet = [currentData.day, currentData.slot, currentData.room, currentData.teacher]
+          .every(value => /^(?:TBA|N\/A|Day\?|Time\?)?$/i.test(String(value || '').trim()));
+        const whereLabel = tooltip.querySelector('.tooltip-where-label');
+        if (whereLabel) whereLabel.hidden = scheduleNotSet;
         const currentTime = currentData.slot === 'Time?'
           ? 'Time?'
           : currentRange || 'Time?  Not set';
         const tooltipDayText = tooltip.querySelector('.tooltip-day-text');
         if (tooltipDayText) {
+          tooltipDayText.classList.toggle('is-unset', scheduleNotSet || !isRunningThisSemester(currentId));
           tooltipDayText.textContent = planningSemesterOffset > 0
             ? unplannedDayAndTimeText
-            : !isRunningThisSemester(currentId)
-              ? 'Day and time not set'
+            : scheduleNotSet || !isRunningThisSemester(currentId)
+              ? 'Day, time, room, and lecturer not set'
               : `${currentData.day || 'N/A'} ${currentTime}`.trim();
         }
         const roomName = tooltip.querySelector('.tooltip-room-name');
         if (roomName) roomName.textContent = currentData.room || 'TBA';
         const lecturerName = tooltip.querySelector('.tooltip-lecturer-name');
         if (lecturerName) lecturerName.textContent = currentData.teacher || 'TBA';
+        tooltip.querySelectorAll('.tooltip-room, .tooltip-lecturer').forEach(line => {
+          line.hidden = scheduleNotSet;
+        });
       }
       if (document.querySelector('.modal-overlay.show')) {
         cell.classList.remove('show-tooltip', 'hover-active');
@@ -12772,7 +12871,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       && tooltip.scrollWidth <= tooltip.clientWidth + 1;
     if (fits()) return true;
     for (let columns = 2; columns <= 3; columns++) {
-      const width = baseWidth * columns;
+      const width = baseWidth * columns + 32 * (columns - 1);
       if (width > availableWidth) break;
       tooltip.style.setProperty('--tooltip-expanded-width', `${width}px`);
       tooltip.style.setProperty('--tooltip-columns', String(columns));
@@ -12944,6 +13043,9 @@ const TRIAGE_READ_MAX_ROWS = 0;
       ));
       if (target.dataset.tooltipBound === 'true') return;
       target.dataset.tooltipBound = 'true';
+      if (target.matches('#student-id-input, #course-map-student-search')) {
+        target.addEventListener('input', hideTooltip);
+      }
       target.addEventListener('mouseenter', (event) => {
         uiTooltipActiveTarget = target;
         uiTooltipPoint = { x: event.clientX, y: event.clientY };
@@ -13182,7 +13284,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     courseMapStudentSemCountsOn = false;
     refreshCurrentEnrolmentStudentRecord();
     if (!preservePassForEnrolments) {
-      passForEnrolmentsEnabled = isOptionalSummerSemester();
+      passForEnrolmentsEnabled = shouldDefaultPassCurrentEnrolments();
     }
     exceptionalLoadApproved = false;
     remainingConfirmed = false;
@@ -13199,6 +13301,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
   };
 
   const resetStudentSelections = () => {
+    if (planningSemesterOffset > 0) suppressNextNoSubjectsNotice = true;
     const previousAlerts = planningAlertBaseline;
     planningAlertBaseline = null;
     skipSemesterPlanning = false;
@@ -13450,6 +13553,21 @@ const TRIAGE_READ_MAX_ROWS = 0;
       resetStudentSelections();
       skipSemesterButton.focus();
     } else {
+      const currentSemester = getSemesterIdentityAfterOffset(planningSemesterOffset);
+      const nextSemester = getSemesterIdentityAfterOffset(planningSemesterOffset + 1);
+      const studyCount = getCurrentStudyCodes().size;
+      const messages = [`You will be planning for <strong>${escapeHtml(formatLongSemesterIdentity(nextSemester))}</strong>.`];
+      if (currentSemester.semester === 'SS') {
+        messages.push(studyCount
+          ? `You have ${studyCount} Summer subject${studyCount === 1 ? '' : 's'} selected or currently enrolled. Your future plan will assume you pass ${studyCount === 1 ? 'this subject' : 'these subjects'}.`
+          : 'You have not selected any Summer subjects. Summer study is not compulsory, so you can continue planning without studying this Summer.');
+      } else if (currentSemester.semester === 'S1' && studyCount < getLoadThreshold()) {
+        messages.push(`You have ${studyCount} subject${studyCount === 1 ? '' : 's'} selected or currently enrolled for ${escapeHtml(formatLongSemesterIdentity(currentSemester))}, which is less than your full load of ${getLoadThreshold()}. Your future plan must take this lighter load into account. Have you intentionally not selected a full load here?`);
+      } else if (currentSemester.semester === 'S2') {
+        messages.push('You will be planning for Semester 1 next year, rather than Summer, because Summer study is not guaranteed to run.');
+      }
+      messages.push('Please keep in mind that a subject may not run if too few students enrol.');
+      document.getElementById('next-semester-confirm-message').innerHTML = messages.map(message => `<p>${message}</p>`).join('');
       nextSemesterConfirmDialog.returnValue = 'cancel';
       nextSemesterConfirmDialog.showModal();
     }
@@ -13494,7 +13612,14 @@ const TRIAGE_READ_MAX_ROWS = 0;
     else window.alert('Could not copy selected subjects to the clipboard.');
   });
   if (moveToNextSemesterButton) {
-    moveToNextSemesterButton.addEventListener('click', moveToNextPlanningSemester);
+    moveToNextSemesterButton.addEventListener('click', () => {
+      moveToNextPlanningSemester({ allowEmpty: isOptionalSummerSemester() });
+    });
+    moveToNextSemesterButton.addEventListener('animationend', (event) => {
+      if (event.animationName === 'move-next-full-semester-pulse' && moveButtonFullLoadWasReady) {
+        moveToNextSemesterButton.classList.add('full-semester-ready');
+      }
+    });
   }
   if (timetableMoveToNextSemesterButton) {
     timetableMoveToNextSemesterButton.addEventListener('click', () => {
@@ -13531,6 +13656,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     closeAllInstructionSteps();
     instructionsModal.classList.add('show');
     instructionsModal.setAttribute('aria-hidden', 'false');
+    openInstructionsModal?.classList.add('instructions-opened');
     if (openInstructionsModal) openInstructionsModal.setAttribute('aria-expanded', 'true');
     if (closeInstructionsModal) closeInstructionsModal.focus();
   };
@@ -14652,6 +14778,8 @@ const TRIAGE_READ_MAX_ROWS = 0;
     if (!courseTimetableContent) return;
     courseTimetableContent.innerHTML = '';
     courseTimetableModal.classList.toggle('semester-timetable-summer', isOptionalSummerSemester());
+    const notRunningPanel = document.getElementById('semester-timetable-not-running');
+    if (notRunningPanel) notRunningPanel.hidden = isOptionalSummerSemester();
     const { dayNames, slotNames, grid } = buildCourseTimetableGridData();
     const isList = courseTimetableView === 'list';
     courseTimetableContent.classList.toggle('semester-timetable-list-mode', isList);
@@ -14953,6 +15081,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
   };
 
   const buildCourseTimetableNotRunningClipboardSection = () => {
+    if (isOptionalSummerSemester()) return { text: '', html: '' };
     const list = courseTimetableNotRunningList || document.getElementById('semester-timetable-not-running-list');
     const items = [];
 
@@ -16809,84 +16938,6 @@ const TRIAGE_READ_MAX_ROWS = 0;
   bindModalCloseControl(closeCodeModal, hideCodeModal);
   if (closeContainerPopoutTop) closeContainerPopoutTop.addEventListener('click', hideContainerPopoutModal);
   if (closeContainerPopoutBottom) closeContainerPopoutBottom.addEventListener('click', hideContainerPopoutModal);
-  if (plannerContainer) {
-    const hideWhitespaceHint = () => {
-      if (whitespaceHintTimer) {
-        clearTimeout(whitespaceHintTimer);
-        whitespaceHintTimer = null;
-      }
-      whitespaceHintTooltip.style.display = 'none';
-    };
-    plannerContainer.addEventListener('mousemove', (event) => {
-      if (containerPopoutModal?.classList.contains('show')) {
-        hideWhitespaceHint();
-        return;
-      }
-      if (plannerContainer.closest('#container-popout-modal-body')) {
-        hideWhitespaceHint();
-        return;
-      }
-      if (!isContainerWhitespaceTarget(event.target)) {
-        hideWhitespaceHint();
-        return;
-      }
-      whitespaceHintTooltip.style.display = 'none';
-      if (whitespaceHintTimer) clearTimeout(whitespaceHintTimer);
-      const x = event.clientX || 0;
-      const y = event.clientY || 0;
-      whitespaceHintTimer = setTimeout(() => {
-        whitespaceHintTimer = null;
-        if (containerPopoutModal?.classList.contains('show')) return;
-        if (plannerContainer.closest('#container-popout-modal-body')) return;
-        const hit = document.elementFromPoint(x, y);
-        if (!isContainerWhitespaceTarget(hit)) return;
-        whitespaceHintTooltip.style.display = 'block';
-        whitespaceHintTooltip.style.visibility = 'hidden';
-        whitespaceHintTooltip.style.left = `0px`;
-        whitespaceHintTooltip.style.top = `0px`;
-        const hintRect = whitespaceHintTooltip.getBoundingClientRect();
-        const hintWidth = hintRect.width || whitespaceHintTooltip.offsetWidth || 240;
-        const hintHeight = hintRect.height || whitespaceHintTooltip.offsetHeight || 32;
-        const viewportPadding = 8;
-        const gap = 10;
-        let left = x + gap;
-        let top = y + gap;
-        if (left + hintWidth > window.innerWidth - viewportPadding) {
-          left = x - hintWidth - gap;
-        }
-        if (left < viewportPadding) {
-          left = viewportPadding;
-        }
-        if (top + hintHeight > window.innerHeight - viewportPadding) {
-          top = y - hintHeight - gap;
-        }
-        if (top < viewportPadding) {
-          top = viewportPadding;
-        }
-        whitespaceHintTooltip.style.left = `${left}px`;
-        whitespaceHintTooltip.style.top = `${top}px`;
-        whitespaceHintTooltip.style.visibility = 'visible';
-        whitespaceHintTooltip.style.display = 'block';
-      }, 1000);
-    });
-    plannerContainer.addEventListener('mouseleave', hideWhitespaceHint);
-    plannerContainer.addEventListener('dblclick', hideWhitespaceHint);
-    plannerContainer.addEventListener('dblclick', (event) => {
-      if (!isContainerWhitespaceTarget(event.target)) return;
-      event.preventDefault();
-      if (containerPopoutModal?.classList.contains('show')) {
-        hideContainerPopoutModal();
-      } else {
-        showContainerPopoutModal();
-      }
-    });
-  }
-  if (containerPopoutModalBody) {
-    containerPopoutModalBody.addEventListener('dblclick', (event) => {
-      if (event.target !== containerPopoutModalBody) return;
-      hideContainerPopoutModal();
-    });
-  }
   bindModalCloseControl(cancelCodeModal, hideCodeModal);
   if (selectByTypingButton) {
     selectByTypingButton.addEventListener('click', () => {
@@ -17054,8 +17105,14 @@ const TRIAGE_READ_MAX_ROWS = 0;
         updateCourseMapFontScale();
       });
     }
-    if (settingsRootFontSizeLabel) {
-      settingsRootFontSizeLabel.addEventListener('click', () => {
+    [[settingsFontSizeDecrease, -1], [settingsFontSizeIncrease, 1]].forEach(([button, step]) => {
+      button?.addEventListener('click', () => {
+        applyRootFontSize(activeRootFontSizePx + step);
+        updateCourseMapFontScale();
+      });
+    });
+    if (settingsFontSizeReset) {
+      settingsFontSizeReset.addEventListener('click', () => {
         applyRootFontSize(DEFAULT_ROOT_FONT_SIZE_PX);
         updateCourseMapFontScale();
       });
@@ -20126,6 +20183,9 @@ const TRIAGE_READ_MAX_ROWS = 0;
       const triage = triageRecords.get(getStudentRecordId(record));
       if (triage) {
         const triageLines = [];
+        const highlightDeferredStatus = (value) => escapeHtml(value).replace(
+          /\bDeferred\b/gi, '<strong class="student-status-deferred">$&</strong>'
+        );
         if (triage.friendlyName) {
           triageLines.push(
             `<div><span class="triage-subheading">Friendly name:</span> ${escapeHtml(triage.friendlyName)}</div>`
@@ -20139,7 +20199,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
         if (triage.statusLabel) {
           const statusLabelRaw = String(triage.statusLabel || '').trim();
           const statusLower = statusLabelRaw.toLowerCase();
-          let statusHtml = escapeHtml(statusLabelRaw);
+          let statusHtml = highlightDeferredStatus(statusLabelRaw);
           if (statusLower === 'ongoing') {
             statusHtml = '<span class="triage-status-emph">Ongoing</span> student';
           } else if (statusLower === 'new') {
@@ -20149,7 +20209,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
         }
         if (triage.alteredStatus) {
           triageLines.push(
-            `<div><span class="triage-subheading">Enrolment change:</span> ${escapeHtml(triage.alteredStatus)}</div>`
+            `<div><span class="triage-subheading">Enrolment change:</span> ${highlightDeferredStatus(triage.alteredStatus)}</div>`
           );
         }
         if (triage.onSharePoint) {
@@ -20334,13 +20394,6 @@ const TRIAGE_READ_MAX_ROWS = 0;
       lines.push(
         `${feeTypeLabelHtml}${visaSuffix ? ` ${visaSuffix}` : ''}${scheduleLink}`
       );
-      if (!feeDetails.domesticFees && feeDetails.feeStatus !== 'unknown') {
-        const unitPriceValue = getConfiguredSemesterFee('price_per_Unit');
-        const unitPrice = unitPriceValue && unitPriceValue > 0 ? formatCurrency(unitPriceValue) : '';
-        if (unitPrice) {
-          lines.push(`<span class="student-summary-lead">Cost Per Unit:</span> ${escapeHtml(unitPrice)}`);
-        }
-      }
       if (feeDetails.loadNote) {
         lines.push(escapeHtml(feeDetails.loadNote));
       }
@@ -20666,7 +20719,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     const isSkipping = skipSemesterPlanning && planningSemesterOffset > 0;
     document.body.classList.toggle('skip-semester-mode', isSkipping);
     if (skipSemesterButton) {
-      skipSemesterButton.textContent = isSkipping ? 'Exit' : 'Next Semester';
+      skipSemesterButton.textContent = isSkipping ? 'Exit' : 'Next semester planning';
       skipSemesterButton.classList.toggle('planning-exit-button', isSkipping);
       skipSemesterButton.setAttribute('aria-pressed', String(isSkipping));
       skipSemesterButton.dataset.tooltip = isSkipping
@@ -20695,7 +20748,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
         || !Array.from(subjectState.values()).some((state) => state?.toggled);
     }
     if (isSkipping && skipSemesterLabel) {
-      skipSemesterLabel.textContent = `Planning for next semester: ${getTimetableSemesterLabel()}`;
+      skipSemesterLabel.textContent = `Planning for ${getTimetableSemesterLabel()}`;
     }
     if (skipSemesterSection) {
       Array.from(skipSemesterSection.parentElement.children).forEach((section) => {
@@ -20737,16 +20790,43 @@ const TRIAGE_READ_MAX_ROWS = 0;
         nextSemesterPlanningNoteOriginalParent,
         nextSemesterPlanningNoteOriginalNextSibling
       );
+      if (moveToNextSemesterButton && suggestedCompletionPlanButton) moveToNextSemesterButton.after(suggestedCompletionPlanButton);
       return;
     }
     const sidebar = resetSection?.closest('.sidebar');
     if (sidebar && moveToNextSemesterButton) {
       resetSection.insertAdjacentElement('afterend', moveToNextSemesterButton);
-      moveToNextSemesterButton.insertAdjacentElement('afterend', nextSemesterPlanningNote);
+      if (suggestedCompletionPlanButton) moveToNextSemesterButton.after(suggestedCompletionPlanButton);
+      (suggestedCompletionPlanButton || moveToNextSemesterButton).insertAdjacentElement('afterend', nextSemesterPlanningNote);
     }
     const selectionPeriod = getSemesterIdentityAfterOffset(planningSemesterOffset);
     const graduationPeriod = getEstimatedGraduationSemesterIdentity();
     const isComplete = getRemainingSubjectsCount() === 0;
+    let planningHeading = nextSemesterPlanningNote.querySelector('.planning-graduation-heading');
+    if (isComplete && !planningHeading) {
+      planningHeading = document.createElement('div');
+      planningHeading.className = 'planning-graduation-heading';
+      const cap = document.querySelector('.graduation-cap')?.cloneNode(true);
+      if (cap) {
+        cap.querySelector('.graduation-cap-art')?.classList.add('is-tossing');
+        planningHeading.appendChild(cap);
+      }
+      const message = document.createElement('strong');
+      message.textContent = 'Your path to graduation is planned!';
+      const headingText = document.createElement('div');
+      headingText.className = 'planning-graduation-heading-text';
+      headingText.appendChild(message);
+      planningHeading.appendChild(headingText);
+      nextSemesterPlanningNote.prepend(planningHeading);
+    }
+    if (planningHeading) planningHeading.hidden = !isComplete;
+    if (nextSemesterSelectionPeriod) {
+      const periodHost = isComplete
+        ? planningHeading?.querySelector('.planning-graduation-heading-text')
+        : nextSemesterPlanningNote.querySelector('.next-semester-planning-note-content');
+      if (isComplete) periodHost?.appendChild(nextSemesterSelectionPeriod);
+      else periodHost?.prepend(nextSemesterSelectionPeriod);
+    }
     if (nextSemesterPlanningNoteFooter) nextSemesterPlanningNoteFooter.hidden = !isComplete;
     if (nextSemesterPlanningCopyActions) {
       nextSemesterPlanningCopyActions.hidden = !staffFacing || !isComplete;
@@ -20827,7 +20907,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       }
       if (nextSemesterGraduationPeriod) {
         nextSemesterGraduationPeriod.hidden = false;
-        nextSemesterGraduationPeriod.textContent = `Expected graduation semester: ${formatLongSemesterIdentity(graduationPeriod)}`;
+        nextSemesterGraduationPeriod.textContent = `Expected graduation is ${formatLongSemesterIdentity(graduationPeriod)}`;
       }
     }
   };
@@ -22151,10 +22231,10 @@ const TRIAGE_READ_MAX_ROWS = 0;
     const assignments = buildElectiveAssignments();
     setElectiveCredits(assignments, true);
     updateElectiveWarning();
+    loadedStudentSnapshot = captureStudentSnapshot();
     updateSelectedList();
     syncLoadFormState();
     updateVaryLoadLabel();
-    loadedStudentSnapshot = captureStudentSnapshot();
     triageSavedPlannerFingerprint = getTriagePlannerFingerprint();
     updateStudentPreview();
     updateBookmarkableSettingsUrl();
@@ -33366,12 +33446,13 @@ function buildStudentRecordsFromWorkbook(workbook) {
       return { code, missing };
     }).filter(Boolean).sort((a, b) => a.code.localeCompare(b.code));
   };
-  function scheduleNoSubjectsPopup() {
-    if (isProspectiveDemo || !noSubjectsDialog) return;
+  function scheduleNoSubjectsPopup({ force = false } = {}) {
+    if ((!force && isProspectiveDemo) || !noSubjectsDialog) return;
     clearTimeout(noSubjectsPopupTimer);
     noSubjectsPopupTimer = setTimeout(() => {
-      if (semesterConfigError || getAvailableRows().length || getRemainingSubjectsCount() === 0 || isActiveStudentGraduated() ||
-          selectedListEl?.querySelector('.available-item-success')) {
+      if (!force && (semesterConfigError || getAvailableRows().length || getRemainingSubjectsCount() === 0 || isActiveStudentGraduated() ||
+          selectedListEl?.querySelector('.available-item-success'))) {
+        suppressNextNoSubjectsNotice = false;
         lastNoSubjectsNotice = '';
         if (noSubjectsDialog.open) noSubjectsDialog.close();
         return;
@@ -33379,33 +33460,37 @@ function buildStudentRecordsFromWorkbook(workbook) {
       if (completedMode || courseMapHistoryEntryOn || friendlyChat.open ||
           codeModal?.classList.contains('show') || selectByTypingModal?.classList.contains('show') ||
           courseMapAnimateChooser?.open || nextSemesterConfirmDialog?.open) return;
-      if (courseMapMajorSwitchAnimating) { scheduleNoSubjectsPopup(); return; }
+      if (courseMapMajorSwitchAnimating) { scheduleNoSubjectsPopup({ force }); return; }
       const completedSet = new Set(Array.from(subjectState).filter(([, state]) => state.completed).map(([code]) => code));
       const candidates = [...getRemainingRows(), ...getRemainingElectiveRows()].map(row => row.id);
       const key = JSON.stringify([activeStudentId, getMajorKeyFromUi(), currentSemesterKey, planningSemesterOffset,
         [...completedSet].sort(), [...candidates].sort(), courseMapModal?.classList.contains('show')]);
-      if (key === lastNoSubjectsNotice) return;
+      if (suppressNextNoSubjectsNotice) {
+        suppressNextNoSubjectsNotice = false;
+        if (!force) {
+          lastNoSubjectsNotice = key;
+          return;
+        }
+      }
+      if (!force && key === lastNoSubjectsNotice) return;
       const label = code => `<strong>${escapeHtml(code)}</strong> ${escapeHtml(getSubjectName(code))}`;
       const subjectList = codes => codes.map(id => `<div>${label(id)}</div>`).join('') || 'None';
       const requisites = code => [...new Set([...(prerequisites[code] || []), ...(corequisites[code] || [])])];
       let explanation;
       if (isOptionalSummerSemester()) {
         const summerCodes = Object.keys(subjectMeta).filter(code => validSubjectCodes.has(code) &&
-          isRunningThisSemester(code) && !completedSet.has(code)).sort();
+          isRunningThisSemester(code)).sort();
         explanation = summerCodes.length
-          ? `<p>You haven't yet completed the prerequisites for these ${summerCodes.length} subjects that we are running this summer:</p>
-            <ul class="no-subjects-summer-list">${summerCodes.map(code => `<li>${label(code)}
-              <div><strong>${(prerequisites[code] || []).length === 1 ? 'Prerequisite' : 'Prerequisites'}:</strong> ${(prerequisites[code] || []).map(label).join('; ') || 'None'}</div>
-              ${(corequisites[code] || []).length ? `<div><strong>Corequisites:</strong> ${corequisites[code].map(label).join('; ')}</div>` : ''}</li>`).join('')}</ul>`
-          : '<p>You have already completed all the subjects running this Summer, based on your entered history.</p>';
-        const completedSummerSubjects = Object.keys(subjectMeta).filter(code => validSubjectCodes.has(code) &&
-          isRunningThisSemester(code) && completedSet.has(code)).sort().map(label);
-        if (summerCodes.length && completedSummerSubjects.length) {
-          const completedList = completedSummerSubjects.length > 1
-            ? `${completedSummerSubjects.slice(0, -1).join(', ')} and ${completedSummerSubjects.at(-1)}`
-            : completedSummerSubjects[0];
-          explanation += `<p>(You have already completed the other ${completedSummerSubjects.length === 1 ? 'subject' : 'subjects'} we are running this semester: ${completedList})</p>`;
-        }
+          ? `<p>These subjects are running this Summer, but are unavailable to you for the reasons below:</p>
+            <ul class="no-subjects-summer-list">${summerCodes.map(code => {
+              const missing = requisites(code).filter(id => !completedSet.has(id));
+              const reason = completedSet.has(code) ? 'You have already completed this subject.'
+                : missing.length ? `You have not satisfied the prerequisites/corequisites: ${missing.map(label).join('; ')}.`
+                  : !noSubjectsRequirementsMet(code, completedSet) ? 'You have not satisfied the prerequisite or major-subject requirements.'
+                    : 'Your Elective slots are already filled.';
+              return `<li>${label(code)}<div>${reason}</div></li>`;
+            }).join('')}</ul>`
+          : '<p>No subjects are running this Summer.</p>';
       } else {
         const eligibleNotRunning = [...new Set(candidates)].filter(code => !isRunningThisSemester(code) &&
           noSubjectsRequirementsMet(code, completedSet)).sort();
@@ -33434,6 +33519,120 @@ function buildStudentRecordsFromWorkbook(workbook) {
     const rect = noSubjectsDialog.getBoundingClientRect();
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) noSubjectsDialog.close();
   });
+
+  const graduationConfettiSeen = new Set();
+  let graduationConfettiLayer = null;
+  let graduationConfettiStudent = null;
+  let syncGraduationConfettiBounds = () => {};
+  const graduationBanner = document.querySelector('.graduation-banner');
+  const graduationCap = document.querySelector('.graduation-cap');
+  const graduationCapArt = graduationCap?.querySelector('.graduation-cap-art');
+  const tossGraduationCap = () => {
+    if (!graduationCapArt) return;
+    graduationCapArt.classList.remove('is-tossing');
+    void graduationCapArt.getBoundingClientRect();
+    graduationCapArt.classList.add('is-tossing');
+  };
+  graduationCapArt?.addEventListener('animationend', (event) => {
+    if (event.animationName === 'graduation-tassel-swing') graduationCapArt.classList.remove('is-tossing');
+  });
+  const addGraduationConfettiBatch = (settled = false) => {
+    const colours = ['#f54277', '#ffbf00', '#2998f0', '#22be88', '#9b5dea'];
+    const pieces = document.createDocumentFragment();
+    const landingShift = Math.random() * 12 - 6;
+    const landingDepth = 20 + Math.random() * 16;
+    for (let i = 0; i < 270; i += 1) {
+      const piece = document.createElement('span');
+      const duration = (3 + Math.random() * 2) / 1.5;
+      const delay = Math.random() * (5.8 - duration);
+      let left = `${Math.random() * 100}%`;
+      let bottom = Math.max(3, 5 + landingShift + Math.random() * landingDepth);
+      if (Math.random() < 0.16) {
+        const distance = Math.random() ** 2 * 60;
+        if (Math.random() < 0.25) bottom = -distance;
+        else left = Math.random() < 0.5 ? `${-distance}px` : `calc(100% + ${distance}px)`;
+      }
+      if (planningSemesterOffset > 0) bottom = Math.max(8, bottom);
+      piece.style.cssText = `left:${left};bottom:${bottom}px;`
+        + `width:${3 + Math.random() * 4}px;height:${2 + Math.random() * 2}px;background:${colours[i % colours.length]};`
+        + `--confetti-rotation:${Math.random() * 180}deg;--confetti-drift:${Math.random() * 70 - 35}px;`
+        + `--confetti-duration:${duration}s;--confetti-delay:${delay}s;`;
+      if (settled) piece.classList.add('is-settled');
+      pieces.appendChild(piece);
+    }
+    graduationConfettiLayer.appendChild(pieces);
+  };
+  const replayGraduationConfetti = () => {
+    if (!graduationConfettiLayer || graduationConfettiLayer.hidden) return;
+    if (graduationConfettiLayer.classList.contains('is-settled')) {
+      Array.from(graduationConfettiLayer.children).forEach(piece => piece.classList.add('is-settled'));
+      graduationConfettiLayer.classList.remove('is-settled');
+    }
+    addGraduationConfettiBatch();
+  };
+  graduationCap?.addEventListener('mouseenter', () => {
+    tossGraduationCap();
+    replayGraduationConfetti();
+  });
+  const updateGraduationConfetti = (graduated) => {
+    const active = graduated && (planningSemesterOffset === 0 || getRemainingSubjectsCount() === 0)
+      && !document.body.classList.contains('graduation-dismissed');
+    if (!active) {
+      graduationBanner?.classList.remove('is-arriving');
+      if (graduationConfettiLayer) {
+        graduationConfettiLayer.hidden = true;
+        graduationConfettiLayer.classList.add('is-settled');
+      }
+      return;
+    }
+    const grid = document.querySelector('.main-grid');
+    if (!grid) return;
+    if (!graduationConfettiLayer) {
+      graduationConfettiLayer = document.createElement('div');
+      graduationConfettiLayer.className = 'graduation-confetti';
+      graduationConfettiLayer.setAttribute('aria-hidden', 'true');
+      grid.appendChild(graduationConfettiLayer);
+      syncGraduationConfettiBounds = () => {
+        if (planningSemesterOffset > 0) {
+          const headingBottom = document.querySelector('.title')?.getBoundingClientRect().bottom || 0;
+          const top = Math.max(0, Math.min(window.innerHeight - 32, headingBottom));
+          const panel = (grid.closest('#container') || grid).getBoundingClientRect();
+          graduationConfettiLayer.style.left = `${Math.max(0, panel.left)}px`;
+          graduationConfettiLayer.style.right = `${Math.max(0, document.documentElement.clientWidth - panel.right)}px`;
+          graduationConfettiLayer.style.top = `${top}px`;
+          graduationConfettiLayer.style.setProperty('--confetti-height', `${window.innerHeight - top - 12 + 20}px`);
+          return;
+        }
+        graduationConfettiLayer.style.removeProperty('left');
+        graduationConfettiLayer.style.removeProperty('right');
+        const bannerGap = graduationBanner ? parseFloat(getComputedStyle(graduationBanner).marginBottom) || 0 : 0;
+        graduationConfettiLayer.style.top = `${-bannerGap}px`;
+        graduationConfettiLayer.style.setProperty('--confetti-height', `${grid.clientHeight + bannerGap + 20}px`);
+      };
+      new ResizeObserver(syncGraduationConfettiBounds).observe(grid);
+      window.addEventListener('resize', syncGraduationConfettiBounds, { passive: true });
+    }
+    graduationConfettiLayer.classList.toggle('is-planning', planningSemesterOffset > 0);
+    syncGraduationConfettiBounds();
+    const student = `${activeStudentId || 'manual'}:${planningSemesterOffset > 0 ? 'plan' : 'history'}`;
+    if (graduationConfettiStudent !== student) {
+      const firstAppearance = !graduationConfettiSeen.has(student);
+      graduationBanner?.classList.remove('is-arriving');
+      if (firstAppearance && graduationBanner) {
+        void graduationBanner.offsetWidth;
+        graduationBanner.classList.add('is-arriving');
+      }
+      graduationConfettiStudent = student;
+      graduationConfettiLayer.replaceChildren();
+      graduationConfettiLayer.classList.toggle('is-settled', graduationConfettiSeen.has(student));
+      addGraduationConfettiBatch(!firstAppearance);
+      graduationConfettiSeen.add(student);
+      if (firstAppearance) requestAnimationFrame(() => {
+        if (!graduationConfettiLayer.hidden && graduationConfettiStudent === student) tossGraduationCap();
+      });
+    }
+    graduationConfettiLayer.hidden = false;
+  };
 
   const updateSelectedList = () => {
     scheduleNoSubjectsPopup();
@@ -33492,10 +33691,20 @@ function buildStudentRecordsFromWorkbook(workbook) {
     ).length;
     const hasWorkbookCurrent = workbookCurrentCount > 0;
     const hasManualSelections = plannedCount > 0;
-    const isFullyGraduated = remainingCount === 0 && plannedCount === 0 && completedTotal >= totalSubjects;
-    const isRecordGraduated = isActiveStudentGraduated();
+    const historyChanged = planningSemesterOffset === 0 && loadedStudentSnapshot
+      && courseMapHistoryFingerprint(captureStudentSnapshot()) !== courseMapHistoryFingerprint(loadedStudentSnapshot);
+    const isFullyGraduated = !historyChanged && remainingCount === 0 && plannedCount === 0 && completedTotal >= totalSubjects;
+    const isRecordGraduated = !historyChanged && isActiveStudentGraduated();
     const historyGraduated = isFullyGraduated || isRecordGraduated;
+    const hideElectives = historyGraduated && planningSemesterOffset === 0;
+    [electivesGrid, electivesLabel].forEach(section => {
+      if (!section) return;
+      section.hidden = hideElectives;
+      section.style.display = hideElectives ? 'none' : '';
+    });
+    updateGraduationConfetti(historyGraduated);
     const graduatingWithCurrent =
+      !historyChanged &&
       !isFullyGraduated &&
       !available.length &&
       hasWorkbookCurrent &&
@@ -33761,6 +33970,41 @@ function buildStudentRecordsFromWorkbook(workbook) {
     }
     return copyPlainText(plainText);
   };
+  const hideSuggestedCompletionPlanModal = () => {
+    suggestedCompletionPlanModal.classList.remove('show');
+    suggestedCompletionPlanModal.setAttribute('aria-hidden', 'true');
+    suggestedCompletionPlanButton.setAttribute('aria-expanded', 'false');
+    suggestedCompletionPlanButton.focus();
+  };
+  suggestedCompletionPlanButton?.addEventListener('click', async () => {
+    hideAllVisibleTooltips();
+    suggestedCompletionPlanContent.textContent = 'Preparing suggested completion plan…';
+    copySuggestedCompletionPlanButton.disabled = true;
+    copyAllSuggestedCompletionPlanButton.disabled = true;
+    suggestedCompletionPlanModal.classList.add('show');
+    suggestedCompletionPlanModal.setAttribute('aria-hidden', 'false');
+    suggestedCompletionPlanButton.setAttribute('aria-expanded', 'true');
+    document.getElementById('close-suggested-completion-plan').focus();
+    if (getEarlyGradAnalysis({ graduationTooltip: true })?.pending) await graduationPlanCache.ready;
+    if (!suggestedCompletionPlanModal.classList.contains('show')) return;
+    suggestedCompletionPlanContent.innerHTML = buildGraduationTooltipHtml({ includeCopyHint: false });
+    copySuggestedCompletionPlanButton.disabled = !suggestedCompletionPlanContent.querySelector('.suggested-completion-plan');
+    copyAllSuggestedCompletionPlanButton.disabled = false;
+    suggestedCompletionPlanContent.scrollTop = 0;
+  });
+  ['close-suggested-completion-plan', 'close-suggested-completion-plan-cta'].forEach(id =>
+    bindModalCloseControl(document.getElementById(id), hideSuggestedCompletionPlanModal));
+  ['copy-suggested-completion-plan', 'copy-all-suggested-completion-plan'].forEach(id => {
+    const button = document.getElementById(id);
+    button?.addEventListener('click', async () => {
+      const content = id === 'copy-suggested-completion-plan'
+        ? suggestedCompletionPlanContent.querySelector('.suggested-completion-plan') : suggestedCompletionPlanContent;
+      if (!content) return;
+      const html = content.innerHTML;
+      const text = htmlToPlainText(html.replace(/<\/li>/gi, '\n').replace(/<\/(?:p|section|ul)>/gi, '\n\n'));
+      if (await copyGraduationPanelContent(text, html)) flashCopyButton(button);
+    });
+  });
   const copySubjectCountsTooltip = async (target) => {
     let html = target?.getAttribute('data-tooltip-html');
     if (!html) return;
@@ -33954,9 +34198,10 @@ function buildStudentRecordsFromWorkbook(workbook) {
   if (availableHeading) {
     const activateAvailable = () => {
       const cards = Array.from(document.querySelectorAll(
-        '.main-grid .subject-card.can-select-now, .electives-grid .subject-card.can-select-now'
-      )).filter(cell => !cell.classList.contains('completed') && !cell.classList.contains('toggled'));
-      wiggleSubjectCards(cards);
+        '.main-grid .subject-card.can-select-now, .electives-grid .subject-card.can-select-now, .main-grid .subject-card.toggled, .electives-grid .subject-card.toggled'
+      )).filter(cell => !cell.classList.contains('completed'));
+      if (cards.length) wiggleSubjectCards(cards);
+      else scheduleNoSubjectsPopup({ force: true });
     };
     availableHeading.addEventListener('click', activateAvailable);
     availableHeading.addEventListener('keydown', (e) => {
@@ -35455,6 +35700,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
       [selectByTypingModal, hideSelectByTypingModal],
       [alertModal, hideAlertModal],
       [oldCodesModal, hideOldCodesModal],
+      [suggestedCompletionPlanModal, hideSuggestedCompletionPlanModal],
       [historyModal, hideHistoryModal],
       [remainingModal, hideRemainingModal],
       [courseMapModal, hideCourseMapModal],
@@ -35545,6 +35791,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
   enableOutsideClickClose(historyModal, hideHistoryModal);
   enableOutsideClickClose(remainingModal, hideRemainingModal);
   enableOutsideClickClose(oldCodesModal, hideOldCodesModal);
+  enableOutsideClickClose(suggestedCompletionPlanModal, hideSuggestedCompletionPlanModal);
   if (oldCodesModal) {
     oldCodesModal.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') hideOldCodesModal();
@@ -36086,6 +36333,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
         return true;
       };
       if (closeTopModal(colourSettingsModal, hideColourSettingsModal)) return;
+      if (closeTopModal(suggestedCompletionPlanModal, hideSuggestedCompletionPlanModal)) return;
       if (closeTopModal(triageWritingExplanationModal, hideTriageWritingExplanationModal)) return;
       if (closeTopModal(courseMapTriageSyncHelpModal, hideCourseMapTriageSyncHelpModal)) return;
       if (closeTopModal(courseMapTriageCommentModal, hideCourseMapTriageCommentModal)) return;

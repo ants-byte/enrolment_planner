@@ -36,7 +36,7 @@ Last Modified: 11/07/2026
   <link
     href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500;700&family=Merriweather:wght@400;700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261127-compact-controls">
+  <link rel="stylesheet" href="styles.css?v=20261128-sidebar-spacing">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0b0b0b">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -223,8 +223,8 @@ Last Modified: 11/07/2026
         <div id="selected-list-section">
           <div class="available-heading-row">
             <button class="clear-button available-heading" id="available-heading" type="button"
-              aria-label="Highlight available subjects in the grid"
-              data-tooltip-html="Wiggle the subjects available to select this semester. Click those cards in the grid to choose your timetable.">Choose subjects</button>
+              aria-label="Highlight available and selected subjects in the grid"
+              data-tooltip-html="Wiggle available and already selected subjects this semester. Click those cards in the grid to choose your timetable.">Select subjects</button>
             <button class="clear-button available-heading" id="select-by-typing-button" type="button"
               aria-label="Select subjects by typing or pasting"
               data-tooltip-html="Opens a new window where you can type or paste in the subjects you will study this semester.<br><br>Subject codes are needed e.g., BIT121 or even 121. Subject names will be ignored.">Type
@@ -291,10 +291,17 @@ Last Modified: 11/07/2026
               data-tooltip="See a list of all subjects you have not yet completed.&#10;&#10;Your available elective options will be shown in a second table, and you'll know that a maximum of four electives can be counted toward your course.">Your
               remaining
               subjects</button>
-            <button id="move-to-next-semester" class="clear-button secondary" type="button" hidden
+            <button id="open-next-semester" class="clear-button secondary" type="button">Next semester options</button>
+            <button id="move-to-next-semester" class="clear-button secondary planning-action-muted" type="button" hidden
               data-tooltip="Treat current enrolments and selections as completed, then plan the following semester.">Select
               for
               future semesters</button>
+            <button id="open-suggested-completion-plan" class="clear-button secondary" type="button"
+              aria-haspopup="dialog" aria-controls="suggested-completion-plan-modal" aria-expanded="false">Suggested completion plan</button>
+            <div id="skip-semester-section" class="sidebar-section">
+              <button id="skip-semester" class="clear-button secondary" type="button" aria-pressed="false"
+                data-tooltip="Keep current semester selections and plan next semester, even if nothing is selected.">Next semester planning</button>
+            </div>
             <div class="page-section-shortcuts">
               <button id="scroll-to-colour-key" class="clear-button secondary page-section-shortcut" type="button"
                 hidden>See Colour Key<span class="page-section-arrow">↘</span></button>
@@ -311,18 +318,11 @@ Last Modified: 11/07/2026
             <br>It's not interactive.
             <br>It may give you a clearer understanding of what's needed and where your history fits in.">Course
               Map</button>
-            <button id="open-next-semester" class="clear-button secondary" type="button">Next semester options</button>
+            <button id="open-old-codes" class="clear-button secondary dim-when-complete" type="button">Old codes</button>
 
           </div>
         </div>
 
-      </div>
-      <div class="sidebar-section semester-timetable-section dim-when-complete">
-        <button id="open-old-codes" class="clear-button secondary" type="button">Old codes</button>
-      </div>
-      <div id="skip-semester-section" class="sidebar-section">
-        <button id="skip-semester" class="clear-button secondary" type="button" aria-pressed="false"
-          data-tooltip="Keep current semester selections and plan next semester, even if nothing is selected.">Next Semester</button>
       </div>
       <div id="next-semester-planning-note" class="next-semester-planning-note" hidden
         data-tooltip="Every time you press the &quot;Move to next semester&quot; button, this is recalculated.">
@@ -378,13 +378,17 @@ Last Modified: 11/07/2026
                   </svg>
                 </button>
                 <div id="settings-menu" class="title-settings-menu" hidden>
-                  <label class="title-settings-field title-settings-font-field"
-                    data-tooltip-html="<div>Set the base font size for the whole site.</div><div class=&quot;tooltip-line-gap&quot;>Click this text to reset to default.</div>">
+                  <div class="title-settings-field title-settings-font-field" role="group" aria-label="Font size settings">
+                    <button id="settings-font-size-decrease" class="title-settings-font-adjust" type="button"
+                      aria-label="Decrease font size by 1 pixel">−</button>
+                    <button id="settings-font-size-increase" class="title-settings-font-adjust" type="button"
+                      aria-label="Increase font size by 1 pixel">+</button>
                     <input id="settings-root-font-size" class="title-settings-font-slider" type="range" min="10"
-                      max="32" step="1" value="16" />
-                    <button id="settings-font-size-label" class="title-settings-font-reset" type="button">Font size:
-                      16px</button>
-                  </label>
+                      max="32" step="1" value="16" aria-label="Font size in pixels" />
+                    <span id="settings-font-size-label" aria-live="polite">Font size: 16px</span>
+                    <button id="settings-font-size-reset" class="title-settings-font-adjust" type="button"
+                      aria-label="Reset font size to default">Reset</button>
+                  </div>
                   <div class="title-settings-font-family-row title-settings-separator-before" role="group"
                     aria-label="Font family settings">
                     <button class="title-settings-font-family" type="button" data-font-family="segoe">Segoe UI</button>
@@ -524,6 +528,25 @@ Last Modified: 11/07/2026
         </div>
 
         <div id="container">
+          <section class="graduation-banner" role="status" aria-label="Degree completed">
+            <svg class="graduation-cap" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false">
+              <ellipse cx="32" cy="56" rx="20" ry="3" fill="#794819" opacity="0.18" />
+              <g class="graduation-cap-art">
+                <path d="M16 30v15c8 7 24 7 32 0V30" fill="#38424e" />
+                <path d="M3 24 32 12 61 24 32 37Z" fill="#252e39" stroke="#252e39" stroke-width="2" stroke-linejoin="round" />
+                <path d="M32 24 54 33" fill="none" stroke="#ffd02f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                <g class="graduation-tassel">
+                  <path d="M54 33v12" fill="none" stroke="#ffd02f" stroke-width="2.5" stroke-linecap="round" />
+                  <path d="m54 43-3 9h6Z" fill="#ffd02f" />
+                </g>
+                <circle cx="32" cy="24" r="2.5" fill="#ffd02f" />
+              </g>
+            </svg>
+            <div>
+              <strong>Congratulations on completing your degree!</strong>
+              <p>Here&rsquo;s to your next chapter.</p>
+            </div>
+          </section>
           <div class="main-grid">
             <div class="graduation-celebration" aria-label="Congratulations! Graduated!">
               <div class="graduation-speech">Congratulations!<br>Graduated!!</div>
@@ -634,7 +657,7 @@ Last Modified: 11/07/2026
             <div class="subject-card core clickable" data-subject="BIT371" data-slot="r4c4">
               <span class="subject-code">BIT371</span>
               <span class="subject-note subject-title">Capstone Experience 1</span>
-              <span class="prerequsites-note">Prerequisites: BIT242 &amp; 5 major subjects (2 can be concurrent)</span>
+              <span class="prerequsites-note">Prerequisites: 5 major subjects (or at least 3 completed with remaining done concurrently) &amp; BIT242</span>
             </div>
             <div class="subject-card core clickable" data-subject="BIT372" data-slot="r4c5">
               <span class="subject-code">BIT372</span>
@@ -833,6 +856,21 @@ Last Modified: 11/07/2026
         <button class="modal-close" id="close-instructions-modal" aria-label="Close instructions">X</button>
       </div>
       <div class="modal-body">
+        <p class="instructions-intro">These instructions help you understand how to use the sidebar and main grid area.
+          You can also press the <strong>Ask the Subject Planner</strong>
+          <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" focusable="false">
+            <g fill="currentColor">
+              <path d="M16 10V5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <circle cx="16" cy="3" r="2.2" />
+            </g>
+            <rect x="5" y="10" width="22" height="18" rx="7" fill="none" stroke="currentColor" stroke-width="3" />
+            <rect x="1.5" y="16" width="4" height="8" rx="2" fill="currentColor" />
+            <rect x="26.5" y="16" width="4" height="8" rx="2" fill="currentColor" />
+            <g fill="currentColor">
+              <ellipse cx="12" cy="19" rx="1.4" ry="2.2" />
+              <ellipse cx="20" cy="19" rx="1.4" ry="2.2" />
+            </g>
+          </svg> button to use AI as an alternative or complementary planning tool.</p>
         <ul class="instructions-list instructions-accordion" id="instructions-accordion">
           <li class="instructions-step">
             <button type="button" class="instructions-step-toggle" id="instructions-step-1-toggle" aria-expanded="false"
@@ -1290,6 +1328,20 @@ Last Modified: 11/07/2026
       </div>
     </div>
   </div>
+  <div id="suggested-completion-plan-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal suggested-completion-plan-modal" role="dialog" aria-modal="true" aria-labelledby="suggested-completion-plan-title">
+      <div class="modal-header">
+        <div class="modal-title" id="suggested-completion-plan-title">Suggested completion plan</div>
+        <button id="close-suggested-completion-plan" class="modal-close" type="button" aria-label="Close suggested completion plan">X</button>
+      </div>
+      <div id="suggested-completion-plan-content" class="modal-body"></div>
+      <div class="modal-actions">
+        <button id="copy-suggested-completion-plan" class="clear-button secondary" type="button">Copy plan</button>
+        <button id="copy-all-suggested-completion-plan" class="clear-button secondary" type="button">Copy all</button>
+        <button id="close-suggested-completion-plan-cta" class="clear-button secondary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
   <dialog id="clear-search-history-dialog" aria-labelledby="clear-search-history-title">
     <form method="dialog">
       <h2 id="clear-search-history-title">Are you sure?</h2>
@@ -1304,8 +1356,7 @@ Last Modified: 11/07/2026
     aria-describedby="next-semester-confirm-message">
     <form method="dialog">
       <h2 id="next-semester-confirm-title">Plan for next semester</h2>
-      <p id="next-semester-confirm-message">Use the next screen to plan your subjects for next semester. Please keep in
-        mind that a subject may not run if too few students enrol.</p>
+      <div id="next-semester-confirm-message"></div>
       <div class="next-semester-confirm-actions">
         <button class="clear-button" value="ok" autofocus>OK</button>
         <button class="clear-button secondary" value="cancel">Cancel</button>
@@ -1823,8 +1874,7 @@ Last Modified: 11/07/2026
         <p>These options help prevent two teachers from writing over each other’s entries in
           <strong>Enrolment Data and Tracking.xlsx</strong>.
         </p>
-        <p>Triage is a sheet in that workbook, not a separate file. Close the whole workbook in Excel before
-          saving from this website. Row-assignment options do not enable simultaneous editing in Excel.</p>
+        <p>Close the Enrolment Data &amp; Tracking workbook first. You can't write to it from this website if it's open.</p>
 
         <h3>Choosing the correct settings</h3>
         <p>Change these options whenever different staff members are working in Triage on a particular day.</p>
@@ -1855,7 +1905,7 @@ Last Modified: 11/07/2026
         <p>Do not worry if the information you entered does not appear in <strong>Enrolment Data and
             Tracking.xlsx</strong>.</p>
         <p>A record of what the website attempted to write will be saved in <strong>Triage Updates.xlsx</strong>
-          in your teacher temp folder. This is a recovery log, not a second enrolment workbook.</p>
+          in your teacher temp folder.</p>
       </div>
       <div class="modal-actions">
         <button id="close-triage-writing-explanation-cta" class="clear-button secondary" type="button">Close</button>
@@ -2318,7 +2368,7 @@ Last Modified: 11/07/2026
   </dialog>
   <script src="vendor/xlsx.full.min.js"></script>
   <script src="vendor/mammoth.browser.min.js"></script>
-  <script src="script.js?v=20261127-compact-controls"></script>
+  <script src="script.js?v=20261128-completion-planning"></script>
   <footer class="site-footer">
     <div>Created by Antony Di Serio for Melbourne Polytechnic</div>
     <div id="site-modified">Last modified: <time datetime="2026-11-09T03:08:34.556Z">2:08 PM, 09/11/2026</time>
