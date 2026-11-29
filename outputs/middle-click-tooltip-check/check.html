@@ -1,0 +1,103 @@
+<!doctype html><html><body>
+<div id="card" class="subject-card"><div id="card-hit" class="hover-zone">Card</div><div class="subject-tooltip"><div><strong>BIT231</strong></div><div>Database Systems</div><span style="display:none">Hidden note</span></div></div>
+<div id="rich"><span id="rich-child">Rich tooltip</span></div><div id="plain" title="Line one&#10;Line two">Plain</div>
+<div id="badge">Badge</div><div id="sidebar">Sidebar</div><div id="map" class="course-map-cell" data-subject="BIT231">Map</div>
+<a id="link" href="#plain">Ordinary link</a><a id="titled-link" href="#plain" title="Link tooltip">Titled link</a><div id="none">No tooltip</div>
+<div id="counts" data-tooltip-html="old">Counts</div><div id="shown" role="tooltip"><strong>Visible tooltip</strong></div>
+<pre id="check-result"></pre><script>
+const tooltipCopyProviders=new WeakMap(),copies=[],flashes=[];let countCopies=0,version=1;
+const subjectCountsEl=document.getElementById('counts');
+const copySubjectCountsTooltip=async()=>{countCopies++};
+const copyGraduationPanelContent=async(text,html)=>{copies.push({text,html});return true;};
+const flashCopyButton=target=>flashes.push(target.id);
+const getCourseMapIsStaffMode=()=>true,buildCourseMapTooltipHtmlFromMainGrid=code=>'<div>'+code+' course map details</div>',getCourseMapSwitchMajorHint=()=>'Major hint',getCourseMapPrereqText=()=>'Prerequisites';
+document.getElementById('rich').setAttribute('data-tooltip-html','<strong>Heading</strong><div>Body &amp; details</div>');
+tooltipCopyProviders.set(document.getElementById('badge'),()=>'<div>SAS tooltip version '+version+'</div>');
+tooltipCopyProviders.set(document.getElementById('sidebar'),()=>'<div>Sidebar tooltip</div>');
+  const escapeHtml = (value) =>
+    String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+  const htmlToPlainText = (html) => {
+    if (!html) return '';
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = html;
+    const text = wrapper.innerText || wrapper.textContent || '';
+    return text.replace(/\n{3,}/g, '\n\n').trim();
+  };
+  const getMiddleClickTooltip = (target) => {
+    for (let node = target?.closest?.('*'); node; node = node.parentElement) {
+      if (tooltipCopyProviders.has(node)) return { target: node, getHtml: tooltipCopyProviders.get(node) };
+      const html = node.getAttribute('data-tooltip-html');
+      if (html?.trim()) return { target: node, getHtml: () => node.getAttribute('data-tooltip-html') };
+      const text = node.getAttribute('data-tooltip') || node.getAttribute('data-sas-tooltip') || node.getAttribute('title');
+      if (text?.trim() && text.trim() !== '?') return { target: node, getHtml: () => escapeHtml(text).replace(/\n/g, '<br>') };
+      // Keep normal middle-click navigation for links without their own tooltip.
+      if (node.matches('a[href]')) return null;
+      if (node.matches('.subject-card')) {
+        const tooltip = node.querySelector('.subject-tooltip');
+        if (tooltip?.innerHTML.trim()) return { target: node, getHtml: () => tooltip.innerHTML };
+      }
+      if (node.matches('.course-map-cell[data-subject]')) {
+        return { target: node, getHtml: () => {
+          const code = node.dataset.subject;
+          const content = getCourseMapIsStaffMode() ? buildCourseMapTooltipHtmlFromMainGrid(code) : '';
+          const hint = getCourseMapSwitchMajorHint(node);
+          return (content || escapeHtml(getCourseMapPrereqText(code)).replace(/\n/g, '<br>')) +
+            (hint ? `<div>${escapeHtml(hint)}</div>` : '');
+        } };
+      }
+      if (node.matches('[role="tooltip"], .subject-tooltip, .ui-tooltip, .sem-tooltip, .course-map-tooltip, .sidebar-tooltip, .hover-tooltip') && node.innerHTML.trim()) {
+        return { target: node, getHtml: () => node.innerHTML };
+      }
+    }
+    return null;
+  };
+  const copyMiddleClickTooltip = async ({ target, getHtml }) => {
+    if (target === subjectCountsEl || target.classList.contains('subject-counts-graduation')) {
+      await copySubjectCountsTooltip(target);
+      return;
+    }
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = getHtml() || '';
+    wrapper.querySelectorAll('[hidden], [style]').forEach((element) => {
+      if (element.hidden || element.style.display === 'none') element.remove();
+    });
+    const html = wrapper.innerHTML;
+    const text = htmlToPlainText(html.replace(/<\/t[dh]>/gi, '\t')
+      .replace(/<\/?(?:div|p|section|li|h[1-6]|tr)\b[^>]*>|<br\s*\/?>/gi, '\n'));
+    if (text && await copyGraduationPanelContent(text, html)) flashCopyButton(target);
+  };
+  document.addEventListener('mousedown', (event) => {
+    if (event.button !== 1 || !getMiddleClickTooltip(event.target)) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+  document.addEventListener('auxclick', (event) => {
+    if (event.button !== 1) return;
+    const tooltip = getMiddleClickTooltip(event.target);
+    if (!tooltip) return;
+    event.preventDefault();
+    event.stopPropagation();
+    void copyMiddleClickTooltip(tooltip);
+  }, true);
+
+
+(async()=>{try{
+let cardActions=0;document.getElementById('card').addEventListener('auxclick',()=>cardActions++);document.getElementById('card').addEventListener('click',()=>cardActions++);
+async function middle(id,shouldCopy=true){const target=document.getElementById(id),before=copies.length;const down=new MouseEvent('mousedown',{button:1,bubbles:true,cancelable:true});target.dispatchEvent(down);if(down.defaultPrevented!==shouldCopy)throw Error(id+' middle-down default action');if(copies.length!==before)throw Error('Copy happened on mouse-down');const aux=new MouseEvent('auxclick',{button:1,bubbles:true,cancelable:true});target.dispatchEvent(aux);await new Promise(resolve=>setTimeout(resolve,0));if(aux.defaultPrevented!==shouldCopy)throw Error(id+' auxiliary default action');if(id!=='counts'&&copies.length-before!==(shouldCopy?1:0))throw Error(id+' wrong copy count');return copies.at(-1);}
+let copied=await middle('card-hit');if(!copied.text.replace(/\n+/g,'\n').includes('BIT231\nDatabase Systems')||copied.text.includes('Hidden note'))throw Error('Card content or hidden-note handling: '+JSON.stringify(copied));if(cardActions)throw Error('Middle-click reached card action');
+copied=await middle('rich-child');if(copied.text.replace(/\n+/g,'\n')!=='Heading\nBody & details')throw Error('Rich HTML or plain text failed');
+copied=await middle('plain');if(copied.text!=='Line one\nLine two')throw Error('Native title line breaks lost');
+version=2;copied=await middle('badge');if(!copied.text.includes('version 2'))throw Error('Badge provider was stale');
+await middle('sidebar');copied=await middle('map');if(!copied.text.includes('course map details')||!copied.text.includes('Major hint'))throw Error('Map details missing');
+await middle('shown');await middle('titled-link');await middle('counts');if(countCopies!==1)throw Error('Counts did not use existing fresh-content copy path');
+await middle('link',false);await middle('none',false);
+document.getElementById('card-hit').dispatchEvent(new MouseEvent('click',{button:0,bubbles:true}));if(cardActions!==1)throw Error('Left click changed');
+document.getElementById('check-result').textContent='PASS card, metadata, native title, live badge/sidebar providers, Course Map, visible tooltip, counts, middle-click suppression and normal left/plain-link behaviour; clipboard mocked';
+}catch(error){document.getElementById('check-result').textContent='FAIL '+error.message;}})();
+</script></body></html>

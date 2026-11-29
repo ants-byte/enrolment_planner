@@ -237,10 +237,10 @@
       "This does not promise that a subject will run; it controls only the Summer School planning message.",
       "The remaining values supply factual numbers and subject/stream lists used in the explanatory help text."
     ],
-    "likelySubjects": ["BIT314", "BIT108", "BIT352", "BIT355"],
+    "likelySubjects": ["BIT314", "BIT108", "BIT352"],
     "durationWeeks": 7,
     "maximumSubjects": 2,
-    "typicalSubjectCount": { "minimum": 2, "maximum": 4 },
+    "typicalSubjectCount": { "minimum": 1, "maximum": 2 },
     "minimumStudentDemand": 5,
     "notOfferedMajorStreams": ["SD"],
     "notOfferedSubjects": ["BIT371", "BIT372"]

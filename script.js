@@ -144,7 +144,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       }
     }
     if (event.key === 'Tab' && !event.defaultPrevented) {
-      const order = [friendlyInput, friendlySend, friendlyMenuButton, friendlyReset, document.getElementById('close-friendly-chat')].filter(element => !element.disabled && !element.hidden);
+      const order = [...friendlyLog.querySelectorAll('.friendly-message-copy'), friendlyInput, friendlySend, friendlyMenuButton, friendlyReset, document.getElementById('close-friendly-chat')].filter(element => !element.disabled && !element.hidden);
       let index = order.indexOf(document.activeElement);
       if (friendlySettings.contains(document.activeElement)) { index = order.indexOf(friendlyMenuButton); friendlySettings.open = false; }
       event.preventDefault();
@@ -253,6 +253,25 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     }
     element.append(document.createTextNode(text.slice(offset)));
   };
+  const addFriendlyMessageCopy = (bubble, text, role) => {
+    const actions = document.createElement('span');
+    actions.className = 'friendly-message-actions';
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'friendly-message-copy';
+    copy.textContent = 'Copy';
+    copy.setAttribute('aria-label', `Copy ${role === 'user' ? 'prompt' : 'response'} to clipboard`);
+    copy.addEventListener('click', async (event) => {
+      event.stopPropagation();
+      const content = bubble.cloneNode(true);
+      content.querySelectorAll('button, .friendly-message-actions, .friendly-timetable-actions, .friendly-history-popup').forEach((element) => element.remove());
+      const copied = await copyGraduationPanelContent(text, content.innerHTML);
+      copy.textContent = copied ? 'Copied' : 'Copy failed';
+      setTimeout(() => { copy.textContent = 'Copy'; }, 1500);
+    });
+    actions.append(copy);
+    bubble.append(actions);
+  };
   const renderFriendlyChat = () => {
     friendlyReset.hidden = friendlyMessages.length === 0;
     friendlyLog.replaceChildren();
@@ -327,6 +346,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       bubble.textContent = message.role === 'user'
         ? message.content.replace(/^(?:Main planner context \(student-entered\)|Prospective student context):\n[^\n]*\n\n/, '')
         : message.content;
+      const copyText = bubble.textContent;
       if (message.role === 'assistant') {
         const lines = message.content.split('\n');
         const cells = line => line.trim().replace(/^\||\|$/g, '').split('|').map(cell => cell.trim());
@@ -378,6 +398,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         note.className = 'friendly-planner-update'; note.textContent = message.plannerUpdate;
         bubble.append(note);
       }
+      addFriendlyMessageCopy(bubble, message.plannerUpdate ? `${copyText}\n\n${message.plannerUpdate}` : copyText, message.role);
       friendlyLog.append(bubble);
     });
     friendlyLog.scrollTop = friendlyLog.scrollHeight;
@@ -744,6 +765,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   };
   restoreInstalledPwaSettingsUrl();
 
+  const tooltipCopyProviders = new WeakMap();
   const subjects = Array.from(
     document.querySelectorAll('.main-grid .subject-card, .electives-grid .subject-card')
   ).filter((cell) => !cell.classList.contains('info-card'));
@@ -7093,6 +7115,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
   const currentEnrolmentsPlannedOverrides = new Set();
   let loadedStudentSnapshot = null;
   let noSubjectsPopupTimer = null;
+  let noMoreSubjectsPopupTimer = null;
   let lastNoSubjectsNotice = '';
   let suppressNextNoSubjectsNotice = false;
   let suppressNextFullLoadAutoModal = false;
@@ -7143,8 +7166,72 @@ const TRIAGE_READ_MAX_ROWS = 0;
 
   const semTooltip = document.createElement('div');
   semTooltip.className = 'sem-tooltip';
+  semTooltip.id = 'subject-detail-tooltip';
+  semTooltip.setAttribute('role', 'tooltip');
   document.body.appendChild(semTooltip);
   let semTooltipTimer = null;
+  let semTooltipTarget = null;
+  const hideSubjectDetailTooltip = () => {
+    if (semTooltipTimer) clearTimeout(semTooltipTimer);
+    semTooltipTimer = null;
+    semTooltipTarget?.classList.remove('hovered');
+    semTooltipTarget = null;
+    semTooltip.style.display = 'none';
+  };
+  semTooltip.addEventListener('mouseenter', () => {
+    if (semTooltipTimer) clearTimeout(semTooltipTimer);
+    semTooltipTimer = null;
+  });
+  semTooltip.addEventListener('mouseleave', hideSubjectDetailTooltip);
+  function bindSubjectDetailTooltip(target, getHtml) {
+    if (target.dataset.detailTooltipBound === 'true') return;
+    target.dataset.detailTooltipBound = 'true';
+    tooltipCopyProviders.set(target, getHtml);
+    target.tabIndex = 0;
+    target.setAttribute('aria-describedby', 'subject-detail-tooltip');
+    target.setAttribute('role', 'button');
+    target.setAttribute('aria-label', `${target.getAttribute('aria-label') || 'Subject details'}. Click to copy tooltip.`);
+    const show = (event) => {
+      hideSubjectDetailTooltip();
+      semTooltipTimer = setTimeout(() => {
+        if (!target.isConnected) return;
+        const cell = target.closest('.subject-card');
+        cell?.classList.remove('show-tooltip', 'hover-active');
+        semTooltipTarget = target;
+        target.classList.add('hovered');
+        semTooltip.innerHTML = getHtml();
+        semTooltip.style.display = 'block';
+        const bounds = semTooltip.getBoundingClientRect();
+        const anchor = target.getBoundingClientRect();
+        const x = event.type === 'focus' ? anchor.right : event.clientX;
+        const y = event.type === 'focus' ? anchor.bottom : event.clientY;
+        semTooltip.style.left = `${Math.max(8, Math.min(x + 12, window.innerWidth - bounds.width - 8))}px`;
+        semTooltip.style.top = `${Math.max(8, Math.min(y + 8, window.innerHeight - bounds.height - 8))}px`;
+      }, 250);
+    };
+    const leave = () => {
+      if (semTooltipTimer) clearTimeout(semTooltipTimer);
+      semTooltipTimer = setTimeout(() => {
+        if (!semTooltip.matches(':hover') && semTooltipTarget === target) hideSubjectDetailTooltip();
+      }, 150);
+    };
+    const copy = async (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const html = getHtml();
+      const text = htmlToPlainText(html.replace(/<\/?(?:div|p|section|li|h[1-6])\b[^>]*>/gi, '\n'));
+      if (await copyGraduationPanelContent(text, html)) flashCopyButton(target);
+    };
+    target.addEventListener('click', copy);
+    target.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') void copy(event);
+    });
+    target.addEventListener('mouseenter', show);
+    target.addEventListener('focus', show);
+    target.addEventListener('mouseleave', leave);
+    target.addEventListener('blur', leave);
+  }
+
   const ESC_TOOLTIP_SUPPRESS_CLASS = 'tooltips-esc-suppressed';
   const clearEscTooltipSuppression = () => {
     document.body?.classList.remove(ESC_TOOLTIP_SUPPRESS_CLASS);
@@ -7169,11 +7256,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     courseMapTooltipTarget = null;
     hideCourseMapTooltip();
 
-    if (semTooltipTimer) {
-      clearTimeout(semTooltipTimer);
-      semTooltipTimer = null;
-    }
-    semTooltip.style.display = 'none';
+    hideSubjectDetailTooltip();
 
     if (uiTooltipTimer) {
       clearTimeout(uiTooltipTimer);
@@ -7363,7 +7446,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     }
     stack.add(id);
     const prereqs = prerequisites[id] || [];
-    if (!prereqs.length) {
+    if (!prereqs.length && !(corequisites[id] || []).length) {
       const base = lockCurrentSemester ? 2 : 1;
       const result = alignDistanceToAvailability(id, base);
       memo.set(id, result);
@@ -7407,6 +7490,13 @@ const TRIAGE_READ_MAX_ROWS = 0;
     if (lockCurrentSemester && base === 1) {
       base = 2;
     }
+    // Corequisites can share this semester, but their prerequisites must be passed first.
+    for (const coreq of corequisites[id] || []) {
+      if (stack.has(coreq)) continue;
+      base = Math.max(base, computeSemesterDistance(
+        coreq, completedSet, plannedSet, treatPlannedComplete, lockCurrentSemester, new Map(), stack
+      ));
+    }
     const result = alignDistanceToAvailability(id, base);
     memo.set(id, result);
     stack.delete(id);
@@ -7430,7 +7520,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     }
     stack.add(id);
     const prereqs = prerequisites[id] || [];
-    if (!prereqs.length) {
+    if (!prereqs.length && !(corequisites[id] || []).length) {
       const result = lockCurrentSemester ? 2 : 1;
       memo.set(id, result);
       stack.delete(id);
@@ -7472,6 +7562,13 @@ const TRIAGE_READ_MAX_ROWS = 0;
     let result = maxDepth + 1;
     if (lockCurrentSemester && result === 1) {
       result = 2;
+    }
+    // Corequisites can share this semester, but their prerequisites must be passed first.
+    for (const coreq of corequisites[id] || []) {
+      if (stack.has(coreq)) continue;
+      result = Math.max(result, computeSemesterDistanceNoDelay(
+        coreq, completedSet, plannedSet, treatPlannedComplete, lockCurrentSemester, new Map(), stack
+      ));
     }
     memo.set(id, result);
     stack.delete(id);
@@ -7625,6 +7722,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       }
       const label = dist === Infinity ? '?' : dist;
       el.textContent = label;
+      el.dataset.electiveTarget = placeholderSourceCode && !placeholderIsUse && dist > 0 && Number.isFinite(dist) ? placeholderSourceCode : '';
       const availability = getSemesterAvailability(id);
       const isRunningNow = isRunningThisSemester(id);
       const semesterLabel = availability !== 'Any' ? getSemesterLabel(availability) : '';
@@ -7662,31 +7760,15 @@ const TRIAGE_READ_MAX_ROWS = 0;
         distanceData.push({ cell, dist, distNoDelay, el, id });
       }
       if (!existing) {
-        const attachEvents = () => {
-          el.addEventListener('mouseenter', (e) => {
-            if (semTooltipTimer) clearTimeout(semTooltipTimer);
-            semTooltipTimer = setTimeout(() => {
-              el.classList.add('hovered');
-              semTooltip.textContent = el.dataset.reason || '';
-              semTooltip.style.display = 'block';
-              semTooltip.style.left = `${e.clientX + 12}px`;
-              semTooltip.style.top = `${e.clientY + 8}px`;
-            }, 300);
-          });
-          el.addEventListener('mousemove', (e) => {
-            if (semTooltip.style.display === 'block') {
-              semTooltip.style.left = `${e.clientX + 12}px`;
-              semTooltip.style.top = `${e.clientY + 8}px`;
-            }
-          });
-          el.addEventListener('mouseleave', () => {
-            if (semTooltipTimer) clearTimeout(semTooltipTimer);
-            semTooltipTimer = null;
-            el.classList.remove('hovered');
-            semTooltip.style.display = 'none';
-          });
-        };
-        attachEvents();
+        el.setAttribute('aria-label', 'Minimum semesters to complete this subject');
+        bindSubjectDetailTooltip(el, () => {
+          const currentCode = cell.dataset.electiveCode || cell.dataset.subject;
+          if (isPlaceholder(cell) && !cell.dataset.electiveCode && el.dataset.electiveTarget) {
+            return getEmptyElectiveSemesterTooltip(el.dataset.electiveTarget, el.textContent);
+          }
+          if (!validSubjectCodes.has(currentCode)) return `<div class="subject-detail-tooltip">${escapeHtml(el.dataset.reason || '')}</div>`;
+          return getSubjectSemesterTooltip(currentCode, el.dataset.reason || '', el.textContent);
+        });
         cell.appendChild(el);
       }
       const stForDisplay = !isPlaceholder(cell) ? subjectState.get(id) : null;
@@ -8719,7 +8801,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     notOfferedMajorStreams: [],
     notOfferedSubjects: [],
   };
-  const summerStudyAdvice = 'Only offer Summer-based early completion when a validated example uses exactly two eligible BIT core subjects and one approved Civil elective across the remaining course, plus five subjects in the final semester, and graduates earlier than the available no-Summer alternatives. Do not offer early-completion advice to first-semester students with no prior history in Semester 1; in Semester 2, offer it only if the example qualifies. Never assume four distinct BIT Summer subjects or unnamed external electives. Future BIT Summers are likely to offer no more than two subjects, probably the same ones each year. It is increasingly likely that no subjects will run over Summer because there is not enough student interest. Civil Engineering is the only Melbourne Polytechnic (MP) course that has recently run a Summer program containing subjects for which BIT students meet the prerequisites; only BET207 Engineering Management 1 was suitable. It can fill one unused USE elective slot once per degree, with offering, prerequisites, place and credit approval confirmed. At most two subjects may be studied in any one Summer across all schools, so the three Summer subjects must span Summers. Do not promise Summer availability or an earlier graduation date.';
+  const summerStudyAdvice = 'Only offer Summer-based early completion when a validated example uses exactly two eligible BIT core subjects and one approved elective from the Bachelor of Engineering Technology (Civil) across the remaining course, plus five subjects in the final semester, and graduates earlier than the available no-Summer alternatives. Do not offer early-completion advice to first-semester students with no prior history in Semester 1; in Semester 2, offer it only if the example qualifies. Never assume four distinct BIT Summer subjects or unnamed external electives. If future BIT Summers run, expect only one or two subjects. BIT355 Business Intelligence will not be offered in Summer again. It is increasingly likely that no subjects will run over Summer because there is not enough student interest. Bachelor of Engineering Technology (Civil) is the only Melbourne Polytechnic (MP) course that has recently run a Summer program containing subjects for which BIT students meet the prerequisites; only BET207 Engineering Management 1 was suitable. It can fill one unused USE elective slot once per degree, with offering, prerequisites, place and credit approval confirmed. At most two subjects may be studied in any one Summer across all schools, so the three Summer subjects must span Summers. Do not promise Summer availability or an earlier graduation date.';
 
   // Conditional examples, not published future timetables. Keep this calculation
   // pure so the sequencing, credit limits and Summer assumptions can be checked.
@@ -9016,7 +9098,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       remainingCount: baseline.plan.reduce((sum, term) => sum + term.codes.length, 0),
       civilPreviouslyCredited: input.civilUsed ? true : null,
       baseline: pack(baseline), examples: examples.map(pack),
-      assumptions: 'Passes, actual offerings, place and credit/load approvals required. Summer examples require exactly two BIT core subjects, one Civil USE elective and five subjects in the final semester. Future Summers are unconfirmed and increasingly unlikely because of insufficient student interest. USE:CIVIL means BET207 Engineering Management 1, once per degree. Existing USE sources must be checked. At most two subjects per Summer across all schools. A bounded search supplies examples, not proof of impossibility.',
+      assumptions: 'Passes, actual offerings, place and credit/load approvals required. Summer examples require exactly two BIT core subjects, one USE elective from the Bachelor of Engineering Technology (Civil) and five subjects in the final semester. Future Summers are unconfirmed and increasingly unlikely because of insufficient student interest. USE:CIVIL means BET207 Engineering Management 1, once per degree. Existing USE sources must be checked. At most two subjects per Summer across all schools. A bounded search supplies examples, not proof of impossibility.',
     };
   };
 
@@ -9032,29 +9114,31 @@ const TRIAGE_READ_MAX_ROWS = 0;
     }
     const finishLabel = plan => formatLongSemesterIdentity(plan.plan.at(-1));
     const regularSemestersSaved = baseline.plan.filter(term => term.index > best.finish && term.semester !== 'SS').length;
-    const earlierText = regularSemestersSaved ? `${regularSemestersSaved} semester${regularSemestersSaved === 1 ? '' : 's'} earlier` : 'earlier';
+    const earlierText = regularSemestersSaved === 1 ? 'one semester early' : regularSemestersSaved ? `${regularSemestersSaved} semesters early` : 'early';
     const remainingSubjects = baseline.plan.reduce((sum, term) => sum + term.codes.length, 0);
     const completedSubjects = input.completed.length + input.useCredits;
-    const planHtml = (plan, title) => `<p class="alert-inline-text"><strong>${escapeHtml(title)}</strong><br>${plan.plan.filter(term => term.codes.length).map(term =>
-      `${term === plan.plan.at(-1) ? `<strong><u>${escapeHtml(formatLongSemesterIdentity(term))}</u></strong>` : escapeHtml(formatLongSemesterIdentity(term))}${term.semester === 'SS' && term.index > 0 ? ' (offerings unconfirmed)' : ''}: ${term.codes.length === 5 ? '<strong>5</strong>' : term.codes.length} (${term.codes.map(code => code === 'USE:CIVIL' ? 'BET207 as USE' : code).join(', ')})`).join('<br>')}</p>`;
-    let html = `<p><strong class="alert-inline-title alert-title-info">Early graduation options</strong> <span class="alert-inline-text">The standard-load example finishes in <strong>${escapeHtml(finishLabel(baseline))}</strong>. That is, it is expected that under normal progression and pass rates you will graduate in ${escapeHtml(finishLabel(baseline))}.</span></p><p class="alert-inline-text">The following shows that you <strong>may</strong> have options for completing ${earlierText} &mdash; <strong>${escapeHtml(finishLabel(best))}</strong> &mdash; if every required offering, pass, credit and approval is secured.</p>`;
+    const planHtml = (plan, title) => `<section class="early-graduation-example"><p class="alert-inline-text"><strong>${escapeHtml(title)}</strong></p><div class="early-graduation-terms">${plan.plan.filter(term => term.codes.length).map(term =>
+      `<div>${term === plan.plan.at(-1) ? `<strong><u>${escapeHtml(formatLongSemesterIdentity(term))}</u></strong>` : escapeHtml(formatLongSemesterIdentity(term))}${term.semester === 'SS' && term.index > 0 ? ' (offerings unconfirmed)' : ''}: ${term.codes.length === 5 ? '<strong>5</strong>' : term.codes.length} (${term.codes.map(code => code === 'USE:CIVIL' ? 'BET207 as USE' : code).join(', ')})</div>`).join('')}</div></section>`;
+    let html = `<div class="early-graduation-options"><p class="early-graduation-title"><strong class="alert-inline-title alert-title-info">Early graduation options</strong>.</p><p class="alert-inline-text early-graduation-intro">You may be able to complete ${earlierText}:</p><ul class="alert-inline-list early-graduation-summary"><li>Your expected graduation date on normal progression is <strong class="early-graduation-semester">${escapeHtml(finishLabel(baseline))}</strong>.</li><li>The following shows that you <strong>may</strong> have options for graduating <strong class="early-graduation-semester">${escapeHtml(finishLabel(best))}</strong> &mdash; if every required offering, pass, credit and approval is secured.</li></ul>`;
+    html += `<p class="alert-inline-text">${remainingSubjects} subjects remain; ${completedSubjects} subjects are completed (including approved credits).</p>`;
     html += planHtml(baseline, 'Standard-load example');
     chosen.forEach(option => {
       const majorNote = option.major !== input.major ? `, changing major to ${getMajorNameFromKey(option.major)}` : '';
       html += planHtml(option, `Conditional example${majorNote}`);
     });
-    if (chosen.some(option => option.overloadYear !== null)) html += '<p class="alert-inline-text">The <strong>five-subject option</strong> requires approval, a past-year average of CR (Credit) or greater, and the final year of study. Only one five-subject semester is permitted: at most nine subjects across that year\'s two regular semesters (4+<strong>5</strong> or <strong>5</strong>+4, never <strong>5</strong>+<strong>5</strong>).</p>';
+    html += '<section class="early-graduation-conditions"><h3>Important information and conditions</h3><ul class="alert-inline-list">';
+    if (chosen.some(option => option.overloadYear !== null)) html += '<li>The <strong>five-subject option</strong> requires approval, a past-year average of CR (Credit) or greater, and the final year of study. Only one five-subject semester is permitted: at most nine subjects across that year\'s two regular semesters (4+<strong>5</strong> or <strong>5</strong>+4, never <strong>5</strong>+<strong>5</strong>).</li>';
     if (chosen.some(option => option.mode === 'civil')) {
-      html += '<p class="alert-inline-text">This Summer option is shown only because two eligible BIT core subjects and one approved Civil elective, combined with five subjects in the final semester, bring graduation forward. The three Summer subjects must be spread across Summers: the maximum study load is two subjects in any one Summer across all schools.</p>';
-      html += '<p class="alert-inline-text">Civil Engineering is the only Melbourne Polytechnic (MP) course that has recently run a Summer program containing subjects for which BIT students meet the prerequisite requirements. Only one subject was suitable: BET207 Engineering Management 1. It may fill one unused elective slot as USE, at most once across the degree, subject to confirming the offering, prerequisites, place and credit approval.</p>';
-      if (input.useCredits && !input.civilUsed) html += '<p class="alert-inline-text">The sources of existing USE credits must be checked: the BET207 example applies only if BET207 has not already been credited.</p>';
-      if (input.civilUsed) html += '<p class="alert-inline-text">Your history already records BET207 as passed or credited, so these examples do not count it again.</p>';
+      html += '<li>This Summer option is shown only because two eligible BIT core subjects and one approved elective from the Bachelor of Engineering Technology (Civil), combined with five subjects in the final semester, bring graduation forward. The three Summer subjects must be spread across Summers: the maximum study load is two subjects in any one Summer across all schools.</li>';
+      html += '<li>Bachelor of Engineering Technology (Civil) is the only Melbourne Polytechnic (MP) course that has recently run a Summer program containing subjects for which BIT students meet the prerequisite requirements. Only one subject was suitable: BET207 Engineering Management 1. It may fill one unused elective slot as USE, at most once across the degree, subject to confirming the offering, prerequisites, place and credit approval.</li>';
+      if (input.useCredits && !input.civilUsed) html += '<li>The sources of existing USE credits must be checked: the BET207 example applies only if BET207 has not already been credited.</li>';
+      if (input.civilUsed) html += '<li>Your history already records BET207 as passed or credited, so these examples do not count it again.</li>';
     }
-    if (chosen.some(option => option.mode === 'civil')) html += '<p class="alert-inline-text">It is increasingly likely that no subjects will run over Summer because there is not enough student interest. If BIT Summer does run, expect no more than two subjects, probably the same ones each year. Do not rely on finding four different Summer subjects. Every future offering and place must be confirmed; these examples are conditional, not confirmed timetables.</p>';
-    html += `<p class="alert-inline-text">${remainingSubjects} subjects remain; ${completedSubjects} subjects are completed (including approved credits).</p>`;
+    if (chosen.some(option => option.mode === 'civil')) html += '<li>It is increasingly likely that no subjects will run over Summer because there is not enough student interest. If BIT Summer does run, expect only one or two subjects. BIT355 Business Intelligence will not be offered in Summer again. Do not rely on finding four different Summer subjects. Every future offering and place must be confirmed; these examples are conditional, not confirmed timetables.</li>';
     const warnAboutSummerChoices = chosen.some(option => option.mode === 'civil') && !isOptionalSummerSemester()
       && input.current.some(code => summerSchoolLikelySubjectCodes.includes(code));
-    if (warnAboutSummerChoices) html += '<p class="alert-inline-text">Your current selections include subjects historically more likely to run in BIT Summer. Before using them now or reserving them for Summer, check the complete prerequisite sequence and keep a suitable USE slot free only where your regular-semester choices allow it.</p>';
+    if (warnAboutSummerChoices) html += '<li>Your current selections include subjects historically more likely to run in BIT Summer. Before using them now or reserving them for Summer, check the complete prerequisite sequence and keep a suitable USE slot free only where your regular-semester choices allow it.</li>';
+    html += '</ul></section></div>';
     // Format text nodes only, leaving attributes and subject-code prefixes intact.
     html = html.replace(/\bBIT\b/, 'Bachelor of Information Technology (BIT)')
       .split(/(<[^>]+>)/).map(part => part.startsWith('<') ? part : part.replace(/\b(?:Summer(?:s)?|USE(?:\d{3})?|(?!BIT)[A-Z]{2,}\d{3})\b/g, word => `<strong>${word}</strong>`)).join('');
@@ -10890,11 +10974,11 @@ const TRIAGE_READ_MAX_ROWS = 0;
       subjectState.get(code)?.toggled && !subjectState.get(code)?.completed).length + Math.max(0, selectedElectives);
     const remainingAfterSelections = Math.max(0, remainingToComplete - selectedTotal);
     const subjectLine = code => {
-      if (code === 'USE:CIVIL') return 'BET207 Engineering Management 1 (Civil elective, approved USE)';
+      if (code === 'USE:CIVIL') return 'BET207 Engineering Management 1 (elective from the Bachelor of Engineering Technology (Civil), approved USE)';
       const type = coreCodes.includes(code) ? 'core' : majorCodes.includes(code) ? 'major' : 'elective';
       return `${escapeHtml(code)} ${escapeHtml(getSubjectName(code))} (${type})`;
     };
-    const wrap = content => `<div class="course-structure-explanation graduation-guidance">${content}${includeCopyHint ? '<p>Click the summary box to copy this explanation and study plan.</p>' : ''}</div>`;
+    const wrap = content => `<div class="course-structure-explanation graduation-guidance">${content}${includeCopyHint ? '<p data-copy-exclude><svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align: -0.125em" focusable="false"><path fill="currentColor" d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"/></svg> To copy this message to clipboard, left-click the summary box, or, as per all tooltips, middle click on whatever creates this tooltip.</p>' : ''}</div>`;
     const renderPlan = plan => plan.plan.filter(term => term.codes.length || term.semester !== 'SS').map(term =>
       `<section class="graduation-plan-semester"><p><strong>${escapeHtml(formatLongSemesterIdentity(term))}</strong></p>${term.codes.length
         ? `<ul>${term.codes.map(code => `<li>${subjectLine(code)}</li>`).join('')}</ul>`
@@ -10944,7 +11028,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     if (summer || overload) html += '<p><strong>Could you finish sooner?</strong></p>';
     if (summer) {
       const summerTerms = summer.plan.filter(term => term.semester === 'SS' && term.codes.length);
-      html += `<p>Two eligible BIT core subjects and one approved Civil elective across Summers, combined with five subjects in your final semester, could bring completion forward to <strong>${finish(summer)}</strong>. One example uses ${summerTerms.map(term => `${escapeHtml(formatLongSemesterIdentity(term))}: ${term.codes.map(subjectLine).join('; ')}`).join('. ')}. Civil Engineering is the only Melbourne Polytechnic (MP) course that has recently run a Summer program containing subjects for which BIT students meet the prerequisites; only BET207 Engineering Management 1 was suitable. At most two subjects may be studied in any one Summer. It is increasingly likely that no Summer subjects will run because there is not enough student interest. If BIT Summer does run, expect no more than two subjects, probably the same ones each year. All offerings, places and credit/load approvals must be confirmed.</p>`;
+      html += `<p>Two eligible BIT core subjects and one approved elective from the Bachelor of Engineering Technology (Civil) across Summers, combined with five subjects in your final semester, could bring completion forward to <strong>${finish(summer)}</strong>. One example uses ${summerTerms.map(term => `${escapeHtml(formatLongSemesterIdentity(term))}: ${term.codes.map(subjectLine).join('; ')}`).join('. ')}. Bachelor of Engineering Technology (Civil) is the only Melbourne Polytechnic (MP) course that has recently run a Summer program containing subjects for which BIT students meet the prerequisites; only BET207 Engineering Management 1 was suitable. At most two subjects may be studied in any one Summer. It is increasingly likely that no Summer subjects will run because there is not enough student interest. If BIT Summer does run, expect only one or two subjects. BIT355 Business Intelligence will not be offered in Summer again. All offerings, places and credit/load approvals must be confirmed.</p>`;
     }
     if (overload) html += `<p>Taking five subjects in your final semester could bring completion forward to <strong>${finish(overload)}</strong>. This requires approval and a ${escapeHtml(planningGuidance.earlyCompletion.minimumGrade.label)} average or better over the past year. The five subjects in this example are ${overload.plan.at(-1).codes.map(subjectLine).join('; ')}.</p>`;
     return wrap(html);
@@ -11816,13 +11900,11 @@ const TRIAGE_READ_MAX_ROWS = 0;
       titleBlock.className = 'tooltip-title';
       titleBlock.innerHTML = `<div class="tooltip-code">${id}</div><div class="tooltip-name">${name}</div>`;
       tooltip.appendChild(titleBlock);
-      const prerequisiteDisplay = getPrerequisiteDisplayValue(id, { forTooltip: true });
-      const prereqHtml =
-        prerequisiteDisplay === 'None'
-          ? '<div class="pre-block"><span class="inline-strong">Prerequisites:</span> None</div>'
-          : `<div class="pre-block"><span class="inline-strong">Prerequisites:</span> ${escapeHtml(
-            prerequisiteDisplay
-          )}</div>`;
+      const prerequisiteDisplay = getPrerequisiteDisplayValue(id, { forTooltip: true })
+        .replace(/\bBIT[0-9A-Z]{3}\b/g, (code) => `${code} ${getSubjectName(code)}`);
+      const prerequisiteLabel = id !== getCapstoneStartCode() && (prerequisites[id] || []).length === 1
+        ? 'Prerequisite' : 'Prerequisites';
+      const prereqHtml = `<div class="pre-block"><span class="inline-strong">${prerequisiteLabel}:</span> ${prerequisiteDisplay === 'None' ? 'None' : escapeHtml(prerequisiteDisplay)}</div>`;
       const hasTooltipTime = true;
       const availability = getSemesterAvailability(id);
       const canSelectThisSemesterForTooltip = () => {
@@ -11904,7 +11986,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       if (previousCodeByNew[id]) {
         tooltip.insertAdjacentHTML(
           'beforeend',
-          `<div class="tooltip-gap"></div><div class="pre-block"><span class="tooltip-prev-heading">Previously:</span> <span class="tooltip-prev-value">${escapeHtml(previousCodeByNew[id])}</span></div>`
+          `<div class="tooltip-gap"></div><div class="pre-block"><span class="tooltip-prev-heading">Old code &amp; name:</span> <span class="tooltip-prev-value">${escapeHtml(previousCodeByNew[id])}</span></div>`
         );
       }
       if (hasTooltipTime && availabilityHtml) {
@@ -11953,6 +12035,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       tooltip.style.top = `${offsetY}px`;
     };
     const showTooltip = (event) => {
+      if (cell.querySelector('.sem-count:hover, .sas:hover, .sem-count:focus, .sas:focus')) return;
       if (!isPlaceholderCell()) {
         const currentId = cell.dataset.subject || id;
         const schedule = tooltip.querySelector('.tooltip-schedule');
@@ -12086,6 +12169,8 @@ const TRIAGE_READ_MAX_ROWS = 0;
       const sasEl = document.createElement('div');
       sasEl.className = 'sas';
       sasEl.dataset.sasTooltip = getSasBadgeTooltip(code);
+      sasEl.setAttribute('aria-label', `SAS certificate requirements for ${code}`);
+      bindSubjectDetailTooltip(sasEl, () => getSubjectSasTooltip(cell.dataset.subject));
       cell.appendChild(sasEl);
     }
   };
@@ -13787,6 +13872,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     updateHistoryParsePreview();
     if (openCodeModal) openCodeModal.setAttribute('aria-expanded', 'true');
     if (codeInput) codeInput.focus();
+    hideAllVisibleTooltips();
   };
 
   const hideCodeModal = () => {
@@ -13795,6 +13881,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     codeModal.style.display = 'none';
     codeModal.setAttribute('aria-hidden', 'true');
     if (openCodeModal) openCodeModal.setAttribute('aria-expanded', 'false');
+    hideAllVisibleTooltips();
   };
 
   const bindModalCloseControl = (control, hideFn) => {
@@ -13867,6 +13954,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       modalEl.style.width = 'min(400px, 90vw)';
       modalEl.style.maxWidth = '400px';
     }
+    alertModal.removeAttribute('data-highlight-timetable-on-close');
     alertModal.dataset.type = 'oneoff';
     alertModal.classList.add('show');
     alertModal.setAttribute('aria-hidden', 'false');
@@ -13883,6 +13971,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     } else if (closeSelectByTypingModal) {
       closeSelectByTypingModal.focus();
     }
+    hideAllVisibleTooltips();
   };
 
   const hideSelectByTypingModal = () => {
@@ -13890,6 +13979,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     selectByTypingModal.classList.remove('show');
     selectByTypingModal.setAttribute('aria-hidden', 'true');
     if (selectByTypingButton) selectByTypingButton.focus();
+    hideAllVisibleTooltips();
   };
 
   const showEmailScriptsAccessModal = () => {
@@ -16127,6 +16217,15 @@ const TRIAGE_READ_MAX_ROWS = 0;
     updateElectiveWarning();
     updateSelectedList();
     updateBookmarkableSettingsUrl();
+    wiggleSubjectCards(subjects.filter((cell) =>
+      resolvedSubjectCodes.includes(cell.dataset.subject) ||
+      parsed.resolvedUseCodes.includes(cell.dataset.electiveCode)
+    )).then((animations) => {
+      if (animations.some((animation) => animation.status === 'rejected')) return;
+      wiggleSubjectCards(subjects.filter((cell) =>
+        cell.classList.contains('can-select-now') && !cell.classList.contains('completed')
+      ));
+    });
   };
 
   const localStudentKeys = new Map();
@@ -16360,6 +16459,182 @@ const TRIAGE_READ_MAX_ROWS = 0;
     return '';
   };
 
+  const clearTimetableDetailsCue = () => {
+    [mainGridDetailsButton, courseMapStaffOpenWindowButton].forEach((button) =>
+      button?.classList.remove('timetable-details-cue')
+    );
+  };
+  ['pointerdown', 'keydown', 'input', 'change', 'wheel'].forEach((event) =>
+    document.addEventListener(event, clearTimetableDetailsCue, { capture: true, passive: true })
+  );
+
+  const getMissingPrerequisiteSteps = (code, completed) => {
+    const depths = new Map();
+    const visit = (id, visiting = new Set()) => {
+      if (completed.has(id)) return 0;
+      if (depths.has(id)) return depths.get(id);
+      if (visiting.has(id)) return 0;
+      const next = new Set([...visiting, id]);
+      const depth = 1 + Math.max(0, ...(prerequisites[id] || []).map((pre) => visit(pre, next)));
+      depths.set(id, depth);
+      return depth;
+    };
+    (prerequisites[code] || []).forEach((id) => visit(id));
+    const steps = [];
+    depths.forEach((depth, id) => (steps[depth - 1] ||= []).push(id));
+    return steps.map((codes) => codes.sort());
+  };
+
+  const getUnavailableSubjectTooltip = (code, reason) => {
+    const completed = new Set(Array.from(subjectState).filter(([, state]) => state?.completed).map(([id]) => id));
+    const planned = new Set(Array.from(subjectState).filter(([, state]) => state?.toggled).map(([id]) => id));
+    const label = (id) => `${escapeHtml(id)} - ${escapeHtml(getSubjectName(id))}`;
+    const stepsHtml = (id) => {
+      const steps = getMissingPrerequisiteSteps(id, completed);
+      if (!steps.length) return '';
+      return steps.map((codes, index) => `<div class="prerequisite-step"><strong>${steps.length > 1 ? `Step ${index + 1}` : 'Prerequisites to complete'}</strong>${codes.map((pre) => {
+        const alongside = (corequisites[pre] || []).filter((other) => !completed.has(other));
+        return `<div class="prerequisite-step-subject">${label(pre)}${planned.has(pre) ? ' (currently selected; must be passed)' : ''}${alongside.length ? `<div class="prerequisite-alongside">Study alongside: ${alongside.map(label).join('; ')}</div>` : ''}</div>`;
+      }).join('')}</div>`).join('') + (steps.length > 1 ? '<p>Complete each step before the next; offerings and study-load limits may extend this sequence.</p>' : '');
+    };
+    if (code === getCapstoneStartCode()) {
+      const selectedMajor = getSelectedMajorKey();
+      const majorKey = selectedMajor || getMajorKeyFromUi();
+      const majorName = getMajorNameFromKey(majorKey);
+      const requirement = getCapstoneStartSpecialRequirement();
+      const majorCodes = majorConfig[majorKey]?.codes || [];
+      const done = majorCodes.filter((id) => completed.has(id)).length;
+      const fixed = prerequisites[code] || [];
+      const missingFixed = fixed.filter((id) => !completed.has(id));
+      const fixedNames = fixed.join(' and ');
+      const minimum = requirement?.minimumCompletedMajorSubjects;
+      const total = requirement?.minimumCompletedOrConcurrentMajorSubjects;
+      const majorMet = requirement && done >= minimum;
+      const fixedLabel = `${fixedNames} prerequisite${fixed.length === 1 ? '' : 's'}`;
+      const lead = missingFixed.length
+        ? majorMet
+          ? `You have not yet completed the ${fixedLabel}; the ${majorName} major-subject minimum is met.`
+          : `Both the ${fixedLabel} and the ${majorName} major requirements are not yet met.`
+        : majorMet
+          ? `The ${fixedLabel} and the ${majorName} major-subject minimum are met.`
+          : `You have completed the ${fixedLabel}, but have not yet met the ${majorName} major requirements.`;
+      let html = `<div class="no-more-prerequisite-tooltip"><strong>${label(code)}</strong><p>${escapeHtml(lead)}</p>`;
+      const chainLength = getMissingPrerequisiteSteps(code, completed).length;
+      html += `<section class="capstone-tooltip-section"><strong>${escapeHtml(fixedLabel)}</strong><div class="capstone-tooltip-content">${chainLength > 1 ? `<p>There is a ${chainLength} semester chain to complete before meeting this subject's prerequisite requirements:</p>` : ''}${missingFixed.length ? stepsHtml(code) : `<p>${fixed.map(label).join('; ')} ${fixed.length === 1 ? 'is' : 'are'} completed.</p>`}</div></section>`;
+      html += '<section class="capstone-tooltip-section"><strong>Major requirements</strong><div class="capstone-tooltip-content">';
+      html += selectedMajor
+        ? `<p>Your selected major is ${escapeHtml(majorName)}.</p>`
+        : `<p>You haven't selected a major. Here we are assuming you will choose ${escapeHtml(majorName)}.</p>`;
+      if (requirement) {
+        const concurrent = Math.max(0, total - minimum);
+        html += `<p>At least ${minimum} ${escapeHtml(majorName)} major subjects must be passed before starting ${escapeHtml(code)}. You have passed ${done} so far. ${total} would be ideal${concurrent ? `, although up to ${concurrent} major subjects can be completed alongside ${escapeHtml(code)}` : ''}.</p>`;
+        const remaining = majorCodes.filter((id) => !completed.has(id));
+        if (done < total && remaining.length) {
+          const isCore = (id) => subjectMeta[id]?.classes?.includes('core');
+          html += `<strong>Remaining major-subject options</strong>${remaining.map((id) => {
+            const corePrereqs = (prerequisites[id] || []).filter((pre) => isCore(pre) && !completed.has(pre));
+            const coreCoreqs = (corequisites[id] || []).filter((pre) => isCore(pre) && !completed.has(pre));
+            const notes = [];
+            if (corePrereqs.length) notes.push(`Core prerequisite${corePrereqs.length === 1 ? '' : 's'}: ${corePrereqs.map(label).join('; ')}`);
+            if (coreCoreqs.length) notes.push(`Corequisite${coreCoreqs.length === 1 ? '' : 's'}: ${coreCoreqs.map(label).join('; ')}`);
+            return `<div class="capstone-major-option"><strong>${label(id)}</strong>${notes.length ? ` (${notes.join('; ')})` : ''}${planned.has(id) ? ' (currently selected; not yet passed)' : ''}</div>`;
+          }).join('')}`;
+        }
+      }
+      return html + '</div></section></div>';
+    }
+    const chainLength = getMissingPrerequisiteSteps(code, completed).length;
+    const lead = chainLength > 1
+      ? `There is a ${chainLength} semester chain to complete before meeting this subject's prerequisite requirements:`
+      : reason;
+    let html = `<div class="no-more-prerequisite-tooltip"><strong>${label(code)}</strong><p>${escapeHtml(lead)}</p>${stepsHtml(code)}`;
+    const coreqs = (corequisites[code] || []).filter((id) => !completed.has(id) && !planned.has(id));
+    if (coreqs.length) html += `<div class="prerequisite-step"><strong>Corequisites: complete or select together</strong>${coreqs.map((id) => `<div class="prerequisite-step-subject">${label(id)}</div>${stepsHtml(id)}`).join('')}</div>`;
+    return html + '</div>';
+  };
+
+  function getSubjectSemesterTooltip(code, reason, countText) {
+    const count = Number.parseInt(countText, 10);
+    const summary = Number.isFinite(count)
+      ? `Minimum time to complete this subject: ${count} semester${count === 1 ? '' : 's'}, including the subject itself.`
+      : 'The minimum completion time is currently unavailable.';
+    const html = getUnavailableSubjectTooltip(code, reason);
+    return html.replace('</strong>', `</strong><p>${escapeHtml(summary)}</p>`);
+  }
+
+  function getEmptyElectiveSemesterTooltip(code, countText) {
+    const count = Number.parseInt(countText, 10);
+    const reason = count === 1
+      ? 'This subject can be completed this semester.'
+      : `The minimum time to fill this box is ${count} semesters, including the subject itself; offerings and study-load limits may extend this.`;
+    return getUnavailableSubjectTooltip(code, reason).replace(/<strong>.*?<\/strong>/,
+      `<p>The quickest way to fill this box is to target ${escapeHtml(code)} ${escapeHtml(getSubjectName(code))}.</p>`);
+  }
+
+  function getSubjectSasTooltip(code) {
+    const awards = getSasAwardsForSubject(code);
+    const label = (id) => `${escapeHtml(id)} - ${escapeHtml(getSubjectName(id))}`;
+    const completed = (id) => !!subjectState.get(id)?.completed;
+    const subjectsHtml = (codes) => codes.map((id) => `<div class="sas-requirement-subject">${label(id)}${completed(id) ? ' (completed)' : ''}</div>`).join('');
+    return `<div class="subject-detail-tooltip"><strong>${label(code)}</strong><p>This subject contributes to ${awards.length === 1 ? 'this SAS certificate' : 'these SAS certificates'}:</p>${awards.map(([, award]) => {
+      const common = sasSpecialisations.commonRequiredSubjects;
+      const additional = award.additionalSubjects;
+      const minimum = award.minimumCompleted;
+      return `<section class="sas-certificate-requirements"><strong>${escapeHtml(award.name)}</strong><p>Complete all ${common.length} of these core subjects:</p>${subjectsHtml(common)}${minimum ? `<p>Also complete ${minimum === additional.length ? 'all' : `at least ${minimum}`} of these additional subjects:</p>${subjectsHtml(additional)}` : ''}${isSasAwardCompleted(award, completed) ? '<p>You meet the subject requirements for this certificate.</p>' : ''}</section>`;
+    }).join('')}</div>`;
+  }
+
+  const getNoMoreSubjectsReasonsHtml = () => {
+    const groups = { prerequisites: [], electives: [], other: [] };
+    const seen = new Set();
+    const completedSet = new Set(Array.from(subjectState).filter(([, state]) => state?.completed).map(([id]) => id));
+    const plannedSet = new Set(Array.from(subjectState).filter(([, state]) => state?.toggled).map(([id]) => id));
+    subjects.forEach((cell) => {
+      const code = cell.dataset.subject;
+      if (seen.has(code) || !validSubjectCodes.has(code) || !isRunningThisSemester(code) ||
+          completedSet.has(code) || plannedSet.has(code) || currentEnrolmentStudentRecord.has(code)) return;
+      seen.add(code);
+      const reason = getTypedSelectionBlockReason(code);
+      if (!reason) return;
+      const label = `${escapeHtml(code)} - ${escapeHtml(getSubjectName(code))}`;
+      if (isElectivesGridCell(cell) && areElectivesFull()) {
+        groups.electives.push(`<div>${label}</div>`);
+        return;
+      }
+      const status = getRequisiteStatus({ id: code, completedSet, plannedSet, usePlanned: true });
+      const unmet = !overrideMode && (!status.prereqMetNow ||
+        ((corequisites[code] || []).length && !status.coreqMetPlanned) ||
+        (code === getCapstoneStartCode() && !getCapstoneRequirement({ completedSet, plannedSet, usePlanned: true, ...getMajorCounts() }).metPlanned));
+      const tooltip = getUnavailableSubjectTooltip(code, reason);
+      groups[unmet ? 'prerequisites' : 'other'].push(`<div class="blocked-subject-row" tabindex="0" data-tooltip-html="${escapeHtml(tooltip)}" data-tooltip-interactive="true" aria-label="${escapeHtml(`${code} ${getSubjectName(code)}. ${reason}`)}">${label}</div>`);
+    });
+    const section = (heading, rows, bullets = false) => rows.length ? `<section><h3>${heading}</h3>${bullets ? `<ul class="blocked-subject-list">${rows.map((row) => `<li>${row}</li>`).join('')}</ul>` : rows.join('')}</section>` : '';
+    return '<div class="no-more-subjects-reasons">' +
+      section("These subjects are running this semester but you don't yet meet their prerequisite requirements:", groups.prerequisites, true) +
+      section('No elective slots left', groups.electives) +
+      section('Other selection restrictions', groups.other) +
+      (seen.size ? '' : '<p>No other unselected subjects are running this semester.</p>') + '</div>';
+  };
+
+  const scheduleNoMoreSubjectsPopup = () => {
+    clearTimeout(noMoreSubjectsPopupTimer);
+    noMoreSubjectsPopupTimer = setTimeout(() => {
+      if (completedMode || codeModal?.classList.contains('show') ||
+          selectByTypingModal?.classList.contains('show') || alertModal?.classList.contains('show')) return;
+      const selectedCount = Array.from(subjectState.values()).filter((state) => state?.toggled).length;
+      if (!selectedCount || selectedCount >= getLoadThreshold()) return;
+      const hasAvailable = subjects.some((cell) =>
+        validSubjectCodes.has(cell.dataset.subject) && !getTypedSelectionBlockReason(cell.dataset.subject)
+      );
+      if (hasAvailable) return;
+      hideAllVisibleTooltips();
+      showOneOffAlertModal('No more subjects available',
+        '<p>There are <strong>no more subjects available</strong> for you to select this semester.</p>' + getNoMoreSubjectsReasonsHtml());
+      if (alertModal) alertModal.dataset.highlightTimetableOnClose = 'true';
+      initTooltips();
+    }, 200);
+  };
+
   const syncSelectionInputHighlights = () => syncTextInputHighlights(selectByTypingInput, selectionInputHighlights);
   const updateSelectionParsePreview = () => {
     if (!selectByTypingInput || !selectionInputHighlights || !selectionParsedPreview) return;
@@ -16402,96 +16677,21 @@ const TRIAGE_READ_MAX_ROWS = 0;
     if (completedMode) {
       selectByTypingInput.value = '';
       hideSelectByTypingModal();
-      showOneOffAlertModal(
-        'Typed selections',
-        '<p>Choose <strong>Done</strong> to leave History mode and select subjects for this semester.</p>'
-      );
       return;
     }
-    const raw = selectByTypingInput.value || '';
-    const parsed = parseSemesterSelectionCodesFromText(raw);
-    const codes = parsed.codes || [];
-    const ignored = {
-      completed: [],
-      selected: [],
-      current: [],
-      notThisSem: [],
-      notSelectable: [],
-      invalid: [],
-      use: parsed.ignoredUseCodes || [],
-    };
-    const added = [];
-
-    codes.forEach((code) => {
-      const st = subjectState.get(code);
-      if (st?.completed) {
-        ignored.completed.push(code);
-        return;
-      }
-      if (st?.toggled) {
-        ignored.selected.push(code);
-        return;
-      }
-      if (currentEnrolmentStudentRecord.has(code)) {
-        ignored.current.push(code);
-        return;
-      }
-      const cell = subjects.find((c) => c.dataset.subject === code);
-      if (!cell) {
-        ignored.invalid.push(code);
-        return;
-      }
-      if (!isRunningThisSemester(code)) {
-        ignored.notThisSem.push(code);
-        return;
-      }
+    const parsed = parseSemesterSelectionCodesFromText(selectByTypingInput.value || '');
+    const added = new Set();
+    parsed.codes.forEach((code) => {
+      const state = subjectState.get(code);
+      if (state?.completed || state?.toggled || currentEnrolmentStudentRecord.has(code)) return;
+      const cell = subjects.find((item) => item.dataset.subject === code);
+      if (!cell || !isRunningThisSemester(code)) return;
       handleToggle(cell);
-      if (subjectState.get(code)?.toggled) {
-        added.push(code);
-      } else {
-        ignored.notSelectable.push(code);
-      }
+      if (subjectState.get(code)?.toggled) added.add(code);
     });
-
     selectByTypingInput.value = '';
     hideSelectByTypingModal();
-
-    const anyIgnored =
-      ignored.completed.length ||
-      ignored.selected.length ||
-      ignored.current.length ||
-      ignored.notThisSem.length ||
-      ignored.notSelectable.length ||
-      ignored.invalid.length ||
-      ignored.use.length ||
-      (!codes.length && raw.trim().length > 0);
-
-    if (!anyIgnored) return;
-
-    const codesHtml = (arr) =>
-      arr.map((code) => `<code>${escapeHtml(code)}</code>`).join(', ');
-
-    const parts = [];
-    if (!codes.length && raw.trim().length > 0) {
-      if (ignored.use.length) {
-        parts.push('<p>No selectable BIT subject codes found. USE elective credits are not valid selections.</p>');
-      } else {
-        parts.push('<p>No BIT subject codes found. Use BIT### or ###.</p>');
-      }
-    }
-    if (added.length) parts.push(`<p><strong>Selected:</strong> ${codesHtml(added)}</p>`);
-    if (ignored.completed.length) parts.push(`<p><strong>Ignored (already completed):</strong> ${codesHtml(ignored.completed)}</p>`);
-    if (ignored.selected.length) parts.push(`<p><strong>Ignored (already selected):</strong> ${codesHtml(ignored.selected)}</p>`);
-    if (ignored.current.length) parts.push(`<p><strong>Ignored (current enrolment):</strong> ${codesHtml(ignored.current)}</p>`);
-    if (ignored.use.length) parts.push(`<p><strong>Ignored (USE elective credit):</strong> ${codesHtml(ignored.use)}</p>`);
-    if (ignored.notThisSem.length) parts.push(`<p><strong>Ignored (not running this semester):</strong> ${codesHtml(ignored.notThisSem)}</p>`);
-    if (ignored.notSelectable.length) {
-      parts.push(`<p><strong>Ignored (not selectable right now):</strong> ${codesHtml(ignored.notSelectable)}</p>`);
-      parts.push('<p>Tip: turn on <strong>Override prerequisites</strong> if you need to force a selection.</p>');
-    }
-    if (ignored.invalid.length) parts.push(`<p><strong>Ignored (not recognised):</strong> ${codesHtml(ignored.invalid)}</p>`);
-
-    showOneOffAlertModal('Typed selections', parts.join(''));
+    wiggleSubjectCards(subjects.filter((cell) => added.has(cell.dataset.subject)));
   };
 
   const handleToggle = (cell) => {
@@ -16714,6 +16914,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       return;
     }
     if (!completedMode) armTriageSaveReminderForCurrentStudent();
+    if (!completedMode && subjectState.get(id)?.toggled) scheduleNoMoreSubjectsPopup();
   };
 
   subjects.forEach((cell) => {
@@ -17560,11 +17761,12 @@ const TRIAGE_READ_MAX_ROWS = 0;
         }
 
         if (!timetableModalReadOnly) {
+          const getRowTooltipHtml = () => subjectState.get(id)?.toggled
+            ? 'Click to <span class="remove">remove</span> this subject from the timetable'
+            : 'Click to <span class="add">add</span> this subject to the timetable';
+          tooltipCopyProviders.set(row, getRowTooltipHtml);
           const updateTooltip = (e, showNow = false) => {
-            const willRemove = !!subjectState.get(id)?.toggled;
-            hoverTooltip.innerHTML = willRemove
-              ? 'Click to <span class="remove">remove</span> this subject from the timetable'
-              : 'Click to <span class="add">add</span> this subject to the timetable';
+            hoverTooltip.innerHTML = getRowTooltipHtml();
             hoverTooltip.style.left = `${(e?.clientX || 0) + 28}px`;
             hoverTooltip.style.top = `${(e?.clientY || 0) + 6}px`;
             if (showNow) hoverTooltip.style.display = 'block';
@@ -31666,6 +31868,8 @@ function buildStudentRecordsFromWorkbook(workbook) {
   const hideAlertModal = () => {
     if (!alertModal) return;
     const type = alertModal.dataset.type;
+    const highlightTimetable = alertModal.classList.contains('show') && type === 'oneoff' &&
+      alertModal.dataset.highlightTimetableOnClose === 'true';
     const wasBlockingCaution =
       type === 'warning' && alertModal.dataset.blockingCautionSequence === 'true';
     getAlertButtons(type).forEach((btn) => {
@@ -31676,6 +31880,13 @@ function buildStudentRecordsFromWorkbook(workbook) {
     alertModal.classList.remove('alert-from-course-map');
     alertModal.setAttribute('aria-hidden', 'true');
     alertModal.removeAttribute('data-type');
+    alertModal.removeAttribute('data-highlight-timetable-on-close');
+    if (highlightTimetable) {
+      hideAllVisibleTooltips();
+      [mainGridDetailsButton, courseMapStaffOpenWindowButton].forEach((button) =>
+        button?.classList.add('timetable-details-cue')
+      );
+    }
     alertModal.removeAttribute('data-blocking-alert-sequence');
     alertModal.removeAttribute('data-blocking-caution-sequence');
     if (wasBlockingCaution) acknowledgeCautionInteractionBlocker();
@@ -34075,7 +34286,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
           cell.click();
         };
         li.addEventListener('click', activate);
-        const showSidebarTooltip = (e) => {
+        const getSidebarTooltipHtml = () => {
           const willRemove = item.isChosen;
           const hasFullLoad = getPlannedCount() >= getLoadThreshold();
           const actionText = willRemove
@@ -34093,10 +34304,14 @@ function buildStudentRecordsFromWorkbook(workbook) {
             ? unplannedDayAndTimeText
             : `${fullDay} ${timeText}`;
           const teacherText = data.teacher || 'N/A';
-          sidebarTooltip.innerHTML = `<div class="selected-list-tooltip-action">${escapeHtml(actionText)}</div>
+          return `<div class="selected-list-tooltip-action">${escapeHtml(actionText)}</div>
             <div class="selected-list-tooltip-line">${escapeHtml(item.id)} - ${escapeHtml(subjectName || '')}</div>
             <div class="selected-list-tooltip-line">${escapeHtml(dayAndTimeText)}</div>
             <div class="selected-list-tooltip-line">Teacher: ${escapeHtml(teacherText)}</div>`;
+        };
+        tooltipCopyProviders.set(li, getSidebarTooltipHtml);
+        const showSidebarTooltip = (e) => {
+          sidebarTooltip.innerHTML = getSidebarTooltipHtml();
           sidebarTooltip.style.left = `${(e?.clientX || 0) + 18}px`;
           sidebarTooltip.style.top = `${(e?.clientY || 0) + 6}px`;
           sidebarTooltip.style.display = 'grid';
@@ -34187,12 +34402,70 @@ function buildStudentRecordsFromWorkbook(workbook) {
     if (!html) return;
     if (target === subjectCountsEl || target.classList.contains('subject-counts-graduation')) {
       if (getEarlyGradAnalysis({ graduationTooltip: true })?.pending && !await graduationPlanCache.ready) return;
-      html = buildGraduationTooltipHtml();
+      html = buildGraduationTooltipHtml({ includeCopyHint: false });
       target = subjectCountsEl.querySelector('.subject-counts-graduation') || subjectCountsEl;
     }
     const text = htmlToPlainText(html.replace(/<\/li>/gi, '\n').replace(/<\/(?:p|section|ul)>/gi, '\n\n'));
     if (await copyGraduationPanelContent(text, html)) flashCopyButton(target.isConnected ? target : subjectCountsEl);
   };
+  const getMiddleClickTooltip = (target) => {
+    for (let node = target?.closest?.('*'); node; node = node.parentElement) {
+      if (tooltipCopyProviders.has(node)) return { target: node, getHtml: tooltipCopyProviders.get(node) };
+      const html = node.getAttribute('data-tooltip-html');
+      if (html?.trim()) return { target: node, getHtml: () => node.getAttribute('data-tooltip-html') };
+      const text = node.getAttribute('data-tooltip') || node.getAttribute('data-sas-tooltip') || node.getAttribute('title');
+      if (text?.trim() && text.trim() !== '?') return { target: node, getHtml: () => escapeHtml(text).replace(/\n/g, '<br>') };
+      // Keep normal middle-click navigation for links without their own tooltip.
+      if (node.matches('a[href]')) return null;
+      if (node.matches('.subject-card')) {
+        const tooltip = node.querySelector('.subject-tooltip');
+        if (tooltip?.innerHTML.trim()) return { target: node, getHtml: () => tooltip.innerHTML };
+      }
+      if (node.matches('.course-map-cell[data-subject]')) {
+        return { target: node, getHtml: () => {
+          const code = node.dataset.subject;
+          const content = getCourseMapIsStaffMode() ? buildCourseMapTooltipHtmlFromMainGrid(code) : '';
+          const hint = getCourseMapSwitchMajorHint(node);
+          return (content || escapeHtml(getCourseMapPrereqText(code)).replace(/\n/g, '<br>')) +
+            (hint ? `<div>${escapeHtml(hint)}</div>` : '');
+        } };
+      }
+      if (node.matches('[role="tooltip"], .subject-tooltip, .ui-tooltip, .sem-tooltip, .course-map-tooltip, .sidebar-tooltip, .hover-tooltip') && node.innerHTML.trim()) {
+        return { target: node, getHtml: () => node.innerHTML };
+      }
+    }
+    return null;
+  };
+  const copyMiddleClickTooltip = async ({ target, getHtml }) => {
+    if (target === subjectCountsEl || target.classList.contains('subject-counts-graduation')) {
+      await copySubjectCountsTooltip(target);
+      return;
+    }
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = getHtml() || '';
+    wrapper.querySelectorAll('[data-copy-exclude]').forEach((element) => element.remove());
+    wrapper.querySelectorAll('[hidden], [style]').forEach((element) => {
+      if (element.hidden || element.style.display === 'none') element.remove();
+    });
+    const html = wrapper.innerHTML;
+    const text = htmlToPlainText(html.replace(/<\/t[dh]>/gi, '\t')
+      .replace(/<\/?(?:div|p|section|li|h[1-6]|tr)\b[^>]*>|<br\s*\/?>/gi, '\n'));
+    if (text && await copyGraduationPanelContent(text, html)) flashCopyButton(target);
+  };
+  document.addEventListener('mousedown', (event) => {
+    if (event.button !== 1 || !getMiddleClickTooltip(event.target)) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+  document.addEventListener('auxclick', (event) => {
+    if (event.button !== 1) return;
+    const tooltip = getMiddleClickTooltip(event.target);
+    if (!tooltip) return;
+    event.preventDefault();
+    event.stopPropagation();
+    void copyMiddleClickTooltip(tooltip);
+  }, true);
+
   subjectCountsEl?.addEventListener('click', (event) => {
     event.stopPropagation();
     void copySubjectCountsTooltip(event.target.closest('[data-tooltip-html]'));
@@ -34360,15 +34633,15 @@ function buildStudentRecordsFromWorkbook(workbook) {
   }
   if (showTimetableButton) showTimetableButton.addEventListener('click', () => showAvailableModal());
   function wiggleSubjectCards(cards) {
-    cards.forEach(cell => {
+    return Promise.allSettled(cards.map(cell => {
       cell.getAnimations().filter(animation => animation.id === 'available-card-wiggle')
         .forEach(animation => animation.cancel());
-      cell.animate([0, 10, -10, 10, -10, 0].map(angle => ({
+      return cell.animate([0, 10, -10, 10, -10, 0].map(angle => ({
         transform: `rotate(${angle}deg)`,
         transformOrigin: '50% 50%',
         zIndex: 1000,
-      })), { id: 'available-card-wiggle', duration: 500, easing: 'linear' });
-    });
+      })), { id: 'available-card-wiggle', duration: 500, easing: 'linear' }).finished;
+    }));
   }
   if (availableHeading) {
     const activateAvailable = () => {
@@ -36015,6 +36288,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
     if (!majorDropdown || !sheet) return;
     sheet.classList.remove('major-ba', 'major-sd');
     const val = majorDropdown.dataset.value || 'undecided';
+    const majorChanged = val !== currentMajorValue;
     majorDropdown.classList.remove('major-network', 'major-ba', 'major-sd', 'major-undecided');
     if (majorCaret) majorCaret.textContent = '▾';
     if (val === 'network') {
@@ -36052,6 +36326,11 @@ function buildStudentRecordsFromWorkbook(workbook) {
     }
     resetAvailableListSnapshot();
     updateSelectedList();
+    if (majorChanged && !initialLoad) {
+      wiggleSubjectCards(subjects.filter((cell) =>
+        cell.classList.contains('can-select-now') && !cell.classList.contains('completed')
+      ));
+    }
   };
 
   let electiveWarningEl = null;

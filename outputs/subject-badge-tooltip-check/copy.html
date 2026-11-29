@@ -1,0 +1,192 @@
+<!doctype html><html><head><link rel="stylesheet" href="../../styles.css"></head><body><div class="subject-card core" style="position:relative;width:300px;height:180px;margin:30px"><div class="hover-zone"></div><div class="sem-count" style="display:block">3</div><div class="sas"></div></div><pre id="check-result"></pre><script>const sasSpecialisations={"_instructions":["Every award requires all commonRequiredSubjects.","Each award also requires minimumCompleted subjects from its additionalSubjects list.","A SAS marker is displayed on every subject referenced by these rules."],"commonRequiredSubjects":["BIT106","BIT112","BIT231"],"awards":{"itAnalytics":{"name":"SAS Academic Certificate in IT Analytics","url":"https://www.credly.com/org/sas/badge/sas-melbourne-polytechnic-academic-specialisation-i","minimumCompleted":1,"additionalSubjects":["BIT355","BIT356"],"additionalSubjectGroupLabel":"Business Analytics stream"},"softwareDevelopmentAnalytics":{"name":"Academic Certificate in Software Development Analytics","url":"https://www.credly.com/org/sas/badge/sas-melbourne-polytechnic-academic-specialisation-i.1","minimumCompleted":1,"additionalSubjects":["BIT358"],"additionalSubjectGroupLabel":"Software Development stream"}}},subjectState=new Map(),subjectsConfig={"_instructions":["Each subject is defined once here.","Set core to true for compulsory core subjects.","Use majorStreams with NS, BA, or SD for major membership. Multiple values make a shared-stream subject.","A core subject cannot also have majorStreams. A subject with neither is treated as a standalone elective.","Use prerequisites for subjects that must be completed first, and corequisites for subjects that may be completed at the same time.","Omit prerequisites and corequisites when none apply.","BIT371's majorSubjectRequirement controls its additional completed-major and concurrent-major thresholds.","SAS badge subjects are derived from sasSpecialisations; do not flag them here."],"BIT105":{"name":"Business Enquiry and Communication","core":true},"BIT106":{"name":"Foundations of Software, Hardware & Cloud Computing","core":true},"BIT108":{"name":"Foundations of Business","core":true},"BIT111":{"name":"Programming Concepts","core":true},"BIT112":{"name":"Mathematics for Information Technology","core":true},"BIT121":{"name":"Network Communication Concepts","core":true},"BIT213":{"name":"Network & Cyber Security Essentials","majorStreams":["NS"],"corequisites":["BIT121"]},"BIT214":{"name":"Cloud and IoT Emerging Technologies","majorStreams":["NS"],"prerequisites":["BIT106"]},"BIT230":{"name":"System Analysis & Design","core":true,"prerequisites":["BIT106","BIT111"]},"BIT231":{"name":"Database Systems","core":true,"prerequisites":["BIT111"]},"BIT233":{"name":"Network Design","majorStreams":["NS"],"prerequisites":["BIT121"]},"BIT235":{"name":"Object Oriented Programming","majorStreams":["SD"],"corequisites":["BIT245"]},"BIT236":{"name":"Enterprise Resources Planning","majorStreams":["BA"],"prerequisites":["BIT106","BIT231"]},"BIT241":{"name":"Professional IT Practice & Ethics","core":true,"prerequisites":["BIT105","BIT106"]},"BIT242":{"name":"IT Project Management","core":true,"prerequisites":["BIT230"]},"BIT245":{"name":"Web Development","majorStreams":["BA","SD"],"prerequisites":["BIT111"]},"BIT246":{"name":"Object Oriented RAD","majorStreams":["SD"],"prerequisites":["BIT235"]},"BIT313":{"name":"Cyber Vulnerability & Hardening","majorStreams":["NS"],"prerequisites":["BIT213"]},"BIT314":{"name":"Cybersecurity Management & Governance","core":true,"prerequisites":["BIT241"]},"BIT351":{"name":"Mobile Application Development","majorStreams":["SD"],"prerequisites":["BIT231","BIT235"]},"BIT352":{"name":"System Implementation & Service Management","core":true,"prerequisites":["BIT242"]},"BIT353":{"name":"Network Architecture & Protocols","majorStreams":["NS"],"prerequisites":["BIT233"]},"BIT355":{"name":"Business Intelligence","majorStreams":["BA"],"prerequisites":["BIT230","BIT236"]},"BIT356":{"name":"Knowledge Management Systems","majorStreams":["BA"],"prerequisites":["BIT230","BIT236"]},"BIT357":{"name":"Business Analysis","majorStreams":["BA"],"prerequisites":["BIT230"]},"BIT358":{"name":"Advanced Databases","majorStreams":["SD"],"prerequisites":["BIT231"]},"BIT362":{"name":"Digital Forensics","majorStreams":["NS"],"prerequisites":["BIT213"]},"BIT363":{"name":"E-Business Systems","majorStreams":["BA"],"prerequisites":["BIT230","BIT245"]},"BIT364":{"name":"Non-Relational Database Management","majorStreams":["SD"],"prerequisites":["BIT231"]},"BIT371":{"name":"Capstone Experience 1","core":true,"prerequisites":["BIT242"],"majorSubjectRequirement":{"minimumCompletedMajorSubjects":3,"minimumCompletedOrConcurrentMajorSubjects":5}},"BIT372":{"name":"Capstone Experience 2","core":true,"prerequisites":["BIT371"]}};const getSubjectName=id=>subjectsConfig[id]?.name||id,prerequisites=Object.fromEntries(Object.entries(subjectsConfig).map(([id,value])=>[id,value.prerequisites||[]])),corequisites=Object.fromEntries(Object.entries(subjectsConfig).map(([id,value])=>[id,value.corequisites||[]])),getCapstoneStartCode=()=>'';
+  const getSasAwardEntries = () => Object.entries(sasSpecialisations.awards);
+  const getSasAwardsForSubject = (code) =>
+    getSasAwardEntries()
+      .filter(([, award]) =>
+        sasSpecialisations.commonRequiredSubjects.includes(code) ||
+        award.additionalSubjects.includes(code)
+      );
+  const isSasAwardCompleted = (award, hasCompleted) =>
+    sasSpecialisations.commonRequiredSubjects.every(hasCompleted) &&
+    award.additionalSubjects.filter(hasCompleted).length >= award.minimumCompleted;
+  const getMissingPrerequisiteSteps = (code, completed) => {
+    const depths = new Map();
+    const visit = (id, visiting = new Set()) => {
+      if (completed.has(id)) return 0;
+      if (depths.has(id)) return depths.get(id);
+      if (visiting.has(id)) return 0;
+      const next = new Set([...visiting, id]);
+      const depth = 1 + Math.max(0, ...(prerequisites[id] || []).map((pre) => visit(pre, next)));
+      depths.set(id, depth);
+      return depth;
+    };
+    (prerequisites[code] || []).forEach((id) => visit(id));
+    const steps = [];
+    depths.forEach((depth, id) => (steps[depth - 1] ||= []).push(id));
+    return steps.map((codes) => codes.sort());
+  };
+
+  const getUnavailableSubjectTooltip = (code, reason) => {
+    const completed = new Set(Array.from(subjectState).filter(([, state]) => state?.completed).map(([id]) => id));
+    const planned = new Set(Array.from(subjectState).filter(([, state]) => state?.toggled).map(([id]) => id));
+    const label = (id) => `${escapeHtml(id)} - ${escapeHtml(getSubjectName(id))}`;
+    const stepsHtml = (id) => {
+      const steps = getMissingPrerequisiteSteps(id, completed);
+      if (!steps.length) return '';
+      return steps.map((codes, index) => `<div class="prerequisite-step"><strong>${steps.length > 1 ? `Step ${index + 1}` : 'Prerequisites to complete'}</strong>${codes.map((pre) => {
+        const alongside = (corequisites[pre] || []).filter((other) => !completed.has(other));
+        return `<div class="prerequisite-step-subject">${label(pre)}${planned.has(pre) ? ' (currently selected; must be passed)' : ''}${alongside.length ? `<div class="prerequisite-alongside">Study alongside: ${alongside.map(label).join('; ')}</div>` : ''}</div>`;
+      }).join('')}</div>`).join('') + (steps.length > 1 ? '<p>Complete each step before the next; offerings and study-load limits may extend this sequence.</p>' : '');
+    };
+    const chainLength = getMissingPrerequisiteSteps(code, completed).length;
+    const lead = chainLength > 1
+      ? `There is an ${chainLength} semester chain to complete before meeting this subject's prerequisite requirements:`
+      : reason;
+    let html = `<div class="no-more-prerequisite-tooltip"><strong>${label(code)}</strong><p>${escapeHtml(lead)}</p>${stepsHtml(code)}`;
+    const coreqs = (corequisites[code] || []).filter((id) => !completed.has(id) && !planned.has(id));
+    if (coreqs.length) html += `<div class="prerequisite-step"><strong>Corequisites: complete or select together</strong>${coreqs.map((id) => `<div>${label(id)}${stepsHtml(id)}</div>`).join('')}</div>`;
+    if (code === getCapstoneStartCode()) {
+      const selectedMajor = getSelectedMajorKey();
+      const majorKey = selectedMajor || getMajorKeyFromUi();
+      const majorName = getMajorNameFromKey(majorKey);
+      const requirement = getCapstoneStartSpecialRequirement();
+      const majorCodes = majorConfig[majorKey]?.codes || [];
+      const done = majorCodes.filter((id) => completed.has(id)).length;
+      html += `<p><strong>${selectedMajor ? 'Selected major' : 'Major is Unsure; showing'}: ${escapeHtml(majorName)}</strong></p>`;
+      if (requirement) {
+        const minimum = requirement.minimumCompletedMajorSubjects;
+        const total = requirement.minimumCompletedOrConcurrentMajorSubjects;
+        const missing = Math.max(0, minimum - done);
+        html += `<p>At least ${minimum} ${escapeHtml(majorName)} major subjects must be passed before starting ${escapeHtml(code)}. You have passed ${done}; ${missing} more ${missing === 1 ? 'is' : 'are'} needed before starting.</p>`;
+        if (total > minimum) html += `<p>${total} major subjects are required in total; up to ${total - minimum} may be completed alongside ${escapeHtml(code)}.</p>`;
+        if (missing) {
+          html += `<div class="prerequisite-step"><strong>Remaining major-subject options</strong><p>Complete at least ${missing} of these options before starting ${escapeHtml(code)}; their own prerequisites must be passed first.</p>${majorCodes.filter((id) => !completed.has(id)).map((id) => `<div class="capstone-major-option"><strong>${label(id)}</strong>${planned.has(id) ? ' (currently selected; not yet passed)' : ''}${stepsHtml(id)}</div>`).join('')}</div>`;
+        }
+      }
+      if (!selectedMajor) html += '<p>Choose a major to confirm the applicable major-subject requirements.</p>';
+    }
+    return html + '</div>';
+  };
+
+  function getSubjectSemesterTooltip(code, reason, countText) {
+    const count = Number.parseInt(countText, 10);
+    const summary = Number.isFinite(count)
+      ? `Minimum time to complete this subject: ${count} semester${count === 1 ? '' : 's'}, including the subject itself.`
+      : 'The minimum completion time is currently unavailable.';
+    const html = getUnavailableSubjectTooltip(code, reason);
+    return html.replace('</strong>', `</strong><p>${escapeHtml(summary)}</p>`);
+  }
+
+  function getSubjectSasTooltip(code) {
+    const awards = getSasAwardsForSubject(code);
+    const label = (id) => `${escapeHtml(id)} - ${escapeHtml(getSubjectName(id))}`;
+    const completed = (id) => !!subjectState.get(id)?.completed;
+    const subjectsHtml = (codes) => codes.map((id) => `<div class="sas-requirement-subject">${label(id)}${completed(id) ? ' (completed)' : ''}</div>`).join('');
+    return `<div class="subject-detail-tooltip"><strong>${label(code)}</strong><p>This subject contributes to ${awards.length === 1 ? 'this SAS certificate' : 'these SAS certificates'}:</p>${awards.map(([, award]) => {
+      const common = sasSpecialisations.commonRequiredSubjects;
+      const additional = award.additionalSubjects;
+      const minimum = award.minimumCompleted;
+      return `<section class="sas-certificate-requirements"><strong>${escapeHtml(award.name)}</strong><p>Complete all ${common.length} of these core subjects:</p>${subjectsHtml(common)}${minimum ? `<p>Also complete ${minimum === additional.length ? 'all' : `at least ${minimum}`} of these additional subjects:</p>${subjectsHtml(additional)}` : ''}<p>${isSasAwardCompleted(award, completed) ? 'You meet the subject requirements for this certificate.' : 'The required subjects must all be recorded as completed before you qualify; current selections do not count until completed.'}</p></section>`;
+    }).join('')}</div>`;
+  }
+
+  const escapeHtml = (value) =>
+    String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+  const semTooltip = document.createElement('div');
+  semTooltip.className = 'sem-tooltip';
+  semTooltip.id = 'subject-detail-tooltip';
+  semTooltip.setAttribute('role', 'tooltip');
+  document.body.appendChild(semTooltip);
+  let semTooltipTimer = null;
+  let semTooltipTarget = null;
+  const hideSubjectDetailTooltip = () => {
+    if (semTooltipTimer) clearTimeout(semTooltipTimer);
+    semTooltipTimer = null;
+    semTooltipTarget?.classList.remove('hovered');
+    semTooltipTarget = null;
+    semTooltip.style.display = 'none';
+  };
+  semTooltip.addEventListener('mouseenter', () => {
+    if (semTooltipTimer) clearTimeout(semTooltipTimer);
+    semTooltipTimer = null;
+  });
+  semTooltip.addEventListener('mouseleave', hideSubjectDetailTooltip);
+  function bindSubjectDetailTooltip(target, getHtml) {
+    if (target.dataset.detailTooltipBound === 'true') return;
+    target.dataset.detailTooltipBound = 'true';
+    target.tabIndex = 0;
+    target.setAttribute('aria-describedby', 'subject-detail-tooltip');
+    target.setAttribute('role', 'button');
+    target.setAttribute('aria-label', `${target.getAttribute('aria-label') || 'Subject details'}. Click to copy tooltip.`);
+    const show = (event) => {
+      hideSubjectDetailTooltip();
+      semTooltipTimer = setTimeout(() => {
+        if (!target.isConnected) return;
+        const cell = target.closest('.subject-card');
+        cell?.classList.remove('show-tooltip', 'hover-active');
+        semTooltipTarget = target;
+        target.classList.add('hovered');
+        semTooltip.innerHTML = getHtml();
+        semTooltip.style.display = 'block';
+        const bounds = semTooltip.getBoundingClientRect();
+        const anchor = target.getBoundingClientRect();
+        const x = event.type === 'focus' ? anchor.right : event.clientX;
+        const y = event.type === 'focus' ? anchor.bottom : event.clientY;
+        semTooltip.style.left = `${Math.max(8, Math.min(x + 12, window.innerWidth - bounds.width - 8))}px`;
+        semTooltip.style.top = `${Math.max(8, Math.min(y + 8, window.innerHeight - bounds.height - 8))}px`;
+      }, 250);
+    };
+    const leave = () => {
+      if (semTooltipTimer) clearTimeout(semTooltipTimer);
+      semTooltipTimer = setTimeout(() => {
+        if (!semTooltip.matches(':hover') && semTooltipTarget === target) hideSubjectDetailTooltip();
+      }, 150);
+    };
+    const copy = async (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const html = getHtml();
+      const text = htmlToPlainText(html.replace(/<\/?(?:div|p|section|li|h[1-6])\b[^>]*>/gi, '\n'));
+      if (await copyGraduationPanelContent(text, html)) flashCopyButton(target);
+    };
+    target.addEventListener('click', copy);
+    target.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') void copy(event);
+    });
+    target.addEventListener('mouseenter', show);
+    target.addEventListener('focus', show);
+    target.addEventListener('mouseleave', leave);
+    target.addEventListener('blur', leave);
+  }
+
+  const htmlToPlainText = (html) => {
+    if (!html) return '';
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = html;
+    const text = wrapper.innerText || wrapper.textContent || '';
+    return text.replace(/\n{3,}/g, '\n\n').trim();
+  };
+
+const copies=[],flashes=[];let copySucceeded=true;
+const copyGraduationPanelContent=async(text,html)=>{copies.push({text,html});return copySucceeded;};
+const flashCopyButton=target=>flashes.push(target);
+const card=document.querySelector('.subject-card'),pill=card.querySelector('.sem-count'),sas=card.querySelector('.sas');
+bindSubjectDetailTooltip(pill,()=>getSubjectSemesterTooltip('BIT314','Complete prerequisites first.','3'));bindSubjectDetailTooltip(sas,()=>getSubjectSasTooltip('BIT231'));
+(async()=>{try{
+let parentClicks=0;card.addEventListener('click',()=>parentClicks++);
+pill.click();await Promise.resolve();if(copies.length!==1||!copies[0].text.includes('Step 1\n')||!copies[0].text.includes('BIT314 - Cybersecurity Management'))throw Error('Semester tooltip copy failed or lost line breaks');
+sas.click();await Promise.resolve();if(copies.length!==2||!copies[1].text.includes('SAS Academic Certificate in IT Analytics')||!copies[1].text.includes('BIT231 - Database Systems'))throw Error('SAS tooltip copy failed');
+const event=new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true});sas.dispatchEvent(event);await Promise.resolve();if(copies.length!==3||!event.defaultPrevented)throw Error('Keyboard copy failed');
+if(parentClicks!==0)throw Error('Badge click reached subject selection');
+if(flashes.length!==3)throw Error('Success feedback missing');
+copySucceeded=false;pill.click();await Promise.resolve();if(flashes.length!==3)throw Error('Failure incorrectly showed success');
+if(sas.getAttribute('role')!=='button'||!sas.getAttribute('aria-label').includes('copy tooltip'))throw Error('Copy control is not labelled');
+document.getElementById('check-result').textContent='PASS both tooltip copies, line breaks, keyboard activation, no card toggling and success-only feedback; real clipboard untouched';
+}catch(error){document.getElementById('check-result').textContent='FAIL '+error.message;}})();
+</script></body></html>

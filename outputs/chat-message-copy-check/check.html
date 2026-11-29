@@ -1,0 +1,185 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css"></head><body><dialog id="friendly-chat" open data-chat-theme="light" style="height:750px"><button id="reset-friendly-chat">Reset</button><div id="friendly-chat-log"></div></dialog><pre id="check-result"></pre><script>
+const friendlyLog=document.getElementById('friendly-chat-log'),friendlyReset=document.getElementById('reset-friendly-chat');
+const friendlyResetUndo=null,friendlyMainSummary='',isProspectiveDemo=false;
+const userText='Please help with BIT121';
+const reply='Here is an example.\n\n| Code | Day | Time |\n| --- | --- | --- |\n| BIT121 | Monday | 9 am |\n\nSee https://example.com/details';
+const friendlyMessages=[{role:'user',content:'Main planner context (student-entered):\n{"hidden":"planner context"}\n\n'+userText},{role:'assistant',content:reply,plannerUpdate:'Added your history.'}];
+const copies=[];let copySucceeded=true;
+const copyGraduationPanelContent=async(text,html)=>{copies.push({text,html});return copySucceeded;};
+  const appendFriendlyLinks = (element, text) => {
+    const pattern = /\[([^\]\n]+)\]\(((?:https?:\/\/|mailto:|tel:)[^\s)]+)\)|https?:\/\/[^\s<>|]+|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
+    let offset = 0;
+    for (const match of text.matchAll(pattern)) {
+      element.append(document.createTextNode(text.slice(offset, match.index)));
+      const raw = match[2] || match[0];
+      const href = raw.includes('@') && !/^(?:https?:|mailto:|tel:)/i.test(raw) ? `mailto:${raw}` : raw;
+      const trimmed = href.replace(/[.,;]+$/, '');
+      const link = document.createElement('a'); link.href = trimmed;
+      link.textContent = match[1] || raw.slice(0, raw.length - (href.length - trimmed.length));
+      if (/^https?:/i.test(trimmed)) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+      element.append(link, document.createTextNode(href.slice(trimmed.length)));
+      offset = match.index + match[0].length;
+    }
+    element.append(document.createTextNode(text.slice(offset)));
+  };
+  const addFriendlyMessageCopy = (bubble, text, role) => {
+    const actions = document.createElement('span');
+    actions.className = 'friendly-message-actions';
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'friendly-message-copy';
+    copy.textContent = 'Copy';
+    copy.setAttribute('aria-label', `Copy ${role === 'user' ? 'prompt' : 'response'} to clipboard`);
+    copy.addEventListener('click', async (event) => {
+      event.stopPropagation();
+      const content = bubble.cloneNode(true);
+      content.querySelectorAll('button, .friendly-message-actions, .friendly-timetable-actions, .friendly-history-popup').forEach((element) => element.remove());
+      const copied = await copyGraduationPanelContent(text, content.innerHTML);
+      copy.textContent = copied ? 'Copied' : 'Copy failed';
+      setTimeout(() => { copy.textContent = 'Copy'; }, 1500);
+    });
+    actions.append(copy);
+    bubble.append(actions);
+  };
+  const renderFriendlyChat = () => {
+    friendlyReset.hidden = friendlyMessages.length === 0;
+    friendlyLog.replaceChildren();
+    const greeting = document.createElement('p');
+    greeting.className = 'friendly-bubble assistant';
+    greeting.textContent = isProspectiveDemo
+      ? "Hi! Thinking about studying IT at Melbourne Polytechnic?\n\nI can help you explore our Bachelor of Information Technology, compare Network Security, Software Development and Business Analytics, and understand subjects, career pathways and study options.\n\nWhat interests you, or what would you like to know before you apply?"
+      : 'Hi! 👋 I can help you plan your timetable and answer general course related queries.\n\nYou may wish to paste in a list of subjects you passed, or paste in your Credit Transfers, then ask what\'s available for you to study this semester.';
+    friendlyLog.append(greeting);
+    if (friendlyResetUndo) {
+      const cleared = document.createElement('div');
+      cleared.className = 'friendly-bubble assistant';
+      const message = document.createElement('p');
+      message.textContent = 'Your selections (study history and/or subject choices) and chat history have all been cleared.';
+      const restore = document.createElement('p');
+      restore.append(document.createTextNode('If you would like to restore your selections '));
+      const undo = document.createElement('button');
+      undo.type = 'button';
+      const undoArrow = document.createElement('span');
+      undoArrow.setAttribute('aria-hidden', 'true'); undoArrow.textContent = '\u21b6';
+      undo.append(undoArrow, document.createTextNode(' undo'));
+      undo.addEventListener('click', undoFriendlyReset);
+      restore.append(undo);
+      cleared.append(message);
+      [['Study history cleared', friendlyResetUndo.clearedHistory], ['Subject choices cleared', friendlyResetUndo.clearedChoices]].forEach(([label, codes]) => {
+        if (!codes?.length) return;
+        const list = document.createElement('p');
+        list.textContent = `${label}: ${codes.join(', ')}`;
+        cleared.append(list);
+      });
+      cleared.append(restore); friendlyLog.append(cleared);
+    } else if (friendlyMainSummary) {
+      const summary = document.createElement('p'); summary.className = 'friendly-bubble assistant';
+      summary.textContent = `${friendlyMainSummary}\n\nWould you like to change anything or ask any questions about this? Changes to your history, subject choices and major update the main planner immediately in the background.`;
+      const summaryText = summary.textContent;
+      summary.replaceChildren();
+      summaryText.split('\n').forEach((line, index) => {
+        if (index) summary.append(document.createTextNode('\n'));
+        let lineTarget = summary;
+        if (index === 0) {
+          lineTarget = document.createElement('span');
+          lineTarget.className = 'friendly-summary-leadin';
+          summary.append(lineTarget);
+        }
+        if (/^(Major|Passed\/Credits|Currently studying|Selected subjects):/.test(line)) {
+          lineTarget = document.createElement('span');
+          lineTarget.className = 'friendly-summary-line';
+          summary.append(lineTarget);
+        }
+        if (line.startsWith('Passed/Credits:')) {
+          const trigger = document.createElement('span');
+          trigger.className = 'friendly-history-breakdown'; trigger.tabIndex = 0;
+          trigger.append(document.createTextNode(line));
+          const popup = document.createElement('span');
+          popup.className = 'friendly-history-popup'; popup.role = 'tooltip';
+          popup.textContent = friendlyHistoryBreakdown;
+          trigger.append(popup); lineTarget.append(trigger);
+        } else if (line.startsWith('Selected subjects:')) {
+          const parts = line.split(/(BIT\d{3})/g);
+          parts.forEach(part => {
+            if (/^BIT\d{3}$/.test(part)) {
+              const strong = document.createElement('strong'); strong.textContent = part; lineTarget.append(strong);
+            } else lineTarget.append(document.createTextNode(part));
+          });
+        } else lineTarget.append(document.createTextNode(line));
+      });
+      friendlyLog.append(summary);
+    }
+    friendlyMessages.forEach(message => {
+      const bubble = document.createElement('p');
+      bubble.className = `friendly-bubble ${message.role}`;
+      bubble.textContent = message.role === 'user'
+        ? message.content.replace(/^(?:Main planner context \(student-entered\)|Prospective student context):\n[^\n]*\n\n/, '')
+        : message.content;
+      const copyText = bubble.textContent;
+      if (message.role === 'assistant') {
+        const lines = message.content.split('\n');
+        const cells = line => line.trim().replace(/^\||\|$/g, '').split('|').map(cell => cell.trim());
+        bubble.replaceChildren();
+        for (let i = 0; i < lines.length; i++) {
+          if (lines[i].includes('|') && i + 1 < lines.length && cells(lines[i + 1]).length > 1 && cells(lines[i + 1]).every(cell => /^:?-+:?$/.test(cell))) {
+            const scroll = document.createElement('span'); scroll.className = 'friendly-table-scroll';
+            const table = document.createElement('table');
+            const head = table.createTHead().insertRow();
+            cells(lines[i]).forEach(value => { const th = document.createElement('th'); appendFriendlyLinks(th, value); head.append(th); });
+            const body = table.createTBody(); i += 2;
+            while (i < lines.length && lines[i].includes('|')) {
+              const row = body.insertRow(); cells(lines[i]).forEach(value => { appendFriendlyLinks(row.insertCell(), value); }); i++;
+            }
+            i--; scroll.append(table); bubble.append(scroll);
+            const headings = Array.from(head.cells, cell => cell.textContent.toLowerCase());
+            if (headings.includes('day') && headings.includes('time')) {
+              const actions = document.createElement('span'); actions.className = 'friendly-timetable-actions';
+              const plain = Array.from(table.rows, row => Array.from(row.cells, cell => cell.textContent).join('\t')).join('\n');
+              const copy = document.createElement('button'); copy.type = 'button'; copy.textContent = 'Copy timetable';
+              copy.addEventListener('click', async () => {
+                try {
+                  if (navigator.clipboard?.write && window.ClipboardItem) {
+                    const formatted = table.cloneNode(true);
+                    formatted.style.cssText = 'border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px;color:#111;';
+                    formatted.querySelectorAll('th,td').forEach(cell => { cell.style.cssText = `border:1px solid #888;padding:6px 8px;text-align:left;${cell.tagName === 'TH' ? 'background:#91b8e8;font-weight:bold;' : ''}`; });
+                    await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([formatted.outerHTML], { type: 'text/html' }), 'text/plain': new Blob([plain], { type: 'text/plain' }) })]);
+                  } else await navigator.clipboard.writeText(plain);
+                  copy.textContent = 'Copied';
+                } catch { copy.textContent = 'Copy unavailable'; }
+                window.setTimeout(() => { copy.textContent = 'Copy timetable'; }, 2000);
+              });
+              const email = document.createElement('a'); email.textContent = 'Email selection to enrol_bit';
+              email.href = `mailto:enrol_bit@melbournepolytechnic.edu.au?subject=${encodeURIComponent('Subject selection')}&body=${encodeURIComponent('My proposed subject selection:\n\n' + plain)}`;
+              actions.append(copy, email, document.createTextNode(' (enrol_bit@melbournepolytechnic.edu.au)')); bubble.append(actions);
+            }
+          } else if (lines[i].startsWith('If you are unsure how to do this manually,')) {
+            const [before, after = ''] = lines[i].split('Instructions');
+            appendFriendlyLinks(bubble, before);
+            const label = document.createElement('span');
+            label.className = 'friendly-instructions-label'; label.textContent = 'Instructions';
+            bubble.append(label);
+            appendFriendlyLinks(bubble, after + '\n');
+          } else appendFriendlyLinks(bubble, lines[i] + '\n');
+        }
+      }
+      if (message.plannerUpdate) {
+        const note = document.createElement('em');
+        note.className = 'friendly-planner-update'; note.textContent = message.plannerUpdate;
+        bubble.append(note);
+      }
+      addFriendlyMessageCopy(bubble, message.plannerUpdate ? `${copyText}\n\n${message.plannerUpdate}` : copyText, message.role);
+      friendlyLog.append(bubble);
+    });
+    friendlyLog.scrollTop = friendlyLog.scrollHeight;
+  };
+(async()=>{try{
+renderFriendlyChat();let buttons=[...document.querySelectorAll('.friendly-message-copy')];if(buttons.length!==2)throw Error('Missing message copy controls');
+for(const button of buttons){const bubble=button.closest('.friendly-bubble'),right=bubble.getBoundingClientRect().right-parseFloat(getComputedStyle(bubble).paddingRight);if(Math.abs(button.getBoundingClientRect().right-right)>2)throw Error('Copy button not aligned bottom right');}
+buttons[0].click();await Promise.resolve();if(copies[0].text!==userText||copies[0].html.includes('planner context'))throw Error('Prompt copy included hidden context');if(buttons[0].textContent!=='Copied')throw Error('Copy confirmation missing');
+buttons[1].click();await Promise.resolve();if(copies[1].text!==reply+'\n\nAdded your history.')throw Error('Response text copy mismatch');if(!copies[1].html.includes('<table>')||copies[1].html.includes('<button')||copies[1].html.includes('Email selection to enrol_bit')||copies[1].html.includes('friendly-message-actions'))throw Error('Copied response lost table or included controls');
+copySucceeded=false;buttons[1].click();await Promise.resolve();if(buttons[1].textContent!=='Copy failed')throw Error('Failure feedback missing');
+renderFriendlyChat();if(document.querySelectorAll('.friendly-message-copy').length!==2)throw Error('Duplicate controls after rerender');
+document.getElementById('friendly-chat').dataset.chatTheme='dark';const button=document.querySelector('.friendly-message-copy');if(getComputedStyle(button).color!==getComputedStyle(button.closest('.friendly-bubble')).color)throw Error('Dark-theme copy colour mismatch');
+document.getElementById('check-result').textContent='PASS prompt/response controls, bottom-right placement, clean prompt copy, rich response/table copy, success/failure feedback, rerendering and dark-theme colours; clipboard mocked';
+}catch(error){document.getElementById('check-result').textContent='FAIL '+error.message;}})();
+</script></body></html>

@@ -1,0 +1,6 @@
+<!doctype html><html><head><link rel="stylesheet" href="../../styles.css"></head><body><div id="alert-modal" class="modal-overlay show"><div class="modal"><div class="modal-body"><div class="alert-item alert-info"><div class="alert-body"><div class="no-more-subjects-reasons"><section><h3>These subjects are running this semester but you don't yet meet their prerequisite requirements:</h3><ul class="blocked-subject-list"><li><div class="blocked-subject-row">BIT314 - Cybersecurity Management &amp; Governance</div></li><li><div class="blocked-subject-row">BIT352 - System Implementation &amp; Service Management</div></li></ul></section></div></div></div></div></div></div><pre id="check-result"></pre><script>
+const heading=document.querySelector('h3'),rows=document.querySelectorAll('.blocked-subject-row');
+const headingGap=rows[0].getBoundingClientRect().top-heading.getBoundingClientRect().bottom;
+const bulletGap=rows[1].getBoundingClientRect().top-rows[0].getBoundingClientRect().bottom;
+document.getElementById('check-result').textContent=(Math.abs(headingGap-bulletGap)<0.5&&headingGap===4?'PASS ':'FAIL ')+JSON.stringify({headingGap,bulletGap});
+</script></body></html>

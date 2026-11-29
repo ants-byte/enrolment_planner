@@ -1,0 +1,2409 @@
+<!--
+
+Author: Antony Di Serio
+Created: December 30, 2025
+Last Modified: 11/07/2026
+
+-->
+
+<!doctype html>
+<html lang="en">
+
+<head><base href="/"><script>
+localStorage.clear();window.runtimeErrors=[];window.addEventListener('error',e=>runtimeErrors.push(e.message+' @ '+e.filename+':'+e.lineno));window.addEventListener('unhandledrejection',e=>runtimeErrors.push(String(e.reason?.stack||e.reason)));
+window.addEventListener('load',()=>setTimeout(async()=>{
+const checks=[];const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function check(ok,label){if(!ok)throw Error(label);checks.push(label);}
+function closeNotices(){document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(document.getElementById('alert-modal')?.classList.contains('show'))document.getElementById('close-alert').click();}
+try{
+check(runtimeErrors.length===0,'clean startup');closeNotices();const available=document.querySelector('.subject-card.can-select-now');check(!!available,'available subject loaded');const code=available.dataset.subject;available.click();check(available.classList.contains('toggled'),'card click selects subject');await pause(300);closeNotices();
+document.getElementById('open-code-modal').click();const history=document.getElementById('code-input');history.value='BIT105 PA\nBIT106 PA\nBIT111 N\nBIT121';history.dispatchEvent(new Event('input',{bubbles:true}));const preview=document.getElementById('history-passed-preview').value;check(preview.includes('BIT105')&&preview.includes('BIT106')&&preview.includes('BIT121')&&!preview.includes('BIT111'),'history parsing and live preview');document.getElementById('apply-code-modal').click();await pause(700);check([...document.querySelectorAll('.subject-card.completed')].some(c=>c.dataset.subject==='BIT105'),'history applies to grid');check(![...document.querySelectorAll('.subject-card.completed')].some(c=>c.dataset.subject==='BIT111'),'failed grade stays incomplete');closeNotices();
+document.getElementById('select-by-typing-button').click();const selections=document.getElementById('select-by-typing-input');selections.value='BIT314 notes';selections.dispatchEvent(new Event('input',{bubbles:true}));check(document.getElementById('selection-parsed-preview').textContent.includes('BIT314'),'selection parsing preview');check(runtimeErrors.length===0,'no runtime errors after interactions');
+}catch(error){runtimeErrors.push('CHECK FAILED: '+error.message);}
+const result=document.createElement('pre');result.id='runtime-check-result';result.textContent=JSON.stringify({errors:runtimeErrors,checks});document.body.append(result);
+},1500));
+</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    if (/^\/(demo|staff|student)\/?$/.test(window.location.pathname)) {
+      if (/^\/demo\/?$/.test(window.location.pathname)) {
+        document.documentElement.classList.add('prospective-demo-mode');
+      }
+      const base = document.createElement('base');
+      base.href = '/';
+      document.head.append(base);
+    }
+  </script>
+  <meta name="description"
+    content="Use the Subject Planner to select your timetable for the coming semester of your Melbourne Polytechnic Bachelor of Information Technology course, explore majors and choose subjects for your semester timetable.">
+  <link rel="canonical" href="https://timetableplanner.adiserio.workers.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Timetable Planner for Bachelor of IT, Melbourne Polytechnic">
+  <meta property="og:description"
+    content="Use the Subject Planner to select your timetable for the coming semester of your Melbourne Polytechnic Bachelor of Information Technology course, explore majors and choose subjects for your semester timetable.">
+  <meta property="og:url" content="https://timetableplanner.adiserio.workers.dev/">
+  <meta property="og:image" content="https://timetableplanner.adiserio.workers.dev/images/timetable%202.png">
+  <meta property="og:image:alt" content="Bachelor of IT timetable planner">
+  <title>Timetable Planner for Bachelor of IT, Melbourne Polytechnic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500;700&family=Merriweather:wght@400;700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261128-sidebar-spacing">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" type="image/x-icon" href="images/timetable%202.ico">
+
+</head>
+
+<body>
+  <section id="prospective-demo" aria-label="Explore Melbourne Polytechnic's Bachelor of Information Technology">
+    <div class="prospective-demo-page">
+      <img src="images/prospective-student-demo.png" width="1162" height="1246"
+        alt="Melbourne Polytechnic Bachelor of Information Technology course overview">
+      <button id="open-demo-chat" type="button" aria-haspopup="dialog" aria-controls="friendly-chat"
+        aria-label="Ask our AI about studying Information Technology">Ask our AI about IT <svg viewBox="0 0 32 32" width="22" height="22"
+            aria-hidden="true" focusable="false">
+            <g class="planner-robot-antenna" fill="currentColor">
+              <path d="M16 10V5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <circle cx="16" cy="3" r="2.2" />
+            </g>
+            <rect x="5" y="10" width="22" height="18" rx="7" fill="none" stroke="currentColor" stroke-width="3" />
+            <rect x="1.5" y="16" width="4" height="8" rx="2" fill="currentColor" />
+            <rect x="26.5" y="16" width="4" height="8" rx="2" fill="currentColor" />
+            <g class="planner-robot-eyes" fill="currentColor">
+              <ellipse cx="12" cy="19" rx="1.4" ry="2.2" />
+              <ellipse cx="20" cy="19" rx="1.4" ry="2.2" />
+            </g>
+          </svg></button>
+    </div>
+  </section>
+  <div class="cb-palette" style="display:none">
+    <div class="cb-swatch swatch-a">#FFF1E6</div>
+    <div class="cb-swatch swatch-b">#E9FFF0</div>
+    <div class="cb-swatch swatch-c">#EDF3FF</div>
+    <div class="cb-swatch swatch-d">#F5ECFF</div>
+    <div class="cb-swatch swatch-e">#f6f4dd</div>
+    <div class="cb-swatch swatch-f">#e4f6ff</div>
+    <div class="cb-swatch swatch-g">#e9f4e2</div>
+    <div class="cb-swatch swatch-h">#f2e5f7</div>
+  </div>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div class="page">
+    <aside id="drop-sidebar" class="drop-sidebar" aria-label="Student workbook drop zone">
+      <div id="folder-shortcuts-panel" class="folder-shortcuts-panel hidden-initial" aria-label="Folder shortcuts">
+        <div class="folder-shortcuts-row">
+          <button id="folder-shortcut-semester" class="folder-shortcut-btn hidden-initial" type="button"></button>
+          <button id="folder-shortcut-student-forms-date" class="folder-shortcut-btn hidden-initial"
+            type="button"></button>
+          <button id="folder-shortcut-teacher" class="folder-shortcut-btn hidden-initial" type="button"></button>
+          <button id="open-folder-shortcuts-modal" class="folder-shortcut-btn hidden-initial" type="button"
+            aria-haspopup="dialog" aria-controls="folder-shortcuts-modal" aria-expanded="false">more...</button>
+        </div>
+        <div class="folder-shortcuts-row folder-shortcuts-row-credit hidden-initial">
+          <button id="folder-shortcut-student-forms" class="folder-shortcut-btn hidden-initial" type="button"></button>
+          <button id="folder-shortcut-student-forms-date-dialog" class="folder-shortcut-btn hidden-initial"
+            type="button"></button>
+          <button id="folder-shortcut-teacher-dialog" class="folder-shortcut-btn hidden-initial" type="button"></button>
+          <button id="folder-shortcut-credit-sp" class="folder-shortcut-btn hidden-initial" type="button"></button>
+          <button id="folder-shortcut-credit-local" class="folder-shortcut-btn hidden-initial" type="button"></button>
+          <button id="folder-shortcut-credit-sugg" class="folder-shortcut-btn hidden-initial" type="button"></button>
+          <button id="folder-shortcut-credit-strat"
+            class="folder-shortcut-btn folder-shortcut-btn-credit hidden-initial" type="button"></button>
+          <button id="folder-shortcut-credit-crt" class="folder-shortcut-btn folder-shortcut-btn-credit hidden-initial"
+            type="button"></button>
+          <button id="folder-shortcut-credit-mp" class="folder-shortcut-btn folder-shortcut-btn-credit hidden-initial"
+            type="button"></button>
+          <button id="folder-shortcut-credit-fmp" class="folder-shortcut-btn folder-shortcut-btn-credit hidden-initial"
+            type="button"></button>
+        </div>
+      </div>
+      <div id="drop-zone" class="drop-zone">
+        <button id="load-from-folder" class="clear-button secondary load-from-folder-button" type="button"
+          data-tooltip-html="For full functionality, select the &quot;General - Bachelor of Information Technology Operations&quot; folder. The app will first look in the current semester's &quot;Enrolment System&quot; folder for Enrolment Data and Tracking and Email Scripts.">Load
+          from folder</button>
+        <button id="shrink-folder-status" type="button" aria-label="Shrink file status" aria-expanded="true" aria-controls="folder-load-details"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14"/><path class="shrink-vertical" d="M12 5v14"/></svg></button>
+        <button id="reload-folder-status" type="button" aria-label="Reload files" title="Reload files" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 4v6h-6M20 10a8 8 0 1 0 0 5"/></svg></button>
+        <div id="compact-folder-actions" hidden>
+          <button id="compact-email-actions" type="button" aria-label="Open Email Scripts dialog" title="Open Email Scripts dialog"><span class="clipboard-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><path fill="currentColor" d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"/></svg></span><span class="email-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" focusable="false" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="2"/><polygon points="4.25,5 12,14.25 19.75,5" fill="currentColor"/><path d="M4 5l8 9.5L20 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+          <button id="compact-enrolment-folder" type="button" aria-label="Open Enrolment System folder" title="Open Enrolment System folder"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7M21 3L10 14M10 5H4v15h15v-6"/></svg></button>
+        </div>
+        <div id="folder-load-details">
+        <div class="drop-zone-text">(Or for reduced functionality, drag-and-drop 'Enrolment Data and Tracking.xlsx'
+          and 'Email Scripts.htm' here.<br>Double-clicking here also gives reduced functionality.)</div>
+        </div>
+      </div>
+      <div class="student-id-section hidden-initial" id="student-id-section">
+        <label for="student-id-input">Student ID, email, or name</label>
+        <div class="student-search-input-wrap">
+          <input id="student-id-input" type="text" placeholder="Enter student ID or paste text" autocomplete="off"
+            aria-keyshortcuts="Control+Alt+S"
+            data-tooltip-html="<div>Search by student ID, email, or name.</div><div class=&quot;tooltip-line-gap&quot;>Press Ctrl+Alt+S to move focus here.</div>" />
+          <button id="recent-students-button" class="clear-button secondary student-search-recent" type="button"
+            aria-label="Previously displayed students" aria-haspopup="menu" aria-expanded="false"
+            aria-controls="recent-students-menu" title="Previously displayed students" disabled>▼</button>
+          <div id="recent-students-menu" class="recent-students-menu" role="menu" hidden></div>
+          <button id="clear-student" class="clear-button secondary student-search-clear" type="button" hidden
+            data-tooltip="Clear the student search and remove loaded student history.">Clear</button>
+        </div>
+        <div id="student-search-empty" class="student-search-empty" aria-live="polite"></div>
+        <div id="student-search-dropdown" class="student-search-dropdown" hidden></div>
+        <div id="student-data-preview" class="student-data-preview" aria-live="polite"></div>
+      </div>
+    </aside>
+    <aside class="sidebar">
+      <div class="sidebar-section instructions-section">
+        <button id="open-friendly-chat" class="clear-button course-planner-launch" type="button" aria-haspopup="dialog"
+          aria-controls="friendly-chat">Ask the Subject Planner <svg viewBox="0 0 32 32" width="22" height="22"
+            aria-hidden="true" focusable="false">
+            <g class="planner-robot-antenna" fill="currentColor">
+              <path d="M16 10V5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <circle cx="16" cy="3" r="2.2" />
+            </g>
+            <rect x="5" y="10" width="22" height="18" rx="7" fill="none" stroke="currentColor" stroke-width="3" />
+            <rect x="1.5" y="16" width="4" height="8" rx="2" fill="currentColor" />
+            <rect x="26.5" y="16" width="4" height="8" rx="2" fill="currentColor" />
+            <g class="planner-robot-eyes" fill="currentColor">
+              <ellipse cx="12" cy="19" rx="1.4" ry="2.2" />
+              <ellipse cx="20" cy="19" rx="1.4" ry="2.2" />
+            </g>
+          </svg></button>
+      </div>
+      <div class="sidebar-section instructions-section">
+        <button id="open-instructions-modal" class="clear-button dim-when-complete" type="button" aria-haspopup="dialog"
+          aria-controls="instructions-modal" aria-expanded="false"
+          data-tooltip="Open a quick guide to using this Timetable Planner web site.">Instructions</button>
+      </div>
+      <div class="sidebar-section reset-section" id="reset-section">
+        <button id="clear-selections" class="clear-button"
+          data-tooltip="Clear your current selections and start fresh.">Reset</button>
+        <button id="undo-reset" class="clear-button" type="button" hidden><span aria-hidden="true">↶</span>
+          Undo</button>
+      </div>
+      <div class="sidebar-section ">
+        <div class="sidebar-heading-with-text dim-when-complete">
+          <span class="sidebar-heading">Step 1.</span>
+          <span class="sidebar-section-descriptor" id="history-section-descriptor"
+            data-tooltip-html="Mouse over the '<b>Mark history</b>' and '<b>Type / Paste</b>' buttons to see what they do."><span
+              class="inline-strong">History.</span> Enter your passes & credits</span>
+        </div>
+        <div class="buttons">
+          <button id="toggle-completed-mode" class="clear-button" aria-pressed="false" data-tooltip-html="Go into '<b>History mode</b>'.
+            <br>Then you'll be able to add subjects to your history by clicking on subject cards in the main grid to the right.<br>
+            Then click on this button again to go back to normal mode.">Mark history</button>
+          <button id="open-code-modal" class="clear-button dim-when-complete" aria-expanded="false"
+            data-tooltip-html="This will open a window that you can enter your history into.<br>You can paste or type.<br><br>The format is not important - subject codes will be extracted.<br><br>If you paste in a table containing your grades and dates, these too will be captured.  You will be able to see them via the 'History' button">Type
+            / Paste</button>
+        </div>
+        <p id="history-mode-status" class="history-mode-status" role="status" hidden>History mode: click cards to mark completed subjects, then choose Done.</p>
+        <label id="withdraw-current-enrolment-control" class="history-withdraw-check" hidden
+          data-tooltip="If you withdraw a student from a current Strata enrolment, a Withdrawal form will need to be prepared">
+          <input id="withdraw-current-enrolment" type="checkbox" />
+          <span id="withdraw-current-enrolment-label">Withdraw from current enrolment mode (is inactive)</span>
+        </label>
+      </div>
+      <div class="sidebar-section major-picker dim-when-complete">
+        <div class="sidebar-heading-with-text"><span class="sidebar-heading">Step 2.</span><span
+            id="major-section-descriptor" class="sidebar-section-descriptor"
+            data-tooltip-interactive="true"
+            data-tooltip-html="When you select one of the three streams, you'll see that the subject cards in the main grid (to the right) reorder."><b>Major.</b>
+            Select what's likely for you.</span></div>
+        <div class="major-dropdown" id="major-select" data-value="undecided">
+          <button type="button" class="major-toggle" id="major-toggle" aria-haspopup="listbox" aria-expanded="false">
+            <span id="major-current-label">Unsure - using Network Security</span>
+            <span class="major-caret" aria-hidden="true">▾</span>
+          </button>
+          <ul class="major-options" role="listbox">
+            <li role="option" data-value="network">Network Security</li>
+            <li role="option" data-value="ba">Business Analytics</li>
+            <li role="option" data-value="sd">Software Development</li>
+            <li role="option" data-value="undecided" class="selected">Unsure (use Network Security)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sidebar-section timetable-panel dim-when-complete">
+        <div class="sidebar-heading-with-text" data-tooltip-html="You have 3 Options for selecting your subjects.
+        1. Click on the subjects in this sidebar.
+        2. Click on subjects in the main grid to the right.
+        3. Click the 'Select' button and select subjects in the window that opens up.
+        <br>After you select your full load of subjects, you will see a '<b>My times</b>' button appear">
+          <span class="sidebar-heading">Step 3.</span>
+          <span class="sidebar-section-descriptor" id="sidebar-section-descriptor">Select your subjects. Click among the
+            subjects below or in grid to right, or use this 'Select' popup.</span>
+        </div>
+        <div id="selected-list-section">
+          <div class="available-heading-row">
+            <button class="clear-button available-heading" id="available-heading" type="button"
+              aria-label="Highlight available and selected subjects in the grid"
+              data-tooltip-html="Wiggle available and already selected subjects this semester. Click those cards in the grid to choose your timetable.">Select subjects</button>
+            <button class="clear-button available-heading" id="select-by-typing-button" type="button"
+              aria-label="Select subjects by typing or pasting"
+              data-tooltip-html="Opens a new window where you can type or paste in the subjects you will study this semester.<br><br>Subject codes are needed e.g., BIT121 or even 121. Subject names will be ignored.">Type
+              / Paste</button>
+          </div>
+          <div id="semester-options-heading" class="semester-options-heading" data-tooltip-html="">Or click on these
+            (your options):</div>
+          <div id="selected-list" class="available-list" role="group" aria-label="Available subjects"></div>
+          <div class="selected-list-actions">
+            <button id="main-grid-details" class="clear-button secondary" type="button"
+              data-tooltip-html="Show the available subjects table with subject codes, names, streams, and availability.">Your
+              options - subject details</button>
+            <button id="show-timetable" class="clear-button secondary hidden-initial" type="button">My times</button>
+          </div>
+          <h3 class="sidebar-group-heading" id="sidebar-options-heading">Options</h3>
+          <div class="toggle-row"
+            data-tooltip="Turn on if you want to select a subject even though you haven't completed its prerequisite(s).">
+            <label class="switch">
+              <input type="checkbox" id="override-toggle" aria-label="Override prerequisites">
+              <span class="slider"></span>
+            </label>
+            <span class="switch-label dim-when-complete">Override prerequisites</span>
+          </div>
+          <div class="toggle-row pass-enrolments-tooltip"
+            data-tooltip="If you have entered your study history and it includes subjects that have not yet been graded (that is, your current enrolments), then&#10;1. Leave this switch off if you want them marked as &quot;Selected&quot;&#10;2. Turn this on if you want them marked as &quot;Completed&quot;">
+            <label class="switch">
+              <input type="checkbox" id="pass-for-enrolments" aria-label="Pass for enrolments">
+              <span class="slider"></span>
+            </label>
+            <span class="switch-label">Pass any current enrolments</span>
+          </div>
+          <div class="toggle-row load-row">
+            <button id="vary-load" class="clear-button secondary load-button" type="button"
+              data-guidance-template="Will you be studying a full load of [[STANDARD_LOAD]] subjects, or something else?"
+              data-tooltip=""></button>
+            <span id="load-label" data-guidance-template="A <b>full load</b> is <b>[[STANDARD_LOAD]]</b> subjects.
+              A Student Visa condition is that students must study a full load where possible.<br>
+              <b>Want to study less than a full load?</b>Domestic students and internationals with special conditions can study less than a full load<br>
+              <b>Want to study more than a full load?</b>Only when a load of [[OVERLOAD_COUNT]] subjects for 1 semester will allow you to graduate this year. This is only possible when their grades average [[GRADE_LABEL]] or above<br>
+              This website uses this count to determine when you've selected your full complement of subjects"
+              data-tooltip-html="">Subjects
+              this semester?</span>
+          </div>
+          <div class="toggle-row hidden-initial" id="live-prereq-row">
+            <label class="switch">
+              <input type="checkbox" id="live-prereq-toggle" aria-label="Live prerequisite updates">
+              <span class="slider"></span>
+            </label>
+            <span class="switch-label">Live prerequisite updates</span>
+          </div>
+          <div class="toggle-row" data-tooltip-html="Eable if you want to see how many semesters it is going to take, at minimum, to complete each subject. 
+          <br> Each subject card will get a little semester count at its right border.">
+            <label class="switch">
+              <input type="checkbox" id="toggle-sem-counts" aria-label="Show semesters to complete">
+              <span class="slider"></span>
+            </label>
+            <span class="switch-label">Show semesters to complete</span>
+          </div>
+          <h3 class="sidebar-group-heading">Information</h3>
+
+          <div class="next-sem-actions">
+            <button id="open-history" class="clear-button secondary" type="button">Your history</button>
+            <button id="open-remaining" class="clear-button secondary" type="button"
+              data-tooltip="See a list of all subjects you have not yet completed.&#10;&#10;Your available elective options will be shown in a second table, and you'll know that a maximum of four electives can be counted toward your course.">Your
+              remaining
+              subjects</button>
+            <button id="open-next-semester" class="clear-button secondary" type="button">Next semester options</button>
+            <button id="move-to-next-semester" class="clear-button secondary planning-action-muted" type="button" hidden
+              data-tooltip="Treat current enrolments and selections as completed, then plan the following semester.">Select
+              for
+              future semesters</button>
+            <button id="open-suggested-completion-plan" class="clear-button secondary" type="button"
+              aria-haspopup="dialog" aria-controls="suggested-completion-plan-modal" aria-expanded="false">Suggested completion plan</button>
+            <div id="skip-semester-section" class="sidebar-section">
+              <button id="skip-semester" class="clear-button secondary" type="button" aria-pressed="false"
+                data-tooltip="Keep current semester selections and plan next semester, even if nothing is selected.">Next semester planning</button>
+            </div>
+            <div class="page-section-shortcuts">
+              <button id="scroll-to-colour-key" class="clear-button secondary page-section-shortcut" type="button"
+                hidden>See Colour Key<span class="page-section-arrow">↘</span></button>
+              <button id="scroll-to-sas-subjects" class="clear-button secondary page-section-shortcut" type="button"
+                hidden>See SAS information<span class="page-section-arrow">↘</span></button>
+            </div>
+            <div class="semester-timetable-section dim-when-complete">
+              <button id="show-semester-timetable" class="clear-button secondary" type="button"
+                data-tooltip="See the complete semester offering from our school.">Full BIT Timetable</button>
+            </div>
+
+            <button id="open-course-map" class="clear-button secondary" type="button" data-tooltip-html="Open the course map.
+            <br>It shows all the subjects in our course (that is, all the subjects you can see to the right), but organised differently.
+            <br>It's not interactive.
+            <br>It may give you a clearer understanding of what's needed and where your history fits in.">Course
+              Map</button>
+            <button id="open-old-codes" class="clear-button secondary dim-when-complete" type="button">Old codes</button>
+
+          </div>
+        </div>
+
+      </div>
+      <div id="next-semester-planning-note" class="next-semester-planning-note" hidden
+        data-tooltip="Every time you press the &quot;Move to next semester&quot; button, this is recalculated.">
+        <div class="next-semester-planning-note-content">
+          <div id="next-semester-selection-period"></div>
+          <div id="next-semester-graduation-period"></div>
+          <div id="next-semester-selection-history" class="next-semester-selection-history" hidden></div>
+        </div>
+        <div id="next-semester-planning-note-footer" class="next-semester-planning-note-footer" hidden>
+          <div id="next-semester-planning-copy-actions" class="next-semester-planning-copy-actions" hidden>
+            <button id="copy-next-semester-planning-note" type="button">Copy choices</button>
+            <button id="copy-all-next-semester-planning-note" type="button">Copy with history</button>
+          </div>
+          <button id="next-semester-back-to-today" type="button">Back to today</button>
+        </div>
+      </div>
+    </aside>
+    <main id="main-content" role="main" class="main-content">
+      <div class="sheet">
+        <div class="title">
+          <div id="skip-semester-banner" class="skip-semester-banner" hidden>
+            <button id="next-semester-issues" class="title-btn btn-info hidden" type="button"
+              aria-haspopup="dialog" aria-controls="alert-modal" aria-expanded="false">Issues arising</button>
+            <button id="copy-next-semester-selection" class="clear-button secondary" type="button" hidden
+              data-tooltip="Copy selected subject codes and names, one subject per line.">Copy</button>
+            <button id="next-semester-planning-options" class="clear-button secondary" type="button"
+              aria-haspopup="dialog" aria-controls="next-semester-modal">Options</button>
+            <button id="exit-skip-semester" class="clear-button secondary planning-exit-button" type="button">Exit</button>
+            <span id="skip-semester-label" role="status"></span>
+          </div>
+          <div id="title-alerts" class="title-alerts">
+            <div class="title-buttons">
+              <button id="btn-error" class="title-btn btn-error hidden" aria-expanded="false"
+                data-tooltip="">Alert</button>
+              <button id="btn-warning" class="title-btn btn-caution hidden" aria-expanded="false"
+                data-tooltip="">Caution</button>
+              <button id="btn-info" class="title-btn btn-info hidden" aria-expanded="false"
+                data-tooltip="">Info</button>
+            </div>
+          </div>
+          <div class="title-text">
+            <div class="title-heading">
+              <button id="open-semester-timetable-icon" class="title-icon" type="button"
+                aria-label="Show full Bachelor of IT timetable"
+                data-tooltip="Show full Bachelor of IT timetable"></button>
+              <h1>Timetable Planner</h1>
+            </div>
+          </div>
+          <div class="title-right">
+            <button id="btn-codes" class="title-btn btn-codes hidden" aria-expanded="false"
+              data-tooltip="">Codes</button>
+            <div id="subject-counts" class="subject-counts" aria-live="polite"></div>
+              <div id="settings-picker" class="title-settings-picker">
+                <button id="settings-button" class="title-settings-button" type="button" aria-label="Menu"
+                  aria-controls="settings-menu" aria-expanded="false" data-tooltip="Menu">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M3 5h18v2H3zm0 6h18v2H3zm0 6h18v2H3z" />
+                  </svg>
+                </button>
+                <div id="settings-menu" class="title-settings-menu" hidden>
+                  <button id="open-instructions-help" class="title-settings-action title-help-button" type="button"
+                    aria-label="Help and Support" aria-haspopup="dialog" aria-controls="instructions-modal"
+                    aria-expanded="false" data-tooltip="Help and Support">Help and Support</button>
+                  <div class="title-settings-field title-settings-font-field" role="group" aria-label="Font size settings">
+                    <button id="settings-font-size-decrease" class="title-settings-font-adjust" type="button"
+                      aria-label="Decrease font size by 1 pixel">−</button>
+                    <button id="settings-font-size-increase" class="title-settings-font-adjust" type="button"
+                      aria-label="Increase font size by 1 pixel">+</button>
+                    <input id="settings-root-font-size" class="title-settings-font-slider" type="range" min="10"
+                      max="32" step="1" value="16" aria-label="Font size in pixels" />
+                    <span id="settings-font-size-label" aria-live="polite">Font size: 16px</span>
+                    <button id="settings-font-size-reset" class="title-settings-font-adjust" type="button"
+                      aria-label="Reset font size to default">Reset</button>
+                  </div>
+                  <div class="title-settings-font-family-row title-settings-separator-before" role="group"
+                    aria-label="Font family settings">
+                    <button class="title-settings-font-family" type="button" data-font-family="segoe">Segoe UI</button>
+                    <button class="title-settings-font-family" type="button" data-font-family="calibri">Calibri</button>
+                    <button class="title-settings-font-family" type="button" data-font-family="roboto">Roboto</button>
+                    <button class="title-settings-font-family" type="button" data-font-family="mono">Mono</button>
+                    <button class="title-settings-font-family" type="button"
+                      data-font-family="sans-code">SansCode</button>
+                    <button class="title-settings-font-family" type="button" data-font-family="cambria">Cambria</button>
+                    <button class="title-settings-font-family" type="button"
+                      data-font-family="merriweather">Merriweather</button>
+                  </div>
+                  <label class="title-settings-check title-settings-card-theme-check title-settings-separator-before"
+                    data-guidance-template="Tick to show background colours on subject cards (orange for core subjects, green for Network Security, blue for Business Analytics, purple for Software Development, and grey for the [[ELECTIVE_COUNT]] Elective placeholders)."
+                    data-tooltip="">
+                    <input id="settings-card-theme-colours" type="checkbox" />
+                    <span id="settings-card-theme-label">Subject cards background colours (are off)</span>
+                  </label>
+                  <div class="title-settings-icon-row" role="group" aria-label="Colour and display settings">
+                    <button id="settings-accessible-colours" class="title-settings-icon-action" type="button"
+                      aria-label="Colour Selector"
+                      data-tooltip-html="<div>Find your own preferred colour options.</div><div class=&quot;tooltip-line-gap&quot;>If you then bookmark this site, you can use the bookmarks to return to those settings.</div>">
+                      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path
+                          d="M12 3a9 9 0 0 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a1.5 1.5 0 0 1 0-3h2a7 7 0 0 0-2-10Zm-4 8.5A1.5 1.5 0 1 1 8 8.5a1.5 1.5 0 0 1 0 3Zm3-4A1.5 1.5 0 1 1 11 4.5a1.5 1.5 0 0 1 0 3Zm4 1A1.5 1.5 0 1 1 15 5.5a1.5 1.5 0 0 1 0 3Zm1 4A1.5 1.5 0 1 1 16 9.5a1.5 1.5 0 0 1 0 3Z" />
+                      </svg>
+                      <span>Colour Selector</span>
+                    </button>
+                    <button id="settings-reset-colours" class="title-settings-icon-action" type="button"
+                      aria-label="Reset/Default colours"
+                      data-tooltip="Return colour mode and colour palette to the default settings.">
+                      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M12 5V2L7 7l5 5V8a5 5 0 1 1-4.58 7H4.26A8 8 0 1 0 12 5Z" />
+                      </svg>
+                      <span>Reset/Default colours</span>
+                    </button>
+                  </div>
+                  <div class="title-settings-reset-row title-settings-separator-before" role="group"
+                    aria-label="Page reset controls">
+                    <button id="settings-default-sidebar-widths" class="title-settings-action" type="button"
+                      data-tooltip-html="<div>Reset the sidebars, main grid, and Course Map to their default widths.</div><div class=&quot;tooltip-line-gap&quot;>All width measurements will be removed from the URL.</div>">Default
+                      widths</button>
+                    <button id="settings-reset-page" class="title-settings-action" type="button"
+                      data-tooltip="Clear all entries and reset appearance and size to default">Reset page</button>
+                  </div>
+                  <div id="settings-pwa-setup-actions"
+                    class="title-settings-pwa-actions title-settings-separator-before" role="group"
+                    aria-label="Installed app setup" hidden>
+                    <button id="settings-pwa-save-setup" class="title-settings-action" type="button"
+                      data-tooltip="Save the current URL settings and planner setup for future launches of the installed app.">Save
+                      setup</button>
+                    <button id="settings-pwa-clear-setup" class="title-settings-action" type="button"
+                      data-tooltip="Reset Settings options to their defaults and remove the saved installed-app launch setup. Student and workbook data are not deleted.">Clear
+                      setup</button>
+                  </div>
+                  <label class="title-settings-check title-settings-separator-before"
+                    data-tooltip-html="<div>Tick if you want this page to open the Course Map by default.</div><div class=&quot;tooltip-line-gap&quot;>Tick off if you want to see the main grid (and the sidebar(s)) when the page first loads.</div>">
+                    <input id="settings-course-map-default" type="checkbox" />
+                    <span id="settings-course-map-label">Course map mode (is off)</span>
+                  </label>
+                  <div id="settings-triage-writing-field"
+                    class="title-settings-field title-settings-triage-lane-field title-settings-separator-before">
+                    <div class="title-settings-section-heading">
+                      <span>Triage Writing Controls</span>
+                      <button id="settings-triage-writing-explanation" class="title-settings-mini-action" type="button"
+                        aria-haspopup="dialog" aria-controls="triage-writing-explanation-modal"
+                        data-tooltip-html="<div>Click to read long form explanation of how to use this site to write to Enrolment Data and Tracking.xlsx.</div><div class=&quot;tooltip-line-gap&quot;>Or just hover over options for explanations.</div>">Explanation</button>
+                    </div>
+                    <div class="title-settings-triage-controls">
+                      <label class="title-settings-check title-settings-triage-writer-check"
+                        data-tooltip-html="<div>Tick to enable writing to the Enrolment Data and Tracking workbook from this site.</div><div class=&quot;tooltip-line-gap&quot;>Disable to hide all Triage write buttons and reminders from this site.</div><div class=&quot;tooltip-line-gap&quot;>This does not affect reading of Enrolment Data and Tracking.xlsx. All student information from the workbook will still be displayed as normal.</div>">
+                        <input id="settings-use-triage-writer" type="checkbox" checked />
+                        <span id="settings-use-triage-writer-label">Enable/Disable Triage writing (is enabled)</span>
+                      </label>
+                      <label class="title-settings-radio-row"
+                        data-tooltip-html="<div>You are the only one working today so there is no risk of 2 teacher's overwriting each other's Triage entries.</div><div class=&quot;tooltip-line-gap&quot;>The difference with the other options is that no empty rows will be purposefully left in the workbook. New students will be written to the next available row.</div>">
+                        <input id="settings-triage-lanes-solo" name="settings-triage-lanes" type="radio" value="solo" />
+                        <span>Going solo</span>
+                      </label>
+                      <label class="title-settings-radio-row title-settings-triage-one-using-row"
+                        data-tooltip-html="<div>Use this when there are two people working on enrolments today, but only one of you is using the Triage buttons on this site to write to Triage, and the other is editing the Excel workbook directly.</div><div class=&quot;tooltip-line-gap&quot;>Use it also if you are using the Triage buttons on this site and the other may have the Enrolment Data and Tracking workbook open.</div><div class=&quot;tooltip-line-gap&quot;>What this does is write a new row after leaving a gap. The one editing directly can be instructed to fill gaps. SharePoint should update every few minutes (if the internet is on), so this should prevent overwriting each other’s entries.</div>">
+                        <input id="settings-triage-lanes-two-one-using" name="settings-triage-lanes" type="radio"
+                          value="1" />
+                        <span>Two workers, but 1 editing directly in Excel</span>
+                      </label>
+                      <label class="title-settings-radio-row"
+                        data-tooltip-html="<div>Use this when only 2 workers are working (e.g. David &amp; someone, or Antony and someone, or Antony and David), and both are using this site to write to Triage. Ensure that no one manually adds new students to the Enrolment Data and Tracking.xlsx directly.</div><div class=&quot;tooltip-line-gap&quot;>By assigning odd- and even-numbered rows to different staff members, we greatly reduce the chance of overwriting each other’s entries. Changes will typically take about 3 to 6 minutes to upload to SharePoint and download to other computers. So don't work too fast :)</div><div class=&quot;tooltip-line-gap&quot;>If you are not David or Antony, decide whose place you will take by choosing “odd” or “even”.</div>">
+                        <input id="settings-triage-lanes-two" name="settings-triage-lanes" type="radio" value="2" />
+                        <span>Two workers</span>
+                      </label>
+                      <div class="title-settings-triage-options">
+                        <div>Odd = David</div>
+                        <div>Even = Antony</div>
+                        <div class="title-settings-triage-flex-row"
+                          data-tooltip-html="<div>If David is not working today, make &quot;Everyone Else&quot; Odd. If Antony's not working, make it Even.</div><div class=&quot;tooltip-line-gap&quot;>If 3 are working (David and Antony plus you), don’t use this option. Use instead the &quot;Three or more workers&quot; option below.</div>">
+                          <button id="settings-triage-two-other-lane" class="title-settings-toggle-button"
+                            type="button">Even</button>
+                          <span>= Everyone Else</span>
+                        </div>
+                      </div>
+                      <label class="title-settings-radio-row title-settings-triage-three-row"
+                        data-tooltip-html="<div>Use this when 3 or more workers are using this site’s Triage buttons.</div><div class=&quot;tooltip-line-gap&quot;>David will write to Triage odd rows and Antony will write to Triage even rows. Everyone else will write to a row further down</div><div class=&quot;tooltip-line-gap&quot;>You should choose 1 or 2 if David or Antony aren't working today.</div>">
+                        <input id="settings-triage-lanes-three" name="settings-triage-lanes" type="radio" value="3" />
+                        <span>Three or more workers</span>
+                      </label>
+                      <div class="title-settings-triage-options">
+                        <div>1 = David</div>
+                        <div>2 = Antony</div>
+                        <div>3 = Everyone Else</div>
+                        <label class="title-settings-triage-flex-row"
+                          data-tooltip="If David or Antony are not working today, but there are 3 workers, one worker should nominate to take David’s (1) or Antony’s (2) place and the other should remain 3.">
+                          <select id="settings-triage-three-me-lane"
+                            class="title-settings-select title-settings-small-select">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                          </select>
+                          <span>= Me <span id="settings-triage-me-name"></span></span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+          </div>
+        </div>
+
+        <div id="container">
+          <section class="graduation-banner" role="status" aria-label="Degree completed">
+            <svg class="graduation-cap" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false">
+              <ellipse cx="32" cy="56" rx="20" ry="3" fill="#794819" opacity="0.18" />
+              <g class="graduation-cap-art">
+                <path d="M16 30v15c8 7 24 7 32 0V30" fill="#38424e" />
+                <path d="M3 24 32 12 61 24 32 37Z" fill="#252e39" stroke="#252e39" stroke-width="2" stroke-linejoin="round" />
+                <path d="M32 24 54 33" fill="none" stroke="#ffd02f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                <g class="graduation-tassel">
+                  <path d="M54 33v12" fill="none" stroke="#ffd02f" stroke-width="2.5" stroke-linecap="round" />
+                  <path d="m54 43-3 9h6Z" fill="#ffd02f" />
+                </g>
+                <circle cx="32" cy="24" r="2.5" fill="#ffd02f" />
+              </g>
+            </svg>
+            <div>
+              <strong>Congratulations on completing your degree!</strong>
+              <p>Here&rsquo;s to your next chapter.</p>
+            </div>
+          </section>
+          <div class="main-grid">
+            <div class="graduation-celebration" aria-label="Congratulations! Graduated!">
+              <div class="graduation-speech">Congratulations!<br>Graduated!!</div>
+              <div class="graduation-smiley" aria-hidden="true">🙂</div>
+            </div>
+            <div class="subject-card core clickable" data-subject="BIT121" data-slot="r1c1">
+              <span class="subject-code">BIT121</span>
+              <span class="subject-note subject-title">Network Communication Concepts</span>
+              <span class="prerequsites-note">&nbsp;</span>
+            </div>
+            <div class="subject-card network clickable" data-subject="BIT213" data-slot="r1c2">
+              <span class="subject-code">BIT213</span>
+              <span class="subject-note subject-title">Network and Cyber Security Essentials</span>
+              <span class="prerequsites-note">Co-requisite: BIT121</span>
+            </div>
+            <div class="subject-card network clickable" data-subject="BIT233" data-slot="r1c3">
+              <span class="subject-code">BIT233</span>
+              <span class="subject-note subject-title">Network Design</span>
+              <span class="prerequsites-note">Prerequisite: BIT121</span>
+            </div>
+            <div class="subject-card network clickable" data-subject="BIT353" data-slot="r1c4">
+              <span class="subject-code">BIT353</span>
+              <span class="subject-note subject-title">Network Architecture and Protocols</span>
+              <span class="prerequsites-note">Prerequisite: BIT233</span>
+            </div>
+            <div class="subject-card info-card" data-slot="r1c5">
+              <div class="hover-zone"></div>
+              <div class="info-tooltip">Complete all <span id="program-total-subjects"></span> subjects in this top grid
+                to graduate. That is:
+                <ul>
+                  <li><span id="program-core-subjects"></span> Core subjects</li>
+                  <li><span id="program-major-subjects"></span> major subjects</li>
+                  <li><span id="program-elective-subjects"></span> Elective subjects.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="subject-card core clickable" data-subject="BIT106" data-slot="r2c1">
+              <span class="subject-code">BIT106</span>
+              <span class="subject-note subject-title">Foundations of Software, Hardware and Cloud Computing</span>
+              <span class="prerequsites-note">&nbsp;</span>
+              <div class="sas"></div>
+            </div>
+            <div class="subject-card core clickable" data-subject="BIT108" data-slot="r2c2">
+              <span class="subject-code">BIT108</span>
+              <span class="subject-note subject-title">Foundations of Business</span>
+              <span class="prerequsites-note">&nbsp;</span>
+            </div>
+            <div class="subject-card network clickable" data-subject="BIT214" data-slot="r2c3">
+              <span class="subject-code">BIT214</span>
+              <span class="subject-note subject-title">Cloud and IoT Emerging Technologies</span>
+              <span class="prerequsites-note">Prerequisite: BIT106</span>
+            </div>
+            <div class="subject-card network clickable" data-subject="BIT362" data-slot="r2c4">
+              <span class="subject-code">BIT362</span>
+              <span class="subject-note subject-title">Digital Forensics</span>
+              <span class="prerequsites-note">Prerequisite: BIT213</span>
+            </div>
+            <div class="subject-card core clickable" data-subject="BIT314" data-slot="r2c5">
+              <span class="subject-code">BIT314</span>
+              <span class="subject-note subject-title">Cybersecurity Management and Governance</span>
+              <span class="prerequsites-note">Prerequisite: BIT241</span>
+            </div>
+
+            <div class="subject-card core clickable" data-subject="BIT112" data-slot="r3c1">
+              <span class="subject-code">BIT112</span>
+              <span class="subject-note subject-title">Mathematics for Information Technology</span>
+              <span class="prerequsites-note">&nbsp;</span>
+              <div class="sas"></div>
+            </div>
+            <div class="subject-card core clickable" data-subject="BIT231" data-slot="r3c2">
+              <span class="subject-code">BIT231</span>
+              <span class="subject-note subject-title">Database Systems</span>
+              <span class="prerequsites-note">Prerequisite: BIT111</span>
+              <div class="sas"></div>
+            </div>
+            <div class="subject-card core clickable" data-subject="BIT241" data-slot="r3c3">
+              <span class="subject-code">BIT241</span>
+              <span class="subject-note subject-title">Professional IT Practice and Ethics</span>
+              <span class="prerequsites-note">Prerequisites: BIT105, BIT106</span>
+            </div>
+            <div class="subject-card network clickable" data-subject="BIT313" data-slot="r3c4">
+              <span class="subject-code">BIT313</span>
+              <span class="subject-note subject-title">Cyber Vulnerability and Hardening</span>
+              <span class="prerequsites-note">Prerequisite: BIT213</span>
+            </div>
+            <div class="subject-card core clickable" data-subject="BIT352" data-slot="r3c5">
+              <span class="subject-code">BIT352</span>
+              <span class="subject-note subject-title">System Implementation and Service Management</span>
+              <span class="prerequsites-note">Prerequisite: BIT242</span>
+            </div>
+
+            <div class="subject-card core clickable" data-subject="BIT111" data-slot="r4c1">
+              <span class="subject-code">BIT111</span>
+              <span class="subject-note subject-title">Programming Concepts</span>
+              <span class="prerequsites-note">&nbsp;</span>
+            </div>
+            <div class="subject-card core clickable" data-subject="BIT230" data-slot="r4c2">
+              <span class="subject-code">BIT230</span>
+              <span class="subject-note subject-title">System Analysis and Design</span>
+              <span class="prerequsites-note">Prerequisites: BIT106, BIT111</span>
+            </div>
+            <div class="subject-card core clickable" data-subject="BIT242" data-slot="r4c3">
+              <span class="subject-code">BIT242</span>
+              <span class="subject-note subject-title">IT Project Management</span>
+              <span class="prerequsites-note">Prerequisite: BIT230</span>
+            </div>
+            <div class="subject-card core clickable" data-subject="BIT371" data-slot="r4c4">
+              <span class="subject-code">BIT371</span>
+              <span class="subject-note subject-title">Capstone Experience 1</span>
+              <span class="prerequsites-note">Prerequisites: 5 major subjects (or at least 3 completed with remaining done concurrently) &amp; BIT242</span>
+            </div>
+            <div class="subject-card core clickable" data-subject="BIT372" data-slot="r4c5">
+              <span class="subject-code">BIT372</span>
+              <span class="subject-note subject-title">Capstone Experience 2</span>
+              <span class="prerequsites-note">Prerequisite: BIT371</span>
+            </div>
+            <div class="subject-card core clickable" data-subject="BIT105" data-slot="r5c1">
+              <span class="subject-code">BIT105</span>
+              <span class="subject-note subject-title">Business Enquiry &amp; Communication</span>
+              <span class="prerequsites-note">&nbsp;</span>
+            </div>
+            <div class="subject-card elective placeholder-card clickable" data-subject="ELECTIVE1" data-slot="r5c2">
+              <span class="subject-code">Elective 1</span>
+              <span class="subject-note subject-title">Choose from electives below</span>
+              <span class="prerequsites-note">&nbsp;</span>
+            </div>
+            <div class="subject-card elective placeholder-card clickable" data-subject="ELECTIVE2" data-slot="r5c3">
+              <span class="subject-code">Elective 2</span>
+              <span class="subject-note subject-title">Choose from electives below</span>
+              <span class="prerequsites-note">&nbsp;</span>
+            </div>
+            <div class="subject-card elective placeholder-card clickable" data-subject="ELECTIVE3" data-slot="r5c4">
+              <span class="subject-code">Elective 3</span>
+              <span class="subject-note subject-title">Choose from electives below</span>
+              <span class="prerequsites-note">&nbsp;</span>
+            </div>
+            <div class="subject-card elective placeholder-card clickable" data-subject="ELECTIVE4" data-slot="r5c5">
+              <span class="subject-code">Elective 4</span>
+              <span class="subject-note subject-title">Choose from electives below</span>
+              <span class="prerequsites-note">&nbsp;</span>
+            </div>
+          </div>
+
+          <div class="electives-label" id="electives-label"><span class="inline-electives-heading">Available
+              Electives.</span> Complete any 4:</div>
+          <div class="electives-grid">
+            <div class="subject-card dual-split elective-stream clickable" data-slot="r1c1" data-subject="BIT245">
+              <span class="subject-code">BIT245</span>
+              <span class="subject-note subject-title">Web Development</span>
+              <span class="prerequsites-note">Prerequisites: BIT111</span>
+            </div>
+            <div class="subject-card elective-spacer placeholder-card" data-slot="r1c2"></div>
+            <div class="subject-card elective-spacer placeholder-card" data-slot="r1c3"></div>
+            <div class="subject-card elective-spacer placeholder-card" data-slot="r1c4"></div>
+            <div class="subject-card elective-spacer placeholder-card" data-slot="r1c5"></div>
+
+            <div class="subject-card ba elective-stream clickable" data-slot="r2c1" data-subject="BIT236">
+              <span class="subject-code">BIT236</span>
+              <span class="subject-note subject-title">Enterprise Resources</span>
+              <span class="prerequsites-note">Prerequisites: BIT106, BIT231</span>
+            </div>
+            <div class="subject-card ba elective-stream clickable" data-slot="r2c2" data-subject="BIT355">
+              <span class="subject-code">BIT355</span>
+              <span class="subject-note subject-title">Business Intelligence</span>
+              <span class="prerequsites-note">Prerequisites: BIT230, BIT236</span>
+              <div class="sas"></div>
+            </div>
+            <div class="subject-card ba elective-stream clickable" data-slot="r2c3" data-subject="BIT356">
+              <span class="subject-code">BIT356</span>
+              <span class="subject-note subject-title">Knowledge Management Systems</span>
+              <span class="prerequsites-note">Prerequisites: BIT230, BIT236</span>
+              <div class="sas"></div>
+            </div>
+            <div class="subject-card ba elective-stream clickable" data-slot="r2c4" data-subject="BIT357">
+              <span class="subject-code">BIT357</span>
+              <span class="subject-note subject-title">Business Analysis</span>
+              <span class="prerequsites-note">Prerequisite: BIT230</span>
+            </div>
+            <div class="subject-card ba elective-stream clickable" data-slot="r2c5" data-subject="BIT363">
+              <span class="subject-code">BIT363</span>
+              <span class="subject-note subject-title">E-Business Systems</span>
+              <span class="prerequsites-note">Prerequisites: BIT230, BIT245</span>
+            </div>
+
+            <div class="subject-card software elective-stream clickable" data-slot="r3c1" data-subject="BIT235">
+              <span class="subject-code">BIT235</span>
+              <span class="subject-note subject-title">Object Oriented Programming</span>
+              <span class="prerequsites-note">Co-requisite: BIT245</span>
+            </div>
+            <div class="subject-card software elective-stream clickable" data-slot="r3c2" data-subject="BIT246">
+              <span class="subject-code">BIT246</span>
+              <span class="subject-note subject-title">Object Oriented RAD</span>
+              <span class="prerequsites-note">Prerequisites: BIT235</span>
+            </div>
+            <div class="subject-card software elective-stream clickable" data-slot="r3c3" data-subject="BIT358">
+              <span class="subject-code">BIT358</span>
+              <span class="subject-note subject-title">Advanced Databases</span>
+              <span class="prerequsites-note">Prerequisites: BIT231</span>
+              <div class="sas"></div>
+            </div>
+            <div class="subject-card software elective-stream clickable" data-slot="r3c4" data-subject="BIT364">
+              <span class="subject-code">BIT364</span>
+              <span class="subject-note subject-title">Non-Relational Database Management</span>
+              <span class="prerequsites-note">Prerequisites: BIT231</span>
+            </div>
+            <div class="subject-card software elective-stream clickable" data-slot="r3c5" data-subject="BIT351">
+              <span class="subject-code">BIT351</span>
+              <span class="subject-note subject-title">Mobile Application Development</span>
+              <span class="prerequsites-note">Prerequisites: BIT231, BIT235</span>
+            </div>
+          </div>
+
+          <div class="key">
+            <details id="colour-key-details" class="supporting-details"><summary>Subject colours and states</summary>
+            <div class="key-row">
+              <div class="key-item">
+                <div class="swatch core"></div>
+                Core subject
+              </div>
+              <div class="key-item">
+                <div class="swatch network"></div>
+                Network Security stream subject
+              </div>
+              <div class="key-item">
+                <div class="swatch software"></div>
+                Software Development stream subject
+              </div>
+              <div class="key-item">
+                <div class="swatch ba"></div>
+                Business Analytics stream subject
+              </div>
+              <div class="key-item">
+                <div class="swatch dual"></div>
+                <span id="shared-stream-subject-guidance"></span>
+              </div>
+              <div class="key-item">
+                <div class="swatch core-completed"></div>
+                <span id="main-key-completed-label">Darkened subject card = you completed this subject</span>
+              </div>
+              <div class="key-item key-item-clear-cards-only">
+                <div class="swatch core-selected"></div>
+                <span>Dark blue subject card: Selected for this semester</span>
+              </div>
+              <div class="key-item">
+                <div class="swatch core-can-select"></div>
+                <span id="main-key-can-select-label">Bright subject card = this subject is available to you now</span>
+              </div>
+            </div>
+            </details>
+            <details id="sas-details" class="supporting-details"><summary>SAS certificates and badges</summary>
+            <div class="footnote" id="sas-footnote"></div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div id="folder-shortcuts-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal folder-shortcuts-modal" role="dialog" aria-modal="true"
+      aria-labelledby="folder-shortcuts-modal-title">
+      <div class="modal-header">
+        <div class="modal-title" id="folder-shortcuts-modal-title">Shortcuts to folders and files</div>
+        <button class="modal-close" id="close-folder-shortcuts-modal" aria-label="Close folder shortcuts">X</button>
+      </div>
+      <div class="modal-body">
+        <div class="folder-shortcuts-modal-section">
+          <h3>Main locations</h3>
+          <div id="folder-shortcuts-main-host" class="folder-shortcuts-modal-buttons">
+            <button id="folder-shortcut-supporting-documents" class="folder-shortcut-btn" type="button">Supporting documents</button>
+            <button id="folder-shortcut-semester-dialog" class="folder-shortcut-btn hidden-initial"
+              type="button"></button>
+            <button id="folder-shortcut-student-forms-date-main-dialog" class="folder-shortcut-btn hidden-initial"
+              type="button"></button>
+            <button id="folder-shortcut-teacher-main-dialog" class="folder-shortcut-btn hidden-initial"
+              type="button"></button>
+          </div>
+        </div>
+        <div class="folder-shortcuts-modal-section">
+          <h3>Student Forms</h3>
+          <div id="folder-shortcuts-student-forms-host" class="folder-shortcuts-modal-buttons"></div>
+        </div>
+        <div class="folder-shortcuts-modal-section">
+          <h3>Credit Transfers</h3>
+          <div id="folder-shortcuts-credit-host" class="folder-shortcuts-modal-buttons"></div>
+          <div id="folder-shortcuts-credit-docs-host" class="folder-shortcuts-modal-buttons"></div>
+        </div>
+        <div class="folder-shortcuts-modal-section">
+          <h3>Credit Transfer &amp; Student Forms</h3>
+          <div id="folder-shortcuts-credit-construction-host" class="folder-shortcuts-modal-buttons">
+            <button id="folder-shortcut-ct-temp" class="folder-shortcut-btn hidden-initial" type="button">CT -&gt;
+              Temp</button>
+            <button id="folder-shortcut-stud-forms" class="folder-shortcut-btn hidden-initial" type="button">Stud
+              Forms</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="close-folder-shortcuts-cta" class="clear-button secondary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+  <div id="instructions-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal instructions-modal" role="dialog" aria-modal="true" aria-labelledby="instructions-title">
+      <div class="modal-header">
+        <div class="modal-title" id="instructions-title">Instructions (Click to expand)</div>
+        <button class="modal-close" id="close-instructions-modal" aria-label="Close instructions">X</button>
+      </div>
+      <div class="modal-body">
+        <p class="instructions-intro">These instructions help you understand how to use the sidebar and main grid area.
+          You can also press the <strong>Ask the Subject Planner</strong>
+          <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" focusable="false">
+            <g fill="currentColor">
+              <path d="M16 10V5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <circle cx="16" cy="3" r="2.2" />
+            </g>
+            <rect x="5" y="10" width="22" height="18" rx="7" fill="none" stroke="currentColor" stroke-width="3" />
+            <rect x="1.5" y="16" width="4" height="8" rx="2" fill="currentColor" />
+            <rect x="26.5" y="16" width="4" height="8" rx="2" fill="currentColor" />
+            <g fill="currentColor">
+              <ellipse cx="12" cy="19" rx="1.4" ry="2.2" />
+              <ellipse cx="20" cy="19" rx="1.4" ry="2.2" />
+            </g>
+          </svg> button to use AI as an alternative or complementary planning tool.</p>
+        <ul class="instructions-list instructions-accordion" id="instructions-accordion">
+          <li class="instructions-step">
+            <button type="button" class="instructions-step-toggle" id="instructions-step-1-toggle" aria-expanded="false"
+              aria-controls="instructions-step-1-panel">
+              <span class="instructions-step-heading">Step 1 - Enter your history</span>
+            </button>
+            <div class="instructions-step-panel" id="instructions-step-1-panel" role="region"
+              aria-labelledby="instructions-step-1-toggle" hidden>
+              <p class="instructions-step-title"><strong>Enter your passes and credits.</strong></p>
+              <p>There are two easy ways:</p>
+              <ul class="instructions-sublist">
+                <li><strong>Mark history:</strong> Click the "Mark history" button in the sidebar to go into
+                  <i>History Mode</i>. You can then click subjects in the grid to mark them completed.
+                </li>
+                <li><strong>Type / Paste:</strong> Open a panel by clicking the "Type / Paste" button. Then paste or type
+                  in
+                  subject codes (e.g. BIT111, USE101). If you provide a block of text, any subjects codes within will be
+                  extraced
+                </li>
+              </ul>
+              <p>Only enter your <strong>completed subjects</strong> - passes and credit transfers. That is, don't enter
+                failed subjects or withdrawals.</p>
+              <p>You'll see that when you add a subject, the main the grid and sidebar change:</p>
+              <ul class="instructions-sublist">
+                <li>Its subject card greys-out.</li>
+                <li>Subjects that are <strong>available to you now</strong>, to study this semester, changes. You'll see
+                  them highlighted with background shadows in the main grid, and in the
+                  sidebar list. Subjects with prerequisites become available as their requirements are completed.
+                </li>
+              </ul>
+            </div>
+          </li>
+          <li class="instructions-step">
+            <button type="button" class="instructions-step-toggle" id="instructions-step-2-toggle" aria-expanded="false"
+              aria-controls="instructions-step-2-panel">
+              <span class="instructions-step-heading">Step 2 - Your major?</span>
+            </button>
+            <div class="instructions-step-panel" id="instructions-step-2-panel" role="region"
+              aria-labelledby="instructions-step-2-toggle" hidden>
+              <p class="instructions-step-title">Pick your major from the colourful dropdown in Step 2 of the sidebar.
+                You'll see that as you choose a different option that the arrangement of subjects in the main grid
+                changes.</p>
+              <p>You'll see that the 3 options are:</p>
+              <ul class="instructions-sublist">
+                <li>Network Security</li>
+                <li>Business Analytics</li>
+                <li>Software Development</li>
+              </ul>
+              <p><strong>Your 1st Semester?</strong> You don't need to decide yet (assuming you don't have credit
+                transfers either).</p>
+              <ul class="instructions-sublist">
+                <li>You can just leave the dropdown as Undecided or switch it to another.</li>
+                <li>Some soft advice that will help keep your options for next semester and beyond:
+                  <ul class="instructions-sublist">
+                    <li>Choose <span id="guidance-first-semester-network-subjects"></span> if you have a feeling that
+                      Network Security may become your major.</li>
+                    <li>Study <span id="guidance-first-semester-general-subjects"></span> this semester.</li>
+                    <li>If you have a feeling Software Development may become your major, study <span
+                        id="guidance-first-semester-software-subjects"></span> now.</li>
+                  </ul>
+                </li>
+              </ul>
+              <p><strong>Your 2nd semester?</strong> By second semester, you should be starting to settle on your choice
+                for major. If unsure, try dipping your toe into 1 or 2 streams.</p>
+              <p><strong>Your 2nd year?</strong> If you have passes or credits for <span
+                  id="guidance-major-decision-threshold"></span> subjects or more, you should now be
+                certain about which major stream will be yours. Your goal now is to complete <span
+                  id="guidance-major-minimum"></span> of your major's subjects,
+                but preferably <span id="guidance-major-preferred"></span> of them, by the end of your 2nd year.</p>
+            </div>
+          </li>
+          <li class="instructions-step">
+            <button type="button" class="instructions-step-toggle" id="instructions-step-3-toggle" aria-expanded="false"
+              aria-controls="instructions-step-3-panel">
+              <span class="instructions-step-heading">Step 3 - Select subjects for your timetable</span>
+            </button>
+            <div class="instructions-step-panel" id="instructions-step-3-panel" role="region"
+              aria-labelledby="instructions-step-3-toggle" hidden>
+              <p class="instructions-step-title"><strong>Choose your timetable:</strong> Select subjects in one of these
+                ways.</p>
+              <ol class="instructions-sublist">
+                <li>Click subjects in the main grid.</li>
+                <li>Click a subject in the sidebar under <strong>Select</strong>.</li>
+                <li>Open the <strong>Select</strong> panel and click subjects there.</li>
+              </ol>
+            </div>
+          </li>
+          <li class="instructions-step">
+            <button type="button" class="instructions-step-toggle" id="instructions-step-4-toggle" aria-expanded="false"
+              aria-controls="instructions-step-4-panel">
+              <span class="instructions-step-heading">Step 4 - Send us your timetable</span>
+            </button>
+            <div class="instructions-step-panel" id="instructions-step-4-panel" role="region"
+              aria-labelledby="instructions-step-4-toggle" hidden>
+              <p>When you have selected your full semester load, a new button will appear: <strong>"My times"</strong>.
+              </p>
+              <p>Click it to open a panel that shows your timetable. Copy that table and email it to us at <a
+                  href="mailto:enrol_bit@melbournepolytechnic.edu.au">enrol_bit@melbournepolytechnic.edu.au</a>.</p>
+            </div>
+          </li>
+        </ul>
+        <section class="instructions-disclaimer" aria-label="Site disclaimer">
+          <p>This site is not an official Melbourne Polytechnic site. It has been developed by Antony Di Serio to assist
+            Bachelor of IT staff and students.</p>
+        </section>
+      </div>
+      <div class="modal-actions">
+        <button id="close-instructions-cta" class="clear-button" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="help-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="modal-header">
+        <div class="modal-title" id="help-title">Help and Support</div>
+        <button class="modal-close" id="close-help-modal" aria-label="Close help and support">X</button>
+      </div>
+      <div class="modal-body">
+        <section class="help-support-content" aria-label="Help and support contacts">
+          <div id="enrolment-officers-help-section" class="help-support-section hidden-initial">
+            <h3>Enrolment Officers help and instructions</h3>
+            <button id="folder-shortcut-help" class="clear-button hidden-initial" type="button"
+              aria-label="Enable Windows integration">Enable Windows integration</button>
+            <p class="help-student-site-link">Student site: <a href="https://timetableplanner.adiserio.workers.dev/"
+                target="_blank" rel="noopener noreferrer">here</a></p>
+          </div>
+          <div class="help-support-section">
+            <h3>How to use this site?</h3>
+            <button id="help-open-instructions" class="clear-button" type="button">Instructions</button>
+          </div>
+          <div id="help-contact-section" class="help-support-section">
+            <details class="help-support-accordion help-support-top-accordion" data-help-top-accordion>
+              <summary>Who to ask for help?</summary>
+              <ul>
+                <li>For <strong>subjects and timetables</strong> and helping you through the enrolment into the
+                  <strong>Bachelor of IT</strong>, write to David and Antony, and the rest of our Bachelor of IT
+                  Enrolment Team at <a
+                    href="mailto:enrol_bit@melbournepolytechnic.edu.au">enrol_bit@melbournepolytechnic.edu.au</a>.
+                </li>
+                <li>For <strong>broader Bachelor of IT questions</strong>, contact our Bachelor of IT staff Uma at <a
+                    href="mailto:UmaJagan@melbournepolytechnic.edu.au">UmaJagan@melbournepolytechnic.edu.au</a> or
+                  Nandini at <a
+                    href="mailto:NandiniBiskunda@melbournepolytechnic.edu.au">NandiniBiskunda@melbournepolytechnic.edu.au</a>.
+                </li>
+                <li>For <strong>general Melbourne Polytechnic enquiries</strong>, such as using technology, accessing
+                  the library, or obtaining your student card, the <a
+                    href="https://www.melbournepolytechnic.edu.au/students/services-and-support/student-hub/">Student
+                    Hub</a> is probably your best bet.</li>
+                <li>For <strong>visa queries, international compliance, and admissions</strong>, please contact the
+                  International Office.
+                  <ul>
+                    <li><strong>Admissions:</strong> <a
+                        href="mailto:international-admissions@melbournepolytechnic.edu.au">international-admissions@melbournepolytechnic.edu.au</a>
+                    </li>
+                    <li><strong>Payments:</strong> <a
+                        href="mailto:international-payments@melbournepolytechnic.edu.au">international-payments@melbournepolytechnic.edu.au</a>
+                    </li>
+                    <li><strong>Compliance:</strong> <a
+                        href="mailto:compliance@melbournepolytechnic.edu.au">compliance@melbournepolytechnic.edu.au</a>
+                    </li>
+                    <li><strong>General contact:</strong> <a
+                        href="mailto:international@melbournepolytechnic.edu.au">international@melbournepolytechnic.edu.au</a>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </details>
+          </div>
+          <div class="help-support-section">
+            <details class="help-support-accordion help-support-top-accordion" data-help-top-accordion>
+              <summary>Summer Semester and studying five subjects in a semester</summary>
+              <p>You may be able to complete your course 1 semester earlier if:</p>
+              <ul>
+                <li>You have <strong><span id="help-early-window-one"></span> subjects remaining</strong></li>
+                <li>You have <strong><span id="help-early-window-two"></span> subjects remaining</strong></li>
+              </ul>
+              <p>Whether this is possible depends on:</p>
+              <ul>
+                <li>which subjects are available;</li>
+                <li>whether the subjects are offered in Semester 1, Semester 2 or Summer Semester;</li>
+                <li>whether you have completed the required prerequisites; and</li>
+                <li>whether you meet the conditions for studying five subjects in one semester.</li>
+              </ul>
+              <p>There are two possible ways to complete your course earlier. Click to expand:</p>
+              <details class="help-support-accordion" data-help-exclusive-accordion>
+                <summary>1. Summer Semester</summary>
+                <p>You may be able to study subjects during Summer Semester, which is a <span
+                    id="help-summer-duration-weeks"></span>-week intensive that
+                  runs November to February.</p>
+                <p>Summer Semester is optional. Students may enrol in a maximum of <span
+                    id="help-summer-maximum-subjects"></span> Summer Semester subjects. You can
+                  study in Summer Semester at any point during your course (some students begin their studies in Summer
+                  Semester).</p>
+                <p>It is increasingly likely that no subjects will run over Summer because there is not enough
+                  student interest. If BIT Summer does run in future, expect no more than two subjects, probably
+                  the same ones each year.</p>
+                <p>The subjects currently considered most likely to run are <em id="help-summer-likely-subjects"></em>.
+                  Future offerings must be confirmed.</p>
+                <p>When at least <span id="help-summer-minimum-demand"></span> students want to enrol in one of the
+                  subjects, we then run it. If fewer than that are
+                  interested, we withdraw it from the semester.</p>
+                <p>Please let us know if there is a subject that you want us to offer in Summer. We make that decision
+                  in early October, so please write to us then. We won't try to run <span
+                    id="help-summer-not-offered-streams"></span> subjects, and
+                  <strong>cannot</strong> run <span id="help-summer-not-offered-subjects"></span>.
+                </p>
+                <p>Regarding visa and work considerations: if an international student opts to study in Summer Semester,
+                  the same visa conditions apply to paid-work hour limits as apply in Semesters 1 and 2.</p>
+              </details>
+              <details class="help-support-accordion" data-help-exclusive-accordion>
+                <summary>2. Studying <span id="help-overload-subject-count-heading"></span> subjects in one semester
+                </summary>
+                <p>You may be permitted to study <span id="help-overload-subject-count"></span> subjects in a semester
+                  only when:</p>
+                <ul>
+                  <li>doing so would allow you to complete your course and graduate within that year; and</li>
+                  <li>your average grade over the previous year is at least <span id="help-overload-grade"></span>.</li>
+                </ul>
+                <p>Approval is not automatic and will also depend on subject availability, prerequisites and whether the
+                  proposed study load is considered manageable.</p>
+              </details>
+            </details>
+          </div>
+          <div class="help-support-section help-responsibility-section">
+            <h3>Please double-check</h3>
+            <p>This site was initiated and built by Antony Di Serio as a planning aid for Bachelor of IT students and
+              staff. It is <u>not</u> an official Melbourne Polytechnic system and may occasionally contain incomplete
+              or incorrect information.</p>
+            <p>Students should check their own study history, understand the Bachelor of IT course structure, and take
+              responsibility for planning enrolments before submitting their timetable.</p>
+          </div>
+        </section>
+      </div>
+      <div class="modal-actions">
+        <button id="close-help-cta" class="clear-button secondary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+  <div id="early-completion-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal help-modal" role="dialog" aria-modal="true" aria-labelledby="early-completion-title">
+      <div class="modal-header">
+        <div class="modal-title" id="early-completion-title">Completing early</div>
+        <button class="modal-close" id="close-early-completion-modal"
+          aria-label="Close completing early information">X</button>
+      </div>
+      <div class="modal-body">
+        <section class="help-support-content early-completion-content" aria-label="Completing early information">
+          <h3>Summer School and studying <span id="early-overload-subject-count-heading"></span> subjects per semester
+          </h3>
+          <p>If you have <span id="early-window-one"></span> subjects remaining, you would normally take 3 semesters to
+            complete them, but there may
+            be a way to complete them in 2 semesters. Similarly, if you have <span id="early-window-two"></span>
+            subjects remaining, you may be able
+            to complete them in 1 semester instead of 2.</p>
+          <p>It may be possible to complete your course earlier by taking extra subjects, but this depends on which
+            subjects are available, whether this is the first or second semester, and whether you meet the
+            prerequisites.</p>
+          <p>There are two possibilities:</p>
+          <ul>
+            <li>A Summer option is considered only when two eligible BIT core subjects and one approved elective from the Bachelor of Engineering Technology (Civil), combined with five subjects in your final semester, bring graduation forward. Bachelor of Engineering Technology (Civil)
+              is the only Melbourne Polytechnic (MP) course that has recently run a Summer program containing subjects
+              for which BIT students meet the prerequisites; only BET207 Engineering Management 1 was suitable.
+              These three Summer subjects must be spread across Summers: students can enrol in a maximum of
+              <span id="early-summer-maximum-subjects"></span> subjects in any one Summer. It is increasingly likely
+              that no Summer subjects will run because there is not enough student interest. If BIT Summer does run,
+              expect no more than two subjects, probably the same ones each year. All offerings and approvals must
+              be confirmed.</li>
+            <li>The only time you can study <span id="early-overload-subject-count"></span> subjects in a semester is
+              when it will allow you to graduate that year and
+              when your average grade for the past year has been at least <span id="early-overload-grade"></span>.</li>
+          </ul>
+        </section>
+      </div>
+      <div class="modal-actions">
+        <button id="close-early-completion-cta" class="clear-button secondary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+  <div id="semester-timetable-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal semester-timetable-modal" role="dialog" aria-modal="true"
+      aria-labelledby="semester-timetable-title">
+      <div class="modal-header">
+        <div class="modal-title" id="semester-timetable-title">The full Bachelor of IT semester timetable</div>
+        <button class="modal-close" id="close-semester-timetable" aria-label="Close Semester timetable">X</button>
+      </div>
+      <div class="modal-body">
+        <div id="semester-timetable-content" class="semester-timetable-content"></div>
+        <div id="semester-timetable-not-running" class="semester-timetable-not-running">
+          <div class="semester-timetable-subtitle">Not running this semester. <span
+              class="semester-timetable-subtitle-note">These subjects will run next semester:</span></div>
+          <ul id="semester-timetable-not-running-list" class="semester-timetable-not-running-list"></ul>
+        </div>
+      </div>
+      <div class="modal-actions semester-timetable-actions">
+        <button id="semester-timetable-colours" class="clear-button secondary semester-timetable-toggle" type="button"
+          aria-pressed="false">Colours On</button>
+        <button id="semester-timetable-list" class="clear-button secondary semester-timetable-toggle is-inactive"
+          type="button" aria-pressed="false">List</button>
+        <button id="semester-timetable-grid" class="clear-button secondary semester-timetable-toggle" type="button"
+          aria-pressed="true" disabled>Grid</button>
+        <button id="semester-timetable-teacher-copy"
+          class="clear-button secondary semester-timetable-copy semester-timetable-copy-icon" type="button"
+          aria-label="Copy as a table. Format #1"
+          data-tooltip="Copy as a table. Format #1 with the columns Subject Code, Subject Name, Day, Rooms, Start, End, Staff, Note">
+          <span class="clipboard-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" role="img" focusable="false">
+              <path
+                d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
+                fill="currentColor" />
+            </svg>
+          </span>
+        </button>
+        <button id="semester-timetable-site-settings-copy"
+          class="clear-button secondary semester-timetable-copy semester-timetable-copy-icon" type="button"
+          aria-label="Copy for Settings for site document"
+          data-tooltip="Copy for pasting into this site's 'Setting for site' document">
+          <span class="clipboard-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" role="img" focusable="false">
+              <path
+                d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
+                fill="currentColor" />
+            </svg>
+          </span>
+        </button>
+        <button id="semester-timetable-format2-copy"
+          class="clear-button secondary semester-timetable-copy semester-timetable-copy-icon" type="button"
+          aria-label="Copy as table. Format #2"
+          data-tooltip="Copy as table. Format #2 with columns Time, Code, Subject Name, Staff, Room">
+          <span class="clipboard-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" role="img" focusable="false">
+              <path
+                d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
+                fill="currentColor" />
+            </svg>
+          </span>
+        </button>
+        <button id="semester-timetable-celcat-copy"
+          class="clear-button secondary semester-timetable-copy semester-timetable-copy-icon" type="button"
+          aria-label="Copy timetable data"
+          data-tooltip="Copy timetable data to the clipboard for use in your separate planning workbook. Timetable sheets are no longer kept in Enrolment Data and Tracking.xlsx.">
+          <span class="clipboard-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" role="img" focusable="false">
+              <path
+                d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
+                fill="currentColor" />
+            </svg>
+          </span>
+        </button>
+        <button id="copy-semester-timetable"
+          class="clear-button secondary semester-timetable-copy semester-timetable-copy-icon" type="button"
+          aria-label="Copy alternative"
+          data-tooltip="Copy alternative (different result when in Grid and List view too)">
+          <span class="clipboard-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" role="img" focusable="false">
+              <path
+                d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
+                fill="currentColor" />
+            </svg>
+          </span>
+        </button>
+        <button id="close-semester-timetable-cta" class="clear-button" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+  <div id="code-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Enter your study and credit history</div>
+        <button class="modal-close" id="close-code-modal" type="button" aria-label="Close modal"
+          onpointerdown="event.preventDefault(); event.stopPropagation(); const m=this.closest('.modal-overlay'); if (m) { m.classList.remove('show'); m.style.display='none'; m.setAttribute('aria-hidden','true'); }"
+          onmousedown="event.preventDefault(); event.stopPropagation(); const m=this.closest('.modal-overlay'); if (m) { m.classList.remove('show'); m.style.display='none'; m.setAttribute('aria-hidden','true'); }"
+          onclick="const m=this.closest('.modal-overlay'); if (m) { m.classList.remove('show'); m.style.display='none'; m.setAttribute('aria-hidden','true'); }">X</button>
+      </div>
+      <div class="modal-body">
+        <p>Subject codes are expected, such as BIT121 or 121.</p>
+        <p>You can paste in tables or multiple lines. For example, you can paste in a table from a Credit Transfer form, or the results table from your Student Portal page. You can type all codes on a single line, or use shift-enter to type in multiple lines</p>
+        <p>Subject names, grades, and all other data will be filtered out and ignored (so be cautious about pasting in failed grades).</p>
+        <div class="history-input-wrap">
+          <pre id="history-input-highlights" aria-hidden="true"></pre>
+          <textarea id="code-input" rows="10" spellcheck="false" aria-label="Study and credit history to parse"
+            aria-describedby="history-input-format-help"></textarea>
+        </div>
+        <p id="history-input-format-help" hidden>Grey words are not used. Italic codes and grades are not counted as passed.</p>
+        <section class="history-parse-preview" aria-labelledby="history-parse-preview-heading">
+          <label id="history-parse-preview-heading" for="history-passed-preview">Passed subjects and credits</label>
+          <p id="history-parse-preview-description">If the preview is not what you expect, try pasting different content.</p>
+          <textarea id="history-passed-preview" rows="10" readonly
+            aria-describedby="history-parse-preview-description"
+            placeholder="No passed subjects or credits found yet."></textarea>
+        </section>
+      </div>
+      <div class="modal-actions">
+        <div class="code-modal-presets">
+          <div class="code-modal-presets-buttons" role="group" aria-label="Preset subject lists">
+            <button id="preset-fmp-assoc" class="clear-button secondary" type="button">FMP Assoc Deg</button>
+            <button id="preset-fmp-dip" class="clear-button secondary" type="button">FMP Dip</button>
+            <button id="preset-mp-dip-old" class="clear-button secondary" type="button">MP Dip</button>
+            <button id="preset-mp-dip" class="clear-button secondary" type="button">MP Dip '27</button>
+          </div>
+          <div class="code-modal-presets-caption">
+            <div>Articulation agreements (Credit Transfers)</div>
+          </div>
+        </div>
+        <div class="code-modal-actions-right">
+          <button id="cancel-code-modal" class="clear-button secondary" type="button"
+            onpointerdown="event.preventDefault(); event.stopPropagation(); const m=this.closest('.modal-overlay'); if (m) { m.classList.remove('show'); m.style.display='none'; m.setAttribute('aria-hidden','true'); }"
+            onmousedown="event.preventDefault(); event.stopPropagation(); const m=this.closest('.modal-overlay'); if (m) { m.classList.remove('show'); m.style.display='none'; m.setAttribute('aria-hidden','true'); }"
+            onclick="const m=this.closest('.modal-overlay'); if (m) { m.classList.remove('show'); m.style.display='none'; m.setAttribute('aria-hidden','true'); }">Cancel</button>
+          <button id="apply-code-modal" class="clear-button" type="button">Apply subjects</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="select-by-typing-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="select-by-typing-title">
+      <div class="modal-header">
+        <div class="modal-title" id="select-by-typing-title">Choose the subjects you will enrol in</div>
+        <button class="modal-close" id="close-select-by-typing-modal" aria-label="Close modal">X</button>
+      </div>
+      <div class="modal-body">
+        <p>Subject codes are expected, such as BIT121 or 121.</p>
+        <p>You can type in or paste on single lines or multiple lines (using shift-enter). Subject names and all other data will be filtered and ignored.</p>
+        <div class="history-input-wrap">
+          <pre id="selection-input-highlights" aria-hidden="true"></pre>
+          <textarea id="select-by-typing-input" rows="4" spellcheck="false" aria-label="Subjects to select"></textarea>
+        </div>
+        <section class="selection-parse-preview" aria-labelledby="selection-parse-preview-heading">
+          <div id="selection-parse-preview-heading">Parsed subjects</div>
+          <p>If the preview is not what you expect, try pasting different content. Hover over an unavailable subject to see why it cannot be selected.</p>
+          <div id="selection-parsed-preview" role="region" aria-label="Parsed subject selections" tabindex="0"></div>
+        </section>
+      </div>
+      <div class="modal-actions">
+        <button id="apply-select-by-typing-modal" class="clear-button" type="button">Go</button>
+        <button id="cancel-select-by-typing-modal" class="clear-button secondary" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+  <div id="alert-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="alert-title">Notice</div>
+        <button class="modal-close" id="close-alert" aria-label="Close alert">X</button>
+      </div>
+      <div class="modal-body" id="alert-body"></div>
+    </div>
+  </div>
+  <div id="old-codes-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal old-codes-modal" role="dialog" aria-modal="true" aria-labelledby="old-codes-title">
+      <div class="modal-header">
+        <div class="modal-title" id="old-codes-title">Old subject codes and names</div>
+        <button class="modal-close" id="close-old-codes" aria-label="Close old codes">X</button>
+      </div>
+      <div class="modal-body">
+        <div class="old-codes-table-wrap">
+          <table class="old-codes-table">
+            <thead>
+              <tr>
+                <th>Old subjects</th>
+                <th>New subjects</th>
+              </tr>
+            </thead>
+            <tbody id="old-codes-table-body"></tbody>
+          </table>
+          <h3 class="ancient-codes-heading">Ancient codes</h3>
+          <table class="old-codes-table">
+            <thead><tr><th>Old subjects</th><th>New subjects</th></tr></thead>
+            <tbody id="ancient-codes-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="close-old-codes-cta" class="clear-button secondary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+  <div id="suggested-completion-plan-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal suggested-completion-plan-modal" role="dialog" aria-modal="true" aria-labelledby="suggested-completion-plan-title">
+      <div class="modal-header">
+        <div class="modal-title" id="suggested-completion-plan-title">Suggested completion plan</div>
+        <button id="close-suggested-completion-plan" class="modal-close" type="button" aria-label="Close suggested completion plan">X</button>
+      </div>
+      <div id="suggested-completion-plan-content" class="modal-body"></div>
+      <div class="modal-actions">
+        <button id="copy-suggested-completion-plan" class="clear-button secondary" type="button">Copy plan</button>
+        <button id="copy-all-suggested-completion-plan" class="clear-button secondary" type="button">Copy all</button>
+        <button id="close-suggested-completion-plan-cta" class="clear-button secondary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+  <dialog id="clear-search-history-dialog" aria-labelledby="clear-search-history-title">
+    <form method="dialog">
+      <h2 id="clear-search-history-title">Are you sure?</h2>
+      <p>This will clear your student search history.</p>
+      <div class="modal-actions">
+        <button class="clear-button" value="clear">Yes, clear search history</button>
+        <button class="clear-button secondary" value="cancel" autofocus>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="next-semester-confirm-dialog" aria-labelledby="next-semester-confirm-title"
+    aria-describedby="next-semester-confirm-message">
+    <form method="dialog">
+      <h2 id="next-semester-confirm-title">Plan for next semester</h2>
+      <div id="next-semester-confirm-message"></div>
+      <div class="next-semester-confirm-actions">
+        <button class="clear-button" value="ok" autofocus>OK</button>
+        <button class="clear-button secondary" value="cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="no-subjects-dialog" aria-labelledby="no-subjects-title">
+    <header class="no-subjects-header">
+      <h2 id="no-subjects-title">No subjects available this semester</h2>
+      <button id="close-no-subjects" class="modal-close" type="button" aria-label="Close notice">×</button>
+    </header>
+    <div class="no-subjects-body">
+      <p>Given what has been entered as your history so far, there are <strong>no subjects available</strong> for you to select this semester.</p>
+      <p>Check that all your passes and credits have been entered correctly.</p>
+      <div id="no-subjects-prerequisites"></div>
+    </div>
+    <footer class="no-subjects-actions"><button id="exit-no-subjects" class="clear-button" type="button">Exit</button></footer>
+  </dialog>
+  <div id="history-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal subject-list-modal" role="dialog" aria-modal="true" aria-labelledby="history-title">
+      <div class="modal-header">
+        <div class="modal-title" id="history-title">History</div>
+        <button class="modal-close" id="close-history" aria-label="Close history modal">X</button>
+      </div>
+      <div class="modal-body">
+        <div id="current-enrolments-section" class="current-enrolments" hidden>
+          <p class="current-enrolments-title">Current Enrolments in your student record:</p>
+          <div class="timetable-table-wrapper">
+            <table id="current-enrolments-table" class="subject-table">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Name</th>
+                  <th>Result</th>
+                  <th>Date</th>
+                  <th>Core/Stream</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="history-graded-heading" class="semester-timetable-subtitle" hidden>Graded Enrolments</div>
+        <div class="timetable-table-wrapper">
+          <table id="history-table" class="subject-table">
+            <thead>
+              <tr class="subject-table-sort-row" data-skip-copy="true">
+                <th>
+                  <button class="subject-table-sort-button" type="button" data-sort="code"
+                    aria-label="Sort by subject code">A...Z</button>
+                </th>
+                <th class="subject-table-sort-spacer"></th>
+                <th>
+                  <button class="subject-table-sort-button" type="button" data-sort="result"
+                    aria-label="Sort by result">A...Z</button>
+                </th>
+                <th>
+                  <button class="subject-table-sort-button" type="button" data-sort="date"
+                    aria-label="Sort by date">A...Z</button>
+                </th>
+                <th>
+                  <button class="subject-table-sort-button" type="button" data-sort="stream"
+                    aria-label="Sort by core or stream">A...Z</button>
+                </th>
+              </tr>
+              <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Result</th>
+                <th>Date</th>
+                <th>Core/Stream</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="timetable-actions subject-table-actions">
+          <button id="copy-history-codes" class="clear-button secondary modal-copy-codes" type="button"
+            aria-label="Copy subject codes" title="Copy subject codes">
+            <span class="clipboard-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" role="img" focusable="false">
+                <path
+                  d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
+                  fill="currentColor" />
+              </svg>
+            </span>
+          </button>
+          <div class="modal-action-group">
+            <button id="copy-history" class="clear-button secondary" type="button">
+              <span class="clipboard-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img" focusable="false">
+                  <path
+                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
+                    fill="currentColor" />
+                </svg>
+              </span>
+              Copy
+            </button>
+            <button id="email-history" class="clear-button secondary" type="button" hidden
+              data-tooltip="Copy this dialog's contents and open an email to both student email addresses.">Email</button>
+            <button id="history-colours" class="clear-button secondary semester-timetable-toggle" type="button"
+              aria-pressed="false">Colours On</button>
+            <button id="history-only-passed" class="clear-button secondary" type="button" aria-pressed="false">
+              Hide Ws &amp; Ns
+            </button>
+            <button id="close-history-cta" class="clear-button secondary" type="button">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="remaining-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal subject-list-modal" role="dialog" aria-modal="true" aria-labelledby="remaining-title">
+      <div class="modal-header">
+        <div class="modal-title" id="remaining-title">Subjects Remaining (not yet completed)</div>
+        <button class="modal-close" id="close-remaining" aria-label="Close remaining modal">X</button>
+      </div>
+      <div class="modal-body">
+        <div id="remaining-summary" class="remaining-summary"></div>
+        <div id="remaining-core-heading" class="subject-options-heading"></div>
+        <div class="timetable-table-wrapper">
+          <table id="remaining-table" class="subject-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Core/Stream</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="remaining-electives-section" class="remaining-electives-section" hidden>
+          <div id="remaining-electives-count" class="remaining-electives-count subject-options-heading">Electives</div>
+          <div class="timetable-table-wrapper">
+            <table id="remaining-electives-table" class="subject-table">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Name</th>
+                  <th>Core/Stream</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="timetable-actions subject-table-actions">
+          <button id="copy-remaining-codes" class="clear-button secondary modal-copy-codes" type="button"
+            aria-label="Copy subject codes" title="Copy subject codes">
+            <span class="clipboard-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" role="img" focusable="false">
+                <path
+                  d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
+                  fill="currentColor" />
+              </svg>
+            </span>
+          </button>
+          <div class="modal-action-group">
+            <button id="copy-remaining" class="clear-button secondary" type="button">
+              <span class="clipboard-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img" focusable="false">
+                  <path
+                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
+                    fill="currentColor" />
+                </svg>
+              </span>
+              Copy
+            </button>
+            <button id="email-remaining" class="clear-button secondary" type="button" hidden
+              aria-label="Email remaining subjects"
+              data-tooltip="Copy this dialog's contents and open an email to both student email addresses.">
+              <span class="clipboard-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M2 5h20v14H2V5zm2 2 8 6 8-6H4zm16 10V9l-8 6-8-6v8h16z" /></svg></span>
+            </button>
+            <button id="remaining-next-semester" class="clear-button secondary" type="button"
+              aria-pressed="false" title="Show remaining subjects offered next semester with satisfied prerequisites">Next semester</button>
+            <button id="remove-current-selections" class="clear-button secondary" type="button">
+              Remove current selections
+            </button>
+            <button id="remaining-colours" class="clear-button secondary semester-timetable-toggle" type="button"
+              aria-pressed="false">Colours On</button>
+            <button id="close-remaining-cta" class="clear-button secondary" type="button">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="course-map-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal course-map-modal" role="dialog" aria-modal="true" aria-labelledby="course-map-title">
+      <div class="modal-header">
+        <button id="course-map-load-files" class="clear-button secondary course-map-load-files-top" type="button"
+          hidden>Load</button>
+        <div class="modal-title" id="course-map-title">Course Map</div>
+        <div id="course-map-alert-buttons" class="course-map-alert-buttons">
+          <button id="course-map-btn-info" class="title-btn btn-info hidden" aria-expanded="false"
+            data-tooltip="">Info</button>
+          <button id="course-map-btn-warning" class="title-btn btn-caution hidden" aria-expanded="false"
+            data-tooltip="">Caution</button>
+          <button id="course-map-btn-error" class="title-btn btn-error hidden" aria-expanded="false"
+            data-tooltip="">Alert</button>
+          <button id="course-map-btn-codes" class="title-btn btn-codes hidden" aria-expanded="false"
+            data-tooltip="">Codes</button>
+        </div>
+        <div id="course-map-header-strip" class="course-map-header-strip" hidden>
+          <div class="course-map-header-search-wrap">
+            <input id="course-map-student-search" class="course-map-student-search" type="text"
+              placeholder="Search student" autocomplete="off" aria-keyshortcuts="Control+Alt+S"
+              data-tooltip-html="<div>Search by student ID, email, or name.</div><div class=&quot;tooltip-line-gap&quot;>Press Ctrl+Alt+S to move focus here.</div>" />
+            <button id="course-map-recent-students-button" class="clear-button secondary student-search-recent"
+              type="button" aria-label="Recently loaded students" aria-haspopup="menu" aria-expanded="false"
+              aria-controls="course-map-recent-students-menu" title="Previously displayed students" disabled>▼</button>
+            <div id="course-map-recent-students-menu" class="recent-students-menu" role="menu" hidden></div>
+            <div id="course-map-student-search-dropdown"
+              class="student-search-dropdown course-map-student-search-dropdown" hidden></div>
+          </div>
+          <div id="course-map-student-info-strip" class="course-map-student-info-strip" aria-live="polite"></div>
+        </div>
+        <button class="modal-close" id="close-course-map" aria-label="Close course map">X</button>
+      </div>
+      <div class="modal-body">
+        <dialog id="course-map-animate-chooser" aria-labelledby="course-map-animate-title">
+          <button id="close-course-map-animate-chooser" type="button" aria-label="Close stream chooser">×</button>
+          <h3 id="course-map-animate-title">Choose your major</h3>
+          <div class="course-map-animate-choices">
+            <button class="clear-button" type="button" data-animate-stream="ns">Network Security</button>
+            <button class="clear-button" type="button" data-animate-stream="ba">Business Analytics</button>
+            <button class="clear-button" type="button" data-animate-stream="sd">Software Development</button>
+          </div>
+        </dialog>
+        <div id="course-map-content" class="course-map-content"></div>
+      </div>
+      <div class="modal-actions">
+        <div class="course-map-show-hide-actions">
+          <button id="open-course-map-show-hide" class="clear-button secondary" type="button" aria-haspopup="dialog"
+            aria-expanded="false" aria-controls="course-map-show-hide-dialog"
+            data-tooltip-html="Open display options for the Course Map, including font size, notes, colours, and prerequisite display.">View</button>
+          <button id="course-map-explain-structure-view" class="clear-button secondary" type="button"
+            aria-haspopup="dialog" aria-expanded="false" aria-controls="course-map-animate-chooser">Switch
+            major</button>
+          <div id="course-map-show-hide-dialog" class="course-map-show-hide-dialog" role="dialog" aria-modal="false"
+            aria-hidden="true" aria-labelledby="course-map-show-hide-dialog-title">
+            <h3 id="course-map-show-hide-dialog-title">View</h3>
+            <div class="course-map-font-size-control">
+              <button id="reset-course-map-font-size" class="course-map-font-size-reset" type="button">Font</button>
+              <input id="course-map-font-size" type="range" min="0.75" max="2" step="0.05" value="1"
+                aria-label="Course map font size">
+            </div>
+            <div class="toggle-row course-map-show-hide-row">
+              <label class="switch">
+                <input type="checkbox" id="toggle-course-map-available-highlight" checked
+                  aria-label="Highlight available subjects">
+                <span class="slider"></span>
+              </label>
+              <span class="switch-label" id="course-map-available-highlight-label">Highlight available subjects</span>
+            </div>
+            <div class="toggle-row course-map-sem-count-toggle course-map-show-hide-row"
+              id="course-map-sem-count-toggle-row" data-tooltip-html="Enable if you want to see how many semesters it is going to take, at minimum, to complete each subject.
+              <br>Each subject will get a little semester count at right border.">
+              <label class="switch">
+                <input type="checkbox" id="course-map-sem-count-toggle"
+                  aria-label="Show semesters to complete in course map">
+                <span class="slider"></span>
+              </label>
+              <span class="switch-label">Show semesters to complete</span>
+            </div>
+            <div class="toggle-row course-map-show-hide-row">
+              <label class="switch">
+                <input type="checkbox" id="toggle-course-map-semester-pills" checked
+                  aria-label="Show alternating-semester labels">
+                <span class="slider"></span>
+              </label>
+              <span class="switch-label">Alternating-semester labels</span>
+            </div>
+            <div class="toggle-row course-map-show-hide-row">
+              <label class="switch">
+                <input type="checkbox" id="open-course-map-key" aria-label="Show legend" checked>
+                <span class="slider"></span>
+              </label>
+              <span class="switch-label" id="course-map-key-toggle-label">Legend</span>
+            </div>
+            <div class="toggle-row course-map-show-hide-row">
+              <label class="switch">
+                <input type="checkbox" id="toggle-course-map-notes" aria-label="Show notes" checked>
+                <span class="slider"></span>
+              </label>
+              <span class="switch-label" id="course-map-notes-toggle-label">Notes</span>
+            </div>
+            <div class="toggle-row course-map-show-hide-row">
+              <label class="switch">
+                <input type="checkbox" id="toggle-course-map-prereq" aria-label="Show prerequisite colouring" checked>
+                <span class="slider"></span>
+              </label>
+              <span class="switch-label" id="course-map-prereq-toggle-label">Prerequisite shading - Light grey for 1
+                semester to satisfy prerequisites and dark grey for 2 or more</span>
+            </div>
+            <div class="toggle-row course-map-show-hide-row">
+              <label class="switch">
+                <input type="checkbox" id="toggle-course-map-clocks" aria-label="Show timetable delay clocks" checked>
+                <span class="slider"></span>
+              </label>
+              <span class="switch-label">Timetable delay clocks</span>
+            </div>
+            <div class="toggle-row course-map-show-hide-row">
+              <label class="switch">
+                <input type="checkbox" id="toggle-course-map-prereq-text" aria-label="Show prerequisite lists" checked>
+                <span class="slider"></span>
+              </label>
+              <span class="switch-label" id="course-map-prereq-text-toggle-label">Prerequisite lists within subject
+                cards</span>
+            </div>
+
+            <div class="toggle-row course-map-show-hide-row" id="course-map-ai-names-row" hidden>
+              <label class="switch">
+                <input type="checkbox" id="toggle-course-map-ai-names" aria-label="Show proposed AI course map names">
+                <span class="slider"></span>
+              </label>
+              <span class="switch-label" id="course-map-ai-names-toggle-label">Proposed AI course map names</span>
+            </div>
+
+
+          </div>
+        </div>
+        <div class="course-map-mode-actions">
+          <button id="open-course-map-mode" class="clear-button secondary" type="button" aria-pressed="false"
+            hidden>Show student view</button>
+          <div id="course-map-mode-dialog" class="course-map-mode-dialog" role="dialog" aria-modal="false"
+            aria-hidden="true" aria-labelledby="course-map-mode-dialog-title">
+            <h3 id="course-map-mode-dialog-title">Mode</h3>
+            <div class="toggle-row course-map-mode-row">
+              <label class="switch">
+                <input type="checkbox" id="course-map-override-toggle" aria-label="Override prerequisites">
+                <span class="slider"></span>
+              </label>
+              <span class="switch-label" id="course-map-override-label">Override prerequisites</span>
+            </div>
+            <div class="toggle-row course-map-mode-row pass-enrolments-tooltip" id="course-map-pass-for-enrolments-row"
+              data-tooltip="If you have entered your study history and it includes subjects that have not yet been graded (that is, your current enrolments), then&#10;1. Leave this switch off if you want them marked as &quot;Selected&quot;&#10;2. Turn this on if you want them marked as &quot;Completed&quot;"
+              hidden>
+              <label class="switch">
+                <input type="checkbox" id="course-map-pass-for-enrolments"
+                  aria-label="Pass current enrolments in course map">
+                <span class="slider"></span>
+              </label>
+              <span class="switch-label">Pass any current enrolments</span>
+            </div>
+            <div class="toggle-row course-map-mode-row">
+              <button id="course-map-vary-load" class="clear-button secondary load-button" type="button">4</button>
+              <span id="course-map-load-label" class="switch-label">How many subjects will you study?</span>
+            </div>
+
+
+          </div>
+        </div>
+        <button id="course-map-add-history" class="clear-button secondary" type="button" aria-pressed="false">Add
+          history</button>
+        <button id="course-map-reset-history" class="clear-button secondary" type="button" disabled
+          data-tooltip="Undo history edits and restore the loaded student's original Strata history.">Reset</button>
+        <button id="course-map-history" class="clear-button secondary" type="button"
+          data-tooltip-html="Show the student's completed, credited, current, failed, and withdrawn subject history.">Your
+          history</button>
+        <button id="course-map-remaining" class="clear-button secondary" type="button"
+          data-tooltip-html="Show the subjects still needed and the estimated remaining semesters.">Your remaining
+          subjects</button>
+        <button id="course-map-next-semester" class="clear-button secondary hidden-initial" type="button"
+          data-tooltip-html="Show subjects that should become available next semester based on the current selections.">Next
+          semester options</button>
+        <div class="course-map-image-actions">
+          <button id="open-course-map-image-actions" class="clear-button secondary" type="button" aria-haspopup="dialog"
+            aria-expanded="false" aria-controls="course-map-image-dialog"
+            data-tooltip-html="Copy or download an image of the Course Map.">Image</button>
+          <div id="course-map-image-dialog" class="course-map-image-dialog" role="dialog" aria-modal="false"
+            aria-hidden="true" aria-labelledby="course-map-image-dialog-title">
+            <h3 id="course-map-image-dialog-title">Grab an image of the map, showing selections</h3>
+            <button id="copy-course-map-image" class="clear-button secondary" type="button">Copy image to
+              Clipboard</button>
+            <button id="download-course-map-image" class="clear-button secondary" type="button">Download image</button>
+          </div>
+        </div>
+        <button id="course-map-email-tools" class="clear-button secondary course-map-email-tools hidden-initial"
+          type="button" hidden
+          data-tooltip-html="Open email and clipboard tools for the loaded Email Scripts file.">Email</button>
+        <button id="course-map-open-folder-shortcuts" class="clear-button secondary course-map-folder-shortcuts"
+          type="button"
+          data-tooltip-html="Open shortcuts and actions for the loaded Enrolment Data and Tracking, Email Scripts, and related folders.">Folders
+          &amp; Files</button>
+        <button id="course-map-stud-forms" class="clear-button secondary course-map-stud-forms hidden-initial"
+          type="button" hidden
+          data-tooltip-html="Create/open this student's folder inside today's Student Forms folder, then copy the Student Dec returned text with your name and folder path.">Std
+          Frms</button>
+        <button id="course-map-ct-temp" class="clear-button secondary course-map-ct-temp hidden-initial" type="button"
+          hidden data-tooltip-html="Find or prepare this student's credit transfer working folder in temp.">CT -&gt;
+          Temp</button>
+        <button id="course-map-temp-create" class="clear-button secondary course-map-temp-create hidden-initial"
+          type="button" hidden
+          data-tooltip-html="Create and open this student's folder in the teacher temp folder. If a folder for this student ID already exists in any teacher temp folder, creation is blocked and that existing folder is opened instead. Folder name: Student ID FAMILY NAME, Given Name.">Temp
+          Create</button>
+        <div class="course-map-information-actions">
+          <button id="course-map-old-codes" class="clear-button secondary course-map-old-codes" type="button"
+            data-tooltip-html="Show old subject codes and their current replacements.">Old codes</button>
+          <button id="course-map-full-semester-timetable"
+            class="clear-button secondary course-map-full-semester-timetable" type="button"
+            data-tooltip-html="Open the full semester timetable, not just the selected subjects.">Semester
+            Timetable</button>
+        </div>
+        <button id="close-course-map-cta" class="clear-button secondary" type="button"
+          data-tooltip-html="Close the Course Map.">Close</button>
+      </div>
+      <div id="course-map-key-modal" class="course-map-key-panel" role="dialog" aria-modal="false"
+        aria-labelledby="course-map-key-title" aria-hidden="true">
+        <div class="course-map-key-panel-header">
+          <div class="course-map-key-panel-title" id="course-map-key-title">Legend</div>
+          <button class="modal-close" id="close-course-map-key" type="button" aria-label="Close legend">X</button>
+        </div>
+        <div class="course-map-key-panel-body" id="course-map-key-modal-body"></div>
+      </div>
+    </div>
+  </div>
+  <div id="course-map-remaining-info-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal course-map-remaining-info-modal" role="dialog" aria-modal="true"
+      aria-labelledby="course-map-remaining-info-title">
+      <div class="modal-header">
+        <div class="modal-title" id="course-map-remaining-info-title">History and Current State</div>
+        <button class="modal-close" id="close-course-map-remaining-info"
+          aria-label="Close history and current state">X</button>
+      </div>
+      <div class="modal-body">
+        <div id="course-map-remaining-info-content" class="course-map-remaining-info-content"></div>
+      </div>
+      <div class="course-map-remaining-info-actions">
+        <button id="copy-course-map-remaining-info" class="clear-button secondary modal-copy-codes" type="button"
+          aria-label="Copy history and current state" title="Copy history and current state">
+          <span class="clipboard-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" role="img" focusable="false">
+              <path
+                d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
+                fill="currentColor" />
+            </svg>
+          </span>
+        </button>
+        <button id="close-course-map-remaining-info-cta" class="clear-button secondary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+  <div id="course-map-student-note-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal course-map-student-note-modal" role="dialog" aria-modal="true"
+      aria-labelledby="course-map-student-note-title">
+      <div class="modal-header">
+        <div class="modal-title" id="course-map-student-note-title">Student details</div>
+        <button id="course-map-triage-sync-help" class="clear-button secondary course-map-triage-sync-help"
+          type="button" hidden>Help with syncing</button>
+        <button class="modal-close" id="close-course-map-student-note" aria-label="Close student details">X</button>
+      </div>
+      <div class="modal-body">
+        <div id="course-map-student-note-content" class="course-map-student-note-content"></div>
+      </div>
+      <div class="modal-actions">
+        <div id="course-map-triage-actions" class="modal-action-group course-map-triage-actions" hidden>
+          <button id="course-map-triage-edit" class="clear-button secondary" type="button">Save</button>
+        </div>
+        <button id="close-course-map-student-note-cta" class="clear-button secondary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+  <div id="course-map-triage-sync-help-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal course-map-triage-sync-help-modal" role="dialog" aria-modal="true"
+      aria-labelledby="course-map-triage-sync-help-title">
+      <div class="modal-header">
+        <div class="modal-title" id="course-map-triage-sync-help-title">Help with syncing</div>
+        <button class="modal-close" id="close-course-map-triage-sync-help" aria-label="Close syncing help">X</button>
+      </div>
+      <div class="modal-body">
+        <p>After writing from this website to Enrolment Data and Tracking.xlsx, don’t try to open the workbook straight
+          away.</p>
+        <p>Instead, go to the folder that contains it (Windows Explorer) and look for the green tick that tells you that
+          it has finished uploading to SharePoint. Then wait for another 1 to 2 minutes.</p>
+        <p>This should be enough time to get past Excel pausing opening the workbook while it runs ‘Syncing workbook…’.
+          If you do get a dialog telling you that “Excel is Syncing workbook…”, let it complete.</p>
+        <p>If what you entered is lost, don't worry because a record of what you tried to write to Enrolment Data and
+          Tracking.xlsx will be
+          stored in ‘Triage Updates.xlsx’ in your teacher temp folder.</p>
+      </div>
+      <div class="modal-actions">
+        <button id="close-course-map-triage-sync-help-cta" class="clear-button secondary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+  <div id="course-map-triage-comment-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal course-map-triage-comment-modal" role="dialog" aria-modal="true"
+      aria-labelledby="course-map-triage-comment-title">
+      <div class="modal-header">
+        <div class="modal-title" id="course-map-triage-comment-title">Add triage comment</div>
+        <button class="modal-close" id="close-course-map-triage-comment" aria-label="Close triage comment">X</button>
+      </div>
+      <div class="modal-body">
+        <label class="course-map-triage-comment-label" for="course-map-triage-comment-text">Provide a new
+          comment:</label>
+        <textarea id="course-map-triage-comment-text" class="course-map-triage-comment-text" rows="4"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button id="cancel-course-map-triage-comment" class="clear-button secondary" type="button">Cancel</button>
+        <button id="save-course-map-triage-comment" class="clear-button secondary" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+  <div id="triage-writing-explanation-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal triage-writing-explanation-modal" role="dialog" aria-modal="true"
+      aria-labelledby="triage-writing-explanation-title">
+      <div class="modal-header">
+        <div class="modal-title" id="triage-writing-explanation-title">Triage Writing Controls</div>
+        <button class="modal-close" id="close-triage-writing-explanation"
+          aria-label="Close Triage writing explanation">X</button>
+      </div>
+      <div class="modal-body">
+        <p>These options help prevent two teachers from writing over each other’s entries in
+          <strong>Enrolment Data and Tracking.xlsx</strong>.
+        </p>
+        <p>Close the Enrolment Data &amp; Tracking workbook first. You can't write to it from this website if it's open.</p>
+
+        <h3>Choosing the correct settings</h3>
+        <p>Change these options whenever different staff members are working in Triage on a particular day.</p>
+        <p>For example, you can specify:</p>
+        <ul>
+          <li>Whether one, two or three enrolment officers are working</li>
+          <li>Which officer handles odd-numbered records</li>
+          <li>Which officer handles even-numbered records</li>
+          <li>Who handles any remaining records</li>
+        </ul>
+
+        <h3>After writing to Enrolment Data and Tracking.xlsx</h3>
+        <p>Do not open <strong>Enrolment Data and Tracking.xlsx</strong> immediately after writing to it from this
+          website.</p>
+        <p>Instead:</p>
+        <ol>
+          <li>Open the folder containing <strong>Enrolment Data and Tracking.xlsx</strong> in Windows Explorer.</li>
+          <li>Wait until a green tick appears beside the file. This indicates that it has finished uploading to
+            SharePoint.</li>
+          <li>Wait another 1 to 2 minutes before opening the workbook.</li>
+        </ol>
+        <p>This should allow enough time for Excel to complete its synchronisation and avoid the workbook pausing while
+          it displays “Syncing workbook…”.</p>
+        <p>If Excel does display a message saying, “<strong>Excel is Syncing workbook…</strong>”, allow the process to
+          finish before continuing.</p>
+
+        <h3>If your entry is lost</h3>
+        <p>Do not worry if the information you entered does not appear in <strong>Enrolment Data and
+            Tracking.xlsx</strong>.</p>
+        <p>A record of what the website attempted to write will be saved in <strong>Triage Updates.xlsx</strong>
+          in your teacher temp folder.</p>
+      </div>
+      <div class="modal-actions">
+        <button id="close-triage-writing-explanation-cta" class="clear-button secondary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+  <div id="colour-settings-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal colour-settings-modal" role="dialog" aria-modal="true" aria-labelledby="colour-settings-title">
+      <div class="modal-header">
+        <div class="modal-title" id="colour-settings-title">Colour Settings for Subject Cards</div>
+        <button class="modal-close" id="close-colour-settings" aria-label="Close colour settings">X</button>
+      </div>
+      <div class="modal-body">
+        <div id="colour-settings-controls" class="colour-settings-controls"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="colour-settings-defaults" class="clear-button secondary colour-settings-defaults-button"
+          type="button" aria-label="Default colours"
+          data-tooltip="Reset all colour settings: font colour, subject-card backgrounds, mustard/magenta/teal mode, bands, backgrounds, and sliders.">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M7.5 8H4V4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" />
+            <path d="M4.7 8A7 7 0 1 1 5.9 16.4" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" />
+          </svg>
+        </button>
+        <button id="close-colour-settings-cta" class="clear-button secondary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+  <div id="next-semester-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal subject-list-modal" role="dialog" aria-modal="true" aria-labelledby="next-semester-title">
+      <div class="modal-header">
+        <div class="modal-title" id="next-semester-title">Available next semester</div>
+        <button class="modal-close" id="close-next-semester" aria-label="Close next semester modal">X</button>
+      </div>
+      <div class="modal-body">
+        <div id="next-semester-summary" class="remaining-summary"></div>
+        <div id="next-semester-core-heading" class="subject-options-heading"></div>
+        <div class="timetable-table-wrapper">
+          <table id="next-semester-table" class="subject-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Core/Stream</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="next-semester-electives-section" class="remaining-electives-section">
+          <div class="subject-options-heading">Electives</div>
+          <div class="timetable-table-wrapper">
+            <table id="next-semester-electives-table" class="subject-table">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Name</th>
+                  <th>Core/Stream</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="timetable-actions subject-table-actions">
+          <button id="copy-next-semester-codes" class="clear-button secondary modal-copy-codes" type="button"
+            aria-label="Copy subject codes" title="Copy subject codes">
+            <span class="clipboard-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" role="img" focusable="false">
+                <path
+                  d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
+                  fill="currentColor" />
+              </svg>
+            </span>
+          </button>
+          <div class="modal-action-group">
+            <button id="copy-next-semester" class="clear-button secondary" type="button">
+              <span class="clipboard-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img" focusable="false">
+                  <path
+                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
+                    fill="currentColor" />
+                </svg>
+              </span>
+              Copy
+            </button>
+            <button id="email-next-semester" class="clear-button secondary" type="button" hidden
+              data-tooltip="Copy this dialog's contents and open an email to both student email addresses.">Email</button>
+            <button id="close-next-semester-cta" class="clear-button secondary" type="button">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="timetable-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="timetable-header-main">
+          <div class="modal-title" id="timetable-title">Timetable</div>
+          <button id="timetable-move-to-next-semester" class="clear-button secondary" type="button" hidden
+            style="display: none;">
+            Move to next semester...
+          </button>
+        </div>
+        <button class="modal-close" id="close-timetable" aria-label="Close timetable">X</button>
+      </div>
+      <div class="modal-body">
+        <div class="timetable-table-wrapper">
+          <table id="timetable-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Day</th>
+                <th>Time</th>
+                <th>Room</th>
+                <th>Lecturer</th>
+                <th class="timetable-stream-heading">Stream
+                  <button id="toggle-timetable-table-only" class="timetable-table-only-toggle" type="button"
+                    aria-label="Expand timetable table" aria-pressed="false"
+                    data-tooltip="Show only the timetable table"></button>
+                </th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="timetable-fees" class="timetable-fees" hidden></div>
+        <p id="future-timetable-note" class="future-timetable-note" hidden>Class times, rooms, and teachers are decided
+          in the month before semester begins.</p>
+        <div id="timetable-load-row" class="toggle-row load-row load-row-nonstandard timetable-load-row" hidden>
+          <button id="timetable-vary-load" class="clear-button secondary load-button" type="button"
+            aria-label="Toggle Summer subject count between 1 and 2">2</button>
+          <span>How many subjects will you study?</span>
+        </div>
+        <div class="timetable-actions subject-table-actions">
+          <div class="modal-action-group">
+            <button id="copy-timetable-codes" class="clear-button secondary modal-copy-codes" type="button"
+              aria-label="Copy subject codes" title="Copy subject codes">
+              <span class="clipboard-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img" focusable="false">
+                  <path
+                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
+                    fill="currentColor" />
+                </svg>
+              </span>
+              Codes
+            </button>
+            <button id="copy-timetable" class="clear-button secondary" type="button">
+              <span class="clipboard-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img" focusable="false">
+                  <path
+                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
+                    fill="currentColor" />
+                </svg>
+              </span>
+              Copy to clipboard
+            </button>
+            <button id="copy-student-declaration" class="clear-button secondary" type="button">
+              <span class="clipboard-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img" focusable="false">
+                  <path
+                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
+                    fill="currentColor" />
+                </svg>
+              </span>
+              StudDec
+            </button>
+            <div class="timetable-email-actions">
+              <button id="email-options" class="clear-button secondary timetable-email" type="button" hidden>
+                <span class="email-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M2 5h20v14H2V5zm2 2 8 6 8-6H4zm16 10V9l-8 6-8-6v8h16z" /></svg></span>
+                Options
+              </button>
+              <button id="email-primary" class="clear-button secondary timetable-email" type="button" hidden>
+                <span class="email-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" role="img" focusable="false">
+                    <path
+                      d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 2v.01L12 12l9-4.99V7H3zm18 10V9.25l-8.5 4.72a1 1 0 0 1-1 0L3 9.25V17h18z"
+                      fill="currentColor" />
+                  </svg>
+                </span>
+                Primary
+              </button>
+              <button id="email-institute" class="clear-button secondary timetable-email" type="button" hidden>
+                <span class="email-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" role="img" focusable="false">
+                    <path
+                      d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 2v.01L12 12l9-4.99V7H3zm18 10V9.25l-8.5 4.72a1 1 0 0 1-1 0L3 9.25V17h18z"
+                      fill="currentColor" />
+                  </svg>
+                </span>
+                MP
+              </button>
+              <button id="email-both" class="clear-button secondary timetable-email" type="button" hidden>
+                <span class="email-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" role="img" focusable="false">
+                    <path
+                      d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 2v.01L12 12l9-4.99V7H3zm18 10V9.25l-8.5 4.72a1 1 0 0 1-1 0L3 9.25V17h18z"
+                      fill="currentColor" />
+                  </svg>
+                </span>
+                Both
+              </button>
+              <button id="email-student-declaration" class="clear-button secondary timetable-email" type="button"
+                hidden>
+                <span class="email-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" role="img" focusable="false">
+                    <path
+                      d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 2v.01L12 12l9-4.99V7H3zm18 10V9.25l-8.5 4.72a1 1 0 0 1-1 0L3 9.25V17h18z"
+                      fill="currentColor" />
+                  </svg>
+                </span>
+                StudDec
+              </button>
+              <button id="timetable-colours" class="clear-button secondary semester-timetable-toggle" type="button"
+                aria-pressed="false" hidden>Show Colours</button>
+            </div>
+          </div>
+          <button id="hide-timetable" class="clear-button secondary" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="email-scripts-access-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal email-scripts-access-modal" role="dialog" aria-modal="true"
+      aria-labelledby="email-scripts-access-title">
+      <div class="modal-header">
+        <div class="modal-title" id="email-scripts-access-title">Email Scripts - Clipboard and Email</div>
+        <button class="modal-close" id="close-email-scripts-access"
+          aria-label="Close Email Scripts access modal">X</button>
+      </div>
+      <div class="modal-body">
+        <div class="email-scripts-access-list" role="list">
+          <div class="email-scripts-access-row" role="listitem">
+            <div class="email-scripts-access-text">Student Declaration for ongoing students</div>
+            <button id="email-scripts-copy-student-declaration" class="clear-button secondary email-scripts-access-icon"
+              type="button" aria-label="Copy Student Declaration to clipboard">
+              <span class="clipboard-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img" focusable="false">
+                  <path
+                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
+                    fill="currentColor" />
+                </svg>
+              </span>
+            </button>
+            <button id="email-scripts-open-email-docx" class="clear-button secondary email-scripts-access-icon"
+              type="button" aria-label="Open Email Scripts document">
+              <span class="email-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img" focusable="false">
+                  <path
+                    d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 2v.01L12 12l9-4.99V7H3zm18 10V9.25l-8.5 4.72a1 1 0 0 1-1 0L3 9.25V17h18z"
+                    fill="currentColor" />
+                </svg>
+              </span>
+            </button>
+          </div>
+          <div class="email-scripts-access-row" role="listitem">
+            <div class="email-scripts-access-text">Declaration follow up - Thanks</div>
+            <button class="clear-button secondary email-scripts-access-icon email-scripts-section-copy" type="button"
+              data-section-key="student-dec-returned" data-section-label="Declaration follow up - Thanks"
+              aria-label="Copy Declaration follow up - Thanks text to clipboard">
+              <span class="clipboard-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img" focusable="false">
+                  <path
+                    d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"
+                    fill="currentColor" />
+                </svg>
+              </span>
+            </button>
+            <button class="clear-button secondary email-scripts-access-icon email-scripts-section-email" type="button"
+              data-section-key="student-dec-returned" data-section-label="Declaration follow up - Thanks"
+              aria-label="Email Declaration follow up - Thanks text">
+              <span class="email-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img" focusable="false">
+                  <path
+                    d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 2v.01L12 12l9-4.99V7H3zm18 10V9.25l-8.5 4.72a1 1 0 0 1-1 0L3 9.25V17h18z"
+                    fill="currentColor" />
+                </svg>
+              </span>
+            </button>
+          </div>
+          <div id="email-scripts-extra-rows"></div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="close-email-scripts-access-cta" class="clear-button secondary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+  <div id="load-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">How many subjects will you study this semester?</div>
+        <button class="modal-close" id="close-load-modal" aria-label="Close load modal">X</button>
+      </div>
+      <div class="modal-body">
+
+        <div class="load-explanations">
+          <div class="load-explanations-title">Explanations:</div>
+          <p><strong>Domestic students</strong> can study full-time or part-time, up to the standard load of <span
+              id="load-standard-count-domestic"></span> subjects each
+            semester.</p>
+          <p><strong>International students</strong> must normally study a full load of <span
+              id="load-standard-count-international"></span> subjects (visa requirement).
+            This can only be varied in exceptional circumstances such as a high failure rate that led to an academic
+            intervention.</p>
+          <p><strong>More than <span id="load-standard-count-overload"></span> subjects?</strong> Studying more than the
+            standard load is only possible when <strong><span id="load-remaining-count-one"></span> or
+              fewer</strong> subjects remain in the final
+            year or <strong><span id="load-remaining-count-two"></span> or fewer</strong> subjects remain in the final
+            semester <strong>AND</strong> a <span id="load-overload-grade-label"></span> average
+            (which is <span id="load-overload-grade-range"></span>) has been achieved over the past year.</p>
+        </div>
+        <div class="toggle-row">
+          <label><input type="checkbox" id="load-remaining-confirm"> I confirm I have <span
+              id="load-confirm-remaining-counts"></span> subjects remaining and a <span
+              id="load-confirm-grade-label"></span>
+            average over the past year.
+          </label>
+        </div>
+        <div class="toggle-row load-extra-row">
+          <label class="load-radio-label" for="load-type-domestic">
+            <input type="radio" name="load-student-type" id="load-type-domestic" value="domestic">
+            Domestic
+          </label>
+          <label class="load-radio-label" for="load-type-international">
+            <input type="radio" name="load-student-type" id="load-type-international" value="international" checked>
+            International
+          </label>
+        </div>
+        <div class="toggle-row" id="load-exceptional-row">
+          <label for="load-exceptional"><input type="checkbox" id="load-exceptional">I have APP, APR, or other
+            exceptional approval to vary my visa requirement from a full load</label>
+        </div>
+        <div class="toggle-row">
+          <label for="load-value">How many subjects I will study this semester:</label>
+          <select id="load-value" class="load-value-select"></select>
+
+
+          <span id="load-lock-msg" class="load-lock-msg">You must study
+            <span id="load-lock-standard-count"></span> subjects - a full load</span>
+        </div>
+        <div id="load-error" class="load-error"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="cancel-load-modal" class="clear-button secondary" type="button">Cancel</button>
+        <button id="apply-load-modal" class="clear-button" type="button">Apply</button>
+      </div>
+    </div>
+  </div>
+  <div id="container-popout-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal container-popout-modal-box" role="dialog" aria-modal="true" aria-label="Planner Grid popout"
+      data-resize-axis="x">
+      <div class="container-popout-shell">
+        <div class="modal-body container-popout-modal-body" id="container-popout-modal-body"></div>
+        <aside class="container-popout-rail" aria-label="Popout controls">
+          <button class="modal-close" id="close-container-popout-top" aria-label="Close grid popout">X</button>
+        </aside>
+      </div>
+    </div>
+  </div>
+  <dialog id="friendly-chat" aria-labelledby="friendly-chat-title">
+    <header class="friendly-chat-header">
+      <details class="friendly-settings">
+        <summary aria-label="Chat display settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" />
+          </svg></summary>
+        <div class="friendly-settings-items">
+          <div class="friendly-settings-heading">Options</div>
+          <button data-setting-label="Dark theme" id="theme-friendly-chat" type="button"
+            aria-label="Use dark chat theme" aria-pressed="false">Dark</button>
+          <button data-setting-label="Compact layout" id="density-friendly-chat" type="button"
+            aria-label="Use compact chat layout" aria-pressed="false">Compact</button>
+          <button data-setting-label="High contrast" id="contrast-friendly-chat" type="button"
+            aria-label="Use high contrast" aria-pressed="false">Contrast</button>
+        </div>
+      </details>
+      <h2 id="friendly-chat-title">Subject Planner <span>AI</span></h2>
+      <button id="reset-friendly-chat" type="button" title="Start a new chat" aria-label="Start a new chat"
+        aria-keyshortcuts="Alt+n" hidden>New Chat</button>
+      <button id="close-friendly-chat" type="button" aria-label="Close friendly chat"><svg viewBox="0 0 24 24"
+          width="20" height="20" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg></button>
+    </header>
+    <div id="friendly-reset-popup" class="friendly-reset-overlay" hidden>
+      <div class="friendly-reset-card" role="alertdialog" aria-modal="true" aria-labelledby="friendly-reset-title"
+        aria-describedby="friendly-reset-description">
+        <h3 id="friendly-reset-title">Start a new chat?</h3>
+        <p id="friendly-reset-description">This will clear your chat history</p>
+        <div id="friendly-reset-choices" class="friendly-reset-choices" hidden>
+          <button id="clear-friendly-selections" type="button">Clear subject choices and chat history</button>
+          <button id="clear-friendly-history" type="button">Clear study history, timetable choices, and chat
+            history</button>
+          <button id="keep-friendly-planner" type="button">Keep history and subject choices but clear other chat
+            history</button>
+        </div>
+        <div class="friendly-reset-actions">
+          <button id="cancel-friendly-reset" type="button">Cancel</button>
+          <button id="confirm-friendly-reset" type="button">New chat</button>
+        </div>
+      </div>
+    </div>
+    <div id="friendly-chat-log" role="log" aria-live="polite" aria-label="Conversation"></div>
+    <div class="friendly-chat-compose">
+      <label for="friendly-chat-input" class="friendly-chat-input-label">Message the Subject Planner</label>
+      <div id="friendly-chat-error" role="alert" hidden></div>
+      <form id="friendly-chat-unlock" hidden>
+        <label for="friendly-chat-unlock-name">Your name</label>
+        <input id="friendly-chat-unlock-name" type="text" maxlength="120" autocomplete="off" required>
+        <label for="friendly-chat-unlock-key">Access key</label>
+        <input id="friendly-chat-unlock-key" type="password" maxlength="200" autocomplete="off" required>
+        <button type="submit">Request extra usage</button>
+      </form>
+      <div class="friendly-chat-input-shell">
+        <textarea id="friendly-chat-input" rows="1"
+          placeholder="Press Shift-Enter for new line, Enter to send prompt"></textarea>
+        <button id="send-friendly-chat" type="button" aria-label="Send message" title="Send message (Enter)"><svg
+            viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M12 19V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg></button>
+        <div class="friendly-token-info">
+          <button id="friendly-token-counter" type="button" aria-label="Token allowance information"
+            aria-expanded="false" aria-controls="friendly-token-details">%</button>
+          <div id="friendly-token-details" class="friendly-notice-panel" aria-live="polite" hidden>Personal token
+            allowance remaining will appear here after a request.</div>
+        </div>
+      </div>
+      <div class="friendly-notices">
+        <button type="button" aria-expanded="false" aria-controls="friendly-privacy">Privacy</button>
+        <button type="button" aria-expanded="false" aria-controls="friendly-accuracy">AI makes mistakes</button>
+        <button type="button" aria-expanded="false" aria-controls="friendly-kindness">Be kind <span
+            class="friendly-heart" aria-hidden="true">&#9829;</span></button>
+        <div id="friendly-privacy" class="friendly-notice-panel" hidden>
+          <p>This site doesn't contain any personal information.</p>
+          <p>Please don't enter any personal or sensitive information into your prompts: messages are processed through
+            Cloudflare and sent to OpenAI.</p>
+        </div>
+        <div id="friendly-accuracy" class="friendly-notice-panel" hidden>
+          <p>AI makes mistakes. Please don't rely on the information provided here. Confirm your understanding with the
+            enrolment team at <a
+              href="mailto:enrol_bit@melbournepolytechnic.edu.au">enrol_bit@melbournepolytechnic.edu.au</a>.</p>
+          <p>Help Antony train it by emailing me about mistakes or limitations <a
+              href="mailto:enrol_bit@melbournepolytechnic.edu.au">enrol_bit@melbournepolytechnic.edu.au</a>.</p>
+        </div>
+        <div id="friendly-kindness" class="friendly-notice-panel" hidden>
+          <p>Please keep your prompts to the smallest minimum. Your prompts cost Antony cents and then dollars &#128532;
+          </p>
+          <p><img class="friendly-dragon" src="images/flying-dragon-rider.png"
+              alt="Flying red dragon carrying a rider">This site is under continuous development. Help Antony train it
+            by emailing him about mistakes or limitations <a
+              href="mailto:enrol_bit@melbournepolytechnic.edu.au">enrol_bit@melbournepolytechnic.edu.au</a>.</p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="vendor/mammoth.browser.min.js"></script>
+  <script src="script.js?v=20261128-completion-planning"></script>
+  <footer class="site-footer">
+    <div>Created by Antony Di Serio for Melbourne Polytechnic</div>
+    <div id="site-modified">Last modified: <time datetime="2026-11-28T23:58:41.746Z">10:58 AM, 29/11/2026</time> (Melbourne time)</div>
+  </footer>
+</body>
+
+</html>
