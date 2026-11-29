@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css"></head><body><div id="code-modal"><div class="modal" style="width:380px"><div class="history-input-wrap has-tabs"><pre id="history-input-highlights"></pre><textarea id="code-input" rows="4" wrap="off"></textarea></div></div></div><pre id="result"></pre><script>
+const codeInput=document.getElementById('code-input'),historyInputHighlights=document.getElementById('history-input-highlights');
+const validSubjectCodes=new Set(['BIT111']),validUseCodes=new Set(),resolveLegacyCode=code=>({mapped:code});
+  const syncHistoryInputHighlights = () => {
+    if (!codeInput || !historyInputHighlights) return;
+    historyInputHighlights.style.width = `${codeInput.clientWidth + 2}px`;
+    historyInputHighlights.style.height = `${codeInput.clientHeight + 2}px`;
+    historyInputHighlights.scrollTop = codeInput.scrollTop;
+    historyInputHighlights.scrollLeft = codeInput.scrollLeft;
+  };
+  const renderHistoryInputHighlights = (raw, parsed) => {
+    if (!historyInputHighlights) return;
+    const lines = new Map();
+    const passed = new Set([...parsed.resolvedSubjectCodes, ...parsed.resolvedUseCodes]);
+    parsed.sourceEntries.forEach((entry) => {
+      const { mapped } = resolveLegacyCode(entry.rawCode);
+      if (!validSubjectCodes.has(mapped) && !validUseCodes.has(mapped)) return;
+      const tokens = lines.get(entry.sourceLine) || new Map();
+      const style = entry.status === 'pass' ? 'used' : passed.has(mapped) ? 'superseded' : 'not-passed';
+      tokens.set(entry.codeTokenIdx, style);
+      if (entry.gradeTokenIdx >= 0) tokens.set(entry.gradeTokenIdx, style);
+      (entry.dateTokenIndexes || []).forEach((index) => tokens.set(index, 'used'));
+      lines.set(entry.sourceLine, tokens);
+    });
+    const focused = document.activeElement === codeInput;
+    const caret = codeInput?.selectionStart ?? raw.length;
+    let lineOffset = 0;
+    historyInputHighlights.innerHTML = raw.split('\n').map((line) => {
+      const used = lines.get(line) || new Map();
+      let index = 0;
+      let previous = 0;
+      let html = '';
+      for (const match of line.matchAll(/[A-Z0-9/]+/gi)) {
+        html += escapeHtml(line.slice(previous, match.index));
+        const token = escapeHtml(match[0]);
+        const style = used.get(index++);
+        const start = lineOffset + match.index;
+        const end = start + match[0].length;
+        const complete = !focused || /[\s\p{P}\p{S}]/u.test(raw[end] || '');
+        const editing = focused && caret >= start && caret <= end;
+        html += !complete || editing ? token : style === 'superseded' ? `<i class="history-unused-token">${token}</i>` :
+          style === 'not-passed' ? `<i>${token}</i>` : style === 'used' ? token : `<span class="history-unused-token">${token}</span>`;
+        previous = match.index + match[0].length;
+      }
+      lineOffset += line.length + 1;
+      return html + escapeHtml(line.slice(previous));
+    }).join('\n') + '\n';
+    historyInputHighlights.parentElement.classList.add('has-highlights');
+    syncHistoryInputHighlights();
+  };
+
+  const escapeHtml = (value) =>
+    String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+codeInput.value=Array.from({length:20},(_,i)=>'BIT111\tA long subject name with many columns\tN\tTARGET'+i+'\t2024').join('\n');
+const results=[];
+function check(label){
+ renderHistoryInputHighlights(codeInput.value,{resolvedSubjectCodes:[],resolvedUseCodes:[],sourceEntries:codeInput.value.split('\n').map(sourceLine=>({rawCode:'BIT111',sourceLine,status:'fail',codeTokenIdx:0,gradeTokenIdx:8}))});
+ const mirror=document.createElement('pre'),computed=getComputedStyle(codeInput);
+ for(const property of ['fontFamily','fontSize','fontStyle','fontWeight','fontVariant','lineHeight','fontFeatureSettings','fontVariantLigatures','letterSpacing','wordSpacing','fontKerning','tabSize','whiteSpace','overflowWrap','wordBreak','padding','boxSizing']) mirror.style[property]=computed[property];
+ Object.assign(mirror.style,{position:'absolute',left:historyInputHighlights.getBoundingClientRect().left+'px',top:historyInputHighlights.getBoundingClientRect().top+'px',margin:'0',border:'1px solid transparent',overflow:'hidden',width:codeInput.clientWidth+2+'px',height:codeInput.clientHeight+2+'px'});
+ mirror.textContent=codeInput.value+'\n';document.body.append(mirror);mirror.scrollTop=codeInput.scrollTop;mirror.scrollLeft=codeInput.scrollLeft;
+ function rect(element){const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){const at=node.textContent.indexOf('TARGET');if(at>=0){const range=document.createRange();range.setStart(node,at);range.setEnd(node,at+1);return range.getBoundingClientRect();}}throw Error('Missing target');}
+ const actual=rect(historyInputHighlights),expected=rect(mirror),dx=Math.abs(actual.left-expected.left),dy=Math.abs(actual.top-expected.top);
+ if(dx>1||dy>1)throw Error(label+' mismatch '+JSON.stringify({dx,dy,actual:actual.toJSON(),expected:expected.toJSON()}));
+ if(historyInputHighlights.clientWidth!==codeInput.clientWidth||historyInputHighlights.clientHeight!==codeInput.clientHeight)throw Error('Viewport mismatch');
+ results.push({label,dx,dy,wrap:codeInput.wrap});mirror.remove();
+}
+try{check('pasted table');codeInput.focus();const position=codeInput.value.indexOf('TARGET');codeInput.setSelectionRange(position,position);codeInput.setRangeText('Z',position,position,'end');check('typed at caret');codeInput.scrollTop=42;codeInput.scrollLeft=180;check('scrolled table');document.getElementById('result').textContent='PASS '+JSON.stringify(results);}catch(error){document.getElementById('result').textContent='FAIL '+error.message+' '+JSON.stringify({metrics:[codeInput,historyInputHighlights,historyInputHighlights.querySelector('span'),document.querySelector('body > pre:last-of-type')].map(e=>Object.fromEntries(['fontFamily','fontSize','fontWeight','fontStyle','fontStretch','fontSizeAdjust','fontVariant','fontFeatureSettings','fontVariantLigatures','lineHeight','whiteSpace','tabSize','wordSpacing','letterSpacing','textIndent','textRendering'].map(k=>[k,getComputedStyle(e)[k]]))),inputFont:getComputedStyle(codeInput).font,highlightFont:getComputedStyle(historyInputHighlights).font,inputTabs:getComputedStyle(codeInput).tabSize,highlightTabs:getComputedStyle(historyInputHighlights).tabSize,italic:historyInputHighlights.querySelector('i')?.getBoundingClientRect().toJSON()});}
+</script></body></html>

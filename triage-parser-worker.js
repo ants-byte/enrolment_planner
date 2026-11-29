@@ -1295,6 +1295,61 @@ const retargetFormulaCellXmlToRow = (cellXml, targetRow, sheetXml = '') => {
   return `<c r="${targetRef}"${stylePart}><f>${targetFormula}</f></c>`;
 };
 
+// Keep SheetJS's ZIP metadata and CRCs, but compress each unchanged part with
+// the browser's native DEFLATE implementation instead of its larger JS output.
+const writeCompressedTriagePackage = async (cfb) => {
+  const zip = new Uint8Array(XLSX.CFB.write(cfb, { fileType: 'zip', type: 'array', compression: true }));
+  const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+  const endOffset = zip.length - 22;
+  if (endOffset < 0 || view.getUint32(endOffset, true) !== 0x06054b50) {
+    throw new Error('Unexpected workbook ZIP directory. Nothing was saved.');
+  }
+  const count = view.getUint16(endOffset + 10, true);
+  let directoryOffset = view.getUint32(endOffset + 16, true);
+  let outputOffset = 0;
+  const parts = [];
+  const directory = [];
+  for (let i = 0; i < count; i += 1) {
+    if (view.getUint32(directoryOffset, true) !== 0x02014b50) {
+      throw new Error('Invalid workbook ZIP entry. Nothing was saved.');
+    }
+    const nameLength = view.getUint16(directoryOffset + 28, true);
+    const entryLength = 46 + nameLength + view.getUint16(directoryOffset + 30, true) +
+      view.getUint16(directoryOffset + 32, true);
+    const name = decodeUtf8(zip.subarray(directoryOffset + 46, directoryOffset + 46 + nameLength));
+    const entry = getZipEntry(cfb, name);
+    if (!entry?.content || entry.content.length !== view.getUint32(directoryOffset + 24, true)) {
+      throw new Error('Workbook ZIP content mismatch. Nothing was saved.');
+    }
+    const stream = new Blob([entry.content]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    const compressed = new Uint8Array(await new Response(stream).arrayBuffer());
+    const localOffset = view.getUint32(directoryOffset + 42, true);
+    if (view.getUint32(localOffset, true) !== 0x04034b50 ||
+        (view.getUint16(localOffset + 6, true) & 8)) {
+      throw new Error('Unsupported workbook ZIP header. Nothing was saved.');
+    }
+    const headerLength = 30 + view.getUint16(localOffset + 26, true) + view.getUint16(localOffset + 28, true);
+    const header = zip.slice(localOffset, localOffset + headerLength);
+    const headerView = new DataView(header.buffer);
+    headerView.setUint16(8, 8, true);
+    headerView.setUint32(18, compressed.length, true);
+    const central = zip.slice(directoryOffset, directoryOffset + entryLength);
+    const centralView = new DataView(central.buffer);
+    centralView.setUint16(10, 8, true);
+    centralView.setUint32(20, compressed.length, true);
+    centralView.setUint32(42, outputOffset, true);
+    parts.push(header, compressed);
+    directory.push(central);
+    outputOffset += header.length + compressed.length;
+    directoryOffset += entryLength;
+  }
+  const end = zip.slice(endOffset);
+  const endView = new DataView(end.buffer);
+  endView.setUint32(12, directory.reduce((size, entry) => size + entry.length, 0), true);
+  endView.setUint32(16, outputOffset, true);
+  return new Uint8Array(await new Blob([...parts, ...directory, end]).arrayBuffer());
+};
+
 const prependTriageCommentToWorkbook = (buffer, studentId, comment, parseInfo = null) => {
   const values = updateTriageFieldValuesInWorkbook(buffer, studentId, { comments: comment }, parseInfo, {
     prependComment: true,
@@ -1302,7 +1357,7 @@ const prependTriageCommentToWorkbook = (buffer, studentId, comment, parseInfo = 
   return values;
 };
 
-const updateTriageFieldValuesInWorkbook = (buffer, studentId, values = {}, parseInfo = null, options = {}) => {
+const updateTriageFieldValuesInWorkbook = async (buffer, studentId, values = {}, parseInfo = null, options = {}) => {
   const cleanStudentId = normalizeStudentId(studentId);
   const cleanValues = {};
   const canWriteFamilyName = values.familyNameEdited === true;
@@ -1378,12 +1433,12 @@ const updateTriageFieldValuesInWorkbook = (buffer, studentId, values = {}, parse
   sheetEntry.size = sheetEntry.content.length;
   removeCalcChainFromWorkbookPackage(cfb);
   setWorkbookActiveSheetToTriage(cfb);
-  const output = XLSX.CFB.write(cfb, { fileType: 'zip', type: 'array', compression: true });
+  const output = await writeCompressedTriagePackage(cfb);
   console.info('[Triage save worker] package written', { outputBytes: output?.byteLength || null, sheetCount });
   return { ok: true, output, next: nextValues.comments, values: nextValues, oldRow, newRow, sheetCount };
 };
 
-const addTriageRowToWorkbook = (buffer, studentId, values = {}, parseInfo = null, rowLane = '') => {
+const addTriageRowToWorkbook = async (buffer, studentId, values = {}, parseInfo = null, rowLane = '') => {
   const cleanStudentId = normalizeStudentId(studentId || values.studentId);
   const cleanValues = {};
   const canWriteFamilyName = values.familyNameEdited === true;
@@ -1561,7 +1616,7 @@ const addTriageRowToWorkbook = (buffer, studentId, values = {}, parseInfo = null
   sheetEntry.size = sheetEntry.content.length;
   removeCalcChainFromWorkbookPackage(cfb);
   setWorkbookActiveSheetToTriage(cfb);
-  const output = XLSX.CFB.write(cfb, { fileType: 'zip', type: 'array', compression: true });
+  const output = await writeCompressedTriagePackage(cfb);
   return { ok: true, output, values: rowValues, oldRow, newRow, targetRow, sheetCount };
 };
 
@@ -1575,7 +1630,7 @@ try {
   });
 }
 
-self.onmessage = (event) => {
+self.onmessage = async (event) => {
   const data = event?.data || {};
   if (data.type === 'parseWorkbook') {
     try {
@@ -1615,7 +1670,7 @@ self.onmessage = (event) => {
   }
   if (data.type === 'prependTriageComment') {
     try {
-      const result = prependTriageCommentToWorkbook(data.buffer, data.studentId, data.comment, data.parseInfo);
+      const result = await prependTriageCommentToWorkbook(data.buffer, data.studentId, data.comment, data.parseInfo);
       const transfer = result.output instanceof ArrayBuffer ? [result.output] : [];
       self.postMessage({
         type: 'triageCommentPrepended',
@@ -1637,7 +1692,7 @@ self.onmessage = (event) => {
   }
   if (data.type === 'updateTriageFields') {
     try {
-      const result = updateTriageFieldValuesInWorkbook(data.buffer, data.studentId, data.values || {}, data.parseInfo);
+      const result = await updateTriageFieldValuesInWorkbook(data.buffer, data.studentId, data.values || {}, data.parseInfo);
       const transfer = result.output instanceof ArrayBuffer ? [result.output] : [];
       self.postMessage({
         type: 'triageFieldsUpdated',
@@ -1659,7 +1714,7 @@ self.onmessage = (event) => {
   }
   if (data.type === 'addTriageRow') {
     try {
-      const result = addTriageRowToWorkbook(data.buffer, data.studentId, data.values || {}, data.parseInfo, data.rowLane);
+      const result = await addTriageRowToWorkbook(data.buffer, data.studentId, data.values || {}, data.parseInfo, data.rowLane);
       const transfer = result.output instanceof ArrayBuffer ? [result.output] : [];
       self.postMessage({
         type: 'triageRowAdded',

@@ -1,0 +1,134 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css"></head><body>  <div id="select-by-typing-modal" class="modal-overlay show" aria-hidden="false">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="select-by-typing-title">
+      <div class="modal-header">
+        <div class="modal-title" id="select-by-typing-title">Choose the subjects you will enrol in</div>
+        <button class="modal-close" id="close-select-by-typing-modal" aria-label="Close modal">X</button>
+      </div>
+      <div class="modal-body">
+        <p>Subject codes are expected, such as BIT121 or 121.</p>
+        <p>You can type in or paste on single lines or multiple lines (using shift-enter). Subject names and all other data will be filtered and ignored.</p>
+        <div class="history-input-wrap">
+          <pre id="selection-input-highlights" aria-hidden="true"></pre>
+          <textarea id="select-by-typing-input" rows="4" spellcheck="false" aria-label="Subjects to select"></textarea>
+        </div>
+        <section class="selection-parse-preview" aria-labelledby="selection-parse-preview-heading">
+          <div id="selection-parse-preview-heading">Parsed subjects</div>
+          <p>If the preview is not what you expect, try pasting different content. Hover over an unavailable subject to see why it cannot be selected.</p>
+          <div id="selection-parsed-preview" role="region" aria-label="Parsed subject selections" tabindex="0"></div>
+        </section>
+      </div>
+      <div class="modal-actions">
+        <button id="apply-select-by-typing-modal" class="clear-button" type="button">Go</button>
+        <button id="cancel-select-by-typing-modal" class="clear-button secondary" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+<pre id="check-result"></pre><script>
+const selectByTypingInput=document.getElementById('select-by-typing-input'),selectionInputHighlights=document.getElementById('selection-input-highlights'),selectionParsedPreview=document.getElementById('selection-parsed-preview');
+const validSubjectCodes=new Set(['BIT111','BIT121']),electiveCodeOrder=['USE101'];
+const getSubjectName=code=>code==='BIT111'?'Programming Concepts':'Advanced Applications';
+const getTypedSelectionBlockReason=code=>code==='BIT121'?'Complete BIT111 before selecting this subject.':'';
+  const parseSemesterSelectionCodesFromText = (raw) => {
+    const text = String(raw || '').toUpperCase();
+    const tokens = text.split(/[^A-Z0-9]+/).map((t) => t.trim()).filter(Boolean);
+    const seen = new Set();
+    const out = [];
+    const ignoredUse = new Set();
+
+    tokens.forEach((token) => {
+      if (!token) return;
+      if (/^USE\d{3}$/.test(token)) {
+        ignoredUse.add(token);
+        return;
+      }
+      let candidate = '';
+      if (/^BIT\d{3}$/.test(token)) {
+        candidate = token;
+      } else if (/^\d{3}$/.test(token)) {
+        // Avoid accidental USE entries (e.g. 101 -> USE101) by refusing known USE digits.
+        const useGuess = `USE${token}`;
+        if (electiveCodeOrder.includes(useGuess)) {
+          ignoredUse.add(useGuess);
+          return;
+        }
+        candidate = `BIT${token}`;
+      } else {
+        return;
+      }
+      if (!validSubjectCodes.has(candidate)) return;
+      if (seen.has(candidate)) return;
+      seen.add(candidate);
+      out.push(candidate);
+    });
+
+    return { codes: out, ignoredUseCodes: Array.from(ignoredUse) };
+  };
+
+  const syncTextInputHighlights = (input, highlights) => {
+    if (!input || !highlights) return;
+    highlights.style.width = `${input.clientWidth + 2}px`;
+    highlights.style.height = `${input.clientHeight + 2}px`;
+    highlights.scrollTop = input.scrollTop;
+    highlights.scrollLeft = input.scrollLeft;
+  };
+  const syncSelectionInputHighlights = () => syncTextInputHighlights(selectByTypingInput, selectionInputHighlights);
+  const updateSelectionParsePreview = () => {
+    if (!selectByTypingInput || !selectionInputHighlights || !selectionParsedPreview) return;
+    const raw = selectByTypingInput.value;
+    selectByTypingInput.parentElement.classList.toggle('has-tabs', raw.includes('\t'));
+    selectByTypingInput.wrap = raw.includes('\t') ? 'off' : 'soft';
+    const parsed = parseSemesterSelectionCodesFromText(raw);
+    const focused = document.activeElement === selectByTypingInput;
+    const caret = selectByTypingInput.selectionStart;
+    let previous = 0;
+    let html = '';
+    const ignored = (text) => escapeHtml(text).replace(/\S+/g, (token) => `<span class="history-unused-token">${token}</span>`);
+    for (const match of raw.matchAll(/[A-Z0-9]+/gi)) {
+      html += ignored(raw.slice(previous, match.index));
+      const token = escapeHtml(match[0]);
+      const end = match.index + match[0].length;
+      const complete = !focused || /[\s\p{P}\p{S}]/u.test(raw[end] || '');
+      const editing = focused && caret >= match.index && caret <= end;
+      const used = parseSemesterSelectionCodesFromText(match[0]).codes.length > 0;
+      html += used || !complete || editing ? token : `<span class="history-unused-token">${token}</span>`;
+      previous = end;
+    }
+    selectionInputHighlights.innerHTML = html + ignored(raw.slice(previous)) + '\n';
+    selectByTypingInput.parentElement.classList.add('has-highlights');
+    syncSelectionInputHighlights();
+    const pending = [];
+    selectionParsedPreview.innerHTML = parsed.codes.map((code) => {
+      const reason = getTypedSelectionBlockReason(code, pending);
+      const label = `${escapeHtml(code)} - ${escapeHtml(getSubjectName(code))}`;
+      if (!reason) {
+        pending.push(code);
+        return `<div class="selection-preview-line">${label}</div>`;
+      }
+      return `<div class="selection-preview-line selection-preview-unavailable" tabindex="0" title="${escapeHtml(reason)}" aria-label="${escapeHtml(`${code} ${getSubjectName(code)}. ${reason}`)}"><span class="selection-unavailable-label">${label}</span> <span class="selection-unavailable-reason">cannot be selected</span></div>`;
+    }).join('') || '<span class="selection-preview-empty">No subject codes found yet.</span>';
+  };
+
+  const escapeHtml = (value) =>
+    String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+try{
+selectByTypingInput.value='111 Programming PA & notes\nBIT121 Applications N';updateSelectionParsePreview();
+const unavailable=selectionParsedPreview.querySelector('.selection-preview-unavailable'),label=unavailable.querySelector('.selection-unavailable-label'),reason=unavailable.querySelector('.selection-unavailable-reason');
+if(getComputedStyle(label).color!=='rgb(128, 128, 128)')throw Error('Unavailable label is not grey');
+if(getComputedStyle(reason).color!=='rgb(120, 0, 0)')throw Error('Warning is not dark red');
+if(!unavailable.title.includes('Complete BIT111'))throw Error('Missing tooltip explanation');
+unavailable.focus();if(getComputedStyle(unavailable).textDecorationStyle!=='dotted')throw Error('Missing dotted underline on focus');
+const lineHeight=parseFloat(getComputedStyle(selectionParsedPreview).lineHeight);
+if(Math.abs(parseFloat(getComputedStyle(selectionParsedPreview).height)-(10*lineHeight+18))>1)throw Error('Preview is not ten rows high');
+if(selectionParsedPreview.scrollHeight>selectionParsedPreview.clientHeight)throw Error('Unnecessary preview scrollbar');
+if(getComputedStyle(selectionInputHighlights.querySelector('span')).fontSize!==getComputedStyle(selectByTypingInput).fontSize)throw Error('Highlight font mismatch');
+if(getComputedStyle(document.querySelector('#select-by-typing-modal .modal-body')).overflowX!=='hidden')throw Error('Dialog horizontal overflow');
+selectByTypingInput.value='';updateSelectionParsePreview();if(!selectionParsedPreview.textContent.includes('No subject codes'))throw Error('Preview failed to clear');
+document.getElementById('check-result').textContent='PASS colours, dotted underline, tooltip text, ten-row height, conditional scrolling, matching input fonts and clearing';
+}catch(error){document.getElementById('check-result').textContent='FAIL '+error.message;}
+</script></body></html>

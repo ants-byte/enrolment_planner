@@ -155,7 +155,7 @@ const error = (id, code, message, status = 200) => json({ jsonrpc: '2.0', id, er
 export default {
   async fetch(request, env, context) {
     const url = new URL(request.url);
-    if (/^\/demo\/?$/.test(url.pathname)) {
+    if (/^\/(demo|staff|student)\/?$/.test(url.pathname)) {
       url.pathname = '/';
       return env.ASSETS.fetch(new Request(url, request));
     }

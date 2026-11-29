@@ -1922,6 +1922,7 @@ body.staff-mode .drop-sidebar.is-active {
 #sidebar-options-heading {
   border-top-color: #808080;
   padding-top: 12px;
+  padding-bottom: 6px;
 }
 
 .sidebar-section-descriptor {
@@ -2397,6 +2398,10 @@ body.next-semester-planning-mode #btn-codes {
 }
 .sidebar-section:has(#history-section-descriptor) {
   margin-bottom: 0;
+}
+.major-picker > .sidebar-heading-with-text,
+.timetable-panel > .sidebar-heading-with-text {
+  margin-top: 9px;
 }
 
 .major-dropdown.major-pulse .major-toggle {
@@ -3706,6 +3711,10 @@ body.next-semester-planning-mode #btn-codes {
   color: #000000;
 }
 
+#alert-modal .student-summary-returning.is-stale {
+  color: #8a4b00;
+}
+
 #alert-modal .alert-acknowledgement-outer {
   padding: 30px;
 }
@@ -4195,7 +4204,7 @@ input:checked+.slider:before {
   min-width: 0;
   font-size: 28px;
   line-height: 1.2;
-  margin: 0 48px;
+  margin: 0 48px 0 18px;
   padding: 0;
   background: transparent;
 }
@@ -4386,9 +4395,8 @@ input:checked+.slider:before {
 }
 
 .title-help-button {
-  font-size: 18px;
-  font-weight: 800;
-  line-height: 1;
+  align-self: stretch;
+  text-align: left;
 }
 
 .title-settings-menu {
@@ -4399,7 +4407,7 @@ input:checked+.slider:before {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 6px;
+  padding: 16px 6px 6px;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   background: rgba(16, 16, 16, 0.97);
@@ -5371,6 +5379,7 @@ input:checked+.slider:before {
 }
 
 .title-btn.alert-pending {
+  --button-font-weight: 700;
   border-color: #ffeb3b !important;
 }
 
@@ -6747,6 +6756,153 @@ body:has(.modal-overlay.show) .not-running-tooltip {
   flex: 1 1 0;
 }
 
+:is(#code-modal, #select-by-typing-modal) .modal-body {
+  overflow-x: hidden;
+}
+
+:is(#code-modal, #select-by-typing-modal) .history-input-wrap {
+  position: relative;
+  margin-bottom: 12px;
+  background: #fff;
+  border-radius: 4px;
+}
+
+:is(#code-modal, #select-by-typing-modal) :is(#code-input, #select-by-typing-input),
+:is(#history-input-highlights, #selection-input-highlights) {
+  box-sizing: border-box;
+  font: 14px/1.5 "Segoe UI", Arial, sans-serif;
+  letter-spacing: normal;
+  word-spacing: normal;
+  font-kerning: none;
+  tab-size: 4;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  padding: 8px;
+}
+
+:is(#code-modal, #select-by-typing-modal) .history-input-wrap.has-tabs :is(#code-input, #select-by-typing-input),
+:is(#code-modal, #select-by-typing-modal) .history-input-wrap.has-tabs :is(#history-input-highlights, #selection-input-highlights) {
+  font-family: monospace;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+:is(#history-input-highlights, #selection-input-highlights) {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border: 1px solid transparent;
+  overflow: hidden;
+  pointer-events: none;
+  color: #111;
+}
+
+/* Slant the glyphs without changing the textarea's character widths. */
+:is(#history-input-highlights, #selection-input-highlights) i {
+  display: inline-block;
+  font: inherit;
+  font-style: normal;
+  transform: skewX(-12deg);
+}
+
+:is(#history-input-highlights, #selection-input-highlights) .history-unused-token {
+  font: inherit;
+  color: #808080;
+}
+
+:is(#code-modal, #select-by-typing-modal) :is(#code-input, #select-by-typing-input) {
+  position: relative;
+  display: block;
+}
+
+:is(#code-modal, #select-by-typing-modal) .history-input-wrap.has-highlights :is(#code-input, #select-by-typing-input) {
+  background: transparent;
+  color: transparent;
+  caret-color: #111;
+}
+
+:is(#code-input, #select-by-typing-input)::selection {
+  background: #1976d244;
+  color: transparent;
+}
+
+#code-modal .history-parse-preview {
+  margin-top: 16px;
+}
+
+#history-parse-preview-heading {
+  display: block;
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+
+#history-passed-preview {
+  box-sizing: border-box;
+  font-family: "Segoe UI", Arial, sans-serif;
+  line-height: 1.5;
+  resize: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+#code-modal .modal-header,
+#select-by-typing-modal .modal-header {
+  margin-bottom: 12px;
+}
+
+#code-modal .modal-body p {
+  margin: 12px 0;
+}
+
+#select-by-typing-modal .modal-body p {
+  margin: 0 0 12px;
+}
+
+#select-by-typing-modal .modal-body p {
+  margin: 12px 0;
+}
+
+#select-by-typing-modal .selection-parse-preview {
+  margin-top: 16px;
+}
+
+#selection-parse-preview-heading {
+  font-weight: 700;
+}
+
+#selection-parsed-preview {
+  height: calc(15em + 18px);
+  padding: 8px;
+  border: 1px solid #888;
+  border-radius: 4px;
+  font: 14px/1.5 "Segoe UI", Arial, sans-serif;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+#selection-parsed-preview .selection-preview-line,
+#selection-parsed-preview .selection-preview-line * {
+  font: inherit;
+}
+
+#selection-parsed-preview .selection-unavailable-label,
+#selection-parsed-preview .selection-preview-empty {
+  color: #808080;
+  font: inherit;
+}
+
+#selection-parsed-preview .selection-unavailable-reason {
+  color: #780000;
+}
+
+#selection-parsed-preview .selection-preview-unavailable:is(:hover, :focus-visible) {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
 #select-by-typing-modal .modal-actions {
   display: flex;
   justify-content: flex-end;
@@ -7769,6 +7925,22 @@ body.history-graduated #btn-codes {
 
 .graduation-guidance {
   white-space: normal;
+}
+.graduation-progress-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+  font: inherit;
+}
+.graduation-progress-table :is(th, td) {
+  border: 1px solid #8885;
+  padding: 4px 6px;
+  text-align: center;
+}
+.graduation-progress-table thead { background: #8881; }
+.graduation-progress-table th[scope="row"] {
+  text-align: left;
+  font-weight: 400;
 }
 
 .graduation-guidance .graduation-plan-semester {
@@ -14752,9 +14924,8 @@ body.completed-mode #clear-selections {
 #friendly-chat[data-chat-theme="dark"] .friendly-planner-update { color: #aaa; }
 #friendly-chat[data-chat-contrast="high"] .friendly-planner-update { color: inherit; }
 
-.sidebar-group-heading { margin: 12px 0 0; padding-bottom: 6px; font: inherit; font-weight: 700; color: var(--sidebar-text); line-height: 1.1; }
+.sidebar-group-heading { margin: 12px 0 0; padding-bottom: 0; font: inherit; font-weight: 700; color: var(--sidebar-text); line-height: 1.1; }
 .sidebar-group-heading + :is(.toggle-row, .next-sem-actions) { margin-top: 0; }
-.sidebar-group-heading:has(+ .next-sem-actions) { padding-bottom: 0; }
 
 .main-grid .subject-card.can-select-now { outline: 1px solid #ffeb00; outline-offset: 0; }
 
@@ -14906,7 +15077,7 @@ input[type="reset"] {
   overflow-wrap: anywhere;
 }
 :root .clear-button:hover { background: var(--btn-primary-hover-end); }
-:root :is(#open-instructions-modal, #open-history, #open-remaining, #show-semester-timetable,
+:root :is(#open-history, #open-remaining, #show-semester-timetable,
   #open-course-map, #open-old-codes, #clear-selections, #open-code-modal, #select-by-typing-button,
   #scroll-to-colour-key, #scroll-to-sas-subjects, #open-next-semester, #main-grid-details,
   #open-suggested-completion-plan, #move-to-next-semester.planning-action-muted) {
@@ -14915,7 +15086,7 @@ input[type="reset"] {
   border: 1px solid #8292a6;
   box-shadow: none;
 }
-:root :is(#open-instructions-modal, #open-history, #open-remaining, #show-semester-timetable,
+:root :is(#open-history, #open-remaining, #show-semester-timetable,
   #open-course-map, #open-old-codes, #clear-selections, #open-code-modal, #select-by-typing-button,
   #scroll-to-colour-key, #scroll-to-sas-subjects, #open-next-semester, #main-grid-details,
   #open-suggested-completion-plan, #move-to-next-semester.planning-action-muted):hover {
@@ -14925,6 +15096,13 @@ input[type="reset"] {
 :root #open-instructions-modal {
   background: var(--btn-primary-end);
   border-color: var(--btn-primary-border);
+}
+:root #main-grid-details.subject-details-ready {
+  background: var(--btn-primary-end);
+  color: #fff;
+}
+:root #main-grid-details.subject-details-ready:hover {
+  background: var(--btn-primary-hover-end);
 }
 :root body.next-semester-planning-mode #clear-selections {
   background: var(--btn-primary-end);

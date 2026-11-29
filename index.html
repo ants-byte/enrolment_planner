@@ -13,8 +13,10 @@ Last Modified: 11/07/2026
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>
-    if (/^\/demo\/?$/.test(window.location.pathname)) {
-      document.documentElement.classList.add('prospective-demo-mode');
+    if (/^\/(demo|staff|student)\/?$/.test(window.location.pathname)) {
+      if (/^\/demo\/?$/.test(window.location.pathname)) {
+        document.documentElement.classList.add('prospective-demo-mode');
+      }
       const base = document.createElement('base');
       base.href = '/';
       document.head.append(base);
@@ -369,15 +371,23 @@ Last Modified: 11/07/2026
                 aria-label="Show full Bachelor of IT timetable"
                 data-tooltip="Show full Bachelor of IT timetable"></button>
               <h1>Timetable Planner</h1>
+            </div>
+          </div>
+          <div class="title-right">
+            <button id="btn-codes" class="title-btn btn-codes hidden" aria-expanded="false"
+              data-tooltip="">Codes</button>
+            <div id="subject-counts" class="subject-counts" aria-live="polite"></div>
               <div id="settings-picker" class="title-settings-picker">
-                <button id="settings-button" class="title-settings-button" type="button" aria-label="Settings"
-                  aria-controls="settings-menu" aria-expanded="false" data-tooltip="Settings">
+                <button id="settings-button" class="title-settings-button" type="button" aria-label="Menu"
+                  aria-controls="settings-menu" aria-expanded="false" data-tooltip="Menu">
                   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <path
-                      d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.22 7.22 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.89 2h-3.78a.5.5 0 0 0-.49.42l-.36 2.54c-.58.23-1.13.54-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.72 8.48a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.4 1.05.71 1.63.94l.36 2.54a.5.5 0 0 0 .49.42h3.78a.5.5 0 0 0 .49-.42l.36-2.54c.58-.23 1.13-.54 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.5A3.5 3.5 0 1 1 12 8a3.5 3.5 0 0 1 0 7.5Z" />
+                    <path d="M3 5h18v2H3zm0 6h18v2H3zm0 6h18v2H3z" />
                   </svg>
                 </button>
                 <div id="settings-menu" class="title-settings-menu" hidden>
+                  <button id="open-instructions-help" class="title-settings-action title-help-button" type="button"
+                    aria-label="Help and Support" aria-haspopup="dialog" aria-controls="instructions-modal"
+                    aria-expanded="false" data-tooltip="Help and Support">Help and Support</button>
                   <div class="title-settings-field title-settings-font-field" role="group" aria-label="Font size settings">
                     <button id="settings-font-size-decrease" class="title-settings-font-adjust" type="button"
                       aria-label="Decrease font size by 1 pixel">−</button>
@@ -471,7 +481,7 @@ Last Modified: 11/07/2026
                       <label class="title-settings-radio-row title-settings-triage-one-using-row"
                         data-tooltip-html="<div>Use this when there are two people working on enrolments today, but only one of you is using the Triage buttons on this site to write to Triage, and the other is editing the Excel workbook directly.</div><div class=&quot;tooltip-line-gap&quot;>Use it also if you are using the Triage buttons on this site and the other may have the Enrolment Data and Tracking workbook open.</div><div class=&quot;tooltip-line-gap&quot;>What this does is write a new row after leaving a gap. The one editing directly can be instructed to fill gaps. SharePoint should update every few minutes (if the internet is on), so this should prevent overwriting each other’s entries.</div>">
                         <input id="settings-triage-lanes-two-one-using" name="settings-triage-lanes" type="radio"
-                          value="2one" />
+                          value="1" />
                         <span>Two workers, but 1 editing directly in Excel</span>
                       </label>
                       <label class="title-settings-radio-row"
@@ -513,17 +523,6 @@ Last Modified: 11/07/2026
                   </div>
                 </div>
               </div>
-              <button id="open-instructions-help" class="title-settings-button title-help-button" type="button"
-                aria-label="Help and support" aria-haspopup="dialog" aria-controls="instructions-modal"
-                aria-expanded="false" data-tooltip="Help and support">?</button>
-            </div>
-          </div>
-          <div class="title-right">
-            <button id="btn-data-error" class="title-btn btn-error hidden" aria-expanded="false" data-tooltip="">Data
-              Error?</button>
-            <button id="btn-codes" class="title-btn btn-codes hidden" aria-expanded="false"
-              data-tooltip="">Codes</button>
-            <div id="subject-counts" class="subject-counts" aria-live="polite"></div>
           </div>
         </div>
 
@@ -1240,15 +1239,29 @@ Last Modified: 11/07/2026
   <div id="code-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal">
       <div class="modal-header">
-        <div class="modal-title">Paste or type subject codes (Shift+Enter for new line)</div>
+        <div class="modal-title">Enter your study and credit history</div>
         <button class="modal-close" id="close-code-modal" type="button" aria-label="Close modal"
           onpointerdown="event.preventDefault(); event.stopPropagation(); const m=this.closest('.modal-overlay'); if (m) { m.classList.remove('show'); m.style.display='none'; m.setAttribute('aria-hidden','true'); }"
           onmousedown="event.preventDefault(); event.stopPropagation(); const m=this.closest('.modal-overlay'); if (m) { m.classList.remove('show'); m.style.display='none'; m.setAttribute('aria-hidden','true'); }"
           onclick="const m=this.closest('.modal-overlay'); if (m) { m.classList.remove('show'); m.style.display='none'; m.setAttribute('aria-hidden','true'); }">X</button>
       </div>
       <div class="modal-body">
-        <p>Paste block of text and subject codes will be extracted. Or type them in.</p>
-        <textarea id="code-input" rows="10"></textarea>
+        <p>Subject codes are expected, such as BIT121 or 121.</p>
+        <p>You can paste in tables or multiple lines. For example, you can paste in a table from a Credit Transfer form, or the results table from your Student Portal page. You can type all codes on a single line, or use shift-enter to type in multiple lines</p>
+        <p>Subject names, grades, and all other data will be filtered out and ignored (so be cautious about pasting in failed grades).</p>
+        <div class="history-input-wrap">
+          <pre id="history-input-highlights" aria-hidden="true"></pre>
+          <textarea id="code-input" rows="10" spellcheck="false" aria-label="Study and credit history to parse"
+            aria-describedby="history-input-format-help"></textarea>
+        </div>
+        <p id="history-input-format-help" hidden>Grey words are not used. Italic codes and grades are not counted as passed.</p>
+        <section class="history-parse-preview" aria-labelledby="history-parse-preview-heading">
+          <label id="history-parse-preview-heading" for="history-passed-preview">Passed subjects and credits</label>
+          <p id="history-parse-preview-description">If the preview is not what you expect, try pasting different content.</p>
+          <textarea id="history-passed-preview" rows="10" readonly
+            aria-describedby="history-parse-preview-description"
+            placeholder="No passed subjects or credits found yet."></textarea>
+        </section>
       </div>
       <div class="modal-actions">
         <div class="code-modal-presets">
@@ -1275,14 +1288,21 @@ Last Modified: 11/07/2026
   <div id="select-by-typing-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="select-by-typing-title">
       <div class="modal-header">
-        <div class="modal-title" id="select-by-typing-title">Enter subject selections for this semester (Shift+Enter for
-          new line)</div>
+        <div class="modal-title" id="select-by-typing-title">Choose the subjects you will enrol in</div>
         <button class="modal-close" id="close-select-by-typing-modal" aria-label="Close modal">X</button>
       </div>
       <div class="modal-body">
-        <p>Paste or type your subject selections.<br>Subject codes are expected, such as BIT121 or 121. Subject names
-          will be ignored.<br>Entries can be on one line or (with shift-enter) over multiple lines</p>
-        <textarea id="select-by-typing-input" rows="4"></textarea>
+        <p>Subject codes are expected, such as BIT121 or 121.</p>
+        <p>You can type in or paste on single lines or multiple lines (using shift-enter). Subject names and all other data will be filtered and ignored.</p>
+        <div class="history-input-wrap">
+          <pre id="selection-input-highlights" aria-hidden="true"></pre>
+          <textarea id="select-by-typing-input" rows="4" spellcheck="false" aria-label="Subjects to select"></textarea>
+        </div>
+        <section class="selection-parse-preview" aria-labelledby="selection-parse-preview-heading">
+          <div id="selection-parse-preview-heading">Parsed subjects</div>
+          <p>If the preview is not what you expect, try pasting different content. Hover over an unavailable subject to see why it cannot be selected.</p>
+          <div id="selection-parsed-preview" role="region" aria-label="Parsed subject selections" tabindex="0"></div>
+        </section>
       </div>
       <div class="modal-actions">
         <button id="apply-select-by-typing-modal" class="clear-button" type="button">Go</button>
@@ -1556,8 +1576,6 @@ Last Modified: 11/07/2026
             data-tooltip="">Caution</button>
           <button id="course-map-btn-error" class="title-btn btn-error hidden" aria-expanded="false"
             data-tooltip="">Alert</button>
-          <button id="course-map-btn-data-error" class="title-btn btn-error hidden" aria-expanded="false"
-            data-tooltip="">Data Error?</button>
           <button id="course-map-btn-codes" class="title-btn btn-codes hidden" aria-expanded="false"
             data-tooltip="">Codes</button>
         </div>
@@ -2371,8 +2389,7 @@ Last Modified: 11/07/2026
   <script src="script.js?v=20261128-completion-planning"></script>
   <footer class="site-footer">
     <div>Created by Antony Di Serio for Melbourne Polytechnic</div>
-    <div id="site-modified">Last modified: <time datetime="2026-11-09T03:08:34.556Z">2:08 PM, 09/11/2026</time>
-      (Melbourne time)</div>
+    <div id="site-modified">Last modified: <time datetime="2026-11-28T23:58:41.746Z">10:58 AM, 29/11/2026</time> (Melbourne time)</div>
   </footer>
 </body>
 

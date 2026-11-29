@@ -12,7 +12,7 @@ let modified = committed ? Date.parse(committed) : 0;
 for (const file of files) {
   if (git(['status', '--porcelain', '--', file])) {
     if (file === 'index.html' && committed) {
-      const withoutTimestamp = text => text.replace(/<div id="site-modified">.*?<\/div>/, '<div id="site-modified"></div>');
+      const withoutTimestamp = text => text.replace(/<div id="site-modified">.*?<\/div>/s, '<div id="site-modified"></div>');
       if (withoutTimestamp(readFileSync(new URL('../index.html', import.meta.url), 'utf8')) ===
           withoutTimestamp(git(['show', 'HEAD:index.html']) + '\n')) continue;
     }
@@ -26,7 +26,7 @@ const time = date.toLocaleTimeString('en-AU', { ...options, hour: 'numeric', min
 const day = date.toLocaleDateString('en-AU', { ...options, day: 'numeric', month: 'numeric', year: 'numeric' });
 const path = new URL('../index.html', import.meta.url);
 const html = readFileSync(path, 'utf8');
-const updated = html.replace(/<div id="site-modified">.*?<\/div>/, `<div id="site-modified">Last modified: <time datetime="${date.toISOString()}">${time}, ${day}</time> (Melbourne time)</div>`);
+const updated = html.replace(/<div id="site-modified">.*?<\/div>/s, `<div id="site-modified">Last modified: <time datetime="${date.toISOString()}">${time}, ${day}</time> (Melbourne time)</div>`);
 if (updated === html && !html.includes('id="site-modified"')) throw new Error('Missing footer timestamp element.');
 if (updated !== html) writeFileSync(path, updated);
 console.log(`Site last modified: ${time}, ${day} (Melbourne time)`);

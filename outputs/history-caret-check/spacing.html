@@ -1,0 +1,57 @@
+<!doctype html><html><head><link rel="stylesheet" href="../../styles.css"></head><body>  <div id="code-modal" class="modal-overlay show" aria-hidden="false">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Enter your study and credit history</div>
+        <button class="modal-close" id="close-code-modal" type="button" aria-label="Close modal"
+          onpointerdown="event.preventDefault(); event.stopPropagation(); const m=this.closest('.modal-overlay'); if (m) { m.classList.remove('show'); m.style.display='none'; m.setAttribute('aria-hidden','true'); }"
+          onmousedown="event.preventDefault(); event.stopPropagation(); const m=this.closest('.modal-overlay'); if (m) { m.classList.remove('show'); m.style.display='none'; m.setAttribute('aria-hidden','true'); }"
+          onclick="const m=this.closest('.modal-overlay'); if (m) { m.classList.remove('show'); m.style.display='none'; m.setAttribute('aria-hidden','true'); }">X</button>
+      </div>
+      <div class="modal-body">
+        <p>Subject codes are expected, such as BIT121 or 121.</p>
+        <p>You can paste in tables or multiple lines. For example, you can paste in a table from a Credit Transfer form, or the results table from your Student Portal page. You can type all codes on a single line, or use shift-enter to type in multiple lines</p>
+        <p>Subject names, grades, and all other data will be filtered out and ignored (so be cautious about pasting in failed grades).</p>
+        <div class="history-input-wrap">
+          <pre id="history-input-highlights" aria-hidden="true"></pre>
+          <textarea id="code-input" rows="10" spellcheck="false" aria-label="Study and credit history to parse"
+            aria-describedby="history-input-format-help"></textarea>
+        </div>
+        <p id="history-input-format-help" hidden>Grey words are not used. Italic codes and grades are not counted as passed.</p>
+        <section class="history-parse-preview" aria-labelledby="history-parse-preview-heading">
+          <label id="history-parse-preview-heading" for="history-passed-preview">Passed subjects and credits</label>
+          <p id="history-parse-preview-description">If the preview is not what you expect, try pasting different content.</p>
+          <textarea id="history-passed-preview" rows="10" readonly
+            aria-describedby="history-parse-preview-description"
+            placeholder="No passed subjects or credits found yet."></textarea>
+        </section>
+      </div>
+      <div class="modal-actions">
+        <div class="code-modal-presets">
+          <div class="code-modal-presets-buttons" role="group" aria-label="Preset subject lists">
+            <button id="preset-fmp-assoc" class="clear-button secondary" type="button">FMP Assoc Deg</button>
+            <button id="preset-fmp-dip" class="clear-button secondary" type="button">FMP Dip</button>
+            <button id="preset-mp-dip-old" class="clear-button secondary" type="button">MP Dip</button>
+            <button id="preset-mp-dip" class="clear-button secondary" type="button">MP Dip '27</button>
+          </div>
+          <div class="code-modal-presets-caption">
+            <div>Articulation agreements (Credit Transfers)</div>
+          </div>
+        </div>
+        <div class="code-modal-actions-right">
+          <button id="cancel-code-modal" class="clear-button secondary" type="button"
+            onpointerdown="event.preventDefault(); event.stopPropagation(); const m=this.closest('.modal-overlay'); if (m) { m.classList.remove('show'); m.style.display='none'; m.setAttribute('aria-hidden','true'); }"
+            onmousedown="event.preventDefault(); event.stopPropagation(); const m=this.closest('.modal-overlay'); if (m) { m.classList.remove('show'); m.style.display='none'; m.setAttribute('aria-hidden','true'); }"
+            onclick="const m=this.closest('.modal-overlay'); if (m) { m.classList.remove('show'); m.style.display='none'; m.setAttribute('aria-hidden','true'); }">Cancel</button>
+          <button id="apply-code-modal" class="clear-button" type="button">Apply subjects</button>
+        </div>
+      </div>
+    </div>
+  </div>
+<pre id="check-result"></pre><script>
+const body=document.querySelector('#code-modal .modal-body'),section=document.querySelector('.history-parse-preview'),input=document.querySelector('.history-input-wrap');
+const paragraphs=[...body.querySelectorAll('p')].filter(p=>!p.hidden);
+const gap=section.getBoundingClientRect().top-input.getBoundingClientRect().bottom;
+const margins=paragraphs.every(p=>getComputedStyle(p).marginTop==='12px'&&getComputedStyle(p).marginBottom==='12px');
+const overflow=getComputedStyle(body).overflowX;
+document.getElementById('check-result').textContent=(Math.abs(gap-16)<1&&margins&&overflow==='hidden'?'PASS ':'FAIL ')+JSON.stringify({gap,margins,overflow});
+</script></body></html>
