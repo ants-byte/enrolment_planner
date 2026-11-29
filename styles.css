@@ -14818,7 +14818,11 @@ body.completed-mode #clear-selections {
 #friendly-chat-log { flex: 1; min-height: 0; max-height: none; padding: 16px 24px; }
 .friendly-bubble { margin: 12px 0 24px; padding: 16px 18px; background: #f5f5f5; border: 0; border-radius: 18px; }
 .friendly-bubble.user { background: #eaeaea; border-radius: 18px; max-width: 78%; }
-#friendly-chat .friendly-message-actions { display: flex; justify-content: flex-end; margin-top: 8px; white-space: normal; }
+#friendly-chat .friendly-wave { display: inline-block; transform-origin: 70% 75%; }
+#friendly-chat .friendly-message-actions { display: flex; justify-content: flex-end; margin-top: 8px; white-space: normal; opacity: 0; pointer-events: none; }
+#friendly-chat .friendly-bubble:hover .friendly-message-actions,
+#friendly-chat .friendly-bubble:focus-within .friendly-message-actions { opacity: 1; pointer-events: auto; }
+@media (any-hover: none) and (pointer: coarse) { #friendly-chat .friendly-message-actions { opacity: 1; pointer-events: auto; } }
 #friendly-chat .friendly-message-copy { padding: 3px 8px; border: 1px solid #8886; border-radius: 4px; background: transparent; color: inherit; font-size: 12px; cursor: pointer; }
 
 .friendly-history-breakdown { position: relative; display: inline-block; cursor: help; }

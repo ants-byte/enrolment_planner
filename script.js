@@ -211,6 +211,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   });
   let friendlyMessages = [];
   let friendlyBusy = false;
+  let friendlyWaveStartedAt = null;
   let friendlyMainContext = '';
   let friendlyMainSummary = '';
   let friendlyHistoryBreakdown = '';
@@ -279,8 +280,31 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     greeting.className = 'friendly-bubble assistant';
     greeting.textContent = isProspectiveDemo
       ? "Hi! Thinking about studying IT at Melbourne Polytechnic?\n\nI can help you explore our Bachelor of Information Technology, compare Network Security, Software Development and Business Analytics, and understand subjects, career pathways and study options.\n\nWhat interests you, or what would you like to know before you apply?"
-      : 'Hi! 👋 I can help you plan your timetable and answer general course related queries.\n\nYou may wish to paste in a list of subjects you passed, or paste in your Credit Transfers, then ask what\'s available for you to study this semester.';
+      : '👋 Hi! I can help you plan your timetable and answer general course related queries.\n\nYou may wish to paste in a list of subjects you passed, or paste in your Credit Transfers, then ask what\'s available for you to study this semester.';
+    if (!isProspectiveDemo) {
+      const context = friendlyMainContext ? JSON.parse(friendlyMainContext) : {};
+      const history = friendlyPendingState?.history || context;
+      const selected = friendlyPendingState?.selected || context.selected || [];
+      if (!['passed', 'credited', 'failed', 'current'].some(key => history[key]?.length) &&
+          !history.unspecifiedElectiveCredits && !selected.length) {
+        greeting.textContent += "\n\nAll the history and selections you tell me about will be entered into the main grid behind me (because I'm a helpful little AI!).";
+      }
+    }
+    const waveIndex = greeting.textContent.indexOf('\u{1F44B}');
+    if (waveIndex >= 0) {
+      const text = greeting.textContent;
+      const hand = document.createElement('span');
+      hand.className = 'friendly-wave';
+      hand.addEventListener('mouseenter', () => animateFriendlyHand(hand));
+      hand.textContent = '\u{1F44B}';
+      greeting.replaceChildren(document.createTextNode(text.slice(0, waveIndex)), hand, document.createTextNode(text.slice(waveIndex + hand.textContent.length)));
+    }
+    addFriendlyMessageCopy(greeting, greeting.textContent, 'assistant');
     friendlyLog.append(greeting);
+    if (friendlyChat.open && friendlyWaveStartedAt !== null) {
+      const elapsed = performance.now() - friendlyWaveStartedAt;
+      if (elapsed < 2000) animateFriendlyHand(greeting.querySelector('.friendly-wave'), elapsed);
+    }
     if (friendlyResetUndo) {
       const cleared = document.createElement('div');
       cleared.className = 'friendly-bubble assistant';
@@ -305,7 +329,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       cleared.append(restore); friendlyLog.append(cleared);
     } else if (friendlyMainSummary) {
       const summary = document.createElement('p'); summary.className = 'friendly-bubble assistant';
-      summary.textContent = `${friendlyMainSummary}\n\nWould you like to change anything or ask any questions about this? Changes to your history, subject choices and major update the main planner immediately in the background.`;
+      summary.textContent = `${friendlyMainSummary}\n\nYou can change this with your prompt and you'll see those changes passed through to the main grid.`;
       const summaryText = summary.textContent;
       summary.replaceChildren();
       summaryText.split('\n').forEach((line, index) => {
@@ -338,6 +362,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
           });
         } else lineTarget.append(document.createTextNode(line));
       });
+      addFriendlyMessageCopy(summary, summaryText, 'assistant');
       friendlyLog.append(summary);
     }
     friendlyMessages.forEach(message => {
@@ -457,17 +482,32 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   }, true);
   document.addEventListener('pointerdown', () => { focusLauncherOnNextTab = false; }, true);
   friendlyChat.addEventListener('close', () => { focusLauncherOnNextTab = true; });
+  const animateFriendlyHand = (hand, elapsed = 0) => {
+    if (!hand || hand.getAnimations().some(animation => animation.playState === 'running')) return;
+    hand.getAnimations().forEach(animation => animation.cancel());
+    friendlyWaveStartedAt = performance.now() - elapsed;
+    const animation = hand.animate(
+      [0, 20, -14, 20, -10, 14, 0, 20, -14, 20, -10, 14, 0].map(angle => ({ transform: `rotate(${angle}deg)`, easing: 'ease-in-out' })),
+      { duration: 2000, easing: 'linear' }
+    );
+    animation.currentTime = elapsed;
+  };
+  const showFriendlyChat = () => {
+    friendlyChat.showModal();
+    friendlyWaveStartedAt = performance.now();
+    animateFriendlyHand(friendlyLog.querySelector('.friendly-wave'));
+  };
   friendlyLauncher.addEventListener('click', () => {
     if (friendlyLauncher.disabled) return;
     seedFriendlyChatFromPlanner();
     if (window.location.hash !== '#ask-course-planner') window.location.hash = '#ask-course-planner';
-    if (!friendlyChat.open) friendlyChat.showModal();
+    if (!friendlyChat.open) showFriendlyChat();
     friendlyInput.focus();
   });
   const syncFriendlyChatHash = () => {
     if (friendlyLauncher.disabled) return;
     if (window.location.hash === '#ask-course-planner') {
-      if (!friendlyChat.open) { friendlyChat.showModal(); friendlyInput.focus(); }
+      if (!friendlyChat.open) { showFriendlyChat(); friendlyInput.focus(); }
     } else if (friendlyChat.open) friendlyChat.close();
   };
   window.addEventListener('hashchange', () => {
@@ -16330,7 +16370,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       selected.length ? `Selected subjects: ${names(selected)}` : '',
     ].filter(Boolean);
     friendlyMainSummary = summaryLines.length
-      ? `Here\u2019s what you have in the main planner:\n${summaryLines.join('\n')}` : '';
+      ? `Here\u2019s what you have in the main grid behind this window:\n${summaryLines.join('\n')}` : '';
     renderFriendlyChat();
   }
 
