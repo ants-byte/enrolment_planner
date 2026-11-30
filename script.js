@@ -106,7 +106,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   });
   const friendlyMenuButton = friendlySettings.querySelector('summary');
   friendlyMenuButton.setAttribute('aria-keyshortcuts', 'Alt+m');
-  const menuKeys = { d: friendlyTheme, c: document.getElementById('density-friendly-chat'), h: document.getElementById('contrast-friendly-chat') };
+  const menuKeys = { l: friendlyTheme, c: document.getElementById('density-friendly-chat'), h: document.getElementById('contrast-friendly-chat') };
   const setFriendlyMenuLabel = (button, label, key) => {
     const index = label.toLowerCase().indexOf(key);
     const underline = document.createElement('u');
@@ -172,14 +172,14 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   });
   const applyFriendlyTheme = theme => {
     friendlyChat.dataset.chatTheme = theme;
-    setFriendlyMenuLabel(friendlyTheme, 'Dark theme', 'd');
+    setFriendlyMenuLabel(friendlyTheme, 'Light Theme', 'l');
     friendlyTheme.setAttribute('aria-label', `Use ${theme === 'dark' ? 'light' : 'dark'} chat theme`);
-    friendlyTheme.setAttribute('aria-pressed', String(theme === 'dark'));
+    friendlyTheme.setAttribute('aria-pressed', String(theme === 'light'));
   };
   let savedChatTheme;
   try { savedChatTheme = localStorage.getItem('plannerChatTheme'); } catch {}
   if (['dark', 'light'].includes(chatUrlSettings.get('chatTheme'))) savedChatTheme = chatUrlSettings.get('chatTheme');
-  applyFriendlyTheme(savedChatTheme === 'dark' || savedChatTheme === 'light' ? savedChatTheme : document.documentElement.dataset.appearance === 'dark' ? 'dark' : 'light');
+  applyFriendlyTheme(savedChatTheme === 'dark' || savedChatTheme === 'light' ? savedChatTheme : 'dark');
   friendlyTheme.addEventListener('click', () => {
     const theme = friendlyChat.dataset.chatTheme === 'dark' ? 'light' : 'dark';
     applyFriendlyTheme(theme);
@@ -1008,15 +1008,15 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const majorText = getCapstoneMajorRequirementText({ includeCompletedMinimum: forTooltip ? false : includeCompletedMinimum });
     if (forTooltip) {
       const requirement = getCapstoneStartSpecialRequirement();
-      const concurrentCount = requirement
-        ? Math.max(0, requirement.minimumCompletedOrConcurrentMajorSubjects - requirement.minimumCompletedMajorSubjects)
-        : 0;
-      const concurrentText = concurrentCount
-        ? ` (although up to ${concurrentCount} major ${concurrentCount === 1 ? 'subject' : 'subjects'} can be completed while enrolled in ${code}).`
-        : '';
-      return ([prereqText, majorText].filter(Boolean).join(' & ') || 'None') + concurrentText;
+      const total = requirement?.minimumCompletedOrConcurrentMajorSubjects || 5;
+      const minimum = requirement?.minimumCompletedMajorSubjects || 3;
+      const selectedMajor = getSelectedMajorKey();
+      const majorDescription = selectedMajor
+        ? `your ${String(majorConfig[selectedMajor]?.configKey || selectedMajor).replace(/\s*\([^)]+\)\s*$/, '')} major`
+        : "your major (which you haven't selected yet but we are defaulting the Network Security stream)";
+      return `One is ${prereqText} IT Project. The other is ${total} subjects from ${majorDescription}, although ${minimum} will be enough if you also study the other ${total - minimum} in the same semester as ${code}.`;
     }
-    return [majorText, prereqText].filter(Boolean).join(' & ') || 'None';
+    return [prereqText, majorText].filter(Boolean).join(', plus ') || 'None';
   };
   const programRequirements = { total: 0, core: 0, major: 0, elective: 0 };
   const creditTransferRestrictions = {
@@ -11831,7 +11831,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
         : '';
     }
     if (countLabel === '?') {
-      return `<div class="tooltip-gap"></div><div class="tooltip-completion-semesters">${withdrawalPrefix}<span class="inline-strong">Potential completion:</span> semester unknown</div>`;
+      return `<div class="tooltip-gap"></div><div class="tooltip-completion-semesters">${withdrawalPrefix}<span class="inline-strong">Earliest completion:</span> semester unknown</div>`;
     }
     let count = Math.max(1, Number(countLabel));
     // Summer forecasts start in the next regular semester unless this subject can finish now.
@@ -11843,7 +11843,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     const completionDate = new Date(completion.year, completion.semester === 'S1' ? 6 : completion.semester === 'S2' ? 11 : 12, 0);
     const beyondCutoff = completionDate.getTime() - Date.now() > 1.3 * 365.25 * 24 * 60 * 60 * 1000;
     const countText = beyondCutoff ? ` (${count} more semester${count === 1 ? '' : 's'} including the current)` : '';
-    return `<div class="tooltip-gap"></div><div class="tooltip-completion-semesters">${withdrawalPrefix}<span class="inline-strong">Potential completion:</span> ${escapeHtml(completionLabel)}${countText}</div>`;
+    return `<div class="tooltip-gap"></div><div class="tooltip-completion-semesters">${withdrawalPrefix}<span class="inline-strong">Earliest completion:</span> ${escapeHtml(completionLabel)}${countText}</div>`;
   };
   const buildSubjectScheduleHtml = (id) => {
     if (wasSelectedBeforeNextSemester(id)) {
@@ -11851,6 +11851,11 @@ const TRIAGE_READ_MAX_ROWS = 0;
       return `<div class="tooltip-prior-selection">You selected this as a subject you will complete in ${getSemesterLabel(semester)} ${year}.</div>`;
     }
     if (subjectState.get(id)?.completed) return '<div>Completed.</div>';
+    if (!isRunningThisSemester(id)) {
+      return currentSemesterKey === 'SS' && planningSemesterOffset === 0
+        ? '<div>Not running this Summer Semester.</div>'
+        : `<div>Not running in this Semester ${getSemesterKeyForOffset(0).slice(1)}.</div>`;
+    }
     if (planningSemesterOffset > 0) {
       return '<div>Room, day, time, and teacher will be announced approximately a month before the semester start date.</div>';
     }
@@ -11941,7 +11946,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       titleBlock.innerHTML = `<div class="tooltip-code">${id}</div><div class="tooltip-name">${name}</div>`;
       tooltip.appendChild(titleBlock);
       const prerequisiteDisplay = getPrerequisiteDisplayValue(id, { forTooltip: true })
-        .replace(/\bBIT[0-9A-Z]{3}\b/g, (code) => `${code} ${getSubjectName(code)}`);
+        .replace(/\bBIT[0-9A-Z]{3}\b/g, (code) => id === getCapstoneStartCode() || code === id ? code : `${code} ${getSubjectName(code)}`);
       const prerequisiteLabel = id !== getCapstoneStartCode() && (prerequisites[id] || []).length === 1
         ? 'Prerequisite' : 'Prerequisites';
       const prereqHtml = `<div class="pre-block"><span class="inline-strong">${prerequisiteLabel}:</span> ${prerequisiteDisplay === 'None' ? 'None' : escapeHtml(prerequisiteDisplay)}</div>`;
@@ -11996,9 +12001,17 @@ const TRIAGE_READ_MAX_ROWS = 0;
             : `<div class="tooltip-alt-sem">Only runs in Semester ${semesterNumber}</div>`;
         }
       }
-      const streamLabel = buildStreamLabel(id);
       const categoryInfo = describeSubjectCategory(id);
-      const majorCoreText = categoryInfo.category === 'Core' ? 'Core' : categoryInfo.stream || 'Elective';
+      if (isElectivesGridCell(cell) && categoryInfo.category !== 'Core') categoryInfo.category = 'Elective';
+      const majorCoreLabel = categoryInfo.category === 'Core' ? 'Core subject' : 'Major subject';
+      const selectedMajor = getSelectedMajorKey();
+      const majorName = selectedMajor
+        ? String(majorConfig[selectedMajor]?.configKey || selectedMajor).replace(/\s*\([^)]+\)\s*$/, '')
+        : categoryInfo.stream;
+      const majorCoreText = categoryInfo.category === 'Core' ? 'Yes'
+        : categoryInfo.category === 'Major' ? `Yes, ${majorName}`
+        : categoryInfo.stream && !['Elective', 'Other'].includes(categoryInfo.stream)
+          ? `No. An elective from ${categoryInfo.stream} stream` : 'No. An elective';
       const scheduleHtml = `<div class="tooltip-schedule">${buildSubjectScheduleHtml(id)}</div>`;
       const depsList =
         dependents[id] && dependents[id].length
@@ -12007,36 +12020,21 @@ const TRIAGE_READ_MAX_ROWS = 0;
       const depsRaw = depsList.length ? depsList.join(', ') : 'None';
       const neededHtml =
         depsRaw === 'None'
-          ? '<div class="pre-block"><span class="inline-strong">Needed for:</span> None</div>'
-          : `<div class="pre-block"><span class="inline-strong">Needed for:</span> ${depsRaw}</div>`;
+          ? '<div class="pre-block"><span class="inline-strong">Is prerequisite for:</span> None</div>'
+          : `<div class="pre-block"><span class="inline-strong">Is prerequisite for:</span> ${depsRaw}</div>`;
       const completionSemestersHtml = buildTooltipCompletionSemestersHtml(id, cell);
-      const streamHtml =
-        id === 'BIT245'
-          ? `<div class="pre-block"><span class="inline-strong">Stream/Core:</span> Both Business Analytics | Software Development</div>`
-          : streamLabel === 'Elective'
-            ? ''
-            : `<div class="pre-block">${streamLabel}</div>`;
       tooltip.insertAdjacentHTML(
         'beforeend',
-        `${scheduleHtml}<div class="tooltip-gap"></div>${id === 'BIT245'
-          ? `${streamHtml}`
-          : `<div class="pre-block"><span class="inline-strong">Stream/Core:</span> ${majorCoreText}</div>`
-        }<div class="tooltip-gap"></div>${prereqHtml}<div class="tooltip-gap"></div>${neededHtml}`
+        `${scheduleHtml}${hasTooltipTime && availabilityHtml ? `<div class="tooltip-gap"></div>${availabilityHtml}` : ''}<div class="tooltip-gap tooltip-group-gap"></div><div class="pre-block"><span class="inline-strong">${majorCoreLabel}:</span> ${majorCoreText}</div><div class="tooltip-gap tooltip-group-gap"></div>${prereqHtml}<div class="tooltip-gap"></div>${neededHtml}`
       );
+      if (completionSemestersHtml) {
+        tooltip.insertAdjacentHTML('beforeend', completionSemestersHtml);
+      }
       if (previousCodeByNew[id]) {
         tooltip.insertAdjacentHTML(
           'beforeend',
-          `<div class="tooltip-gap"></div><div class="pre-block"><span class="tooltip-prev-heading">Old code &amp; name:</span> <span class="tooltip-prev-value">${escapeHtml(previousCodeByNew[id])}</span></div>`
+          `<div class="tooltip-gap tooltip-group-gap"></div><div class="pre-block"><span class="tooltip-prev-heading">Old code &amp; name:</span> <span class="tooltip-prev-value">${escapeHtml(previousCodeByNew[id])}</span></div>`
         );
-      }
-      if (hasTooltipTime && availabilityHtml) {
-        tooltip.insertAdjacentHTML(
-          'beforeend',
-          `<div class="tooltip-gap"></div>${availabilityHtml}`
-        );
-      }
-      if (completionSemestersHtml) {
-        tooltip.insertAdjacentHTML('beforeend', completionSemestersHtml);
       }
     }
 
@@ -12739,7 +12737,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     dropZoneTooltip.className = 'drop-zone-tooltip';
     dropZoneTooltip.style.position = 'fixed';
     dropZoneTooltip.style.pointerEvents = 'none';
-    dropZoneTooltip.style.background = 'rgba(0,0,0,0.85)';
+    dropZoneTooltip.style.background = 'var(--tooltip-bg)';
     dropZoneTooltip.style.color = '#fff';
     dropZoneTooltip.style.fontSize = '12px';
     dropZoneTooltip.style.lineHeight = '1.3';
@@ -14821,7 +14819,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       !isCore ? { label: 'Stream', value: streamLabel } : null,
       { label: 'Prerequisites', value: getPrerequisiteDisplayValue(id) },
       coreqList.length ? { label: 'Co-requisites', value: coreqList.join(', ') } : null,
-      { label: 'Needed for', value: depsList.length ? depsList.join(', ') : 'None' },
+      { label: 'Is prerequisite for', value: depsList.length ? depsList.join(', ') : 'None' },
     ].filter(Boolean);
 
     const tooltip = document.createElement('div');
@@ -16620,7 +16618,10 @@ const TRIAGE_READ_MAX_ROWS = 0;
       const common = sasSpecialisations.commonRequiredSubjects;
       const additional = award.additionalSubjects;
       const minimum = award.minimumCompleted;
-      return `<section class="sas-certificate-requirements"><strong>${escapeHtml(award.name)}</strong><p>Complete all ${common.length} of these core subjects:</p>${subjectsHtml(common)}${minimum ? `<p>Also complete ${minimum === additional.length ? 'all' : `at least ${minimum}`} of these additional subjects:</p>${subjectsHtml(additional)}` : ''}${isSasAwardCompleted(award, completed) ? '<p>You meet the subject requirements for this certificate.</p>' : ''}</section>`;
+      const additionalLead = additional.length === 1
+        ? `Also complete this ${escapeHtml(buildStreamLabel(additional[0]))} stream subject:`
+        : `Also complete ${minimum === additional.length ? 'all' : `at least ${minimum}`} of these Business Analytics subjects:`;
+      return `<section class="sas-certificate-requirements"><strong>${escapeHtml(award.name)}</strong><p>Complete all ${common.length} of these core subjects:</p>${subjectsHtml(common)}${minimum ? `<p>${additionalLead}</p>${subjectsHtml(additional)}` : ''}${isSasAwardCompleted(award, completed) ? '<p>You meet the subject requirements for this certificate.</p>' : ''}</section>`;
     }).join('')}</div>`;
   }
 
@@ -27214,7 +27215,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
     const items = [];
     const showAvailable = !courseMapModal.classList.contains('course-map-available-highlight-off') && hasStatus('course-map-available-highlight');
     if (showAvailable) {
-      items.push({ label: 'You can choose this subject this semester', color: 'transparent', available: true,
+      items.push({ label: '+ Select: you can choose this subject this semester', color: '#fff4d6', available: true,
         tooltip: 'This subject is running this semester and it is open for you to select' });
     }
     const showWhite = cards.some(cell => {
@@ -28307,6 +28308,13 @@ function buildStudentRecordsFromWorkbook(workbook) {
         && isRunningThisSemester(code) && !getCourseMapStatusClass(code)
         && !(areElectivesFull() && isElectiveId(code));
       cell.classList.toggle('course-map-available-highlight', available);
+      let selectBadge = cell.querySelector('.course-map-select-badge');
+      if (available && !selectBadge) {
+        selectBadge = document.createElement('span');
+        selectBadge.className = 'course-map-select-badge';
+        selectBadge.textContent = '+ Select';
+        cell.appendChild(selectBadge);
+      } else if (!available) selectBadge?.remove();
       cell.classList.toggle('course-map-offering-delay', offeringDelayedCodes.has(code) &&
         cell.classList.contains('course-map-status-next'));
       const codeLabel = cell.querySelector('.course-map-code');
