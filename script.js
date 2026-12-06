@@ -77,8 +77,10 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const key = document.getElementById('friendly-chat-unlock-key');
     submit.disabled = true;
     try {
-      const response = await fetch('/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'unlock', name: name.value.trim(), key: key.value }), signal: AbortSignal.timeout(15000) });
+      const response = await fetch('/chat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'unlock', name: name.value.trim(), key: key.value }), signal: AbortSignal.timeout(15000)
+      });
       const result = await response.json();
       updateTokenCounter(result);
       if (response.ok && result.unlocked) {
@@ -159,11 +161,14 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     friendlySettings.open = false; clearFriendlyAltHint();
     if (!friendlyChat.querySelector('.friendly-chat-compose').inert) friendlyMenuButton.focus();
   });
+  const friendlyAppearanceDefaults = { chatTheme: 'dark', chatDensity: 'expanded', chatContrast: 'normal' };
+  const resetFriendlyDisplayOptions = [];
   const chatUrlSettings = new URLSearchParams(window.location.search);
   const updateFriendlySettingsUrl = () => {
     const url = new URL(window.location.href);
-    ['chatTheme', 'chatDensity', 'chatContrast'].forEach(key => {
-      url.searchParams.set(key, friendlyChat.dataset[key]);
+    Object.entries(friendlyAppearanceDefaults).forEach(([key, defaultValue]) => {
+      if (friendlyChat.dataset[key] === defaultValue) url.searchParams.delete(key);
+      else url.searchParams.set(key, friendlyChat.dataset[key]);
     });
     window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
   };
@@ -177,14 +182,14 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     friendlyTheme.setAttribute('aria-pressed', String(theme === 'light'));
   };
   let savedChatTheme;
-  try { savedChatTheme = localStorage.getItem('plannerChatTheme'); } catch {}
+  try { savedChatTheme = localStorage.getItem('plannerChatTheme'); } catch { }
   if (['dark', 'light'].includes(chatUrlSettings.get('chatTheme'))) savedChatTheme = chatUrlSettings.get('chatTheme');
   applyFriendlyTheme(savedChatTheme === 'dark' || savedChatTheme === 'light' ? savedChatTheme : 'dark');
   friendlyTheme.addEventListener('click', () => {
     const theme = friendlyChat.dataset.chatTheme === 'dark' ? 'light' : 'dark';
     applyFriendlyTheme(theme);
     updateFriendlySettingsUrl();
-    try { localStorage.setItem('plannerChatTheme', theme); } catch {}
+    try { localStorage.setItem('plannerChatTheme', theme); } catch { }
   });
   [
     { id: 'density-friendly-chat', key: 'chatDensity', storage: 'plannerChatDensity', on: 'compact', off: 'expanded', onLabel: 'Expanded', offLabel: 'Compact', onAction: 'Use expanded chat layout', offAction: 'Use compact chat layout' },
@@ -198,17 +203,25 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       button.setAttribute('aria-pressed', String(active));
       button.setAttribute('aria-label', active ? option.onAction : option.offAction);
     };
+    resetFriendlyDisplayOptions.push(() => apply(option.off));
     let saved;
-    try { saved = localStorage.getItem(option.storage); } catch {}
+    try { saved = localStorage.getItem(option.storage); } catch { }
     const bookmarked = chatUrlSettings.get(option.key);
     if ([option.on, option.off].includes(bookmarked)) saved = bookmarked;
     apply(saved);
     button.addEventListener('click', () => {
       apply(friendlyChat.dataset[option.key] === option.on ? option.off : option.on);
       updateFriendlySettingsUrl();
-      try { localStorage.setItem(option.storage, friendlyChat.dataset[option.key]); } catch {}
+      try { localStorage.setItem(option.storage, friendlyChat.dataset[option.key]); } catch { }
     });
   });
+  const resetFriendlyAppearance = () => {
+    applyFriendlyTheme(friendlyAppearanceDefaults.chatTheme);
+    resetFriendlyDisplayOptions.forEach(reset => reset());
+    try { ['plannerChatTheme','plannerChatDensity','plannerChatContrast'].forEach(key => localStorage.removeItem(key)); } catch { }
+    ['position','margin','right','bottom','left','top','width','height'].forEach(property => { friendlyChat.style[property] = ''; });
+    updateFriendlySettingsUrl();
+  };
   let friendlyMessages = [];
   let friendlyBusy = false;
   let friendlyWaveStartedAt = null;
@@ -227,7 +240,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const changes = [];
     if (state.history) {
       if (['passed', 'credited', 'failed', 'current'].some(key => !sameCodes(state.history[key], previousHistory[key])) ||
-          (state.history.unspecifiedElectiveCredits || 0) !== (previousHistory.unspecifiedElectiveCredits || 0)) changes.push('study history');
+        (state.history.unspecifiedElectiveCredits || 0) !== (previousHistory.unspecifiedElectiveCredits || 0)) changes.push('study history');
       if (state.history.major && state.history.major !== previousMajor) {
         const names = { NS: 'Network Security', BA: 'Business Analytics', SD: 'Software Development' };
         changes.push(`major (${names[state.history.major] || state.history.major})`);
@@ -286,7 +299,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       const history = friendlyPendingState?.history || context;
       const selected = friendlyPendingState?.selected || context.selected || [];
       if (!['passed', 'credited', 'failed', 'current'].some(key => history[key]?.length) &&
-          !history.unspecifiedElectiveCredits && !selected.length) {
+        !history.unspecifiedElectiveCredits && !selected.length) {
         greeting.textContent += "\n\nAll the history and selections you tell me about will be entered into the main grid behind me (because I'm a helpful little AI!).";
       }
     }
@@ -433,7 +446,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     c: 'toggle-completed-mode', t: 'open-code-modal', y: 'select-by-typing-button',
     d: 'main-grid-details', u: 'pass-for-enrolments', p: 'open-instructions-help', f: 'show-semester-timetable',
     m: 'open-course-map', e: 'settings-button',
-    s: 'available-heading', v: 'override-toggle', w: 'toggle-sem-counts',
+    s: 'student-id-input', v: 'override-toggle', w: 'toggle-sem-counts',
     l: 'open-old-codes', h: 'vary-load',
   };
   const pageKeyHints = document.createElement('div');
@@ -461,6 +474,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       });
     }
     if (!event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+    if (event.key.toLowerCase() === 's') return; // Search also works inside the course map.
     const target = document.getElementById(pageShortcuts[event.key.toLowerCase()]);
     if (!shortcutTargetVisible(target)) return;
     event.preventDefault(); clearPageKeyHints();
@@ -737,9 +751,11 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       if (result.plannerState) {
         const history = result.plannerState.history;
         const retainedMajor = friendlyPendingState?.history?.major;
-        friendlyPendingState = { ...friendlyPendingState, ...result.plannerState, history: history
-          ? { ...history, ...(retainedMajor && !history.major ? { major: retainedMajor } : {}) }
-          : friendlyPendingState?.history || null };
+        friendlyPendingState = {
+          ...friendlyPendingState, ...result.plannerState, history: history
+            ? { ...history, ...(retainedMajor && !history.major ? { major: retainedMajor } : {}) }
+            : friendlyPendingState?.history || null
+        };
       }
       applyFriendlyChatToPlanner();
       friendlyMessages.push({ role: 'assistant', content: result.answer, ...(plannerUpdate ? { plannerUpdate } : {}) }); renderFriendlyChat();
@@ -751,8 +767,8 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       notice.textContent = error.userMessage || (isLocalChatHost
         ? 'You are using a localhost preview. AI chat needs the deployed site or a local server configured to handle /chat. Your message is ready below.'
         : error.name === 'TimeoutError'
-        ? 'The reply is taking too long. Your message is ready below — please try sending it again.'
-        : 'We couldn’t connect to the Subject Planner just now. Your message is ready below, please try again shortly.');
+          ? 'The reply is taking too long. Your message is ready below — please try sending it again.'
+          : 'We couldn’t connect to the Subject Planner just now. Your message is ready below, please try again shortly.');
       const details = document.createElement('details');
       const summary = document.createElement('summary'); summary.textContent = 'Technical details';
       const detailText = document.createElement('p'); detailText.textContent = error.message;
@@ -1231,6 +1247,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   const settingsFontSizeIncrease = document.getElementById('settings-font-size-increase');
   const settingsFontSizeReset = document.getElementById('settings-font-size-reset');
   const settingsFontFamilyButtons = Array.from(document.querySelectorAll('.title-settings-font-family'));
+  const settingsFontFamilySelect = document.getElementById('settings-font-family');
   const settingsDefaultSidebarWidthsButton = document.getElementById('settings-default-sidebar-widths');
   const settingsResetPageButton = document.getElementById('settings-reset-page');
   const settingsPwaSetupActions = document.getElementById('settings-pwa-setup-actions');
@@ -1374,7 +1391,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   const isStaffModeParam = plannerMode === 'staff';
   const isStudentModeParam = plannerMode === 'student';
   if (['http:', 'https:'].includes(window.location.protocol) &&
-      (modeParam === 'staff' || modeParam === 'student')) {
+    (modeParam === 'staff' || modeParam === 'student')) {
     const url = new URL(window.location.href);
     url.pathname = `/${plannerMode}`;
     url.searchParams.delete('mode');
@@ -1558,7 +1575,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       .map(({ item }) => item.key.replace(/Body$/, '').replace(/^software$/, 'software'));
   const syncColourBodyBackgroundFlags = () => {
     if (!document?.documentElement) return;
-    const changedKeys = getChangedColourBodyKeys();
+    const changedKeys = activeCardTheme === COLOURED_CARD_THEME ? getChangedColourBodyKeys() : [];
     if (changedKeys.length) {
       document.documentElement.setAttribute('data-colour-body-bg', changedKeys.join(' '));
     } else {
@@ -1798,27 +1815,27 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     }
     if (settingsCardThemeColoursLabel) {
       settingsCardThemeColoursLabel.textContent =
-        `Subject cards background colour (is ${activeCardTheme === COLOURED_CARD_THEME ? 'on' : 'off'})`;
+        'Colour card backgrounds';
     }
     if (settingsCourseMapDefaultToggle) {
       settingsCourseMapDefaultToggle.checked = !!openCourseMapByDefault;
     }
     if (settingsCourseMapDefaultLabel) {
-      settingsCourseMapDefaultLabel.textContent = `Course map mode (is ${openCourseMapByDefault ? 'on' : 'off'})`;
+      settingsCourseMapDefaultLabel.textContent = 'Course Map mode';
     }
     if (settingsUseTriageWriterToggle) {
       settingsUseTriageWriterToggle.checked = !!useTriageWriter;
     }
     if (settingsUseTriageWriterLabel) {
       settingsUseTriageWriterLabel.textContent =
-        `Enable/Disable Triage writing (is ${useTriageWriter ? 'enabled' : 'disabled'})`;
+        'Allow Triage writing';
     }
     if (settingsTriageLanesSolo) settingsTriageLanesSolo.checked = activeTriageWritingMode === 'solo';
     if (settingsTriageLanesTwoOneUsing) settingsTriageLanesTwoOneUsing.checked = activeTriageWritingMode === '2one';
     if (settingsTriageLanesTwo) settingsTriageLanesTwo.checked = activeTriageWritingMode === '2';
     if (settingsTriageLanesThree) settingsTriageLanesThree.checked = activeTriageWritingMode === '3';
     if (settingsTriageTwoOtherLaneButton) {
-      settingsTriageTwoOtherLaneButton.textContent = activeTriageTwoOtherLane === 'odd' ? 'Odd' : 'Even';
+      settingsTriageTwoOtherLaneButton.value = activeTriageTwoOtherLane;
     }
     const fixedOfficerLane = getSettingsTriageFixedOfficerLane();
     if (settingsTriageThreeMeLaneSelect) {
@@ -1846,6 +1863,10 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     }
     if (settingsFontSizeDecrease) settingsFontSizeDecrease.disabled = activeRootFontSizePx <= MIN_ROOT_FONT_SIZE_PX;
     if (settingsFontSizeIncrease) settingsFontSizeIncrease.disabled = activeRootFontSizePx >= MAX_ROOT_FONT_SIZE_PX;
+    if (settingsFontFamilySelect) {
+      settingsFontFamilySelect.value = activeFontFamily;
+      settingsFontFamilySelect.style.fontFamily = FONT_FAMILY_OPTIONS[activeFontFamily];
+    }
     settingsFontFamilyButtons.forEach((button) => {
       const raw = String(button.dataset.fontFamily || '').trim().toLowerCase();
       const key = normalizeFontFamily(raw);
@@ -1879,6 +1900,8 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         document.documentElement.removeAttribute('data-card-theme');
       }
     }
+    applyColourSettings(activeColourSettings, {persist:false});
+    applyColourFont(activeColourFont, {persist:false});
     updateSettingsMenuUi();
     updateMainGridKeyThemeUi();
     updateBookmarkableSettingsUrl();
@@ -1982,22 +2005,16 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       ? ACCESSIBLE_COLOUR_DEFAULT_SETTINGS
       : settings
   );
-  const resetColourBackgroundSettingsForCurrentPalette = () => {
-    const defaults = activeColourPalette === ACCESSIBLE_COLOUR_PALETTE
-      ? ACCESSIBLE_COLOUR_DEFAULT_SETTINGS
-      : DEFAULT_COLOUR_SETTINGS;
-    const next = [...getEffectiveColourSettings()];
-    COLOUR_SETTINGS.forEach((item, rowIndex) => {
-      if (!item.key.endsWith('Body')) return;
-      const lightnessIndex = rowIndex * 2;
-      next[lightnessIndex] = defaults[lightnessIndex];
-      next[lightnessIndex + 1] = defaults[lightnessIndex + 1];
-    });
-    applyColourSettings(next);
-  };
   const updateColourSettingsControlValues = () => {
     if (!colourSettingsControls) return;
     const effectiveSettings = getEffectiveColourSettings();
+    colourSettingsControls.querySelectorAll('[data-colour-preset]').forEach(button => {
+      const choice = button.dataset.colourPreset;
+      const active = choice === 'dark' ? areDarkCardColourSettings() && activeColourPalette === DEFAULT_COLOUR_PALETTE
+        : areDefaultColourSettings() && activeColourPalette === (choice === 'accessible' ? ACCESSIBLE_COLOUR_PALETTE : DEFAULT_COLOUR_PALETTE);
+      button.setAttribute('aria-pressed', String(active));
+    });
+
     colourSettingsControls.querySelectorAll('input[data-colour-index]').forEach((input) => {
       const index = Number.parseInt(input.dataset.colourIndex || '', 10);
       if (Number.isFinite(index)) input.value = String(effectiveSettings[index]);
@@ -2015,6 +2032,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       if (!band || !body) return;
       preview.style.setProperty('--preview-band', getColourSettingCss(band, effectiveSettings[bandIndex * 2], effectiveSettings[bandIndex * 2 + 1]));
       preview.style.setProperty('--preview-body', getColourSettingCss(body, effectiveSettings[bodyIndex * 2], effectiveSettings[bodyIndex * 2 + 1]));
+      preview.style.setProperty('--preview-font', activeColourFont === 'white' ? '#fff' : '#111');
       preview.classList.toggle('has-black-band', false);
     });
     colourSettingsControls.querySelectorAll('input[data-colour-palette-switch]').forEach((input) => {
@@ -2027,7 +2045,6 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     colourSettingsControls.querySelectorAll('input[data-colour-dark-cards]').forEach((input) => {
       const active = (
         activeColourPalette === DEFAULT_COLOUR_PALETTE &&
-        activeCardTheme === COLOURED_CARD_THEME &&
         areDarkCardColourSettings()
       );
       input.checked = active;
@@ -2050,7 +2067,10 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     activeColourFont = normalizeColourFont(fontColour);
     if (document?.documentElement) {
       const colour = activeColourFont === 'white' ? '#fff' : '#111';
-      if (activeColourFont === DEFAULT_COLOUR_FONT) {
+      if (activeCardTheme === CLEAR_CARDS_THEME) {
+        document.documentElement.style.setProperty('--subject-card-font-color', '#111');
+        document.documentElement.removeAttribute('data-colour-font');
+      } else if (activeColourFont === DEFAULT_COLOUR_FONT) {
         document.documentElement.style.removeProperty('--subject-card-font-color');
         document.documentElement.removeAttribute('data-colour-font');
       } else {
@@ -2073,7 +2093,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       COLOUR_SETTINGS.forEach((item, rowIndex) => {
         const colour = getColourSettingCss(item, activeColourSettings[rowIndex * 2], activeColourSettings[rowIndex * 2 + 1]);
         item.cssVars.forEach((cssVar) => {
-          if (useDefaults) document.documentElement.style.removeProperty(cssVar);
+          if (useDefaults || (activeCardTheme === CLEAR_CARDS_THEME && item.key.endsWith('Body') && !cssVar.endsWith('-coloured-ui'))) document.documentElement.style.removeProperty(cssVar);
           else document.documentElement.style.setProperty(cssVar, colour);
         });
       });
@@ -2094,35 +2114,22 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const paletteSection = document.createElement('section');
     paletteSection.className = 'colour-settings-section colour-settings-palette-section';
     paletteSection.innerHTML = `
-      <div class="colour-settings-palette-options">
-        <div class="colour-settings-defaults-row">
-          <div class="colour-settings-defaults-button-host"></div>
-          <span class="colour-settings-defaults-label">Default colours</span>
-        </div>
-        <label class="colour-settings-check">
-          <input type="checkbox" data-colour-palette-switch="accessible">
-          <span data-colour-palette-label>Switch to mustard, magenta, and teal (is off)</span>
-        </label>
-        <label class="colour-settings-check">
-          <input type="checkbox" data-colour-dark-cards>
-          <span data-colour-dark-cards-label>Switch to dark cards (is off)</span>
-        </label>
-        <label class="colour-settings-check">
-          <input type="checkbox" data-colour-card-theme>
-          <span data-colour-card-theme-label>Subject cards background colour (is off)</span>
-        </label>
-        <div class="colour-settings-font-inner">
-          <div class="colour-settings-font-options">
-            <button class="colour-settings-font-option" type="button" data-font-colour="black">Black</button>
-            <button class="colour-settings-font-option" type="button" data-font-colour="white">White</button>
-          </div>
-          <div class="colour-settings-section-title">Font colour</div>
-        </div>
-      </div>`;
-    if (colourSettingsDefaultsButton) {
-      paletteSection.querySelector('.colour-settings-defaults-button-host')?.appendChild(colourSettingsDefaultsButton);
-    }
+      <div class="colour-preset-grid" role="group" aria-label="Colour presets">
+        <button type="button" data-colour-preset="default"><span class="colour-preset-preview preset-default" aria-hidden="true"></span><span>Default</span></button>
+        <button type="button" data-colour-preset="accessible"><span class="colour-preset-preview preset-accessible" aria-hidden="true"></span><span>Mustard / magenta / teal</span></button>
+        <button type="button" data-colour-preset="dark"><span class="colour-preset-preview preset-dark" aria-hidden="true"></span><span>Dark cards</span></button>
+      </div>
+      <p class="colour-preset-hint">Choose a preset. Changes appear on your subject cards immediately.</p>
+      <div class="colour-settings-font-inner"><span>Font colour</span><div class="colour-settings-font-options">
+        <button class="colour-settings-font-option" type="button" data-font-colour="black">Black</button>
+        <button class="colour-settings-font-option" type="button" data-font-colour="white">White</button>
+      </div></div>`;
+    paletteSection.querySelector('.colour-preset-grid')?.remove();
+    paletteSection.querySelector('.colour-preset-hint')?.remove();
     colourSettingsControls.appendChild(paletteSection);
+    const fineTune = document.createElement('section');
+    fineTune.className = 'colour-settings-fine-tune';
+    colourSettingsControls.appendChild(fineTune);
     [
       { title: 'Core Subjects', band: 0, body: 1 },
       { title: 'Network Security', band: 2, body: 3 },
@@ -2152,14 +2159,11 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       sectionEl.innerHTML = `
         <div class="colour-settings-section-title">${escapeHtml(section.title)}</div>
         <div class="colour-settings-wing-grid">
-          <div class="colour-settings-subheading colour-settings-wing-band-heading">Band</div>
-          <div></div>
-          <div class="colour-settings-subheading colour-settings-wing-background-heading">Background</div>
-          ${buildColourBlock(section.band, 'colour-settings-wing-band')}
-          <span class="colour-settings-card-preview" data-band-index="${section.band}" data-body-index="${section.body}" aria-hidden="true"></span>
-          ${buildColourBlock(section.body, 'colour-settings-wing-background')}
+          <span class="colour-settings-card-preview" data-band-index="${section.band}" data-body-index="${section.body}" aria-hidden="true">Subject<br>preview</span>
+          <div class="colour-settings-adjustment"><div class="colour-settings-subheading">Band</div>${buildColourBlock(section.band, 'colour-settings-wing-band')}</div>
+          <div class="colour-settings-adjustment"><div class="colour-settings-subheading">Background</div>${buildColourBlock(section.body, 'colour-settings-wing-background')}</div>
         </div>`;
-      colourSettingsControls.appendChild(sectionEl);
+      fineTune.appendChild(sectionEl);
     });
     colourSettingsControls.addEventListener('input', (event) => {
       const input = event.target?.closest?.('input[data-colour-index]');
@@ -2169,24 +2173,20 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       const next = [...getEffectiveColourSettings()];
       next[index] = Number.parseInt(input.value, 10);
       applyColourSettings(next);
-      const item = COLOUR_SETTINGS[Math.floor(index / 2)];
-      const defaultSettingsForPalette = activeColourPalette === ACCESSIBLE_COLOUR_PALETTE
-        ? ACCESSIBLE_COLOUR_DEFAULT_SETTINGS
-        : DEFAULT_COLOUR_SETTINGS;
-      const allBackgroundsChanged = COLOUR_SETTINGS.every((colourItem, colourIndex) => {
-        if (!colourItem.key.endsWith('Body')) return true;
-        const lightnessIndex = colourIndex * 2;
-        return (
-          next[lightnessIndex] !== defaultSettingsForPalette[lightnessIndex] ||
-          next[lightnessIndex + 1] !== defaultSettingsForPalette[lightnessIndex + 1]
-        );
-      });
-      if (item?.key?.endsWith('Body') && allBackgroundsChanged && activeCardTheme !== COLOURED_CARD_THEME) {
-        applyCardTheme(COLOURED_CARD_THEME);
-        updateColourSettingsControlValues();
-      }
+
     });
     colourSettingsControls.addEventListener('click', (event) => {
+      const preset = event.target?.closest?.('[data-colour-preset]');
+      if (preset) {
+        const choice = preset.dataset.colourPreset;
+        applyColourPalette(choice === 'accessible' ? ACCESSIBLE_COLOUR_PALETTE : DEFAULT_COLOUR_PALETTE);
+        applyColourSettings(choice === 'dark' ? DARK_CARD_COLOUR_SETTINGS : DEFAULT_COLOUR_SETTINGS);
+        applyColourFont(choice === 'dark' ? 'white' : DEFAULT_COLOUR_FONT);
+        applyCardTheme(COLOURED_CARD_THEME);
+        updateColourSettingsControlValues();
+        return;
+      }
+
       const paletteToggle = event.target?.closest?.('input[data-colour-palette-switch]');
       if (paletteToggle) {
         applyColourPalette(paletteToggle.checked ? ACCESSIBLE_COLOUR_PALETTE : DEFAULT_COLOUR_PALETTE);
@@ -2205,7 +2205,6 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       const cardThemeToggle = event.target?.closest?.('input[data-colour-card-theme]');
       if (cardThemeToggle) {
         const cardThemeOn = cardThemeToggle.checked;
-        if (!cardThemeOn) resetColourBackgroundSettingsForCurrentPalette();
         applyCardTheme(cardThemeOn ? COLOURED_CARD_THEME : CLEAR_CARDS_THEME);
         updateColourSettingsControlValues();
         return;
@@ -2264,13 +2263,8 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
           ? document.querySelector('.sidebar')
           : document.getElementById(key) || document.querySelector(`.${key}`);
       if (panel) {
-        if (key === 'sidebar') {
-          panel.style.width = '310px';
-          panel.style.flex = '0 0 310px';
-        } else {
-          panel.style.width = '';
-          panel.style.flex = '';
-        }
+        panel.style.width = '';
+        panel.style.flex = '';
         panel.style.height = '';
       }
     });
@@ -2549,7 +2543,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     if (button && folderShortcutsCreditDocsHost) folderShortcutsCreditDocsHost.appendChild(button);
   });
   if (folderShortcutStudentFormsButton && folderShortcutsStudentFormsHost) {
-    folderShortcutsStudentFormsHost.appendChild(folderShortcutStudentFormsButton);
+    folderShortcutsStudentFormsHost.prepend(folderShortcutStudentFormsButton);
   }
   if (folderShortcutStudentFormsDateDialogButton && folderShortcutsStudentFormsHost) {
     folderShortcutsStudentFormsHost.appendChild(folderShortcutStudentFormsDateDialogButton);
@@ -2881,6 +2875,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   let dropZoneSpinnerVisible = false;
   const setDropZoneSpinnerVisible = (visible) => {
     dropZoneSpinnerVisible = !!visible;
+    updateStudentSearchStatus();
     if (!dropZoneSpinner) return;
     dropZoneSpinner.classList.toggle('hidden-initial', !visible);
     updateCourseMapLoadFilesButtonVisibility();
@@ -2894,12 +2889,12 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   let courseMapStudentNoteReturnFocusToSearch = false;
   let courseMapStudentNoteReturnFocusElement = null;
   const triageSharePointDebugLastLoggedAt = new Map();
-    const TRIAGE_MAX_COL_SCAN = 120;
+  const TRIAGE_MAX_COL_SCAN = 120;
   const TRIAGE_MAX_PREVIEW_COLS = 12;
   // Zero means no row truncation: the whole Triage roster must be read.
-const TRIAGE_READ_MAX_ROWS = 0;
+  const TRIAGE_READ_MAX_ROWS = 0;
   const SOURCE_READ_MAX_ROWS = 0;
-  const SOURCE_SHEET_NAMES = ['Results', 'StrataEnrolments', 'StudentsWebWorkings', 'Students', 'STUDENTS', 'students', 'Info', 'INFO', 'info', 'Email Lists', 'EMAIL LISTS', 'email lists', 'Student notes', 'Student notes ts', 'StudentFlags', 'Student Flags', 'Student_Flags'];
+  const SOURCE_SHEET_NAMES = ['Results', 'StrataEnrolments', 'StudentsWebWorkings', 'Students', 'STUDENTS', 'students', 'Info', 'INFO', 'info', 'Email Lists', 'EMAIL LISTS', 'email lists', 'Student notes', 'Student notes ts', 'StudentFlags', 'Student Flags', 'Student_Flags', 'Applications', 'APP APR', 'APP APR History', 'EmailsAdd', 'EmailExclusions', 'InternationalOffice', 'CRT', 'EmailLists', 'Email&PhoneChaser', 'Stats', 'Triage'];
   const TRIAGE_SHEET_NAMES = ['Triage', 'TRIAGE', 'triage'];
   const WORKBOOK_PARSE_TIMEOUT_MS = 300000;
   const WORKER_PARSE_TIMEOUT_MS = 300000;
@@ -2910,16 +2905,16 @@ const TRIAGE_READ_MAX_ROWS = 0;
   const WORKER_BUFFER_COPY_MAX_BYTES = 5_000_000;
   const SOURCE_WORKER_URL = (() => {
     try {
-      return new URL('workbook-parser-worker.js', window.location.href).toString() + '?v=source-20261031-2';
+      return new URL('workbook-parser-worker.js', window.location.href).toString() + '?v=source-20261204-strata-headers';
     } catch {
-      return 'workbook-parser-worker.js?v=source-20261031-2';
+      return 'workbook-parser-worker.js?v=source-20261204-strata-headers';
     }
   })();
   const TRIAGE_WORKER_URL = (() => {
     try {
-      return new URL('triage-parser-worker.js', window.location.href).toString() + '?v=triage-20261129-native-compression';
+      return new URL('triage-parser-worker.js', window.location.href).toString() + '?v=triage-20261204-strata-headers';
     } catch {
-      return 'triage-parser-worker.js?v=triage-20261129-native-compression';
+      return 'triage-parser-worker.js?v=triage-20261204-strata-headers';
     }
   })();
   let skipTriageParseOnLoad = false;
@@ -3077,10 +3072,12 @@ const TRIAGE_READ_MAX_ROWS = 0;
   ].map(([button, menu]) => ({
     button: document.getElementById(button), menu: document.getElementById(menu),
   })).filter(({ button, menu }) => button && menu);
+  const studentSearchOpenWidths = new WeakMap();
   const sizeSidebarStudentDropdowns = () => {
     const controls = [
       [studentSearchDropdown, studentIdInput],
       [document.getElementById('recent-students-menu'), studentIdInput],
+      [document.getElementById('course-map-student-search-dropdown'), document.getElementById('course-map-student-search')],
       [document.getElementById('course-map-recent-students-menu'), document.getElementById('course-map-student-search')],
     ];
     const viewportWidth = document.documentElement.clientWidth;
@@ -3088,10 +3085,18 @@ const TRIAGE_READ_MAX_ROWS = 0;
       if (!menu || menu.hidden) return;
       const anchorWidth = input?.getBoundingClientRect().width;
       if (!anchorWidth) return;
-      const isCourseMap = menu.id === 'course-map-recent-students-menu';
+      const isCourseMap = menu.id.startsWith('course-map-');
       menu.style.left = '0px';
-      menu.style.minWidth = `${Math.min(anchorWidth, viewportWidth - 16)}px`;
-      menu.style.maxWidth = `${Math.min(isCourseMap ? viewportWidth - 16 : anchorWidth * 2, viewportWidth - 16)}px`;
+      const maxWidth = Math.max(0, Math.min(isCourseMap ? viewportWidth - 16 : anchorWidth * 2, viewportWidth - 16));
+      if (!studentSearchOpenWidths.has(input)) {
+        menu.style.width = 'max-content';
+        menu.style.minWidth = `${Math.min(anchorWidth, maxWidth)}px`;
+        menu.style.maxWidth = `${maxWidth}px`;
+        studentSearchOpenWidths.set(input, menu.getBoundingClientRect().width);
+      }
+      menu.style.minWidth = '0';
+      menu.style.maxWidth = `${Math.max(0,viewportWidth-16)}px`;
+      menu.style.width = `${Math.min(studentSearchOpenWidths.get(input),Math.max(0,viewportWidth-16))}px`;
       menu.style.maxHeight = `${Math.max(0, window.innerHeight - 64 - menu.getBoundingClientRect().top)}px`;
       const rect = menu.getBoundingClientRect();
       menu.style.left = `${Math.max(8 - rect.left, Math.min(0, viewportWidth - 8 - rect.right))}px`;
@@ -3117,14 +3122,53 @@ const TRIAGE_READ_MAX_ROWS = 0;
   const saveRecentStudents = () => {
     try { localStorage.setItem(recentStudentsStorageKey, JSON.stringify(recentStudents)); } catch { }
   };
+  let studentSearchDismissed = false;
   const closeRecentStudents = () => recentStudentControls.forEach(({ button, menu }) => {
+    if (!menu.hidden) studentSearchDismissed = true;
     menu.hidden = true;
     button.setAttribute('aria-expanded', 'false');
   });
+  function updateStudentSearchStatus() {
+    document.querySelectorAll('.student-search-dropdown, .recent-students-menu').forEach(menu => {
+      menu.querySelector('.student-search-status')?.remove();
+      const input = menu.id.startsWith('course-map-') ? courseMapStudentSearchInput : studentIdInput;
+      const loaded = !dropZoneSpinnerVisible && !!studentRecords.length;
+      if (!dropZoneSpinnerVisible && (!loaded || input?.value.trim())) return;
+      const status = document.createElement('div');
+      status.className = 'student-search-status';
+      status.setAttribute('role', 'status');
+      if (dropZoneSpinnerVisible) {
+        const spinner = document.createElement('span');
+        spinner.className = 'student-search-status-spinner';
+        spinner.setAttribute('aria-hidden', 'true');
+        status.appendChild(spinner);
+      }
+      status.append(dropZoneSpinnerVisible ? 'Workbook loading...' : 'Loaded');
+      menu.prepend(status);
+    });
+    sizeSidebarStudentDropdowns();
+  }
+  const createClearSearchHistoryButton = (toggle, menuItem = false) => {
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'recent-students-clear';
+    if (menuItem) clear.setAttribute('role', 'menuitem');
+    clear.textContent = 'Clear Search History';
+    clear.addEventListener('click', () => {
+      recentHistoryToggle = toggle;
+      clearSearchHistoryDialog.returnValue = 'cancel';
+      clearSearchHistoryDialog.showModal();
+    });
+    return clear;
+  };
   const renderRecentStudents = () => {
     recentStudentControls.forEach(({ button: toggle, menu }) => {
       menu.replaceChildren();
       toggle.disabled = recentStudents.length === 0;
+      const heading = document.createElement('div');
+      heading.className = 'student-search-group-heading';
+      heading.textContent = 'Previously selected';
+      menu.appendChild(heading);
       recentStudents.forEach((entry) => {
         const button = document.createElement('button');
         button.type = 'button';
@@ -3133,24 +3177,23 @@ const TRIAGE_READ_MAX_ROWS = 0;
         button.addEventListener('click', () => {
           closeRecentStudents();
           const record = findStudentRecordById(entry.id);
-          if (record) applyStudentSearchSelection(record);
+          if (record) {
+            applyStudentSearchSelection(record);
+          } else if (hasCourseMapActiveLoading()) {
+            if (activeStudentId && activeStudentId !== entry.id) {
+              clearActiveStudentState({ keepInput: true, skipPreviewUpdate: true });
+            }
+            extractedStudentId = entry.id;
+            if (studentIdInput) studentIdInput.value = entry.id;
+            syncCourseMapSearchFromSidebar({ force: true });
+            updateClearStudentButtonVisibility();
+          }
         });
         menu.appendChild(button);
       });
-      if (recentStudents.length) {
-        const clear = document.createElement('button');
-        clear.type = 'button';
-        clear.className = 'recent-students-clear';
-        clear.setAttribute('role', 'menuitem');
-        clear.textContent = 'Clear this history';
-        clear.addEventListener('click', () => {
-          recentHistoryToggle = toggle;
-          clearSearchHistoryDialog.returnValue = 'cancel';
-          clearSearchHistoryDialog.showModal();
-        });
-        menu.appendChild(clear);
-      }
+      menu.appendChild(createClearSearchHistoryButton(toggle, true));
     });
+    updateStudentSearchStatus();
     sizeSidebarStudentDropdowns();
   };
   const rememberDisplayedStudent = (record) => {
@@ -3163,6 +3206,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
   };
   const openRecentStudentsAfterLoad = () => {
     setTimeout(() => {
+      if (activeStudentId || studentSearchDismissed) return;
       closeRecentStudents();
       renderRecentStudents();
       if (!recentStudents.length) return;
@@ -3183,6 +3227,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     recentStudents = [];
     saveRecentStudents();
     closeRecentStudents();
+    clearStudentSearchDropdown();
     renderRecentStudents();
     (recentHistoryToggle?.parentElement.querySelector('input') || studentIdInput)?.focus();
   });
@@ -3191,6 +3236,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     button.addEventListener('click', () => {
       const opening = menu.hidden;
       closeRecentStudents();
+      if (opening) studentSearchOpenWidths.delete(button.parentElement.querySelector('input'));
       renderRecentStudents();
       menu.hidden = !opening;
       button.setAttribute('aria-expanded', String(opening));
@@ -3206,7 +3252,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
   });
   document.addEventListener('click', (event) => {
     if (recentStudentControls.some(({ button, menu }) =>
-      button.contains(event.target) || menu.contains(event.target))) return;
+      button.contains(event.target) || menu.contains(event.target) || button.parentElement.querySelector('input') === event.target)) return;
     closeRecentStudents();
   });
   const STUDENT_COLUMNS = [
@@ -3248,12 +3294,22 @@ const TRIAGE_READ_MAX_ROWS = 0;
     'APR_APP_Condition',
     'APR_APP_Attended',
     'Student_Flag',
+    'Allow_Enrol?', 'Gender', 'USI', 'Landline', 'Residency', 'Country_of_Birth',
+    'Passport', 'Term_Address', 'Credit_Points_Enrolled', 'Expected_Graduation_Date',
+    'Proposed_Credit_Codes', 'Credit_Document', 'Amendment_Codes', 'Amendment_Document',
   ];
   const STUDENT_COLUMN_ALIASES = {
     Student_IDs_Unique: ['Student ID', 'Student ID as String', 'Student IDs Unique', 'StudentID', 'Student_ID', 'Student Number'],
     Full_Name: ['Full Name', 'Full Names'],
     Family_Name: ['Family', 'Family Name', 'Family Names', 'Surname', 'Last Name'],
     Given_Name: ['Given', 'Given Name', 'Given Names', 'First Name'],
+    USI: ['Verified USI'],
+    Residency: ['Citizen/Residency Status (E358)'],
+    DOB: ['Birth Date', 'Date of Birth'],
+    Institute_Email: ['Institute Email Address'],
+    Suspended: ['Suspension Flag'],
+    Suspended_Names: ['Suspension Names'],
+    Landline: ['Home Phone', 'Landline Phone'],
     Student_Flag: ['Student Flags'],
   };
   const COURSE_INFO_RANGES = [
@@ -3784,11 +3840,6 @@ const TRIAGE_READ_MAX_ROWS = 0;
   const courseMapModeDialog = document.getElementById('course-map-mode-dialog');
   const courseMapVaryLoadButton = document.getElementById('course-map-vary-load');
   const courseMapLoadLabel = document.getElementById('course-map-load-label');
-  const courseMapImageActions = document.querySelector('#course-map-modal .course-map-image-actions');
-  const openCourseMapImageActionsButton = document.getElementById('open-course-map-image-actions');
-  const courseMapImageDialog = document.getElementById('course-map-image-dialog');
-  const copyCourseMapImageButton = document.getElementById('copy-course-map-image');
-  const downloadCourseMapImageButton = document.getElementById('download-course-map-image');
   const courseMapEmailToolsButton = document.getElementById('course-map-email-tools');
   const courseMapHistoryButton = document.getElementById('course-map-history');
   const courseMapAddHistoryButton = document.getElementById('course-map-add-history');
@@ -4082,6 +4133,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
   let emailScriptsSourcePath = '';
   let emailScriptsCache = null;
   let sourceWorkbookFileObject = null;
+  let staffWorkbookData = null;
   let emailScriptsFileObject = null;
   let triageWorkbookFileObject = null;
   let triageWorkbookFileHandle = null;
@@ -4557,6 +4609,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     return !!(courseMapLoadButtonBusy || dropZoneSpinnerVisible);
   }
   function queueFocusCourseMapSearchIfReady() {
+    if (studentSearchDismissed) return;
     if (!courseMapStudentSearchInput) return;
     if (!courseMapHeaderStrip || courseMapHeaderStrip.hidden) return;
     if (!courseMapModal?.classList.contains('show')) return;
@@ -4564,7 +4617,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     if (hasCourseMapActiveLoading()) return;
     if (!hasCourseMapSourceWorkbookLoaded()) return;
     requestAnimationFrame(() => {
-      if (!courseMapStudentSearchInput || !courseMapModal?.classList.contains('show')) return;
+      if (studentSearchDismissed || !courseMapStudentSearchInput || !courseMapModal?.classList.contains('show')) return;
       if (courseMapStudentSearchInput.disabled) return;
       courseMapStudentSearchInput.focus();
       try {
@@ -4667,6 +4720,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       courseMapStudentSearchInput.setAttribute('title', 'Search by student ID, name, or email');
     }
     if (!ready && courseMapStudentSearchDropdown) {
+      if (!courseMapStudentSearchDropdown.hidden) studentSearchDismissed = true;
       courseMapStudentSearchDropdown.innerHTML = '';
       courseMapStudentSearchDropdown.hidden = true;
       courseMapStudentSearchDropdown.dataset.activeIndex = '0';
@@ -4696,7 +4750,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     syncStudentActionButton(
       courseMapCtTempButton,
       "Find or prepare this student's credit transfer working folder in temp.",
-      'Load a student first to use CT -> Temp.'
+      'Select a student first to move their credit files to temp.'
     );
     syncStudentActionButton(
       courseMapTempCreateButton,
@@ -4851,7 +4905,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
   };
 
   document.addEventListener('keydown', (event) => {
-    if (!event.ctrlKey || !event.altKey || event.metaKey || event.shiftKey || event.key.toLowerCase() !== 's') return;
+    if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat || event.key.toLowerCase() !== 's') return;
     const target = courseMapModal?.classList.contains('show')
       ? courseMapStudentSearchInput
       : studentIdInput;
@@ -5136,20 +5190,20 @@ const TRIAGE_READ_MAX_ROWS = 0;
         : isReturningStudent
           ? forcedReturningStatusDetails
           : getStudentHasEnrolmentHistoryForRecord(record)
-          ? feeDetails.domesticFees
-            ? 'Ongoing - Domestic'
-            : 'Ongoing - International'
-          : feeDetails.domesticFees
-            ? "New - Domestic - Don't know if CT"
-            : "New - International - Don't know if CT";
+            ? feeDetails.domesticFees
+              ? 'Ongoing - Domestic'
+              : 'Ongoing - International'
+            : feeDetails.domesticFees
+              ? "New - Domestic - Don't know if CT"
+              : "New - International - Don't know if CT";
     const statusDetailsOptions = isReturningStudent
       ? [forcedReturningStatusDetails]
       : getFilteredTriageStatusDetailsOptions(record, suggestedStatusDetails);
     const defaultStatusDetails = isReturningStudent
       ? forcedReturningStatusDetails
       : statusDetailsOptions.includes(String(suggestedStatusDetails || '').trim())
-      ? suggestedStatusDetails
-      : statusDetailsOptions[0] || '';
+        ? suggestedStatusDetails
+        : statusDetailsOptions[0] || '';
     return [
       `<form id="course-map-triage-edit-form" class="course-map-triage-edit-form${tempClass}" data-new-triage-row="${hasTriageRecord ? 'false' : 'true'}" data-student-id="${escapeHtml(studentId)}" data-original-family-name="${escapeHtml(familyName)}" data-original-given-name="${escapeHtml(givenName)}" data-original-primary-email="${escapeHtml(primaryEmail)}" data-original-friendly-name="${escapeHtml(triage.friendlyName || '')}" data-original-handled-by="${escapeHtml(triage.handledBy || '')}" data-original-altered-status="${escapeHtml(triage.alteredStatus || '')}" data-original-status-details="${escapeHtml(triage.statusDetails || '')}" data-original-comments="${escapeHtml(comments)}">`,
       '<div class="course-map-triage-static">',
@@ -5884,7 +5938,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     if (shouldAutoSelectStudentId) {
       courseMapLastAutoSearchStudentId = studentId;
       requestAnimationFrame(() => {
-        if (!courseMapStudentSearchInput || !courseMapModal?.classList.contains('show')) return;
+        if (studentSearchDismissed || !courseMapStudentSearchInput || !courseMapModal?.classList.contains('show')) return;
         courseMapStudentSearchInput.focus();
         try {
           courseMapStudentSearchInput.select();
@@ -7211,7 +7265,10 @@ const TRIAGE_READ_MAX_ROWS = 0;
   document.body.appendChild(semTooltip);
   let semTooltipTimer = null;
   let semTooltipTarget = null;
+  let semTooltipGeneration = 0;
   const hideSubjectDetailTooltip = () => {
+    semTooltipGeneration++;
+    semTooltip.classList.remove('is-wiggling');
     if (semTooltipTimer) clearTimeout(semTooltipTimer);
     semTooltipTimer = null;
     semTooltipTarget?.classList.remove('hovered');
@@ -7233,14 +7290,28 @@ const TRIAGE_READ_MAX_ROWS = 0;
     target.setAttribute('aria-label', `${target.getAttribute('aria-label') || 'Subject details'}. Click to copy tooltip.`);
     const show = (event) => {
       hideSubjectDetailTooltip();
+      const generation = semTooltipGeneration;
       semTooltipTimer = setTimeout(() => {
-        if (!target.isConnected) return;
+        if (!target.isConnected || generation !== semTooltipGeneration) return;
         const cell = target.closest('.subject-card');
         cell?.classList.remove('show-tooltip', 'hover-active');
         semTooltipTarget = target;
         target.classList.add('hovered');
         semTooltip.innerHTML = getHtml();
         semTooltip.style.display = 'block';
+        if (target.classList.contains('sas')) {
+          setTimeout(() => {
+            if (generation !== semTooltipGeneration || semTooltipTarget !== target || semTooltip.style.display !== 'block') return;
+            const codes = new Set([cell?.dataset.subject, ...Array.from(semTooltip.querySelectorAll('.sas-requirement-subject'))
+              .flatMap(line => line.textContent.match(/\bBIT\d{3}\b/g) || [])].filter(Boolean));
+            const cards = Array.from(document.querySelectorAll('.main-grid .subject-card, .electives-grid .subject-card'))
+              .filter(card => codes.has(card.dataset.subject) || codes.has(card.dataset.electiveCode));
+            semTooltip.classList.add('is-wiggling');
+            wiggleSubjectCards(cards).then(() => {
+              if (generation === semTooltipGeneration) semTooltip.classList.remove('is-wiggling');
+            });
+          }, 1000);
+        }
         const bounds = semTooltip.getBoundingClientRect();
         const anchor = target.getBoundingClientRect();
         const x = event.type === 'focus' ? anchor.right : event.clientX;
@@ -8426,6 +8497,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
         cell.classList.add('completed');
         cell.setAttribute('aria-pressed', 'true');
       }
+      cell.classList.toggle('proposed-credit', isProposedCredit(id));
       if (st?.toggled) {
         cell.classList.add('toggled');
         cell.setAttribute('aria-pressed', 'true');
@@ -8886,8 +8958,13 @@ const TRIAGE_READ_MAX_ROWS = 0;
       const planPenalty = state => {
         const regular = state.plan.filter(term => term.semester !== 'SS');
         const capstoneIndex = regular.findIndex(term => term.codes.includes(capstone.start));
-        // Prefer Capstone in the final two semesters, with electives spread earlier.
-        const capstoneGap = capstoneIndex < 0 ? 0 : Math.max(0, regular.length - capstoneIndex - 2);
+        // Leave the light final semester flexible by finishing Capstone one term earlier.
+        const preferEarlyCapstone = !!input.standardLoad && mode === 'baseline';
+        const lightFinalTerm = regular.at(-1)?.codes.length > 0 && regular.at(-1).codes.length < (input.standardLoad || 4);
+        const targetGap = lightFinalTerm && regular.length >= 3 ? 3 : 2;
+        const capstoneGap = capstoneIndex < 0 ? 0 : preferEarlyCapstone
+          ? Math.abs(regular.length - capstoneIndex - targetGap)
+          : Math.max(0, regular.length - capstoneIndex - 2);
         const distributionPenalty = Object.entries(preferredTerms).reduce((sum, [code, preferred]) => {
           if (completed.includes(code) || current.includes(code)) return sum;
           const index = regular.findIndex(term => term.codes.includes(code));
@@ -8933,7 +9010,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
             const ordered = eligible.filter(code => !mandatory.includes(code)).sort((a, b) => priority(b) - priority(a) || a.localeCompare(b));
             // Retain alternatives that preserve USE capacity and prerequisite chains.
             const pool = [...new Set([...ordered.slice(0, 8), ...ordered.filter(code => !required.has(code)).slice(0, 2),
-              ...ordered.filter(code => code.startsWith('USE:'))])];
+            ...ordered.filter(code => code.startsWith('USE:'))])];
             const mandatoryElectives = mandatory.filter(code => !required.has(code)).length;
             const selectable = pool.filter(code => required.has(code)).length +
               Math.min(Math.max(0, room - mandatoryElectives), pool.filter(code => !required.has(code)).length);
@@ -8999,6 +9076,43 @@ const TRIAGE_READ_MAX_ROWS = 0;
       return fallback && (!separated || fallback.finish < separated.finish) ? fallback : separated;
     };
     const baseline = findPlan(input.major, 'baseline');
+    if (baseline && input.standardLoad) {
+      // Relax capacity while narrowing prerequisite/offerings windows. A singleton
+      // is fixed even if other subjects are rearranged, so it is safe to mark bold.
+      const codes = baseline.plan.flatMap(term => term.codes);
+      const domains = new Map(codes.map(code => [code, baseline.plan.filter(term => {
+        if (current.includes(code)) return term.index === 0;
+        const subject = subjects[code];
+        return term.semester !== 'SS' && (subject?.availability === 'Any' || subject?.availability === term.semester);
+      }).map(term => term.index)]));
+      const regular = baseline.plan.filter(term => term.semester !== 'SS').map(term => term.index);
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (const code of codes) {
+          const prior = domains.get(code);
+          const next = prior.filter(index => {
+            const subject = subjects[code];
+            if ((subject?.prerequisites || []).some(pre => !completed.includes(pre) && !(domains.get(pre) || []).some(value => value < index))) return false;
+            if ((subject?.corequisites || []).some(pre => !completed.includes(pre) && !(domains.get(pre) || []).some(value => value <= index))) return false;
+            for (const dependent of codes) {
+              if ((subjects[dependent]?.prerequisites || []).includes(code) && !domains.get(dependent).some(value => value > index)) return false;
+              if ((subjects[dependent]?.corequisites || []).includes(code) && !domains.get(dependent).some(value => value >= index)) return false;
+            }
+            if (code === capstone.start) {
+              if (domains.has(capstone.end) && !domains.get(capstone.end).includes(regular[regular.indexOf(index) + 1])) return false;
+              const possibleBefore = majors[input.major].filter(majorCode => completed.includes(majorCode) || domains.get(majorCode)?.some(value => value < index)).length;
+              const possibleConcurrent = majors[input.major].filter(majorCode => completed.includes(majorCode) || domains.get(majorCode)?.some(value => value <= index)).length;
+              if (possibleBefore < capstone.minimumCompleted || possibleConcurrent < capstone.minimumConcurrent) return false;
+            }
+            if (code === capstone.end && domains.has(capstone.start) && !domains.get(capstone.start).includes(regular[regular.indexOf(index) - 1])) return false;
+            return true;
+          });
+          if (next.length !== prior.length) { domains.set(code, next); changed = true; }
+        }
+      }
+      baseline.lockedCodes = codes.filter(code => domains.get(code).length === 1);
+    }
     if (!baseline || (start.semester === 'S1' && !(input.hasPriorHistory ?? (completed.length + useCredits > 0)))) {
       return { baseline, options: [] };
     }
@@ -9105,13 +9219,17 @@ const TRIAGE_READ_MAX_ROWS = 0;
       completed, current, start, electiveLimit: programRequirements.elective, useCredits: electivePlaceholderState.filter(Boolean).length,
       hasPriorHistory: completed.some(code => !currentEnrolmentStudentRecord.has(code)) || electivePlaceholderState.some(Boolean)
         || manualEntryResults.some(entry => !!getGradeStatus(entry.result)),
-      civilUsed: usedCivil, capstone: { start: getCapstoneStartCode(), end: capstoneGuidance.subjects[1],
+      civilUsed: usedCivil, capstone: {
+        start: getCapstoneStartCode(), end: capstoneGuidance.subjects[1],
         minimumCompleted: getCapstoneStartSpecialRequirement()?.minimumCompletedMajorSubjects ?? Infinity,
-        minimumConcurrent: getCapstoneStartSpecialRequirement()?.minimumCompletedOrConcurrentMajorSubjects ?? Infinity },
-      ...(graduationTooltip ? { standardLoad: Math.min(4, Math.max(1, fullLoadCap || 4)),
+        minimumConcurrent: getCapstoneStartSpecialRequirement()?.minimumCompletedOrConcurrentMajorSubjects ?? Infinity
+      },
+      ...(graduationTooltip ? {
+        standardLoad: Math.min(4, Math.max(1, fullLoadCap || 4)),
         planSeed: `${suggestedPlanRandomSeed}:${activeStudentId || 'student'}`,
         finalOverloadOnly: true,
-        majorOptions: [getMajorKeyFromUi()], planningModes: ['overload', 'civil'] } : {}),
+        majorOptions: [getMajorKeyFromUi()], planningModes: ['overload', 'civil']
+      } : {}),
     };
     const key = JSON.stringify(input);
     let cache = graduationTooltip ? graduationPlanCache : earlyGradCache;
@@ -9129,12 +9247,14 @@ const TRIAGE_READ_MAX_ROWS = 0;
     const analysis = getEarlyGradAnalysis();
     if (!analysis?.baseline) return null;
     const { baseline, options, input } = analysis;
-    const pack = plan => ({ major: plan.major.toUpperCase(), source: plan.mode,
+    const pack = plan => ({
+      major: plan.major.toUpperCase(), source: plan.mode,
       overloadYear: plan.overloadYear,
       periods: plan.plan.filter(term => term.codes.length).map(term => [term.year, term.semester, term.codes]),
     });
     const examples = [...new Set([options[0], options.find(plan => plan.mode === 'civil')].filter(Boolean))];
-    return { conditional: true, completedCount: input.completed.length + input.useCredits,
+    return {
+      conditional: true, completedCount: input.completed.length + input.useCredits,
       remainingCount: baseline.plan.reduce((sum, term) => sum + term.codes.length, 0),
       civilPreviouslyCredited: input.civilUsed ? true : null,
       baseline: pack(baseline), examples: examples.map(pack),
@@ -9182,8 +9302,10 @@ const TRIAGE_READ_MAX_ROWS = 0;
     // Format text nodes only, leaving attributes and subject-code prefixes intact.
     html = html.replace(/\bBIT\b/, 'Bachelor of Information Technology (BIT)')
       .split(/(<[^>]+>)/).map(part => part.startsWith('<') ? part : part.replace(/\b(?:Summer(?:s)?|USE(?:\d{3})?|(?!BIT)[A-Z]{2,}\d{3})\b/g, word => `<strong>${word}</strong>`)).join('');
-    return { severity: warnAboutSummerChoices ? 'warning' : 'info', title: 'Early graduation options',
-      html: warnAboutSummerChoices ? html.replace('alert-title-info', 'alert-title-warning') : html };
+    return {
+      severity: warnAboutSummerChoices ? 'warning' : 'info', title: 'Early graduation options',
+      html: warnAboutSummerChoices ? html.replace('alert-title-info', 'alert-title-warning') : html
+    };
   };
 
   const getCapstoneEarlyCompletionCautionAlert = () => {
@@ -9198,7 +9320,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       (
         planningSemesterKey === 'S2' &&
         planningGuidance.earlyCompletion.semesterTwoRemainingCounts.includes(remainingBeforeCurrent)
-    );
+      );
     const fullLoadSelected = getPlannedCount() >= getLoadThreshold() && getLoadThreshold() > 0;
     if (!hasEarlyCompletionOption || !fullLoadSelected) return null;
     const capstoneStartCode = getCapstoneStartCode();
@@ -11013,15 +11135,16 @@ const TRIAGE_READ_MAX_ROWS = 0;
     const selectedTotal = [...new Set([...coreCodes, ...majorCodes])].filter(code =>
       subjectState.get(code)?.toggled && !subjectState.get(code)?.completed).length + Math.max(0, selectedElectives);
     const remainingAfterSelections = Math.max(0, remainingToComplete - selectedTotal);
-    const subjectLine = code => {
+    const subjectLine = (code, lockedCodes = []) => {
+      if (!Array.isArray(lockedCodes)) lockedCodes = [];
       if (code === 'USE:CIVIL') return 'BET207 Engineering Management 1 (elective from the Bachelor of Engineering Technology (Civil), approved USE)';
       const type = coreCodes.includes(code) ? 'core' : majorCodes.includes(code) ? 'major' : 'elective';
-      return `${escapeHtml(code)} ${escapeHtml(getSubjectName(code))} (${type})`;
+      return `${lockedCodes.includes(code) ? `<strong>${escapeHtml(code)}</strong>` : escapeHtml(code)} ${escapeHtml(getSubjectName(code))} (${type})`;
     };
     const wrap = content => `<div class="course-structure-explanation graduation-guidance">${content}${includeCopyHint ? '<p data-copy-exclude><svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align: -0.125em" focusable="false"><path fill="currentColor" d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"/></svg> To copy this message to clipboard, left-click the summary box, or, as per all tooltips, middle click on whatever creates this tooltip.</p>' : ''}</div>`;
     const renderPlan = plan => plan.plan.filter(term => term.codes.length || term.semester !== 'SS').map(term =>
       `<section class="graduation-plan-semester"><p><strong>${escapeHtml(formatLongSemesterIdentity(term))}</strong></p>${term.codes.length
-        ? `<ul>${term.codes.map(code => `<li>${subjectLine(code)}</li>`).join('')}</ul>`
+        ? `<ul>${term.codes.map(code => `<li>${subjectLine(code, plan.lockedCodes)}</li>`).join('')}</ul>`
         : '<p>No subjects can be added in this example while waiting for prerequisites or the next offering.</p>'}${term.codes.includes('BIT121') && term.codes.includes('BIT213')
           ? `<p>${analysis.input.current.includes('BIT121') && analysis.input.current.includes('BIT213')
             ? 'Your current selections/enrolments pair BIT121 and BIT213.'
@@ -11064,6 +11187,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     const load = analysis.input.standardLoad;
     html += `<div class="suggested-completion-plan"><p><strong>A sample path to graduation</strong></p><p>This example assumes your major is ${majorName}, allows up to ${load} subjects per regular semester, includes your current selections/enrolments, and assumes you pass each subject. We expect these subjects to run in the semesters listed, but offerings may change. It adds no future Summer study.</p>${renderPlan(baseline)}</div>`;
     const summer = analysis.options.find(option => option.mode === 'civil');
+    if (baseline.lockedCodes?.length) html += '<p>Bold subject codes cannot be shifted to another semester because of prerequisite requirements, committed current enrolments, or because shifting them would delay course completion.</p>';
     const overload = analysis.options.find(option => option.mode === 'overload' && option.plan.at(-1).codes.length === 5);
     if (summer || overload) html += '<p><strong>Could you finish sooner?</strong></p>';
     if (summer) {
@@ -11387,7 +11511,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
         ? 'Move to next semester'
         : isOptionalSummerSemester() && selectedCount === 0 && !hasCurrentEnrolments
           ? 'Plan all semesters without Summer'
-          : 'Plan all semesters…';
+          : 'Plan each semester’s…';
       moveToNextSemesterButton.classList.toggle('planning-action-muted', planningSemesterOffset === 0 && !hasSelected);
       const canAdvanceSemester = isOptionalSummerSemester() || selectedCount > 0 || hasCurrentEnrolments;
       const showMoveToNextSemester = isOptionalSummerSemester() || planningSemesterOffset > 0 || hasSelected || hasCurrentEnrolments;
@@ -12010,8 +12134,8 @@ const TRIAGE_READ_MAX_ROWS = 0;
         : categoryInfo.stream;
       const majorCoreText = categoryInfo.category === 'Core' ? 'Yes'
         : categoryInfo.category === 'Major' ? `Yes, ${majorName}`
-        : categoryInfo.stream && !['Elective', 'Other'].includes(categoryInfo.stream)
-          ? `No. An elective from ${categoryInfo.stream} stream` : 'No. An elective';
+          : categoryInfo.stream && !['Elective', 'Other'].includes(categoryInfo.stream)
+            ? `No. An elective from ${categoryInfo.stream} stream` : 'No. An elective';
       const scheduleHtml = `<div class="tooltip-schedule">${buildSubjectScheduleHtml(id)}</div>`;
       const depsList =
         dependents[id] && dependents[id].length
@@ -12445,6 +12569,9 @@ const TRIAGE_READ_MAX_ROWS = 0;
     const repeatFailNotices = buildRepeatFailNotices();
     repeatFailNotices.warnings.forEach((msg) => warningList.push(msg));
     repeatFailNotices.errors.forEach((msg) => errorPayloads.push(msg));
+    if (staffFacing) creditReviewMessages(activeRecord).forEach(message => {
+      (message.severity === 'error' ? errorPayloads : warningList).push(message);
+    });
     if (majorToggle) {
       majorToggle.dataset.severity = electiveError || errorPayloads.some(message => /major/i.test(message.title))
         ? 'error' : warningList.some(message => /major/i.test(message.title)) ? 'warning' : '';
@@ -12876,10 +13003,26 @@ const TRIAGE_READ_MAX_ROWS = 0;
     const record = id ? findStudentRecordById(id) : null;
     if (record && queueStudentSwitch(record)) event.preventDefault();
   };
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const hasDialog = Array.from(document.querySelectorAll('dialog[open], [role="dialog"], .modal-overlay.show'))
+      .some(dialog => dialog.getClientRects().length && getComputedStyle(dialog).visibility !== 'hidden');
+    if (hasDialog) return;
+    clearStudentSearchDropdown();
+    closeRecentStudents();
+  }, true);
   if (studentIdInput) {
     studentIdInput.addEventListener('paste', handleStudentSwitchPaste);
     studentIdInput.addEventListener('input', handleStudentIdInput);
     studentIdInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        clearStudentSearchDropdown();
+        closeRecentStudents();
+        document.getElementById('open-friendly-chat')?.focus();
+        return;
+      }
       if (event.key === 'Tab' && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
         const triageButton = studentDataPreview?.querySelector('.student-summary-triage-action:not([disabled])');
         if (triageButton && triageButton.offsetParent !== null) {
@@ -13000,6 +13143,22 @@ const TRIAGE_READ_MAX_ROWS = 0;
   if (courseMapStudentSearchDropdown && courseMapStudentSearchDropdown !== studentSearchDropdown) {
     bindStudentSearchDropdownEvents(courseMapStudentSearchDropdown);
   }
+  recentStudentControls.forEach(({ button, menu }) => {
+    const input = button.parentElement.querySelector('input');
+    if (!input) return;
+    const showHistory = () => {
+      closeRecentStudents();
+      clearStudentSearchDropdown();
+      renderRecentStudents();
+      menu.hidden = false;
+      button.setAttribute('aria-expanded', 'true');
+      sizeSidebarStudentDropdowns();
+    };
+    input.addEventListener('focus', showHistory);
+    input.addEventListener('mouseenter', () => {
+      if (document.activeElement !== input || !input.value.trim()) showHistory();
+    });
+  });
 
   const fitTooltipToViewport = (tooltip) => {
     tooltip.classList.remove('tooltip-columns');
@@ -13319,7 +13478,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
   const getTriagePlannerFingerprint = () => {
     const snapshot = captureStudentSnapshot();
     return JSON.stringify([courseMapHistoryFingerprint(snapshot), snapshot.majorValue,
-      [...snapshot.subjectState].filter(([, state]) => state.toggled).map(([code]) => code).sort()]);
+    [...snapshot.subjectState].filter(([, state]) => state.toggled).map(([code]) => code).sort()]);
   };
   function updateCourseMapHistoryResetAvailability() {
     if (!courseMapResetHistoryButton) return;
@@ -13335,11 +13494,13 @@ const TRIAGE_READ_MAX_ROWS = 0;
     const current = captureStudentSnapshot();
     let baseline = staffWorkbookState.getStudentRecord() ? loadedStudentSnapshot : null;
     if (!baseline) {
-      baseline = { ...current, subjectState: new Map(), electivePlaceholderState: ['', '', '', ''],
+      baseline = {
+        ...current, subjectState: new Map(), electivePlaceholderState: ['', '', '', ''],
         electiveBitState: ['', '', '', ''], manualEntryAliases: new Map(), manualEntryMeta: new Map(),
         manualEntryResults: [], manualEntryCurrent: new Map(), manualEntryUnknown: [], workbookCurrent: new Map(),
         passForEnrolmentsOverrides: new Set(), currentEnrolmentsPlannedOverrides: new Set(),
-        currentEnrolmentOverrideCodes: null, withdrawnCurrentEnrolments: new Set() };
+        currentEnrolmentOverrideCodes: null, withdrawnCurrentEnrolments: new Set()
+      };
     }
     const restoredState = new Map(Array.from(current.subjectState, ([code, state]) => {
       const completed = !!baseline.subjectState.get(code)?.completed;
@@ -13348,8 +13509,10 @@ const TRIAGE_READ_MAX_ROWS = 0;
     currentEnrolmentOverrideCodes = baseline.currentEnrolmentOverrideCodes
       ? new Set(baseline.currentEnrolmentOverrideCodes) : null;
     withdrawnCurrentEnrolments.clear();
-    restoreStudentSnapshot({ ...baseline, subjectState: restoredState, majorValue: current.majorValue,
-      passForEnrolmentsEnabled: current.passForEnrolmentsEnabled });
+    restoreStudentSnapshot({
+      ...baseline, subjectState: restoredState, majorValue: current.majorValue,
+      passForEnrolmentsEnabled: current.passForEnrolmentsEnabled
+    });
     refreshCurrentEnrolmentStudentRecord();
     passForEnrolmentsEnabled = current.passForEnrolmentsEnabled;
     applyPassForEnrolmentsState();
@@ -14022,6 +14185,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
 
   const showEmailScriptsAccessModal = () => {
     if (!emailScriptsAccessModal) return;
+    initEmailScriptsBrowser();
     syncEmailScriptsSeasonalLabel();
     updateStudDecAndEmailActionButtons();
     emailScriptsAccessList?.querySelectorAll('.email-scripts-access-text').forEach(text => {
@@ -14030,7 +14194,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       text.setAttribute('role', 'button');
       text.setAttribute('aria-disabled', String(disabled));
       text.tabIndex = disabled ? -1 : 0;
-      text.title = 'Copy script to clipboard';
+      text.title = `Left click to copy to clipboard\n${text.textContent.trim()}`;
     });
     emailScriptsAccessModal.classList.add('show');
     emailScriptsAccessModal.setAttribute('aria-hidden', 'false');
@@ -14204,10 +14368,10 @@ const TRIAGE_READ_MAX_ROWS = 0;
     { key: 'not-using-timetableplanner-instructions-and-zoom-offer', label: 'Not using TimetablePlanner – instructions and Zoom offer' },
     { key: 'not-using-timetableplanner-not-sure-about-what-to-do', label: 'Not using TimetablePlanner – not sure about what to do', dividerAfter: true },
     { key: 'eform-strata-welcome-email-sent', label: 'eForm (Strata Welcome) email sent' },
-    {key: "eform-study-level", label: "eForm complete. Study level?"},
-    {key: "eform-study-credits", label: "eForm Complete.. Study level? Credit Transfers?"},
-    {key: "eform-first-year", label: "eForm Complete. No credits, choose first year subjects"},
-    {key: "eform-international-missing", label: "eForm Internationals – missing info after Student Declaration"},
+    { key: "eform-study-level", label: "eForm complete. Study level?" },
+    { key: "eform-study-credits", label: "eForm Complete.. Study level? Credit Transfers?" },
+    { key: "eform-first-year", label: "eForm Complete. No credits, choose first year subjects" },
+    { key: "eform-international-missing", label: "eForm Internationals – missing info after Student Declaration" },
     { key: 'link-to-start-application', label: 'Link to Start Application' },
     { key: 'applying-from-os', label: 'Applying from os' },
     { key: 'in-australia-now-completed-eform-but-no-usi', label: 'In Australia now – completed eForm but no USI' },
@@ -14221,20 +14385,20 @@ const TRIAGE_READ_MAX_ROWS = 0;
     { key: 'credit-transfers-returned', label: 'Credit Transfers Returned' },
     { key: '6-credits', label: '6 credits' },
     { key: '12-credits-post-bachelor-visa-concern', label: 'Credits. 12 = post-bachelor visa concern' },
-    {key: "credits-11-or-12", label: "Credit Transfer – Could be 11 or 12 dependant on major"},
-    {key: "credits-subject-outlines", label: "Credit Transfers - Please provide Subject Outlines"},
-    {key: "credits-use-what", label: "Credits – USE – what is it?"},
-    {key: "credits-use-major", label: "Credits – USE and major explained"},
+    { key: "credits-11-or-12", label: "Credit Transfer – Could be 11 or 12 dependant on major" },
+    { key: "credits-subject-outlines", label: "Credit Transfers - Please provide Subject Outlines" },
+    { key: "credits-use-what", label: "Credits – USE – what is it?" },
+    { key: "credits-use-major", label: "Credits – USE and major explained" },
     { key: 'enrolment-cutoff-dates-regular', label: 'Enrolment cutoff dates - Sem 1 and 2' },
     { key: 'enrolment-cutoff-dates', label: 'Enrolment cutoff dates – summer school', dividerAfter: true },
     { key: 'withdrawal-from-course-how-to', label: 'Withdrawal from course – how to' },
-    {key: "withdrawal-confirmation", label: "Withdrawal – Change to enrolment confirmation"},
-    {key: "withdrawal-confirmation-late", label: "Withdrawal – Change to enrolment confirmation. Late Enrolment."},
+    { key: "withdrawal-confirmation", label: "Withdrawal – Change to enrolment confirmation" },
+    { key: "withdrawal-confirmation-late", label: "Withdrawal – Change to enrolment confirmation. Late Enrolment." },
     { key: 'fee-payment-suspension-blocking-enrolment', label: 'Fee Non-Payment Suspension is blocking enrolment' },
     { key: 'completing-the-course-early', label: 'Completing the course early' },
     { key: 'summer-school-explained', label: 'Summer Semester Explained' },
     { key: 'summer-semester-only-a-possibility', label: 'Summer Semester is only a possibility' },
-    {key: "summer-payment-first", label: "Payments for Summer Semester – must pay first"},
+    { key: "summer-payment-first", label: "Payments for Summer Semester – must pay first" },
     { key: 'enrolling-late-bit111', label: 'BIT111 – Enrolling late' },
     { key: 'bit111-and-bit106', label: 'BIT111 & BIT106' },
     { key: 'bit105', label: 'BIT105' },
@@ -14556,8 +14720,6 @@ const TRIAGE_READ_MAX_ROWS = 0;
   let emailScriptsAccessLayoutRaf = 0;
   let emailScriptsAccessLastMeasuredWidth = -1;
   let emailScriptsAccessPendingAutoHeight = false;
-  const EMAIL_SCRIPTS_COL_CLASSES = ['cols-1', 'cols-2', 'cols-3', 'cols-4'];
-  const EMAIL_SCRIPTS_ACCESS_COLUMN_GAP = 32;
 
   const autoSizeEmailScriptsAccessModalHeight = () => {
     if (!emailScriptsAccessModalBox || !emailScriptsAccessModal?.classList.contains('show')) return;
@@ -14570,74 +14732,57 @@ const TRIAGE_READ_MAX_ROWS = 0;
     emailScriptsAccessModalBox.style.maxHeight = '96vh';
   };
 
+  let emailScriptBrowserPage = 0;
+  let emailScriptBrowserCategory = 'All';
+  const initEmailScriptsBrowser = () => {
+    if (!emailScriptsAccessList || document.getElementById('email-script-search')) return;
+    const toolbar = document.createElement('div'); toolbar.className = 'email-script-browser';
+    toolbar.innerHTML = '<label>Find a script<input id="email-script-search" type="search"></label><div class="email-script-categories" role="group" aria-label="Script categories"></div><div class="email-script-pager"><button type="button" data-page-step="-1" aria-label="Previous page">Previous</button><span aria-live="polite"></span><button type="button" data-page-step="1" aria-label="Next page">Next</button></div>';
+    emailScriptsAccessList.before(toolbar);
+    const categoryOf = text => /credit|\bUSE\b/i.test(text) ? 'Credits' : /summer/i.test(text) ? 'Summer' : /major|capstone|\bBIT\d|subjects|semester/i.test(text) ? 'Study planning' : /declaration|enrol|eForm|USI|application/i.test(text) ? 'Enrolment' : 'General';
+    const update = () => {
+      const query = toolbar.querySelector('input').value.trim().toLowerCase();
+      const rows = [...emailScriptsAccessList.querySelectorAll('.email-scripts-access-row')];
+      const matches = rows.filter(row => {
+        const text = row.querySelector('.email-scripts-access-text')?.textContent || '';
+        return text.toLowerCase().includes(query) && (emailScriptBrowserCategory === 'All' || categoryOf(text) === emailScriptBrowserCategory);
+      });
+      const columns = window.innerWidth < 700 ? 1 : 2;
+      const pageSize = columns * Math.max(1,Math.floor((window.innerHeight - 250) / 48));
+      const pages = Math.max(1,Math.ceil(matches.length/pageSize));
+      emailScriptBrowserPage = Math.max(0,Math.min(pages-1,emailScriptBrowserPage));
+      const visible = new Set(matches.slice(emailScriptBrowserPage*pageSize,(emailScriptBrowserPage+1)*pageSize));
+      rows.forEach(row => { row.hidden = !visible.has(row); });
+      emailScriptsAccessList.style.setProperty('--script-columns',String(columns));
+      toolbar.querySelector('.email-script-pager span').textContent = `${matches.length} scripts · ${emailScriptBrowserPage+1} / ${pages}`;
+      toolbar.querySelector('[data-page-step="-1"]').disabled = emailScriptBrowserPage === 0;
+      toolbar.querySelector('[data-page-step="1"]').disabled = emailScriptBrowserPage === pages-1;
+      toolbar.querySelectorAll('[data-script-category]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.scriptCategory === emailScriptBrowserCategory)));
+      scheduleEmailScriptsAccessColumnLayout();
+    };
+    ['All','Enrolment','Credits','Study planning','Summer','General'].forEach(category => {
+      const button = document.createElement('button'); button.type='button';button.textContent=category;button.dataset.scriptCategory=category;
+      toolbar.querySelector('.email-script-categories').appendChild(button);
+    });
+    toolbar.addEventListener('input', () => { emailScriptBrowserPage=0;update(); });
+    toolbar.addEventListener('click',event => {
+      const category=event.target.closest('[data-script-category]'), step=event.target.closest('[data-page-step]');
+      if (category) { emailScriptBrowserCategory=category.dataset.scriptCategory;emailScriptBrowserPage=0; }
+      if (step) emailScriptBrowserPage+=Number(step.dataset.pageStep);
+      update();
+    });
+    window.addEventListener('resize',update);
+    update();
+  };
   const updateEmailScriptsAccessColumnLayout = () => {
-    if (!emailScriptsAccessList || !emailScriptsAccessModalBox) return;
-    const rows = Array.from(emailScriptsAccessList.querySelectorAll('.email-scripts-access-row'));
+    if (!emailScriptsAccessList || !emailScriptsAccessModalBox || !emailScriptsAccessModal?.classList.contains('show')) return;
+    const rows = Array.from(emailScriptsAccessList.querySelectorAll('.email-scripts-access-row')).filter(row => !row.hidden);
     if (!rows.length) return;
-    const previousColumnWidth = emailScriptsAccessList.style.getPropertyValue('--email-scripts-access-column-width');
-    const previousWidth = emailScriptsAccessList.style.width;
-    const previousModalWidth = emailScriptsAccessModalBox.style.width;
-    const previousModalMaxWidth = emailScriptsAccessModalBox.style.maxWidth;
-    emailScriptsAccessList.classList.remove(...EMAIL_SCRIPTS_COL_CLASSES);
-    emailScriptsAccessList.classList.add('cols-1');
-    emailScriptsAccessList.style.columnCount = '1';
-    emailScriptsAccessList.style.columnGap = '0px';
-    emailScriptsAccessList.style.width = 'max-content';
-    emailScriptsAccessList.style.setProperty('--email-scripts-access-column-width', 'max-content');
-    emailScriptsAccessModalBox.style.width = 'max-content';
-    emailScriptsAccessModalBox.style.maxWidth = 'calc(100vw - 32px)';
-    const widestRow = rows.reduce((max, row) => {
-      const rectWidth = Math.ceil(row.getBoundingClientRect().width || 0);
-      return Math.max(max, rectWidth, row.scrollWidth || 0);
-    }, 0);
-    const computed = window.getComputedStyle(emailScriptsAccessModalBox);
-    const modalChrome =
-      (parseFloat(computed.paddingLeft) || 0) +
-      (parseFloat(computed.paddingRight) || 0) +
-      (parseFloat(computed.borderLeftWidth) || 0) +
-      (parseFloat(computed.borderRightWidth) || 0);
-    const viewportWidth = Math.max(280, window.innerWidth - 32);
-    const headerWidth = Math.ceil(
-      emailScriptsAccessModalBox.querySelector('.modal-header')?.scrollWidth || 0
-    );
-    const actionsWidth = Math.ceil(
-      emailScriptsAccessModalBox.querySelector('.modal-actions')?.scrollWidth || 0
-    );
-    const columnWidth = Math.max(1, widestRow);
-    const maxContentWidth = Math.max(1, viewportWidth - modalChrome);
-    const maxColumnsByWidth = Math.max(
-      1,
-      Math.floor((maxContentWidth + EMAIL_SCRIPTS_ACCESS_COLUMN_GAP) / (columnWidth + EMAIL_SCRIPTS_ACCESS_COLUMN_GAP))
-    );
-    const maxUsefulColumns = Math.max(1, Math.min(4, Math.ceil(rows.length / 8)));
-    const columnCount = Math.max(1, Math.min(4, maxUsefulColumns, maxColumnsByWidth));
-    const listWidth = columnWidth * columnCount + EMAIL_SCRIPTS_ACCESS_COLUMN_GAP * (columnCount - 1);
-    const targetWidth = Math.min(
-      viewportWidth,
-      Math.max(listWidth, headerWidth, actionsWidth) + modalChrome
-    );
-    const width = Math.round(targetWidth);
-    const widthChanged = width !== emailScriptsAccessLastMeasuredWidth;
-    emailScriptsAccessLastMeasuredWidth = width;
-    const nextClass = `cols-${columnCount}`;
-    emailScriptsAccessList.classList.remove(...EMAIL_SCRIPTS_COL_CLASSES);
-    emailScriptsAccessList.classList.add(nextClass);
-    emailScriptsAccessList.style.setProperty('--email-scripts-access-column-width', `${columnWidth}px`);
-    emailScriptsAccessList.style.width = `${listWidth}px`;
-    emailScriptsAccessList.style.columnCount = String(columnCount);
-    emailScriptsAccessList.style.columnGap = columnCount > 1 ? `${EMAIL_SCRIPTS_ACCESS_COLUMN_GAP}px` : '0px';
-    emailScriptsAccessList.style.columnFill = 'balance';
-    emailScriptsAccessList.dataset.columnCount = String(columnCount);
-    emailScriptsAccessModalBox.style.width = `${width}px`;
-    emailScriptsAccessModalBox.style.maxWidth = 'calc(100vw - 32px)';
-    if (!Number.isFinite(width) || width <= 0) {
-      emailScriptsAccessList.style.width = previousWidth;
-      emailScriptsAccessList.style.setProperty('--email-scripts-access-column-width', previousColumnWidth);
-      emailScriptsAccessModalBox.style.width = previousModalWidth;
-      emailScriptsAccessModalBox.style.maxWidth = previousModalMaxWidth;
-      return;
-    }
-    if (widthChanged || emailScriptsAccessPendingAutoHeight) {
+    const width = emailScriptsAccessList.clientWidth;
+    const columns = window.innerWidth < 700 ? 1 : 2;
+    emailScriptsAccessList.style.setProperty('--script-columns', String(columns));
+    if (width !== emailScriptsAccessLastMeasuredWidth || emailScriptsAccessPendingAutoHeight) {
+      emailScriptsAccessLastMeasuredWidth = width;
       emailScriptsAccessPendingAutoHeight = false;
       autoSizeEmailScriptsAccessModalHeight();
     }
@@ -16269,9 +16414,11 @@ const TRIAGE_READ_MAX_ROWS = 0;
   const localStudentKeys = new Map();
   function getAcademicPlannerContext() {
     if (isProspectiveDemo) {
-      return { passed: [], credited: [], failed: [], current: [], selected: [],
+      return {
+        passed: [], credited: [], failed: [], current: [], selected: [],
         unspecifiedElectiveCredits: 0, major: 'undecided', earlyCompletion: null,
-        semester: getSemesterKeyForOffset(0), summerStudyAdvice };
+        semester: getSemesterKeyForOffset(0), summerStudyAdvice
+      };
     }
     const completed = Array.from(subjectState.entries()).filter(([code, state]) => state.completed && !currentEnrolmentStudentRecord.has(code)).map(([code]) => code);
     const credited = completed.filter(code => /CRT|RPL/.test(manualEntryMeta.get(code)?.result || ''));
@@ -16299,7 +16446,8 @@ const TRIAGE_READ_MAX_ROWS = 0;
         element.innerHTML = html || '';
         return element.textContent.replace(/\s+/g, ' ').trim();
       };
-      return { ...getAcademicPlannerContext(), studentKey: localStudentKeys.get(studentId),
+      return {
+        ...getAcademicPlannerContext(), studentKey: localStudentKeys.get(studentId),
         alerts: Object.fromEntries(['error', 'warning', 'info'].map(type => [type,
           (alertContent[type] || []).map(message => ({ title: message.title || '', details: plainText(message.html) }))])),
       };
@@ -16633,7 +16781,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     subjects.forEach((cell) => {
       const code = cell.dataset.subject;
       if (seen.has(code) || !validSubjectCodes.has(code) || !isRunningThisSemester(code) ||
-          completedSet.has(code) || plannedSet.has(code) || currentEnrolmentStudentRecord.has(code)) return;
+        completedSet.has(code) || plannedSet.has(code) || currentEnrolmentStudentRecord.has(code)) return;
       seen.add(code);
       const reason = getTypedSelectionBlockReason(code);
       if (!reason) return;
@@ -16661,7 +16809,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     clearTimeout(noMoreSubjectsPopupTimer);
     noMoreSubjectsPopupTimer = setTimeout(() => {
       if (completedMode || codeModal?.classList.contains('show') ||
-          selectByTypingModal?.classList.contains('show') || alertModal?.classList.contains('show')) return;
+        selectByTypingModal?.classList.contains('show') || alertModal?.classList.contains('show')) return;
       const selectedCount = Array.from(subjectState.values()).filter((state) => state?.toggled).length;
       if (!selectedCount || selectedCount >= getLoadThreshold()) return;
       const hasAvailable = subjects.some((cell) =>
@@ -16738,6 +16886,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
   const handleToggle = (cell) => {
     const id = cell.dataset.subject;
     if (!id) return;
+    if (cycleProposedCredit(id)) return;
     const placeholder = isPlaceholder(cell);
     const notThisSem = !isRunningThisSemester(id);
     const isCurrentRecord = currentEnrolmentStudentRecord.has(id);
@@ -17443,6 +17592,44 @@ const TRIAGE_READ_MAX_ROWS = 0;
     courseMapFullSemesterTimetableButton.addEventListener('click', showCourseTimetableModal);
   }
   if (settingsButton && settingsMenu) {
+    const addSettingsGroup = (title, nodes, collapsed = false) => {
+      const group = document.createElement(collapsed ? 'details' : 'section');
+      group.className = 'settings-drawer-group';
+      const heading = document.createElement(collapsed ? 'summary' : 'h3');
+      heading.textContent = title;
+      group.append(heading);
+      nodes.filter(Boolean).forEach(node => group.append(node));
+      settingsMenu.append(group);
+      return group;
+    };
+    addSettingsGroup('', [settingsDefaultSidebarWidthsButton]);
+    settingsCardThemeColoursToggle?.closest('label')?.before(settingsResetColoursButton);
+    addSettingsGroup('', [document.querySelector('.title-settings-font-field'), document.querySelector('.settings-font-choice')]);
+    addSettingsGroup('', [document.querySelector('.title-settings-icon-row')]);
+    addSettingsGroup('', [document.getElementById('settings-course-map-default')?.closest('label')]);
+    const staffGroup = addSettingsGroup('', [document.getElementById('settings-triage-writing-field')]);
+    staffGroup.hidden = !staffFacing;
+    addSettingsGroup('', [settingsPwaSetupActions]);
+    settingsResetPageButton?.remove();
+    const presets = document.createElement('div'); presets.className = 'settings-preset-choices';
+    [['default','Default'],['accessible','Mustard / magenta / teal'],['dark','Dark cards']].forEach(([choice,label]) => {
+      const button = document.createElement('button'); button.type = 'button'; button.textContent = label;
+      const preview = document.createElement('span'); preview.className = `colour-preset-preview preset-${choice}`; preview.setAttribute('aria-hidden','true');button.prepend(preview);
+      button.addEventListener('click', () => {
+        presets.querySelectorAll('button').forEach(option => option.setAttribute('aria-pressed',String(option === button)));
+        applyColourPalette(choice === 'accessible' ? ACCESSIBLE_COLOUR_PALETTE : DEFAULT_COLOUR_PALETTE);
+        applyColourSettings(choice === 'dark' ? DARK_CARD_COLOUR_SETTINGS : DEFAULT_COLOUR_SETTINGS);
+        applyColourFont(choice === 'dark' ? 'white' : DEFAULT_COLOUR_FONT);
+        applyCardTheme(COLOURED_CARD_THEME);
+      }); presets.appendChild(button);
+    });
+    settingsMenu.querySelector('.title-settings-icon-row')?.before(presets);
+    presets.before(settingsCardThemeColoursToggle.closest('label'));
+    settingsMenu.querySelector('.title-settings-reset-row')?.remove();
+    document.getElementById('close-settings-menu')?.addEventListener('click', () => { closeSettingsMenu(); settingsButton.focus(); });
+    settingsFontFamilySelect?.addEventListener('change', () => applyFontFamily(settingsFontFamilySelect.value));
+    if (settingsFontFamilySelect) Array.from(settingsFontFamilySelect.options).forEach(option => { option.style.fontFamily = FONT_FAMILY_OPTIONS[option.value]; });
+
     if (settingsPwaSetupActions) settingsPwaSetupActions.hidden = !isInstalledPwa();
     if (settingsResetPageButton) settingsResetPageButton.hidden = isInstalledPwa();
     settingsButton.addEventListener('click', (event) => {
@@ -17453,7 +17640,6 @@ const TRIAGE_READ_MAX_ROWS = 0;
     if (settingsCardThemeColoursToggle) {
       settingsCardThemeColoursToggle.addEventListener('change', () => {
         const coloursOn = settingsCardThemeColoursToggle.checked;
-        if (!coloursOn) resetColourBackgroundSettingsForCurrentPalette();
         applyCardTheme(coloursOn ? COLOURED_CARD_THEME : CLEAR_CARDS_THEME);
       });
     }
@@ -17506,10 +17692,10 @@ const TRIAGE_READ_MAX_ROWS = 0;
       });
     }
     if (settingsTriageTwoOtherLaneButton) {
-      settingsTriageTwoOtherLaneButton.addEventListener('click', () => {
+      settingsTriageTwoOtherLaneButton.addEventListener('change', () => {
         applyTriageWritingSettings({
           mode: '2',
-          twoOtherLane: activeTriageTwoOtherLane === 'odd' ? 'even' : 'odd',
+          twoOtherLane: settingsTriageTwoOtherLaneButton.value,
           threeMeLane: DEFAULT_TRIAGE_THREE_ME_LANE,
         });
       });
@@ -17523,16 +17709,47 @@ const TRIAGE_READ_MAX_ROWS = 0;
         });
       });
     }
+    const adjustSettingsFontSize = step => {
+      applyRootFontSize(activeRootFontSizePx + step);
+      updateCourseMapFontScale();
+    };
     if (settingsRootFontSizeSlider) {
+      let pointer = null;
+      settingsRootFontSizeSlider.addEventListener('pointerdown', event => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        settingsRootFontSizeSlider.focus({preventScroll:true});
+        const rect = settingsRootFontSizeSlider.getBoundingClientRect();
+        const thumbX = rect.left + 8 + (rect.width - 16) * (activeRootFontSizePx - MIN_ROOT_FONT_SIZE_PX) / (MAX_ROOT_FONT_SIZE_PX - MIN_ROOT_FONT_SIZE_PX);
+        pointer = {id:event.pointerId,x:event.clientX,y:event.clientY,left:rect.left+8,width:Math.max(1,rect.width-16),direction:Math.abs(event.clientX-thumbX) <= 8 ? 0 : Math.sign(event.clientX-thumbX),dragged:false};
+        settingsRootFontSizeSlider.setPointerCapture(event.pointerId);
+      });
+      settingsRootFontSizeSlider.addEventListener('pointermove', event => {
+        if (pointer?.id !== event.pointerId) return;
+        if (Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y) > 4) pointer.dragged = true;
+        if (pointer.dragged) {
+          applyRootFontSize(Math.round(MIN_ROOT_FONT_SIZE_PX + (event.clientX-pointer.left) / pointer.width * (MAX_ROOT_FONT_SIZE_PX-MIN_ROOT_FONT_SIZE_PX)));
+          updateCourseMapFontScale();
+        }
+      });
+      settingsRootFontSizeSlider.addEventListener('pointerup', event => {
+        if (pointer?.id !== event.pointerId) return;
+        const click = pointer; pointer = null;
+        if (!click.dragged && click.direction) adjustSettingsFontSize(click.direction * 2);
+      });
+      settingsRootFontSizeSlider.addEventListener('pointercancel', () => { pointer = null; });
+      settingsRootFontSizeSlider.addEventListener('keydown', event => {
+        const step = {ArrowLeft:-2,ArrowDown:-2,ArrowRight:2,ArrowUp:2}[event.key];
+        if (step) { event.preventDefault();adjustSettingsFontSize(step); }
+      });
       settingsRootFontSizeSlider.addEventListener('input', () => {
         applyRootFontSize(settingsRootFontSizeSlider.value);
         updateCourseMapFontScale();
       });
     }
-    [[settingsFontSizeDecrease, -1], [settingsFontSizeIncrease, 1]].forEach(([button, step]) => {
+    [[settingsFontSizeDecrease, -2], [settingsFontSizeIncrease, 2]].forEach(([button, step]) => {
       button?.addEventListener('click', () => {
-        applyRootFontSize(activeRootFontSizePx + step);
-        updateCourseMapFontScale();
+        adjustSettingsFontSize(step);
       });
     });
     if (settingsFontSizeReset) {
@@ -17561,6 +17778,14 @@ const TRIAGE_READ_MAX_ROWS = 0;
     settingsAccessibleColoursButton?.addEventListener('click', () => showColourSettingsModal());
     settingsResetColoursButton?.addEventListener('click', () => {
       resetColourSettings();
+      applyRootFontSize(DEFAULT_ROOT_FONT_SIZE_PX);
+      applyFontFamily(DEFAULT_FONT_FAMILY);
+      courseMapFontScaleEm = DEFAULT_COURSE_MAP_FONT_SCALE;
+      updateCourseMapFontScale();
+      resetFriendlyAppearance();
+      resetSidebarWidthsToDefault();
+      presets.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', 'false'));
+      updateBookmarkableSettingsUrl();
       pulseSettingsResetButton(settingsResetColoursButton);
     });
     settingsMenu.addEventListener('click', (event) => {
@@ -17914,7 +18139,9 @@ const TRIAGE_READ_MAX_ROWS = 0;
 
   const renderStudentPreviewHtml = (content) => {
     if (!studentDataPreview) return;
-    studentDataPreview.innerHTML = content;
+    const notices = staffFacing ? creditReviewMessages(getActiveStudentRecord()).map(message =>
+      `<div class="credit-review-notice${message.severity === 'error' ? ' is-error' : ''}">${message.html}</div>`).join('') : '';
+    studentDataPreview.innerHTML = content + notices;
     initTooltips();
     updateCourseMapTopInfoStrip();
   };
@@ -18019,9 +18246,9 @@ const TRIAGE_READ_MAX_ROWS = 0;
     setText('help-summer-not-offered-streams', naturalList(notOfferedStreamNames));
     const notOfferedSubjectText =
       summerSchoolGuidance.notOfferedSubjects.length &&
-      summerSchoolGuidance.notOfferedSubjects.every((code) =>
-        /capstone/i.test(getSubjectName(code))
-      )
+        summerSchoolGuidance.notOfferedSubjects.every((code) =>
+          /capstone/i.test(getSubjectName(code))
+        )
         ? `Capstone (${subjectList(summerSchoolGuidance.notOfferedSubjects)})`
         : subjectList(summerSchoolGuidance.notOfferedSubjects, true);
     setText('help-summer-not-offered-subjects', notOfferedSubjectText);
@@ -20596,11 +20823,11 @@ const TRIAGE_READ_MAX_ROWS = 0;
       const flagLines = studentFlag.replace(/(\r?\n){2,}/g, '\n').split(/\r?\n/).filter((line) => line.trim());
       const flagFull = flagLines.length
         ? flagLines.map((line) => {
-            const numberedFlag = line.match(/^(\d+[.)])\s*(.*)$/);
-            return `<div class="triage-comment-line">${numberedFlag
-              ? `<strong class="student-flag-number">${escapeHtml(numberedFlag[1])}</strong> ${escapeHtml(numberedFlag[2])}`
-              : escapeHtml(line)}</div>`;
-          }).join('')
+          const numberedFlag = line.match(/^(\d+[.)])\s*(.*)$/);
+          return `<div class="triage-comment-line">${numberedFlag
+            ? `<strong class="student-flag-number">${escapeHtml(numberedFlag[1])}</strong> ${escapeHtml(numberedFlag[2])}`
+            : escapeHtml(line)}</div>`;
+        }).join('')
         : `<div class="triage-comment-line">${escapeHtml(studentFlag)}</div>`;
       const flagTooltip = escapeHtml(studentFlag);
       lines.push(
@@ -20917,8 +21144,10 @@ const TRIAGE_READ_MAX_ROWS = 0;
         )}</div>`
       );
     }
+    const creditReview = creditReviewDetails(record);
+    const creditTooltip = creditReview.proposed.length ? `Credits read from ${getPathBasename(creditReview.document)} on SharePoint\n${creditReview.proposed.join(', ')}` : '';
     const crtAction = crtLocation
-      ? `<a class="crt-form-link${creditTransferWarningActive ? ' crt-form-link-warning' : ''}" href="${escapeHtml(crtLocation)}" target="_blank" rel="noopener noreferrer">CRT form</a>`
+      ? `<a class="crt-form-link${creditTransferWarningActive ? ' crt-form-link-warning' : ''}" href="${escapeHtml(crtLocation)}" title="${escapeHtml(creditTooltip)}" target="_blank" rel="noopener noreferrer">CRT form</a>`
       : '';
     if (record) {
       lines.push(
@@ -20935,7 +21164,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
     studentIdSection.classList.toggle('hidden-initial', !visible);
     if (visible && !studentLookupWasVisible && studentIdInput) {
       requestAnimationFrame(() => {
-        if (studentIdSection.style.display !== 'none') {
+        if (!studentSearchDismissed && studentIdSection.style.display !== 'none') {
           studentIdInput.focus();
           studentIdInput.select();
         }
@@ -21220,7 +21449,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
         nextSemesterPlanningNoteOriginalParent,
         nextSemesterPlanningNoteOriginalNextSibling
       );
-      if (moveToNextSemesterButton && suggestedCompletionPlanButton) moveToNextSemesterButton.after(suggestedCompletionPlanButton);
+      if (suggestedCompletionPlanButton) document.getElementById('open-remaining')?.after(suggestedCompletionPlanButton);
       return;
     }
     const sidebar = resetSection?.closest('.sidebar');
@@ -21595,11 +21824,11 @@ const TRIAGE_READ_MAX_ROWS = 0;
           if (preview) previewRows.push(preview);
         }
         // New rows may not have a calculated helper cache until Excel opens.
-    // Only accept an ID-shaped visible fallback, never dates/day separators.
-    const helperId = getCellText(r, idIdx);
-    const visibleIdIdx = getIdx('Student ID');
-    const visibleId = visibleIdIdx === undefined ? '' : getCellText(r, visibleIdIdx);
-    const rawId = helperId || (/^S?\d{6,7}$/i.test(visibleId.trim()) ? visibleId : '');
+        // Only accept an ID-shaped visible fallback, never dates/day separators.
+        const helperId = getCellText(r, idIdx);
+        const visibleIdIdx = getIdx('Student ID');
+        const visibleId = visibleIdIdx === undefined ? '' : getCellText(r, visibleIdIdx);
+        const rawId = helperId || (/^S?\d{6,7}$/i.test(visibleId.trim()) ? visibleId : '');
         const normalizedId = normalizeStudentId(rawId);
         if (!normalizedId) continue;
         const result = {};
@@ -21933,6 +22162,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
         finish({
           records: Array.isArray(payload.records) ? payload.records : [],
           courseInfo: payload.courseInfo || null,
+          staffData: payload.staffData || null,
         });
       };
       worker.onerror = () => {
@@ -21949,6 +22179,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
   const parseWorkbookDataAsync = async (buffer) => {
     const workerResult = await parseWorkbookInWorker(buffer);
     if (workerResult && Array.isArray(workerResult.records) && workerResult.records.length > 0) {
+      staffWorkbookData = workerResult.staffData;
       return workerResult;
     }
     if (buffer instanceof ArrayBuffer && buffer.byteLength === 0) {
@@ -21961,7 +22192,9 @@ const TRIAGE_READ_MAX_ROWS = 0;
     const fallbackResult = {
       records: buildStudentRecordsFromWorkbook(workbook),
       courseInfo: buildCourseInfoFromWorkbook(workbook),
+      staffData: buildStaffWorkbookData(workbook),
     };
+    staffWorkbookData = fallbackResult.staffData;
     if (!workerResult) return fallbackResult;
     if (Array.isArray(fallbackResult.records) && fallbackResult.records.length > 0) {
       return fallbackResult;
@@ -22080,17 +22313,17 @@ const TRIAGE_READ_MAX_ROWS = 0;
       }
       return false;
     };
-      const findHeadingEl = (label) => {
-        const normalized = normalizeText(label);
-        const headingTags = Array.from(doc.querySelectorAll('h1,h2,h3,h4,h5,h6'));
-        const direct = headingTags.find((el) => normalizeText(el.textContent) === normalized);
+    const findHeadingEl = (label) => {
+      const normalized = normalizeText(label);
+      const headingTags = Array.from(doc.querySelectorAll('h1,h2,h3,h4,h5,h6'));
+      const direct = headingTags.find((el) => normalizeText(el.textContent) === normalized);
       if (direct) return direct;
       const candidates = Array.from(doc.querySelectorAll('p,div,span'));
       return (
         candidates.find((el) => normalizeText(el.textContent) === normalized) ||
         null
-        );
-      };
+      );
+    };
     const classStyleMap = new Map();
     Array.from(doc.querySelectorAll('style')).forEach((styleEl) => {
       const css = styleEl.textContent || '';
@@ -22739,8 +22972,11 @@ const TRIAGE_READ_MAX_ROWS = 0;
   };
 
   const clearStudentSearchDropdown = () => {
+    studentSearchOpenWidths.delete(studentIdInput);
+    studentSearchOpenWidths.delete(courseMapStudentSearchInput);
     const targets = getStudentSearchDropdownTargets();
     if (!targets.length) return;
+    if (targets.some(dropdown => !dropdown.hidden)) studentSearchDismissed = true;
     targets.forEach((dropdown) => {
       dropdown.innerHTML = '';
       dropdown.hidden = true;
@@ -22793,8 +23029,16 @@ const TRIAGE_READ_MAX_ROWS = 0;
   const renderStudentSearchDropdown = (records, includeEmail = false) => {
     const targets = getStudentSearchDropdownTargets();
     if (!targets.length) return;
-    if (!records || !records.length) {
+    const matching = records || [];
+    const recentIds = new Set(recentStudents.map(entry => entry.id));
+    const groups = [
+      ['Previously selected', matching.filter(record => recentIds.has(getStudentRecordId(record)))],
+      ['In triage', matching.filter(record => !recentIds.has(getStudentRecordId(record)) && triageRecords.has(getStudentRecordId(record)))],
+      ['Not selected yet', matching.filter(record => !recentIds.has(getStudentRecordId(record)) && !triageRecords.has(getStudentRecordId(record)))],
+    ];
+    if (!matching.length && !dropZoneSpinnerVisible) {
       targets.forEach((dropdown) => {
+        if (!dropdown.hidden) studentSearchDismissed = true;
         dropdown.innerHTML = '';
         dropdown.hidden = true;
         dropdown.dataset.activeIndex = '0';
@@ -22804,18 +23048,30 @@ const TRIAGE_READ_MAX_ROWS = 0;
     targets.forEach((dropdown) => {
       dropdown.innerHTML = '';
       dropdown.dataset.activeIndex = '0';
-      records.forEach((record) => {
+      const appendOption = (record) => {
         const option = document.createElement('div');
         option.className = 'student-search-option';
         option.textContent = formatStudentSearchLabel(record, includeEmail);
         option.setAttribute('data-student-id', getStudentRecordId(record));
         option.tabIndex = 0;
         dropdown.appendChild(option);
+      };
+      groups.forEach(([label, matches]) => {
+        if (!matches.length) return;
+        const heading = document.createElement('div');
+        heading.className = 'student-search-group-heading';
+        heading.textContent = label;
+        dropdown.appendChild(heading);
+        matches.forEach(appendOption);
       });
+      const toggle = recentStudentControls.find(({ button }) => button.id ===
+        (dropdown === courseMapStudentSearchDropdown ? 'course-map-recent-students-button' : 'recent-students-button'))?.button;
+      dropdown.appendChild(createClearSearchHistoryButton(toggle));
       const firstOption = dropdown.querySelector('.student-search-option');
       if (firstOption) firstOption.classList.add('is-active');
       dropdown.hidden = false;
     });
+    updateStudentSearchStatus();
     sizeSidebarStudentDropdowns();
   };
 
@@ -22865,6 +23121,8 @@ const TRIAGE_READ_MAX_ROWS = 0;
   };
 
   function updateStudentPreview() {
+    document.getElementById('staff-workbook-tools')?.classList.toggle('hidden-initial', !staffFacing || !staffWorkbookData || !sourceWorkbookFileObject);
+    document.getElementById('open-full-student-details')?.classList.add('hidden-initial');
     if (!studentDataPreview) return;
     updateDateAlerts(staffWorkbookState.getCourseInfo());
     const hasSourceLoaded = !!(
@@ -22926,6 +23184,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       return;
     }
     setStudentPreviewVisible(true);
+    document.getElementById('open-full-student-details')?.classList.remove('hidden-initial');
     if (activeStudentId !== matchId) {
       activeStudentId = matchId;
       applyStudentRecord(record);
@@ -22965,12 +23224,20 @@ const TRIAGE_READ_MAX_ROWS = 0;
 
   function handleStudentIdInput() {
     if (!studentIdInput) return;
+    closeRecentStudents();
     studentIdInput.classList.remove('student-match-found');
     const rawValue = studentIdInput.value || '';
     const trimmedValue = rawValue.trim();
     updateClearStudentButtonVisibility();
     if (!trimmedValue) {
       clearActiveStudentState();
+      const input = document.activeElement;
+      const control = recentStudentControls.find(({ button }) => button.parentElement.querySelector('input') === input);
+      if (control) {
+        control.menu.hidden = false;
+        control.button.setAttribute('aria-expanded', 'true');
+      }
+      updateStudentSearchStatus();
       return;
     }
     const digitsOnly = (trimmedValue.match(/\d+/g) || []).join('');
@@ -23011,8 +23278,8 @@ const TRIAGE_READ_MAX_ROWS = 0;
     const valueWithoutLeadingS = sPrefixMatch ? trimmedValue.replace(/^[sS]\s*/, '') : trimmedValue;
     const searchValue = valueWithoutLeadingS.trim();
     const hasEmailQuery = searchValue.includes('@');
-    if ((searchValue.length < 2 && !hasEmailQuery) || !studentRecords.length) {
-      clearStudentSearchDropdown();
+    if (!searchValue.length || !studentRecords.length) {
+      renderStudentSearchDropdown([]);
       updateStudentPreview();
       return;
     }
@@ -23056,7 +23323,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
           matched = true;
         }
       }
-      if (!matched && nameQuery.length >= 2) {
+      if (!matched && nameQuery.length >= 1) {
         if (isWordSearch) {
           const words = [
             ...getNameWords(given),
@@ -23080,7 +23347,7 @@ const TRIAGE_READ_MAX_ROWS = 0;
       }
     });
 
-    if (results.length === 1 && (!activeStudentId || getStudentRecordId(results[0]) === activeStudentId)) {
+    if (results.length === 1 && searchValue.length >= 2 && (!activeStudentId || getStudentRecordId(results[0]) === activeStudentId)) {
       applyStudentSearchSelection(results[0], { committed: false });
       return;
     }
@@ -23186,61 +23453,161 @@ const TRIAGE_READ_MAX_ROWS = 0;
   }
 
   function buildRawResultsHistory(workbook) {
-  const sheet = workbook.Sheets?.Results;
-  const histories = new Map();
-  if (!sheet) return histories;
-  const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: true });
-  const start = rows.findIndex(row => row.some(v => normalizeHeader(v) === 'studentid') && row.some(v => normalizeHeader(v) === 'enrolmentunit'));
-  if (start < 0) return histories;
-  const headers = rows[start].map(normalizeHeader);
-  const idCol = headers.indexOf('studentid'), codeCol = headers.indexOf('enrolmentunit');
-  const gradeCol = headers.indexOf('resultid'), dateCol = headers.indexOf('resultdate');
-  for (const row of rows.slice(start + 1)) {
-    const id = normalizeStudentId(row[idCol]), code = String(row[codeCol] || '').trim().toUpperCase();
-    if (!id || !code) continue;
-    const grade = String(row[gradeCol] ?? '').trim();
-    const rawDate = row[dateCol];
-    let date = '';
-    if (typeof rawDate === 'number' && rawDate > 0) {
-      const parsed = XLSX.SSF.parse_date_code(rawDate);
-      if (parsed) date = `${parsed.y} ${String(parsed.m).padStart(2, '0')} ${String(parsed.d).padStart(2, '0')}`;
-    } else if (rawDate) {
-      const parsed = new Date(rawDate);
-      if (!Number.isNaN(parsed.getTime())) date = `${parsed.getFullYear()} ${String(parsed.getMonth()+1).padStart(2,'0')} ${String(parsed.getDate()).padStart(2,'0')}`;
+    const sheet = workbook.Sheets?.Results;
+    const histories = new Map();
+    if (!sheet) return histories;
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: true });
+    const start = rows.findIndex(row => row.some(v => normalizeHeader(v) === 'studentid') && row.some(v => normalizeHeader(v) === 'enrolmentunit'));
+    if (start < 0) return histories;
+    const headers = rows[start].map(normalizeHeader);
+    const idCol = headers.indexOf('studentid'), codeCol = headers.indexOf('enrolmentunit');
+    const gradeCol = headers.indexOf('resultid'), dateCol = headers.indexOf('resultdate');
+    for (const row of rows.slice(start + 1)) {
+      const id = normalizeStudentId(row[idCol]), code = String(row[codeCol] || '').trim().toUpperCase();
+      if (!id || !code) continue;
+      const grade = String(row[gradeCol] ?? '').trim();
+      const rawDate = row[dateCol];
+      let date = '';
+      if (typeof rawDate === 'number' && rawDate > 0) {
+        const parsed = XLSX.SSF.parse_date_code(rawDate);
+        if (parsed) date = `${parsed.y} ${String(parsed.m).padStart(2, '0')} ${String(parsed.d).padStart(2, '0')}`;
+      } else if (rawDate) {
+        const parsed = new Date(rawDate);
+        if (!Number.isNaN(parsed.getTime())) date = `${parsed.getFullYear()} ${String(parsed.getMonth() + 1).padStart(2, '0')} ${String(parsed.getDate()).padStart(2, '0')}`;
+      }
+      const entries = histories.get(id) || [];
+      entries.push([code, grade, date].filter(Boolean).join(' '));
+      histories.set(id, entries);
     }
-    const entries = histories.get(id) || [];
-    entries.push([code, grade, date].filter(Boolean).join(' '));
-    histories.set(id, entries);
+    return new Map([...histories].map(([id, entries]) => [id, entries.join(', ')]));
   }
-  return new Map([...histories].map(([id, entries]) => [id, entries.join(', ')]));
-}
 
-function buildRawStrataEnrolments(workbook) {
-  const sheet = workbook.Sheets?.StrataEnrolments;
-  if (!sheet) return null;
-  const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: true });
-  const idNames = ['studentid', 'studentidsunique', 'studentnumber'];
-  const codeNames = ['enrolmentunit', 'enrolmentunitid', 'unitid', 'unitcode', 'subjectcode'];
-  const start = rows.findIndex(row => {
-    const headers = row.map(normalizeHeader);
-    return headers.some(value => idNames.includes(value)) && headers.some(value => codeNames.includes(value));
-  });
-  if (start < 0) return null;
-  const headers = rows[start].map(normalizeHeader);
-  const idCol = headers.findIndex(value => idNames.includes(value));
-  const codeCol = headers.findIndex(value => codeNames.includes(value));
-  const enrolments = new Map();
-  rows.slice(start + 1).forEach(row => {
-    const id = normalizeStudentId(row[idCol]);
-    const code = String(row[codeCol] || '').trim().toUpperCase();
-    if (!id || !/^BIT\d{3}$/.test(code)) return;
-    if (!enrolments.has(id)) enrolments.set(id, new Set());
-    enrolments.get(id).add(code);
-  });
-  return enrolments;
-}
+  function buildRawStrataEnrolments(workbook) {
+    const sheet = workbook.Sheets?.StrataEnrolments;
+    if (!sheet) return null;
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: true });
+    const idNames = ['studentid', 'studentidsunique', 'studentnumber'];
+    const codeNames = ['enrolmentunit', 'enrolmentunitid', 'unitid', 'unitcode', 'subjectcode'];
+    const start = rows.findIndex(row => {
+      const headers = row.map(normalizeHeader);
+      return headers.some(value => idNames.includes(value)) && headers.some(value => codeNames.includes(value));
+    });
+    if (start < 0) return null;
+    const headers = rows[start].map(normalizeHeader);
+    const idCol = headers.findIndex(value => idNames.includes(value));
+    const codeCol = headers.findIndex(value => codeNames.includes(value));
+    const enrolments = new Map();
+    rows.slice(start + 1).forEach(row => {
+      const id = normalizeStudentId(row[idCol]);
+      const code = String(row[codeCol] || '').trim().toUpperCase();
+      if (!id || !/^BIT\d{3}$/.test(code)) return;
+      if (!enrolments.has(id)) enrolments.set(id, new Set());
+      enrolments.get(id).add(code);
+    });
+    return enrolments;
+  }
 
-function buildStudentRecordsFromWorkbook(workbook) {
+  function buildStaffWorkbookData(workbook) {
+    const result = { sheets: {}, emailLists: [], exclusions: [] };
+    const cellAt = (sheet, r, c) => Array.isArray(sheet) ? sheet[r]?.[c]
+      : sheet?.['!data']?.[r]?.[c] || sheet?.[XLSX.utils.encode_cell({ r, c })];
+    const findSheet = label => Object.keys(workbook.Sheets || {}).find(name => normalizeHeader(name) === normalizeHeader(label));
+    for (const label of ['Triage', 'EmailLists', 'Stats', 'EmailExclusions', 'EmailsAdd']) {
+      const name = findSheet(label), sheet = workbook.Sheets?.[name];
+      if (!sheet?.['!ref']) continue;
+      const raw = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: false, range: { s: { r: 0, c: 0 }, e: label === 'Stats' ? { r: 30, c: 7 } : XLSX.utils.decode_range(sheet['!ref']).e } });
+      if (label === 'Stats') {
+        result.sheets.stats = { name, headers: [], rows: Array.from({ length: 27 }, (_, offset) => ({
+          number: offset + 5, values: Array.from({ length: 7 }, (_, c) => {
+            const cell = cellAt(sheet, offset + 4, c + 1); return cell?.w ?? cell?.v ?? '';
+          }),
+        })) };
+      } else if (label === 'EmailLists') {
+        result.emailLists = raw.slice(0, 100).flatMap((row, r) => {
+          const title = String(row[1] || '').trim();
+          if (!title || r < 3) return [];
+          return [{ number: r + 1, title, recipients: String(row[2] || ''), students: row[3] ?? '', addresses: row[4] ?? '', details: String(row[5] || ''), notes: String(row[6] || '') }];
+        });
+      } else if (label === 'Triage') {
+        const header = raw.slice(0, 50).findIndex(row => row.some(value => normalizeHeader(value) === 'comments') && row.some(value => normalizeHeader(value) === 'studentid'));
+        if (header < 0) continue;
+        const start = raw[header].findIndex(value => normalizeHeader(value) === 'studentid');
+        const end = raw[header].findIndex(value => normalizeHeader(value) === 'comments');
+        result.sheets.triage = { name, headerRow: header + 1, startColumn: start, headers: raw[header].slice(start, end + 1), rows: raw.slice(header + 1).flatMap((row, offset) => {
+          const values = row.slice(start, end + 1);
+          // Ignore spare formula rows and retain people identified only by email.
+          if (![values[0], values[1], values[2], ...values.slice(4, 7)].some(value => String(value || '').trim())) return [];
+          return [{ number: header + offset + 2, values }];
+        }) };
+      } else if (label === 'EmailExclusions') {
+        result.exclusions = [...new Set(raw.flatMap(row => row.flatMap(value => String(value).match(/[A-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [])).map(value => value.toLowerCase()))];
+      }
+    }
+    const strataName = findSheet('StrataEnrolments'), strata = workbook.Sheets?.[strataName];
+    if (strata) result.sheets.strata = { name: strataName, headers: Array.from({length:25},(_,column) => {
+      const cell = cellAt(strata,4,column); return String(cell?.w ?? cell?.v ?? '').trim();
+    }) };
+    return result;
+  }
+
+  function enrichStudentRecords(workbook, records) {
+    const byId = new Map(records.map(record => [normalizeStudentId(record.Student_IDs_Unique), record]));
+    const byEmail = new Map(records.flatMap(record => [record.Institute_Email,record.Primary_Email,record.Secondary_Email].filter(Boolean).map(email => [email.trim().toLowerCase(),record])));
+    const keyMap = buildStudentColumnKeyMap();
+    const idHeaders = new Set(['studentid', 'studentnumber', 'studentidsunique', 'studentidasstring', 'reviewstudentid']);
+    for (const name of ['StudentsWebWorkings', 'Students', 'InternationalOffice', 'Applications', 'StrataEnrolments', 'Results', 'CRT', 'APP APR', 'APP APR History', 'EmailExclusions', 'EmailsAdd']) {
+      const sheet = workbook.Sheets?.[name];
+      if (!sheet) continue;
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: false, range: { s: { r: 0, c: 0 }, e: XLSX.utils.decode_range(sheet['!ref']).e } });
+      const emailHeaders = new Set(['email', 'emailaddress', 'enteremailaddresshere', 'primaryemail']);
+      const headerIndex = rows.slice(0, 50).findIndex(row => row.some(value => idHeaders.has(normalizeHeader(value)))
+        || (['EmailExclusions','EmailsAdd'].includes(name) && row.some(value => emailHeaders.has(normalizeHeader(value)))));
+      if (headerIndex < 0) continue;
+      const headers = rows[headerIndex].map(value => String(value).trim());
+      const reviewIdIndex = headers.findIndex(value => normalizeHeader(value) === 'reviewstudentid');
+      const idIndex = reviewIdIndex >= 0 ? reviewIdIndex : headers.findIndex(value => idHeaders.has(normalizeHeader(value)));
+      const emailIndex = headers.findIndex(value => emailHeaders.has(normalizeHeader(value)));
+      rows.slice(headerIndex + 1).forEach((row, offset) => {
+        const record = byId.get(normalizeStudentId(row[idIndex])) || byEmail.get(String(row[emailIndex] || '').trim().toLowerCase());
+        if (!record) return;
+        const fields = {};
+        headers.forEach((header, column) => {
+          // The review table is independent of the Power Query table to its left.
+          if (name === 'CRT' && reviewIdIndex >= 0 && column < reviewIdIndex) return;
+          if (!header || row[column] === '' || row[column] == null) return;
+          const cell = Array.isArray(sheet) ? sheet[headerIndex + 1 + offset]?.[column]
+            : sheet['!data']?.[headerIndex + 1 + offset]?.[column] || sheet[XLSX.utils.encode_cell({ r: headerIndex + 1 + offset, c: column })];
+          let value = getCellHyperlink(cell, sheet, workbook) || String(row[column]).trim();
+          if (/date|birth|expiry/i.test(header) && typeof cell?.v === 'number' && cell.v > 0) {
+            const date = XLSX.SSF.parse_date_code(cell.v);
+            if (date) value = `${String(date.d).padStart(2,'0')}/${String(date.m).padStart(2,'0')}/${date.y}`;
+          }
+          fields[header] = value;
+          const key = keyMap[normalizeHeader(header)];
+          if (key && !record[key]) record[key] = value;
+        });
+        record.Detail_Sources ||= {};
+        // Repeated Results and Strata rows belong in tables, not flattened personal data.
+        if (name === 'Results' || name === 'StrataEnrolments') {
+          const key = name === 'Results' ? 'Raw_History' : 'Raw_Enrolments';
+          (record[key] ||= []).push(fields);
+        } else {
+          if (name === 'APP APR History') Object.keys(fields).forEach(key => {
+            const previous = record.Detail_Sources[name]?.[key];
+            if (previous && previous !== fields[key]) fields[key] = `${previous}; ${fields[key]}`;
+          });
+          record.Detail_Sources[name] = { ...record.Detail_Sources[name], ...fields };
+        }
+        if (name === 'InternationalOffice') {
+          record.International_Office_Location_Label = headers[10];
+          record.International_Office_Location = row[10] || '';
+        }
+      });
+    }
+    return records;
+  }
+
+  function buildStudentRecordsFromWorkbook(workbook) {
     if (!workbook) return [];
     const sheetName = workbook.Sheets?.StudentsWebWorkings ? 'StudentsWebWorkings' : 'Students';
     const sheet = workbook.Sheets?.[sheetName];
@@ -23446,8 +23813,8 @@ function buildStudentRecordsFromWorkbook(workbook) {
       const studentId = normalizeStudentId(record.Student_IDs_Unique);
       if (!studentId || !hasValue) continue;
       record.Student_IDs_Unique = studentId;
-    if (!String(record.Results_List || '').trim() && rawResultHistories.has(studentId)) record.Results_List = rawResultHistories.get(studentId);
-    if (rawStrataEnrolments) record.Strata_Enrolment_Subjects = [...(rawStrataEnrolments.get(studentId) || [])].join(', ');
+      if (!String(record.Results_List || '').trim() && rawResultHistories.has(studentId)) record.Results_List = rawResultHistories.get(studentId);
+      if (rawStrataEnrolments) record.Strata_Enrolment_Subjects = [...(rawStrataEnrolments.get(studentId) || [])].join(', ');
       if (studentFlagsById.has(studentId)) {
         record.Student_Flags = studentFlagsById.get(studentId);
       }
@@ -23457,7 +23824,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
       }
       records.push(record);
     }
-    return records;
+    return enrichStudentRecords(workbook, records);
   };
 
   const getNamedRangeKey = (name) => {
@@ -23543,10 +23910,11 @@ function buildStudentRecordsFromWorkbook(workbook) {
         if (!parsed) throw new Error('Workbook read failed.');
         const { records, courseInfo } = parsed;
         studentRecords = records;
-        activeStudentId = '';
-        staffWorkbookState.setStudentRecord(null);
+        staffWorkbookState.setStudentRecord(activeStudentId
+          ? findStudentRecordById(activeStudentId) || staffWorkbookState.getStudentRecord()
+          : null);
         staffWorkbookState.setCourseInfo(courseInfo);
-        loadedStudentSnapshot = null;
+        if (!activeStudentId) loadedStudentSnapshot = null;
         clearStudentSearchDropdown();
         lastStudentCountLine = `${records.length} students listed`;
         if (lastDroppedFileInfo) {
@@ -24126,6 +24494,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
     if (normalizedPath) queryParts.push(`path=${encodeURIComponent(normalizedPath)}`);
     const selectPath = normalizeEnrolProtocolPath(options?.selectPath || '');
     if (selectPath) queryParts.push(`select=${encodeURIComponent(selectPath)}`);
+    if (options?.openDirectory) queryParts.push('openDirectory=1');
     addEnrolProtocolPathQuery(queryParts, 'mkdir', options?.mkdirPath || '');
     addEnrolProtocolPathQuery(queryParts, 'mkdirFallback', options?.mkdirFallbackPath || '');
     addEnrolProtocolPathQuery(queryParts, 'copyFrom', options?.copyFromPath || '');
@@ -24154,6 +24523,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
     addEnrolProtocolTextQuery(queryParts, 'folderName', options?.studentFolderName);
     addEnrolProtocolTextQuery(queryParts, 'creditFileName', options?.creditFileName);
     addEnrolProtocolTextQuery(queryParts, 'to', options?.emailTo);
+    addEnrolProtocolTextQuery(queryParts, 'cc', options?.emailCc);
     addEnrolProtocolTextQuery(queryParts, 'subject', options?.emailSubject);
     addEnrolProtocolTextQuery(queryParts, 'salutation', options?.emailSalutation);
     addEnrolProtocolTextQuery(queryParts, 'signoff', options?.emailSignoff);
@@ -24161,6 +24531,9 @@ function buildStudentRecordsFromWorkbook(workbook) {
     if (options?.ctOpen) queryParts.push('ctOpen=1');
     if (options?.ctStatus) queryParts.push('ctStatus=1');
     if (options?.emailDraft) queryParts.push('emailDraft=1');
+    if (options?.workbookRefresh) queryParts.push('workbookRefresh=1');
+    addEnrolProtocolTextQuery(queryParts, 'requestId', options?.refreshRequestId);
+    addEnrolProtocolTextQuery(queryParts, 'workbookHash', options?.workbookHash);
     if (options?.overwrite) queryParts.push('overwrite=1');
     if (options?.openFile) queryParts.push('openFile=1');
     if (!queryParts.length) return '';
@@ -24236,7 +24609,6 @@ function buildStudentRecordsFromWorkbook(workbook) {
   const copyStudentTempFolderDetails = async (record = null, studentId = '', folderPath = '') => {
     const label = buildStudentTempClipboardLabel(record, studentId);
     if (label) await copyPlainText(label);
-    if (folderPath) await copyPlainText(folderPath);
   };
 
   const sanitizeWindowsFileName = (value = '') => {
@@ -24320,8 +24692,14 @@ function buildStudentRecordsFromWorkbook(workbook) {
     const family = String(familyRaw || '').trim().toUpperCase();
     const given = toProperCase(givenRaw || '').trim();
     const label = sanitizeWindowsFileName([studentId, family, given].filter(Boolean).join(' '));
-    const suffix = /\bC(?:R)?T\b/i.test(label) ? '' : ' CT';
-    return truncateCtLabel(`${label}${suffix}`, 50);
+    const suffix = ' – CRT';
+    const names = given.split(/\s+/).filter(Boolean);
+    let stem = sanitizeWindowsFileName([studentId, [family,names.join(' ')].filter(Boolean).join(', ')].filter(Boolean).join(' '));
+    while (stem.length + suffix.length > 50 && names.length) {
+      names.pop(); stem = sanitizeWindowsFileName([studentId, [family,names.join(' ')].filter(Boolean).join(', ')].filter(Boolean).join(' '));
+    }
+    if (stem.length + suffix.length > 50) stem = studentId;
+    return `${stem}${suffix}`;
   };
 
   const buildCtCreditFileName = (studentId = '', familyRaw = '', givenRaw = '') => {
@@ -24397,7 +24775,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
     const normalizeCtTempFolderName = (name) => {
       const clean = String(name || '').trim();
       if (!clean) return clean;
-      return /(?:[\s-]CRT|[\s-]CT)$/i.test(clean) ? clean : `${clean} - CT`;
+      return /(?:[\s–-]CRT)$/i.test(clean) ? clean : `${clean.replace(/\s*-?\s*CT$/i, '')} – CRT`;
     };
     return {
       semesterPath,
@@ -24437,7 +24815,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
       protocolHost: 'run',
     });
     if (launched) {
-      if (getActiveStudentRecord()) void copyActiveStudentPersonalsSequence(button || undefined);
+      if (getActiveStudentRecord()) void copyPlainText(buildStudentTempClipboardLabel(getActiveStudentRecord(), payload.studentIdText));
       if (button) triggerFlash(button);
       const launchedAt = Date.now();
       [900, 2500, 5000, 10000, 20000, 40000].forEach((delay) => {
@@ -24586,7 +24964,27 @@ function buildStudentRecordsFromWorkbook(workbook) {
     }
   }
 
-  const buildCreditFormAutomationPayload = (templatePath = '') => {
+  const copyFormOpeningStudentDetails = async (button = null) => {
+    const record = getActiveStudentRecord();
+    if (!record) return true;
+    const semesterPath = await getOperationalSemesterFolderPath();
+    const tempFolderPath = normalizeEnrolProtocolPath(getTeacherTempFolderInfo(semesterPath, { os: getClientOs() }).effectivePath || '');
+    if (!await copyActiveStudentPersonalsSequence(button)) return false;
+    const studentId = normalizeStudentId(record.Student_IDs_Unique || '');
+    const family = String(record.Family_Name || '').trim().toUpperCase();
+    const given = toProperCase(record.Given_Name || '').trim();
+    const label = [studentId, [family, given].filter(Boolean).join(', ')].filter(Boolean).join(' ');
+    for (const value of [label, tempFolderPath].filter(Boolean)) {
+      if (!await copyStudentPersonalsEntry(value)) {
+        window.alert('Could not copy the student label or temp folder path to clipboard.');
+        return false;
+      }
+      await new Promise(resolve => setTimeout(resolve, PERSONALS_CLIPBOARD_STEP_DELAY_MS));
+    }
+    return true;
+  };
+
+  const buildCreditFormAutomationPayload = (templatePath = '', templateFallbackPath = '') => {
     if (getClientOs() !== 'windows' || !isEnrolProtocolEnabled()) return null;
     const normalizedTemplatePath = normalizeEnrolProtocolPath(templatePath);
     if (!normalizedTemplatePath) return null;
@@ -24633,7 +25031,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
         : '';
     return {
       templatePath: teacherTemplatePath || normalizedTemplatePath,
-      templatePathFallback: normalizedTemplatePath,
+      templatePathFallback: normalizeEnrolProtocolPath(templateFallbackPath) || normalizeEnrolProtocolPath(joinPath(joinPath(semesterPath, 'Supporting Documents\\Credits Transfers'), CREDIT_FORM_TEMPLATE_FILE_NAME)),
       targetFolderPath,
       targetFilePath,
       fallbackFolderPath,
@@ -24648,8 +25046,8 @@ function buildStudentRecordsFromWorkbook(workbook) {
     };
   };
 
-  const launchCreditFormAutomation = (templatePath = '') => {
-    const payload = buildCreditFormAutomationPayload(templatePath);
+  const launchCreditFormAutomation = (templatePath = '', templateFallbackPath = '') => {
+    const payload = buildCreditFormAutomationPayload(templatePath, templateFallbackPath);
     if (!payload) return false;
     return launchEnrolProtocol(payload.targetFolderPath, {
       mkdirPath: payload.targetFolderPath,
@@ -24943,7 +25341,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
         teacherName = TEACHER_FOLDER_FALLBACK_BY_PROFILE[profileHint];
       }
     }
-    const teacherLabel = 'Temp.';
+    const teacherLabel = 'Temp';
     const teacherFolderInfo = getTeacherTempFolderInfo(shortcutSemesterPath, { os, teacherName });
     const teacherFolderRoot = teacherFolderInfo.rootPath;
     const teacherFolderPath =
@@ -24982,14 +25380,14 @@ function buildStudentRecordsFromWorkbook(workbook) {
     );
     setFolderShortcutButton(
       folderShortcutSemesterDialogButton,
-      `${semesterLabel} enrolment folder`,
+      `Current semester \u2014 ${semesterLabel}`,
       shortcutSemesterPath,
       semesterLabel
     );
-    setFolderShortcutButton(folderShortcutStudentFormsButton, 'Student Forms', studentFormsPath, 'Student Forms');
+    setFolderShortcutButton(folderShortcutStudentFormsButton, 'Stud Forms', studentFormsPath, 'Student Forms');
     setFolderShortcutButton(
       folderShortcutStudentFormsDateButton,
-      'Today',
+      'Stud Forms',
       studentFormsPath,
       'Today',
       studentFormsTodayFolderName
@@ -25007,7 +25405,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
     );
     setFolderShortcutButton(
       folderShortcutStudentFormsDateMainDialogButton,
-      "Today's forms folder",
+      "Today's forms folder (Create or Open)",
       studentFormsPath,
       'Today',
       studentFormsTodayFolderName
@@ -25034,23 +25432,23 @@ function buildStudentRecordsFromWorkbook(workbook) {
     );
     setFolderShortcutButton(
       folderShortcutCreditSharePointButton,
-      'SharePoint',
+      'Credit transfers folder – SharePoint',
       CREDIT_TRANSFERS_SHAREPOINT_URL,
       'SharePoint',
       'Credit transfers folder  - to SharePoint in a new tab'
     );
     setFolderShortcutButton(
       folderShortcutCreditLocalButton,
-      'Explorer Folder',
+      'Credit transfers folder – Local',
       creditTransfersLocalPath,
       'Explorer Folder',
       'Credit Transfers folder - via File Explorer and OneDrive'
     );
     setFolderShortcutButton(
       folderShortcutCreditSuggestionsButton,
-      'Suggestions/Accreditations',
+      'Suggestions and accreditations',
       creditTransfersSuggestionsPath,
-      'Suggestions/Accreditations',
+      'Suggestions and accreditations',
       'Credit transfer suggestions.  Suggestions folder'
     );
     setFolderShortcutButton(
@@ -25072,8 +25470,8 @@ function buildStudentRecordsFromWorkbook(workbook) {
     if (folderShortcutCopyPersonalsButton) {
       folderShortcutCopyPersonalsButton.classList.remove('hidden-initial', 'is-unavailable');
       folderShortcutCopyPersonalsButton.removeAttribute('data-path');
-      folderShortcutCopyPersonalsButton.disabled = false;
-      folderShortcutCopyPersonalsButton.textContent = 'copy personals';
+      folderShortcutCopyPersonalsButton.disabled = !getActiveStudentRecord();
+      folderShortcutCopyPersonalsButton.textContent = 'Copy personal details for form filling';
       folderShortcutCopyPersonalsButton.setAttribute(
         'title',
         'Copy in order: Student ID, DOB, international flag (Y/N), family name, given name, mobile, personal email, then a multiline summary (same order).'
@@ -25081,17 +25479,17 @@ function buildStudentRecordsFromWorkbook(workbook) {
     }
     setFolderShortcutButton(
       folderShortcutCreditMpArticulationButton,
-      'Credit (HE) - MP Dip',
+      'MP Diploma credit form',
       teacherCreditMpArticulationDocPath,
-      'Credit (HE) - MP Dip',
+      'MP Diploma credit form',
       'Open the MP Diploma of IT articulation credit form.',
       creditMpArticulationDocPath
     );
     setFolderShortcutButton(
       folderShortcutCreditFmpArticulationButton,
-      'Credit (HE) - FMP Assoc Deg',
+      'FMP Associate Degree credit form',
       teacherCreditFmpArticulationDocPath,
-      'Credit (HE) - FMP Assoc Deg',
+      'FMP Associate Degree credit form',
       'Open the FMP Associate Degree articulation credit form.',
       creditFmpArticulationDocPath
     );
@@ -25119,7 +25517,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
         'title',
         hasLoadedStudent
           ? 'Find or prepare the active student credit transfer working folder.'
-          : 'Load a student first to use CT -> Temp.'
+          : 'Select a student first to move their credit files to temp.'
       );
     }
     if (folderShortcutStudFormsButton) {
@@ -25133,9 +25531,54 @@ function buildStudentRecordsFromWorkbook(workbook) {
         'title',
         hasLoadedStudent
           ? 'Create/open this student folder inside today\'s Student Forms folder, then copy the Student Dec returned text and folder path.'
-          : 'Load a student first to use Stud Forms.'
+          : 'Select a student first to create their forms folder.'
       );
     }
+    const hasStudent = !!getActiveStudentRecord();
+    folderShortcutsModal.querySelector('.folder-shortcuts-forms .folder-shortcuts-description').textContent = hasStudent
+      ? "Open a template and copy the selected student's details." : 'Open a template.';
+    folderShortcutsModal.querySelector('.folder-shortcuts-student-actions .folder-shortcuts-description').hidden = hasStudent;
+    ['folder-shortcut-temp-create', 'folder-shortcut-copy-situation'].forEach(id => { document.getElementById(id).disabled = !hasStudent; });
+    const addShortcut = (host, id, label, path, fallback = '', kind = '', form = false) => {
+      let button = document.getElementById(id);
+      if (!button) {
+        button = document.createElement('button'); button.id = id; button.type = 'button';
+        button.className = 'folder-shortcut-btn'; host.appendChild(button);
+      }
+      setFolderShortcutButton(button, label, path, label, '', fallback);
+      if (form) button.dataset.formTemplate = 'true';
+      if (kind) {
+        button.dataset.fileKind = kind;
+        const icon = document.createElement('span'); icon.className = 'shortcut-file-icon'; icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = { excel: 'X', word: 'W', edge: 'e', pdf: 'PDF' }[kind]; button.prepend(icon);
+      }
+      return button;
+    };
+    const locations = folderShortcutsModal.querySelector('#folder-shortcuts-main-host');
+    addShortcut(locations, 'folder-shortcut-pdf-filling', 'PDF filling', joinPath(shortcutSemesterPath, 'Enrolment System\\PDF Filling'));
+    addShortcut(locations, 'folder-shortcut-orientation', 'Orientation PPT', joinPath(shortcutSemesterPath, 'Supporting Documents\\Orientation\\Orientation - Shortcut.lnk'));
+    const forms = [
+      ['Amend or Reverse Credit Granted (HE HESBIT)', 'Credits Transfers\\Amend or Reverse Credit Granted (HE HESBIT) Form.docx'],
+      ['Study Over Load application', 'Study Over Load application.pdf'],
+      ['Reduced study load application', 'Reduced study load application.pdf'],
+      ['Late enrolment application', 'Late enrolment application.pdf'],
+      ['Deferral or Leave of Absence application', 'Deferral or Leave of Absence application.pdf'],
+      ['Acceptance of Online Study', 'Acceptance of Online Study.pdf'],
+      ['Special Consideration application', 'Special Consideration application.pdf'],
+      ['Application to continue studies from outside of Australia', 'Application to continue studies from outside of Australia.pdf'],
+    ];
+    forms.forEach(([label, path], index) => addShortcut(folderShortcutsCreditDocsHost, `folder-shortcut-form-${index}`, label,
+      joinPath(teacherFolderPath, getPathBasename(path)), joinPath(joinPath(shortcutSemesterPath, 'Supporting Documents'), path), /\.docx$/i.test(path) ? 'word' : 'pdf', true));
+    const files = document.getElementById('folder-shortcuts-files-host');
+    const system = joinPath(shortcutSemesterPath, 'Enrolment System');
+    addShortcut(files, 'folder-shortcut-workbook', 'Enrolment workbook', joinPath(system, 'Enrolment Data and Tracking.xlsx'), '', 'excel');
+    addShortcut(files, 'folder-shortcut-email-scripts', 'Email Scripts', joinPath(system, 'Email Scripts.htm'), '', 'edge').dataset.openInWord = 'true';
+    const localUrl = new URL('/staff', isLocalHost ? window.location.origin : 'http://localhost:8000');
+    const hosted = 'https://timetableplanner.adiserio.workers.dev';
+    [['Localhost staff',localUrl.href],['Hosted, staff',`${hosted}/staff`],['Hosted, staff, AI chat',`${hosted}/staff#ask-course-planner`],['Hosted, student',`${hosted}/student`]].forEach(([label,url],index) => addShortcut(files, `folder-shortcut-web-${index}`, label, url, '', 'edge'));
+    ['Enrolling Students - Guides, Tips, Instructions','Enrolling Students - Online Enrolment Process','Setting up the enrolment process','genAI - timetable check - doc to attach','Closing out the enrolment process'].forEach((name,index) => addShortcut(files, `folder-shortcut-guide-${index}`, name, joinPath(system, `${name}.docx`), '', 'word'));
+    const review = creditReviewDetails(getActiveStudentRecord());
+    if (review.proposed.length) folderShortcutCreditFormButton.title += `\nCredits read from ${getPathBasename(review.document)} on SharePoint\n${review.proposed.join(', ')}`;
   };
 
   scheduleFolderShortcutPanelRefresh = () => {
@@ -25146,6 +25589,9 @@ function buildStudentRecordsFromWorkbook(workbook) {
     const target = event.target?.closest?.('.folder-shortcut-btn');
     if (!target) return;
     if (target.id === 'open-folder-shortcuts-modal') return;
+    if (target.disabled) return;
+    if (target.id === 'folder-shortcut-temp-create') { await launchStudentTempCreateWorkflow(target); return; }
+    if (target.id === 'folder-shortcut-copy-situation') { await copyFullStudentSituation(target); return; }
     event.preventDefault();
     if (target.id === 'folder-shortcut-help') {
       const os = getClientOs();
@@ -25191,37 +25637,36 @@ function buildStudentRecordsFromWorkbook(workbook) {
       const opened = await openFolderShortcutPath(
         datedFolderPath,
         dateFolderName ? `Student Forms (${dateFolderName})` : 'Student Forms',
-        { mkdirPath: datedFolderPath }
+        target.id === 'folder-shortcut-student-forms-date'
+          ? { selectPath: datedFolderPath, selectFallbackPath: studentFormsRootPath, openDirectory: true }
+          : { mkdirPath: datedFolderPath }
       );
       if (opened) {
         triggerFlash(target);
       }
       return;
     }
-    if (target.id === 'folder-shortcut-credit-crt') {
-      let templatePath = String(target.getAttribute('data-path') || '').trim();
-      if (!templatePath) {
-        await renderFolderShortcutPanel();
-        templatePath = String(target.getAttribute('data-path') || '').trim();
-      }
-      if (templatePath && launchCreditFormAutomation(templatePath)) {
-        void copyActiveStudentPersonalsSequence();
-        triggerFlash(target);
-        return;
-      }
-    }
     let path = String(target.getAttribute('data-path') || '').trim();
-    const fallbackPath = String(target.getAttribute('data-fallback-path') || '').trim();
+    let fallbackPath = String(target.getAttribute('data-fallback-path') || '').trim();
     const label = String(target.textContent || '').trim() || 'Folder';
     if (!path) {
       await renderFolderShortcutPanel();
       path = String(target.getAttribute('data-path') || '').trim();
+      fallbackPath = String(target.getAttribute('data-fallback-path') || '').trim();
     }
     if (!path) {
       window.alert(`Could not resolve ${label} path yet. Check settings.txt.`);
       return;
     }
-    const opened = await openFolderShortcutPath(path, label, fallbackPath ? { selectFallbackPath: fallbackPath } : {});
+    const isStudentForm = target.dataset.formTemplate === 'true' || ['folder-shortcut-credit-strat', 'folder-shortcut-credit-crt', 'folder-shortcut-credit-mp', 'folder-shortcut-credit-fmp'].includes(target.id);
+    if (isStudentForm && !await copyFormOpeningStudentDetails(target)) return;
+    if (target.id === 'folder-shortcut-credit-crt' && launchCreditFormAutomation(path, fallbackPath)) {
+      triggerFlash(target);
+      return;
+    }
+    const opened = target.dataset.openInWord === 'true'
+      ? openOfficeProtocol(`ms-word:ofe|u|${toFolderHref(path)}`)
+      : await openFolderShortcutPath(path, label, fallbackPath ? { selectFallbackPath: fallbackPath } : {});
     if (opened) {
       triggerFlash(target);
     }
@@ -25805,7 +26250,6 @@ function buildStudentRecordsFromWorkbook(workbook) {
 
   const buildOfficeProtocolHref = (type, href) => {
     if (!/^file:\/\//i.test(String(href || ''))) return '';
-    if (type === 'email') return `ms-word:ofe|u|${href}`;
     if (type === 'source' || type === 'triage') return `ms-excel:ofe|u|${href}`;
     return '';
   };
@@ -25820,10 +26264,10 @@ function buildStudentRecordsFromWorkbook(workbook) {
     }
   };
 
-  const toDocxName = (name) => {
+  const toEmailScriptsHtmName = (name) => {
     const raw = String(name || '').trim();
-    if (!raw) return 'Email Scripts.docx';
-    if (/\.(html|htm)$/i.test(raw)) return raw.replace(/\.(html|htm)$/i, '.docx');
+    if (!raw) return 'Email Scripts.htm';
+    if (/\.(docx|html?)$/i.test(raw)) return raw.replace(/\.(docx|html?)$/i, '.htm');
     return raw;
   };
 
@@ -26077,7 +26521,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
   const buildOriginalPathCandidates = (type) => {
     const info = getLoadedInfoByType(type);
     const originalName = info?.fileName || '';
-    const targetName = type === 'email' ? toDocxName(originalName) : originalName;
+    const targetName = type === 'email' ? toEmailScriptsHtmName(originalName) : originalName;
     const candidates = [];
     const locationCandidate =
       type === 'source'
@@ -26088,10 +26532,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
     const rootCandidate = String(fileLocationsCache?.root || '').trim();
     if (locationCandidate) {
       const loc = String(locationCandidate).trim();
-      if (type === 'email' && /\.(html|htm)$/i.test(loc)) {
-        candidates.push(loc.replace(/\.(html|htm)$/i, '.docx'));
-      }
-      candidates.push(loc);
+      candidates.push(type === 'email' ? toEmailScriptsHtmName(loc) : loc);
       if (/[\\/]$/.test(loc) && targetName) {
         candidates.push(`${loc}${targetName}`);
       }
@@ -26100,14 +26541,11 @@ function buildStudentRecordsFromWorkbook(workbook) {
       candidates.push(joinPath(rootCandidate, targetName));
     }
     if (type === 'email' && rootCandidate) {
-      candidates.push(joinPath(rootCandidate, 'Email Scripts.docx'));
+      candidates.push(joinPath(rootCandidate, 'Email Scripts.htm'));
     }
     if (type === 'email' && emailScriptsSourcePath) {
       const sourcePath = String(emailScriptsSourcePath);
-      if (/\.(html|htm)$/i.test(sourcePath)) {
-        candidates.push(sourcePath.replace(/\.(html|htm)$/i, '.docx'));
-      }
-      candidates.push(sourcePath);
+      candidates.push(toEmailScriptsHtmName(sourcePath));
       if (/[\\/]$/.test(sourcePath) && targetName) {
         candidates.push(`${sourcePath}${targetName}`);
       }
@@ -26144,7 +26582,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
 
   const showEmailScriptsOpenError = (type) => {
     if (type === 'email') {
-      window.alert('Could not open Email Scripts.docx in Word. Check Office protocol handling in your browser/Windows and try again.');
+      window.alert('Could not open Email Scripts.htm. Check the file location and your browser/Windows file-opening settings, then try again.');
       return;
     }
     const label = ENROLMENT_WORKBOOK_NAME;
@@ -26696,8 +27134,10 @@ function buildStudentRecordsFromWorkbook(workbook) {
     const availableNextSemester = ({ id }) => {
       if (!isRunningNextSemester(id)) return false;
       if (id === getCapstoneStartCode()) {
-        return getCapstoneRequirement({ completedSet, plannedSet: new Set(), usePlanned: false,
-          completedMajorCount: getBestMajorCountForCodes(completedSet), plannedMajorCount: 0 }).metNow;
+        return getCapstoneRequirement({
+          completedSet, plannedSet: new Set(), usePlanned: false,
+          completedMajorCount: getBestMajorCountForCodes(completedSet), plannedMajorCount: 0
+        }).metNow;
       }
       const status = getRequisiteStatus({ id, completedSet, plannedSet: new Set(), usePlanned: false });
       return status.prereqMetNow && (!(corequisites[id] || []).length || status.coreqMetNow);
@@ -27215,8 +27655,10 @@ function buildStudentRecordsFromWorkbook(workbook) {
     const items = [];
     const showAvailable = !courseMapModal.classList.contains('course-map-available-highlight-off') && hasStatus('course-map-available-highlight');
     if (showAvailable) {
-      items.push({ label: '+ Select: you can choose this subject this semester', color: '#fff4d6', available: true,
-        tooltip: 'This subject is running this semester and it is open for you to select' });
+      items.push({
+        label: '+ Select: you can choose this subject this semester', color: '#fff4d6', available: true,
+        tooltip: 'This subject is running this semester and it is open for you to select'
+      });
     }
     const showWhite = cards.some(cell => {
       const code = cell.dataset.mirroredSubject || cell.dataset.subject;
@@ -27225,18 +27667,22 @@ function buildStudentRecordsFromWorkbook(workbook) {
       return !hasColour && (!showAvailable || !isRunningThisSemester(code) || (planningSemesterOffset === 0 &&
         !Object.prototype.hasOwnProperty.call(timetable, code)));
     });
-    if (showWhite) {
-      items.push({ label: showAvailable
-        ? "(White background) This subject is open to you but it's not running this semester."
-        : '(White background) This subject is open to you.', color: '#ffffff',
-        tooltip: "The subject doesn't have prerequisites or you have completed those prerequisites" });
+    if (showWhite && showOther) {
+      items.push({
+        label: showAvailable
+          ? "(White background) This subject is open to you but it's not running this semester."
+          : '(White background) This subject is open to you.', color: '#ffffff',
+        tooltip: "The subject doesn't have prerequisites or you have completed those prerequisites"
+      });
     }
     if (hasStatus('course-map-status-passed')) {
       items.push({ label: 'Completed - passed or credit', color: '#cfe8ff' });
     }
     if (hasStatus('course-map-status-current')) {
-      items.push({ label: 'Current enrolment in your student record',
-        color: passForEnrolmentsEnabled ? '#cfe8ff' : '#0b3d91' });
+      items.push({
+        label: 'Current enrolment in your student record',
+        color: passForEnrolmentsEnabled ? '#cfe8ff' : '#0b3d91'
+      });
     }
     if (hasStatus('course-map-status-selected')) {
       items.push({ label: 'Selected here today', color: '#0b3d91', textColor: '#fff' });
@@ -27252,10 +27698,12 @@ function buildStudentRecordsFromWorkbook(workbook) {
       items.push({ label: "It will take at least 2 semesters to complete this subject's prerequisites.", color: '#7d7d7d', textColor: '#fff', tooltip: prerequisiteTimingTooltip });
     }
     if (showOther && toggleCourseMapClocks.checked && hasStatus('course-map-offering-delay')) {
-      items.push({ label: isOptionalSummerSemester()
-        ? "A prerequisite in this subject's chain is not offered in Semester 1 next year, which may delay study."
-        : "A prerequisite in this subject's chain is not running this semester, which may delay study.",
-        clock: true, tooltip: prerequisiteTimingTooltip });
+      items.push({
+        label: isOptionalSummerSemester()
+          ? "A prerequisite in this subject's chain is not offered in Semester 1 next year, which may delay study."
+          : "A prerequisite in this subject's chain is not running this semester, which may delay study.",
+        clock: true, tooltip: prerequisiteTimingTooltip
+      });
     }
     if (summerOutlookNote && showOther && (hasStatus('course-map-status-next') || hasStatus('course-map-status-later'))) {
       const outlookNote = document.createElement('p');
@@ -27398,7 +27846,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
     explainArrows.className = 'course-map-explain-arrows';
     const electiveCaption = document.createElement('strong');
     electiveCaption.className = 'course-map-electives-caption';
-    electiveCaption.textContent = 'Electives';
+    electiveCaption.textContent = 'Choose 4 electives to fill the Elective boxes above';
     explainArrows.innerHTML = '<span>↑</span><span>↑</span><span>↑</span><span>↑</span>';
     streamsBlock.appendChild(explainArrows);
     explainArrows.appendChild(electiveCaption);
@@ -27613,8 +28061,8 @@ function buildStudentRecordsFromWorkbook(workbook) {
         explainKey === 'ns'
           ? anchorRect.top - containerRect.top
           : effectiveMajorKey === 'ba' || effectiveMajorKey === 'sd'
-          ? anchorRect.top - containerRect.top
-          : gapCenter - adjustedHeight / 2;
+            ? anchorRect.top - containerRect.top
+            : gapCenter - adjustedHeight / 2;
       sharedCell.style.left = `${Math.round(left + (inMajorOverlay ? 1 : 0))}px`;
       sharedCell.style.top = `${Math.round(top + (inMajorOverlay ? 1 : 0))}px`;
       sharedCell.style.width = `${Math.round(width)}px`;
@@ -27727,9 +28175,11 @@ function buildStudentRecordsFromWorkbook(workbook) {
             ? escapeHtml(streamName)
             : courseMapStructureExplainMode
               ? escapeHtml(streamName)
-            : escapeHtml(streamName).replace(' ', '<br>');
+              : escapeHtml(streamName).replace(' ', '<br>');
       label.innerHTML = `<span class="stream-name">${nameDisplay}</span>`;
       const streamNameEl = label.querySelector('.stream-name');
+      const streamGrid = streamSection?.querySelector('.course-map-stream-grid');
+      if (streamGrid) label.style.setProperty('--stream-line-height', `${streamGrid.getBoundingClientRect().height}px`);
       const tooltipTextBase = undecided
         ? 'No major has been selected.'
         : isMajor
@@ -27740,8 +28190,8 @@ function buildStudentRecordsFromWorkbook(workbook) {
           ? `Click to return ${streamName} to the stream list.`
           : `Click to show ${streamName} subjects in the Major Subject boxes.`
         : canSwitchMajor
-        ? `${tooltipTextBase} Click to switch your major to ${streamName}.`
-        : tooltipTextBase;
+          ? `${tooltipTextBase} Click to switch your major to ${streamName}.`
+          : tooltipTextBase;
       label.removeAttribute('data-tooltip');
       label.removeAttribute('data-tooltip-html');
       label.removeAttribute('title');
@@ -27913,7 +28363,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
 
   const updateCourseMapStatuses = () => {
     if (!courseMapMajorSwitchSnapshot && !courseMapMajorSwitchAnimating &&
-        courseMapStructureExpandedStream !== getSelectedMajorKey()) updateCourseMapModeUi();
+      courseMapStructureExpandedStream !== getSelectedMajorKey()) updateCourseMapModeUi();
     const explainMajorKey = courseMapStructureExplainMode ? courseMapStructureExpandedStream : '';
     const majorKey = explainMajorKey || getMajorKeyFromUi();
     const selectedMajor = courseMapStructureExplainMode ? !!explainMajorKey : hasSelectedMajor();
@@ -28059,6 +28509,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
       const st = subjectState.get(code);
       const isCurrent =
         (currentCodes.has(code) || passForEnrolmentsOverrides.has(code)) && !withdrawnCurrentEnrolments.has(code);
+      cell.classList.toggle('proposed-credit', isProposedCredit(code));
       const isMajorSubjectPending =
         activeMajorCodes.has(String(code || '').toUpperCase()) && !st?.completed && !st?.toggled && !isCurrent;
       cell.classList.toggle('course-map-in-major', isMajorSubjectPending);
@@ -28386,6 +28837,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
   const toggleCourseMapStaffSelectionByCode = (id) => {
     if (!getCourseMapIsStaffMode()) return false;
     if (!id || !validSubjectCodes.has(id)) return false;
+    if (cycleProposedCredit(id)) return true;
     if (courseMapHistoryEntryOn) {
       const state = subjectState.get(id);
       if (!state) return false;
@@ -28459,886 +28911,6 @@ function buildStudentRecordsFromWorkbook(workbook) {
     if (courseMapTooltipTimer) clearTimeout(courseMapTooltipTimer);
     hideCourseMapTooltip();
     return true;
-  };
-
-  const getCourseMapCaptureTarget = () =>
-    courseMapModal ? courseMapModal.querySelector('.course-map-modal') : null;
-
-  const collectInlineStyles = () => {
-    const chunks = [];
-    Array.from(document.styleSheets).forEach((sheet) => {
-      try {
-        Array.from(sheet.cssRules || []).forEach((rule) => {
-          if (!rule?.cssText) return;
-          if (rule.type === CSSRule.FONT_FACE_RULE) return;
-          const sanitized = rule.cssText.replace(/url\([^)]*\)/gi, 'none');
-          chunks.push(sanitized);
-        });
-      } catch (err) {
-        // ignore cross-origin stylesheets
-      }
-    });
-    return chunks.join('\n');
-  };
-
-  const buildCourseMapSvgFromDom = (element) => {
-    if (!element) return null;
-    positionCourseMapCoreConnector();
-    const prereqColoursOff = courseMapModal?.classList.contains('course-map-prereq-off');
-    const prereqTextOff = courseMapModal?.classList.contains('course-map-prereq-text-off');
-
-    const isVisible = (el) => {
-      if (!el) return false;
-      const style = window.getComputedStyle(el);
-      if (style.display === 'none' || style.visibility === 'hidden') return false;
-      if (parseFloat(style.opacity || '1') === 0) return false;
-      const rect = el.getBoundingClientRect();
-      return rect.width > 0 && rect.height > 0;
-    };
-
-    const getBoundsFromElements = (els) => {
-      let left = Infinity;
-      let top = Infinity;
-      let right = -Infinity;
-      let bottom = -Infinity;
-      els.forEach((el) => {
-        if (!isVisible(el)) return;
-        const rect = el.getBoundingClientRect();
-        left = Math.min(left, rect.left);
-        top = Math.min(top, rect.top);
-        right = Math.max(right, rect.right);
-        bottom = Math.max(bottom, rect.bottom);
-      });
-      if (!Number.isFinite(left) || !Number.isFinite(top)) return null;
-      return { left, top, right, bottom, width: right - left, height: bottom - top };
-    };
-
-    const coreBlockEl = element.querySelector('.course-map-core-block');
-    const streamsBlockEl = element.querySelector('.course-map-streams-block');
-    const notesEl = element.querySelector('.course-map-notes');
-    const staffPanelEl = element.querySelector('.course-map-staff-panel:not([hidden])');
-    const keyPanelEl = element.querySelector('.course-map-key-panel');
-    const keyPanelVisible = !!(
-      keyPanelEl &&
-      keyPanelEl.classList.contains('show') &&
-      isVisible(keyPanelEl)
-    );
-    const bounds = getBoundsFromElements([
-      coreBlockEl,
-      streamsBlockEl,
-      notesEl,
-      staffPanelEl,
-      keyPanelVisible ? keyPanelEl : null,
-    ]);
-    const fallbackRect = element.getBoundingClientRect();
-    const containerRect = bounds || fallbackRect;
-
-    let width = Math.ceil(containerRect.width);
-    let height = Math.ceil(containerRect.height);
-    if (!width || !height) return null;
-
-    const escapeXml = (value = '') =>
-      value
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/\"/g, '&quot;')
-        .replace(/\'/g, '&#39;');
-
-    const toNumber = (value) => {
-      const parsed = parseFloat(value);
-      return Number.isFinite(parsed) ? parsed : 0;
-    };
-
-    const getCourseMapExportHeaderLines = () => {
-      const lines = ['Course Map.'];
-      const studentId = activeStudentId || normalizeStudentId(studentIdInput?.value || '');
-      if (!studentId) return lines;
-      const record = studentRecords.find(
-        (row) => normalizeStudentId(row.Student_IDs_Unique) === studentId
-      );
-      const given = record ? toProperCase(record.Given_Name || '') : '';
-      const family = record ? String(record.Family_Name || '').toUpperCase() : '';
-      const name = [given, family].filter(Boolean).join(' ').trim();
-      const now = new Date();
-      const pad = (value) => String(value).padStart(2, '0');
-      const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(
-        now.getHours()
-      )}:${pad(now.getMinutes())}`;
-      const detail = [studentId, name, stamp].filter(Boolean).join(' ').trim();
-      if (detail) lines.push(detail);
-      return lines;
-    };
-
-    const headerLines = getCourseMapExportHeaderLines();
-    const headerPaddingTop = 8;
-    const headerPaddingBottom = 5;
-    const headerTitleSize = 16;
-    const headerMetaSize = 12;
-    const headerLineGap = 4;
-    const headerBlockHeight = headerLines.length
-      ? headerPaddingTop +
-      headerTitleSize +
-      (headerLines.length > 1 ? headerLineGap + headerMetaSize : 0) +
-      headerPaddingBottom
-      : 0;
-    if (headerBlockHeight) height += headerBlockHeight;
-
-    const relativeRect = (el) => {
-      const rect = el.getBoundingClientRect();
-      return {
-        x: rect.left - containerRect.left,
-        y: rect.top - containerRect.top + headerBlockHeight,
-        width: rect.width,
-        height: rect.height,
-      };
-    };
-
-    const bit245SharedCell = element.querySelector('.course-map-shared-cell');
-    const bit245Cell = bit245SharedCell || element.querySelector('.course-map-cell[data-subject="BIT245"]');
-    const arrowOffsetX = 50;
-    if (bit245Cell) {
-      const rect = relativeRect(bit245Cell);
-      const baseX = rect.x + rect.width + arrowOffsetX;
-      const lineLength = 96;
-      const arrowPad = 14;
-      const angles = [-20, 20];
-      let maxX = 0;
-      angles.forEach((deg) => {
-        const rad = (deg * Math.PI) / 180;
-        const x2 = baseX + Math.cos(rad) * lineLength;
-        maxX = Math.max(maxX, x2 + arrowPad);
-      });
-      if (maxX > width) width = Math.ceil(maxX);
-    }
-
-    let offsetX = 0;
-    let offsetY = 0;
-    const notesRectForOffset = element.querySelector('.course-map-notes')
-      ? relativeRect(element.querySelector('.course-map-notes'))
-      : null;
-    if (notesRectForOffset) {
-      if (notesRectForOffset.x < 0) offsetX = Math.ceil(-notesRectForOffset.x + 8);
-      if (notesRectForOffset.y < 0) offsetY = Math.ceil(-notesRectForOffset.y + 8);
-    }
-    if (offsetX || offsetY) {
-      width += offsetX;
-      height += offsetY;
-    }
-
-    const svgParts = [
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" shape-rendering="geometricPrecision">`,
-      `<rect width="${width}" height="${height}" fill="#fff"/>`,
-    ];
-
-    const escapeAttr = (value) =>
-      String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/"/g, '&quot;');
-
-    const addRect = (rect, { fill, stroke, strokeWidth, rx = 0, ry = 0, dashArray, filter } = {}) => {
-      if (!rect || rect.width <= 0 || rect.height <= 0) return;
-      const x = rect.x + offsetX;
-      const y = rect.y + offsetY;
-      const strokeAttr = stroke ? ` stroke="${escapeAttr(stroke)}"` : '';
-      const strokeWidthAttr = strokeWidth ? ` stroke-width="${strokeWidth}"` : '';
-      const dashAttr = dashArray ? ` stroke-dasharray="${escapeAttr(dashArray)}"` : '';
-      const filterAttr = filter ? ` filter="${escapeAttr(filter)}"` : '';
-      svgParts.push(
-        `<rect x="${x}" y="${y}" width="${rect.width}" height="${rect.height}" rx="${rx}" ry="${ry}" fill="${escapeAttr(fill || 'none')}"${strokeAttr}${strokeWidthAttr}${dashAttr}${filterAttr}/>`
-      );
-    };
-
-    const normalizeSvgText = (value) => {
-      const str = String(value ?? '');
-      if (!str) return '';
-      const leading = str.match(/^\s+/)?.[0] || '';
-      const trailing = str.match(/\s+$/)?.[0] || '';
-      const core = str.trim();
-      const leadSafe = leading ? '\u00a0'.repeat(leading.length) : '';
-      const trailSafe = trailing ? '\u00a0'.repeat(trailing.length) : '';
-      return `${leadSafe}${core}${trailSafe}`;
-    };
-    const addText = (text, x, y, styles) => {
-      if (!text) return;
-      const normalizedText = normalizeSvgText(text);
-      if (!normalizedText) return;
-      const attrs = [
-        `x="${x + offsetX}"`,
-        `y="${y + offsetY}"`,
-        `fill="${escapeAttr(styles.color || '#111')}"`,
-        `font-size="${escapeAttr(styles.fontSize || '12px')}"`,
-        `font-weight="${escapeAttr(styles.fontWeight || '400')}"`,
-        `font-family="${escapeAttr(styles.fontFamily || 'Arial, sans-serif')}"`,
-        `dominant-baseline="hanging"`,
-      ];
-      svgParts.push(`<text ${attrs.join(' ')}>${escapeXml(normalizedText)}</text>`);
-    };
-    const measureCanvas = document.createElement('canvas');
-    const measureCtx = measureCanvas.getContext('2d');
-    const getFontString = (styles) => {
-      const style = styles.fontStyle || 'normal';
-      const weight = styles.fontWeight || '400';
-      const size = styles.fontSize || '12px';
-      const family = styles.fontFamily || 'Arial, sans-serif';
-      return `${style} ${weight} ${size} ${family}`.trim();
-    };
-    const measureTextWidth = (text, styles) => {
-      if (!measureCtx) return text.length * 6;
-      measureCtx.font = getFontString(styles);
-      return measureCtx.measureText(text).width;
-    };
-    const keywordEmphasisState = {
-      Pre: false,
-      BIT245: false,
-      Core: false,
-      Major: false,
-      Electives: false,
-    };
-    const keywordStyleOverrides = (baseStyle) => ({
-      ...baseStyle,
-      color: '#0b3d91',
-      fontWeight: '700',
-    });
-    const getKeywordRanges = (text) => {
-      const targets = Object.keys(keywordEmphasisState).filter((key) => !keywordEmphasisState[key]);
-      if (!targets.length) return [];
-      const ranges = [];
-      targets.forEach((key) => {
-        const pattern = new RegExp(`\\b${key}\\b`);
-        const match = pattern.exec(text);
-        if (!match) return;
-        ranges.push({ key, start: match.index, end: match.index + key.length });
-      });
-      ranges.sort((a, b) => a.start - b.start);
-      const filtered = [];
-      ranges.forEach((range) => {
-        const overlap = filtered.some((picked) => range.start < picked.end && range.end > picked.start);
-        if (!overlap) filtered.push(range);
-      });
-      return filtered;
-    };
-    const addTextWithKeywordEmphasis = (text, x, y, baseStyle) => {
-      if (!text) return;
-      const ranges = getKeywordRanges(text);
-      if (!ranges.length) {
-        addText(text, x, y, baseStyle);
-        return;
-      }
-      let cursorX = x;
-      let cursor = 0;
-      ranges.forEach((range) => {
-        if (range.start > cursor) {
-          const before = text.slice(cursor, range.start);
-          addText(before, cursorX, y, baseStyle);
-          cursorX += measureTextWidth(before, baseStyle);
-        }
-        const keyword = text.slice(range.start, range.end);
-        const emphStyle = keywordStyleOverrides(baseStyle);
-        addText(keyword, cursorX, y, emphStyle);
-        cursorX += measureTextWidth(keyword, emphStyle);
-        keywordEmphasisState[range.key] = true;
-        cursor = range.end;
-      });
-      if (cursor < text.length) {
-        const after = text.slice(cursor);
-        addText(after, cursorX, y, baseStyle);
-      }
-    };
-    const wrapText = (text, maxWidth, styles, maxLines) => {
-      const words = String(text).trim().replace(/\s+/g, ' ').split(' ');
-      const lines = [];
-      let current = '';
-      const pushLine = (line) => {
-        if (line) lines.push(line);
-      };
-      const fits = (str) => measureTextWidth(str, styles) <= maxWidth;
-      words.forEach((word) => {
-        if (!current) {
-          if (fits(word)) {
-            current = word;
-            return;
-          }
-          let chunk = '';
-          for (let i = 0; i < word.length; i += 1) {
-            const next = chunk + word[i];
-            if (!fits(next) && chunk) {
-              pushLine(chunk);
-              chunk = word[i];
-              if (lines.length >= maxLines) break;
-            } else {
-              chunk = next;
-            }
-          }
-          current = chunk;
-          return;
-        }
-        const nextLine = `${current} ${word}`;
-        if (fits(nextLine)) {
-          current = nextLine;
-          return;
-        }
-        pushLine(current);
-        current = word;
-      });
-      pushLine(current);
-      if (lines.length > maxLines) lines.length = maxLines;
-      return lines;
-    };
-
-    if (headerLines.length) {
-      const titleStyle = {
-        color: '#111',
-        fontSize: `${headerTitleSize}px`,
-        fontWeight: '700',
-        fontFamily: 'Arial, sans-serif',
-      };
-      const metaStyle = {
-        color: '#333',
-        fontSize: `${headerMetaSize}px`,
-        fontWeight: '400',
-        fontFamily: 'Arial, sans-serif',
-      };
-      addText(headerLines[0], 12, headerPaddingTop, titleStyle);
-      if (headerLines[1]) {
-        addText(
-          headerLines[1],
-          12,
-          headerPaddingTop + headerTitleSize + headerLineGap,
-          metaStyle
-        );
-      }
-    }
-
-    const drawBorderedGrids = (selector) => {
-      element.querySelectorAll(selector).forEach((grid) => {
-        const rect = relativeRect(grid);
-        const style = window.getComputedStyle(grid);
-        const stroke = style.borderColor;
-        const strokeWidth = toNumber(style.borderWidth);
-        addRect(rect, { fill: 'none', stroke, strokeWidth });
-      });
-    };
-
-    drawBorderedGrids('.course-map-stream-grid');
-    const baseSepWidth =
-      parseFloat(
-        getComputedStyle(document.documentElement)
-          .getPropertyValue('--course-map-separator-width')
-          .replace('px', '')
-      ) || 3;
-    const sepWidth = Math.max(3, Math.round(baseSepWidth));
-    const sepColor =
-      getComputedStyle(document.documentElement)
-        .getPropertyValue('--course-map-separator-color')
-        .trim() || '#6a6a6a';
-    const coreGridEl = element.querySelector('.course-map-core-grid');
-    if (coreGridEl) {
-      const coreRect = relativeRect(coreGridEl);
-      addRect(coreRect, { fill: 'none', stroke: sepColor, strokeWidth: sepWidth });
-    }
-    const majorGridEl = element.querySelector('.course-map-major-grid');
-    if (majorGridEl) {
-      const majorRect = relativeRect(majorGridEl);
-      addRect(majorRect, { fill: 'none', stroke: sepColor, strokeWidth: sepWidth });
-    }
-
-    let bit245ExportRect = null;
-    let bit245ExportStyle = null;
-    if (bit245Cell) {
-      const rect = relativeRect(bit245Cell);
-      rect.height = rect.height + 10;
-      bit245ExportRect = rect;
-      bit245ExportStyle = window.getComputedStyle(bit245Cell);
-    }
-
-    element.querySelectorAll('.course-map-cell').forEach((cell) => {
-      if (bit245Cell && cell === bit245Cell) return;
-      const rect = relativeRect(cell);
-      const style = window.getComputedStyle(cell);
-      const fill = style.backgroundColor;
-      const stroke = style.borderColor;
-      const strokeWidth = toNumber(style.borderWidth);
-      const dash = style.borderStyle === 'dashed' ? '4,3' : null;
-      addRect(rect, { fill, stroke, strokeWidth, dashArray: dash });
-
-      const borderBottomWidth = toNumber(style.borderBottomWidth);
-      if (borderBottomWidth > 0) {
-        const sepColor =
-          getComputedStyle(document.documentElement)
-            .getPropertyValue('--course-map-separator-color')
-            .trim() || '#6a6a6a';
-        const bottomColor = style.borderBottomColor || stroke || sepColor;
-        addRect(
-          { x: rect.x, y: rect.y + rect.height - borderBottomWidth, width: rect.width, height: borderBottomWidth },
-          { fill: bottomColor }
-        );
-      }
-
-      const padLeft = toNumber(style.paddingLeft);
-      const padTop = toNumber(style.paddingTop);
-      const codeEl = cell.querySelector('.course-map-code');
-      const nameEl = cell.querySelector('.course-map-name');
-      const prereqEl = cell.querySelector('.course-map-prereqs');
-      if (codeEl) {
-        const codeStyle = window.getComputedStyle(codeEl);
-        const fontSize = toNumber(codeStyle.fontSize);
-        const lineHeight = toNumber(codeStyle.lineHeight) || fontSize * 1.2;
-        let nameLines = [];
-        let nameLineHeight = 0;
-        addText(
-          codeEl.textContent.trim(),
-          rect.x + padLeft,
-          rect.y + padTop,
-          codeStyle
-        );
-        if (nameEl) {
-          const nameStyle = window.getComputedStyle(nameEl);
-          nameLineHeight = toNumber(nameStyle.lineHeight) || toNumber(nameStyle.fontSize) * 1.2;
-          const availableHeight = Math.max(0, rect.height - padTop - lineHeight);
-          const maxLines = Math.max(2, Math.floor(availableHeight / nameLineHeight));
-          const maxWidth = Math.max(0, rect.width - padLeft * 2);
-          nameLines = wrapText(nameEl.textContent.trim(), maxWidth, nameStyle, maxLines);
-          nameLines.forEach((line, idx) => {
-            addText(
-              line,
-              rect.x + padLeft,
-              rect.y + padTop + lineHeight + nameLineHeight * idx,
-              nameStyle
-            );
-          });
-        }
-        if (prereqEl) {
-          const prereqStyle = window.getComputedStyle(prereqEl);
-          const isHidden =
-            prereqStyle.display === 'none' ||
-            prereqStyle.visibility === 'hidden' ||
-            parseFloat(prereqStyle.opacity || '1') === 0;
-          if (!isHidden) {
-            const prereqLineHeight =
-              toNumber(prereqStyle.lineHeight) || toNumber(prereqStyle.fontSize) * 1.2;
-            const prereqMarginTop = toNumber(prereqStyle.marginTop);
-            const maxWidth = Math.max(0, rect.width - padLeft * 2);
-            const usedHeight =
-              padTop +
-              lineHeight +
-              (nameLineHeight ? nameLineHeight * nameLines.length : 0);
-            const availableHeight = Math.max(0, rect.height - usedHeight - prereqMarginTop);
-            const maxLines = Math.max(1, Math.floor(availableHeight / prereqLineHeight));
-            const prereqLines = wrapText(prereqEl.textContent.trim(), maxWidth, prereqStyle, maxLines);
-            prereqLines.forEach((line, idx) => {
-              addText(
-                line,
-                rect.x + padLeft,
-                rect.y + usedHeight + prereqMarginTop + prereqLineHeight * idx,
-                prereqStyle
-              );
-            });
-          }
-        }
-      } else if (nameEl) {
-        const nameStyle = window.getComputedStyle(nameEl);
-        const nameLineHeight = toNumber(nameStyle.lineHeight) || toNumber(nameStyle.fontSize) * 1.2;
-        const maxLines = Math.max(2, Math.floor(Math.max(0, rect.height - padTop) / nameLineHeight));
-        const maxWidth = Math.max(0, rect.width - padLeft * 2);
-        const lines = wrapText(nameEl.textContent.trim(), maxWidth, nameStyle, maxLines);
-        lines.forEach((line, idx) => {
-          addText(
-            line,
-            rect.x + padLeft,
-            rect.y + padTop + nameLineHeight * idx,
-            nameStyle
-          );
-        });
-      }
-    });
-
-    if (bit245ExportRect && bit245ExportStyle) {
-      svgParts.splice(
-        1,
-        0,
-        `<defs><filter id="bit245Shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity="0.25"/></filter></defs>`
-      );
-      addRect(bit245ExportRect, {
-        fill: bit245ExportStyle.backgroundColor,
-        stroke: bit245ExportStyle.borderColor,
-        strokeWidth: toNumber(bit245ExportStyle.borderWidth),
-        rx: toNumber(bit245ExportStyle.borderRadius),
-        ry: toNumber(bit245ExportStyle.borderRadius),
-        filter: 'url(#bit245Shadow)',
-      });
-      const padLeft = toNumber(bit245ExportStyle.paddingLeft);
-      const padTop = toNumber(bit245ExportStyle.paddingTop);
-      const codeEl = bit245Cell.querySelector('.course-map-code');
-      const nameEl = bit245Cell.querySelector('.course-map-name');
-      if (codeEl) {
-        const codeStyle = window.getComputedStyle(codeEl);
-        const fontSize = toNumber(codeStyle.fontSize);
-        const lineHeight = toNumber(codeStyle.lineHeight) || fontSize * 1.2;
-        addText(
-          codeEl.textContent.trim(),
-          bit245ExportRect.x + padLeft,
-          bit245ExportRect.y + padTop,
-          codeStyle
-        );
-        if (nameEl) {
-          const nameStyle = window.getComputedStyle(nameEl);
-          const nameLineHeight = toNumber(nameStyle.lineHeight) || toNumber(nameStyle.fontSize) * 1.2;
-          const availableHeight = Math.max(0, bit245ExportRect.height - padTop - lineHeight);
-          const maxLines = Math.max(2, Math.floor(availableHeight / nameLineHeight));
-          const maxWidth = Math.max(0, bit245ExportRect.width - padLeft * 2);
-          const nameLines = wrapText(nameEl.textContent.trim(), maxWidth, nameStyle, maxLines);
-          nameLines.forEach((line, idx) => {
-            addText(
-              line,
-              bit245ExportRect.x + padLeft,
-              bit245ExportRect.y + padTop + lineHeight + nameLineHeight * idx,
-              nameStyle
-            );
-          });
-        }
-      }
-    }
-    element.querySelectorAll('.course-map-stream-label').forEach((label) => {
-      const rect = relativeRect(label);
-      const style = window.getComputedStyle(label);
-      const isMajor = label.classList.contains('is-major');
-      if (isMajor) {
-        addRect(rect, {
-          fill: style.backgroundColor || 'none',
-          stroke: style.borderColor,
-          strokeWidth: toNumber(style.borderWidth),
-          rx: toNumber(style.borderRadius),
-          ry: toNumber(style.borderRadius),
-        });
-      }
-      const padLeft = toNumber(style.paddingLeft);
-      const padTop = toNumber(style.paddingTop);
-      const nameEl = label.querySelector('.stream-name');
-      const descEl = label.querySelector('.stream-descriptor');
-      const nameStyle = nameEl ? window.getComputedStyle(nameEl) : style;
-      const descStyle = descEl ? window.getComputedStyle(descEl) : style;
-      const nameLineHeight = toNumber(nameStyle.lineHeight) || toNumber(nameStyle.fontSize) * 1.2;
-      const nameHtml = nameEl?.innerHTML || nameEl?.textContent || label.textContent || '';
-      const nameLines = nameHtml
-        .replace(/<br\s*\/?>/gi, '\n')
-        .split('\n')
-        .map((line) => line.replace(/<[^>]+>/g, '').trim())
-        .filter(Boolean);
-      const safeNameLines = nameLines.length
-        ? nameLines
-        : [(nameEl?.textContent || label.textContent || '').trim()];
-      safeNameLines.forEach((line, idx) => {
-        addText(line, rect.x + padLeft, rect.y + padTop + nameLineHeight * idx, nameStyle);
-      });
-      if (descEl) {
-        const descText = String(descEl.innerHTML || descEl.textContent || '')
-          .replace(/<br\s*\/?>/gi, '\n')
-          .replace(/<[^>]+>/g, '');
-        const descLines = descText
-          .split('\n')
-          .map((line) => line.trim())
-          .filter(Boolean);
-        descLines.forEach((line, idx) => {
-          const text = line.replace(/<[^>]+>/g, '');
-          const hasNot = /\bnot\b/i.test(line);
-          if (!hasNot) {
-            addText(
-              text,
-              rect.x + padLeft,
-              rect.y + padTop + nameLineHeight * (safeNameLines.length + idx),
-              descStyle
-            );
-            return;
-          }
-          const parts = text.split(/\bnot\b/i);
-          const before = parts[0] || '';
-          const after = parts.slice(1).join('not');
-          let cursorX = rect.x + padLeft;
-          if (before) {
-            addText(
-              before.trimEnd(),
-              cursorX,
-              rect.y + padTop + nameLineHeight * (safeNameLines.length + idx),
-              descStyle
-            );
-            cursorX += measureTextWidth(before.trimEnd() + ' ', descStyle);
-          }
-          const boldStyle = { ...descStyle, fontWeight: '700' };
-          addText(
-            'not',
-            cursorX,
-            rect.y + padTop + nameLineHeight * (safeNameLines.length + idx),
-            boldStyle
-          );
-          cursorX += measureTextWidth('not ', boldStyle);
-          if (after) {
-            addText(
-              after.trimStart(),
-              cursorX,
-              rect.y + padTop + nameLineHeight * (safeNameLines.length + idx),
-              descStyle
-            );
-          }
-        });
-      }
-    });
-
-    const drawCourseMapNotes = () => {
-      const notesEl = element.querySelector('.course-map-notes');
-      if (!notesEl) return;
-      const notesStyle = window.getComputedStyle(notesEl);
-      if (notesStyle.display === 'none' || notesStyle.visibility === 'hidden') return;
-      const notesRect = relativeRect(notesEl);
-      addRect(notesRect, {
-        fill: notesStyle.backgroundColor,
-        stroke: notesStyle.borderColor,
-        strokeWidth: toNumber(notesStyle.borderWidth),
-        rx: toNumber(notesStyle.borderRadius),
-        ry: toNumber(notesStyle.borderRadius),
-      });
-
-      const paddingLeft = toNumber(notesStyle.paddingLeft);
-      const paddingRight = toNumber(notesStyle.paddingRight);
-      const paddingTop = toNumber(notesStyle.paddingTop);
-      const paddingBottom = toNumber(notesStyle.paddingBottom);
-      const maxWidth = Math.max(0, notesRect.width - paddingLeft - paddingRight);
-      let cursorY = notesRect.y + paddingTop;
-
-      const drawBlock = (text, style, y, indent = 0) => {
-        const lineHeight = toNumber(style.lineHeight) || toNumber(style.fontSize) * 1.25;
-        const lines = wrapText(text, Math.max(0, maxWidth - indent), style, 999);
-        lines.forEach((line, idx) => {
-          addTextWithKeywordEmphasis(
-            line,
-            notesRect.x + paddingLeft + indent,
-            y + lineHeight * idx,
-            style
-          );
-        });
-        return y + lineHeight * Math.max(1, lines.length);
-      };
-
-      const blockEls = Array.from(
-        notesEl.querySelectorAll('.notes-title, .notes-paragraph, .notes-list li')
-      );
-      blockEls.forEach((block) => {
-        if (prereqTextOff && block.dataset.notesPre === 'true') return;
-        const style = window.getComputedStyle(block);
-        if (style.display === 'none' || style.visibility === 'hidden') return;
-        const marginTop = toNumber(style.marginTop);
-        const marginBottom = toNumber(style.marginBottom);
-        cursorY += marginTop;
-        if (block.tagName.toLowerCase() === 'li') {
-          const bullet = '\u2022';
-          const bulletGap = measureTextWidth(`${bullet} `, style);
-          const lineHeight = toNumber(style.lineHeight) || toNumber(style.fontSize) * 1.25;
-          const lines = wrapText(block.textContent || '', Math.max(0, maxWidth - bulletGap), style, 999);
-          if (lines.length) {
-            addTextWithKeywordEmphasis(
-              `${bullet} ${lines[0]}`,
-              notesRect.x + paddingLeft,
-              cursorY,
-              style
-            );
-            for (let i = 1; i < lines.length; i += 1) {
-              addTextWithKeywordEmphasis(
-                lines[i],
-                notesRect.x + paddingLeft + bulletGap,
-                cursorY + lineHeight * i,
-                style
-              );
-            }
-          }
-          cursorY += lineHeight * Math.max(1, lines.length);
-        } else {
-          cursorY = drawBlock(block.textContent || '', style, cursorY);
-        }
-        cursorY += marginBottom;
-      });
-    };
-
-    drawCourseMapNotes();
-
-    const drawCoreConnectors = () => {
-      const coreBlock = element.querySelector('.course-map-core-block');
-      const bit105 = element.querySelector('.course-map-cell[data-subject="BIT105"]');
-      const bit108 = element.querySelector('.course-map-cell[data-subject="BIT108"]');
-      const bit121 = element.querySelector('.course-map-cell[data-subject="BIT121"]');
-      const bit372 = element.querySelector('.course-map-cell[data-subject="BIT372"]');
-      const majorGrid = element.querySelector('.course-map-major-grid');
-      if (!coreBlock || !bit105 || !bit108 || !majorGrid) return;
-      const coreRect = relativeRect(coreBlock);
-      const bit105Rect = relativeRect(bit105);
-      const bit108Rect = relativeRect(bit108);
-      const bit121Rect = bit121 ? relativeRect(bit121) : null;
-      const bit372Rect = bit372 ? relativeRect(bit372) : null;
-      const majorRect = relativeRect(majorGrid);
-      const baseSepWidth =
-        parseFloat(
-          getComputedStyle(document.documentElement)
-            .getPropertyValue('--course-map-separator-width')
-            .replace('px', '')
-        ) || 3;
-      const sepWidth = Math.max(3, Math.round(baseSepWidth));
-      const sepColor =
-        getComputedStyle(document.documentElement)
-          .getPropertyValue('--course-map-separator-color')
-          .trim() || '#6a6a6a';
-      const fmt = (v) => v;
-      const bit105Style = window.getComputedStyle(bit105);
-      const bit108Style = window.getComputedStyle(bit108);
-      const bit105BorderRight = toNumber(bit105Style.borderRightWidth);
-      const bit105BorderBottom = toNumber(bit105Style.borderBottomWidth);
-      const bit108BorderLeft = toNumber(bit108Style.borderLeftWidth);
-      const xStart = bit105Rect.x + bit105Rect.width - bit105BorderRight / 2 - 2;
-      const xCorner = bit108Rect.x + bit108BorderLeft / 2;
-      const yCenter = bit105Rect.y + bit105Rect.height - bit105BorderBottom / 2;
-      const yDownEnd = majorRect.y + 4;
-      const elbowNudge = 1;
-      const elbowTopNudge = 1.25;
-      const elbowX = xCorner - sepWidth / 2 - elbowNudge;
-      const elbowY = yCenter - sepWidth / 2 - elbowNudge - elbowTopNudge;
-      const horizExtraLeft = 1;
-      const xStartH = xStart - horizExtraLeft;
-      addRect({ x: xStartH, y: elbowY, width: Math.max(0, elbowX - xStartH), height: sepWidth }, { fill: sepColor });
-      addRect({ x: elbowX, y: yCenter, width: sepWidth, height: Math.max(0, yDownEnd - yCenter) }, { fill: sepColor });
-      addRect({ x: elbowX, y: elbowY, width: sepWidth, height: sepWidth }, { fill: sepColor });
-
-      if (bit121Rect) {
-        const bit105BorderBottom2 = toNumber(bit105Style.borderBottomWidth);
-        const bit121Style = window.getComputedStyle(bit121);
-        const bit121BorderBottom = toNumber(bit121Style.borderBottomWidth);
-        const yBottom =
-          bit121Rect.y + bit121Rect.height - Math.max(bit121BorderBottom, bit105BorderBottom2) / 2 - 2;
-        const bit105BorderLeft = toNumber(bit105Style.borderLeftWidth);
-        const xStartLine = bit121Rect.x + bit121Rect.width;
-        const xEndLine = bit105Rect.x + bit105BorderLeft / 2;
-        addRect(
-          { x: xStartLine, y: yBottom - sepWidth / 2, width: Math.max(0, xEndLine - xStartLine), height: sepWidth },
-          { fill: sepColor }
-        );
-      }
-
-      if (bit372Rect) {
-        const es3 = element.querySelector('.course-map-major-grid .course-map-cell[data-elective-slot="3"]');
-        if (es3) {
-          const es3Rect = relativeRect(es3);
-          const xMid = bit372Rect.x + bit372Rect.width + 1;
-          const yStart = bit372Rect.y + bit372Rect.height;
-          const yEnd = es3Rect.y;
-          addRect(
-            { x: xMid, y: yStart, width: sepWidth, height: Math.max(0, yEnd - yStart) },
-            { fill: sepColor }
-          );
-        }
-      }
-
-      const ms5 = element.querySelector('.course-map-major-grid .course-map-cell[data-major-slot="5"]');
-      const ms6 = element.querySelector('.course-map-major-grid .course-map-cell[data-major-slot="6"]');
-      const es1 = element.querySelector('.course-map-major-grid .course-map-cell[data-elective-slot="1"]');
-      const es2 = element.querySelector('.course-map-major-grid .course-map-cell[data-elective-slot="2"]');
-      const esLeft = es1 || es2;
-      if (ms5 && ms6 && esLeft) {
-        const ms5Rect = relativeRect(ms5);
-        const ms6Rect = relativeRect(ms6);
-        const esTopRect = relativeRect(es1 || esLeft);
-        const esBottomRect = relativeRect(es2 || esLeft);
-        // Anchor to the midpoint between the major/elective columns.
-        const boundaryCenters = [];
-        if (esTopRect) {
-          boundaryCenters.push((ms5Rect.x + ms5Rect.width + esTopRect.x) / 2);
-        }
-        if (esBottomRect) {
-          boundaryCenters.push((ms6Rect.x + ms6Rect.width + esBottomRect.x) / 2);
-        }
-        const fallbackXGap = esTopRect.x - 2;
-        const boundaryCenter = boundaryCenters.length
-          ? boundaryCenters.reduce((sum, value) => sum + value, 0) / boundaryCenters.length
-          : fallbackXGap + sepWidth / 2;
-        const xGap = boundaryCenter - sepWidth / 2;
-        addRect(
-          { x: xGap, y: ms5Rect.y + ms5Rect.height, width: sepWidth, height: Math.max(0, ms6Rect.y - (ms5Rect.y + ms5Rect.height)) },
-          { fill: sepColor }
-        );
-        const majorElectiveConnectorExtra = 0;
-        addRect(
-          { x: xGap, y: majorRect.y, width: sepWidth, height: Math.max(0, majorRect.height + majorElectiveConnectorExtra) },
-          { fill: sepColor }
-        );
-      }
-    };
-
-    drawCoreConnectors();
-
-    // Include the colour key panel in exports only when it is visible.
-    if (keyPanelVisible && keyPanelEl) {
-      const panelRect = relativeRect(keyPanelEl);
-      const panelStyle = window.getComputedStyle(keyPanelEl);
-      const radius = toNumber(panelStyle.borderRadius);
-      addRect(panelRect, {
-        fill: panelStyle.backgroundColor || '#fff',
-        stroke: panelStyle.borderColor || '#222',
-        strokeWidth: toNumber(panelStyle.borderWidth) || 2,
-        rx: radius,
-        ry: radius,
-      });
-
-      const titleEl = keyPanelEl.querySelector('.course-map-key-panel-title');
-      if (titleEl) {
-        const titleRect = relativeRect(titleEl);
-        const titleStyle = window.getComputedStyle(titleEl);
-        addText(titleEl.textContent.trim(), titleRect.x, titleRect.y, titleStyle);
-      }
-
-      const getLineHeightPx = (style) => {
-        const lh = style.lineHeight || '';
-        if (lh && lh !== 'normal') return toNumber(lh) || 16;
-        const fs = toNumber(style.fontSize) || 12;
-        return Math.round(fs * 1.25);
-      };
-
-      keyPanelEl.querySelectorAll('.course-map-key-panel-item').forEach((item) => {
-        const itemRect = relativeRect(item);
-        const style = window.getComputedStyle(item);
-        const swatch = item.querySelector('.course-map-key-panel-swatch');
-        const labelSpan = item.querySelector('span:not(.course-map-key-panel-swatch)');
-        const labelText = (labelSpan?.textContent || item.textContent || '').trim();
-
-        if (swatch) {
-          const swatchRect = relativeRect(swatch);
-          const swatchStyle = window.getComputedStyle(swatch);
-          const inlineBg = swatch.style.background || '';
-          const fill =
-            inlineBg.includes('gradient') ? '#0b3d91' : (swatchStyle.backgroundColor || '#fff');
-          addRect(swatchRect, {
-            fill,
-            stroke: swatchStyle.borderColor,
-            strokeWidth: toNumber(swatchStyle.borderWidth),
-          });
-
-          const textX = swatchRect.x + swatchRect.width + 8;
-          const textY = itemRect.y + 2;
-          const maxWidth = Math.max(0, panelRect.x + panelRect.width - textX - 12);
-          const lines = wrapText(labelText, maxWidth, style, 999);
-          const lineHeight = getLineHeightPx(style);
-          lines.forEach((line, idx) => {
-            addTextWithKeywordEmphasis(line, textX, textY + idx * lineHeight, style);
-          });
-        } else {
-          const maxWidth = Math.max(0, panelRect.width - 24);
-          const lines = wrapText(labelText, maxWidth, style, 999);
-          const lineHeight = getLineHeightPx(style);
-          lines.forEach((line, idx) => {
-            addTextWithKeywordEmphasis(line, itemRect.x, itemRect.y + 2 + idx * lineHeight, style);
-          });
-        }
-      });
-    }
-
-    svgParts.push('</svg>');
-    return { svg: svgParts.join(''), width, height };
   };
 
   const buildTimetableSvgFromDom = () => {
@@ -29634,14 +29206,6 @@ function buildStudentRecordsFromWorkbook(workbook) {
     return { svg: svgParts.join(''), width, height };
   };
 
-  const buildElementSvg = (element) => buildCourseMapSvgFromDom(element);
-
-  const renderElementToSvgBlob = (element) => {
-    const built = buildCourseMapSvgFromDom(element) || buildElementSvg(element);
-    if (!built) return null;
-    return new Blob([built.svg], { type: 'image/svg+xml;charset=utf-8' });
-  };
-
   const renderSvgToPngBlob = (svg, width, height, scaleOverride = null) =>
     new Promise((resolve) => {
       const img = new Image();
@@ -29684,12 +29248,6 @@ function buildStudentRecordsFromWorkbook(workbook) {
       };
       img.src = url;
     });
-
-  const renderElementToPngBlob = (element) => {
-    const built = buildElementSvg(element);
-    if (!built) return Promise.resolve(null);
-    return renderSvgToPngBlob(built.svg, built.width, built.height);
-  };
 
   const cmToPx = (cm, dpi = 96) => Math.round((cm / 2.54) * dpi);
 
@@ -29793,39 +29351,6 @@ function buildStudentRecordsFromWorkbook(workbook) {
       await downloadTimetableExportImage();
       return false;
     }
-  };
-
-  const copyCourseMapImage = async () => {
-    const target = getCourseMapCaptureTarget();
-    if (!target) return;
-    if (!window.ClipboardItem || !navigator.clipboard?.write || !window.isSecureContext) {
-      await downloadCourseMapImage();
-      return;
-    }
-    const blob = await renderElementToPngBlob(target);
-    if (!blob) {
-      await downloadCourseMapImage();
-      return;
-    }
-    try {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    } catch (err) {
-      await downloadCourseMapImage();
-    }
-  };
-
-  const downloadCourseMapImage = async () => {
-    const target = getCourseMapCaptureTarget();
-    const blob = await renderElementToPngBlob(target);
-    if (!blob) return;
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'course-map.png';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
   };
 
   const adjustTableColumnWidths = () => {
@@ -31790,7 +31315,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
       .filter(Boolean)
       .forEach((element) => {
         element.inert = blocked;
-    });
+      });
     if (blocked && !wasBlocked) {
       const targetButton = alertInteractionPending.warning ? warningButton : errorButton;
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -31902,12 +31427,12 @@ function buildStudentRecordsFromWorkbook(workbook) {
       type === 'issues'
         ? 'planning issue'
         : type === 'warning'
-        ? 'Caution'
-        : type === 'error'
-          ? 'Alert'
-          : type === 'info'
-            ? 'Info'
-            : 'Code';
+          ? 'Caution'
+          : type === 'error'
+            ? 'Alert'
+            : type === 'info'
+              ? 'Info'
+              : 'Code';
     const messageWord = unreadCount === 1 ? 'message' : 'messages';
     const decisionText = getAlertDecisionText(type);
     return [`${unreadCount} unread ${label} ${messageWord}.`, decisionText].filter(Boolean).join('\n');
@@ -32096,12 +31621,12 @@ function buildStudentRecordsFromWorkbook(workbook) {
       type === 'issues'
         ? 'Issues arising'
         : type === 'warning'
-        ? 'Cautions'
-        : type === 'error'
-          ? 'Alerts'
-          : type === 'info'
-            ? 'Information'
-            : payloads[0].title || 'Notice';
+          ? 'Cautions'
+          : type === 'error'
+            ? 'Alerts'
+            : type === 'info'
+              ? 'Information'
+              : payloads[0].title || 'Notice';
     const headingNote = getAlertHeadingNote(type);
     alertTitle.innerHTML = `${escapeHtml(titleText)}${headingNote ? ` <span class="alert-title-note">${escapeHtml(headingNote)}</span>` : ''}`;
     alertTitle.style.display = 'block';
@@ -32383,13 +31908,14 @@ function buildStudentRecordsFromWorkbook(workbook) {
     isEnrolProtocolEnabled() &&
     String(getPreferredTeacherNameForFolderShortcuts() || '').trim().toLowerCase() === 'antony';
 
-  const launchOutlookComDraftFromClipboard = (recipients, subjectLine, firstName) => {
+  const launchOutlookComDraftFromClipboard = (recipients, subjectLine, firstName, cc = '') => {
     if (!canUseAntonyOutlookComDraft()) return false;
     const { salutation, signoff } = buildEmailDraftPartsSync(firstName);
     return launchEnrolProtocol('', {
       protocolHost: 'run',
       emailDraft: true,
       emailTo: recipients,
+      emailCc: cc,
       emailSubject: subjectLine,
       emailSalutation: salutation,
       emailSignoff: signoff,
@@ -32521,69 +32047,69 @@ function buildStudentRecordsFromWorkbook(workbook) {
   };
 
   const normalizeEmailScriptHtmlSpacing = (sourceHtml) => {
-      const tmp = document.createElement('div');
-      tmp.innerHTML = sourceHtml || '';
-      const getInlineStyleValue = (styleText, name) => {
-        const match = String(styleText || '').match(new RegExp(`${name}\\s*:\\s*([^;]+)`, 'i'));
-        return match ? match[1].trim() : '';
-      };
-      const preserveLineHeight = (el, styleText) => {
-        const lineHeight = el.style.lineHeight || getInlineStyleValue(styleText, 'line-height') || '1.15';
-        el.style.lineHeight = lineHeight;
-        el.style.setProperty('mso-line-height-alt', lineHeight);
-      };
-      const getSourceSpacing = (el, styleText) => ({
-        top:
-          el.style.marginTop ||
-          getInlineStyleValue(styleText, 'mso-margin-top-alt') ||
-          getInlineStyleValue(styleText, 'mso-para-margin-top') ||
-          '0',
-        bottom:
-          el.style.marginBottom ||
-          getInlineStyleValue(styleText, 'mso-margin-bottom-alt') ||
-          getInlineStyleValue(styleText, 'mso-para-margin-bottom') ||
-          '0',
-      });
-      tmp.querySelectorAll('p').forEach((el) => {
-        const className = String(el.className || '').toLowerCase();
-        const styleText = String(el.getAttribute('style') || '').toLowerCase();
-        const isListParagraph =
-          className.includes('msolist') ||
-          styleText.includes('mso-list') ||
-          /^[\s\u00a0]*(?:[•·o]\s+|\d+[.)]\s+)/.test(el.textContent || '');
-        const spacing = getSourceSpacing(el, styleText);
-        if (isListParagraph) {
-          const marginLeft = el.style.marginLeft || '36pt';
-          const textIndent = el.style.textIndent || '-18pt';
-          el.style.margin = `${spacing.top} 0 ${spacing.bottom} ${marginLeft}`;
-          el.style.textIndent = textIndent;
-          preserveLineHeight(el, styleText);
-          el.style.setProperty('mso-margin-top-alt', spacing.top);
-          el.style.setProperty('mso-margin-bottom-alt', spacing.bottom);
-          el.style.setProperty('mso-para-margin', `${spacing.top} 0 ${spacing.bottom} ${marginLeft}`);
-          return;
-        }
-        el.style.margin = `${spacing.top} 0 ${spacing.bottom} 0`;
+    const tmp = document.createElement('div');
+    tmp.innerHTML = sourceHtml || '';
+    const getInlineStyleValue = (styleText, name) => {
+      const match = String(styleText || '').match(new RegExp(`${name}\\s*:\\s*([^;]+)`, 'i'));
+      return match ? match[1].trim() : '';
+    };
+    const preserveLineHeight = (el, styleText) => {
+      const lineHeight = el.style.lineHeight || getInlineStyleValue(styleText, 'line-height') || '1.15';
+      el.style.lineHeight = lineHeight;
+      el.style.setProperty('mso-line-height-alt', lineHeight);
+    };
+    const getSourceSpacing = (el, styleText) => ({
+      top:
+        el.style.marginTop ||
+        getInlineStyleValue(styleText, 'mso-margin-top-alt') ||
+        getInlineStyleValue(styleText, 'mso-para-margin-top') ||
+        '0',
+      bottom:
+        el.style.marginBottom ||
+        getInlineStyleValue(styleText, 'mso-margin-bottom-alt') ||
+        getInlineStyleValue(styleText, 'mso-para-margin-bottom') ||
+        '0',
+    });
+    tmp.querySelectorAll('p').forEach((el) => {
+      const className = String(el.className || '').toLowerCase();
+      const styleText = String(el.getAttribute('style') || '').toLowerCase();
+      const isListParagraph =
+        className.includes('msolist') ||
+        styleText.includes('mso-list') ||
+        /^[\s\u00a0]*(?:[•·o]\s+|\d+[.)]\s+)/.test(el.textContent || '');
+      const spacing = getSourceSpacing(el, styleText);
+      if (isListParagraph) {
+        const marginLeft = el.style.marginLeft || '36pt';
+        const textIndent = el.style.textIndent || '-18pt';
+        el.style.margin = `${spacing.top} 0 ${spacing.bottom} ${marginLeft}`;
+        el.style.textIndent = textIndent;
         preserveLineHeight(el, styleText);
         el.style.setProperty('mso-margin-top-alt', spacing.top);
         el.style.setProperty('mso-margin-bottom-alt', spacing.bottom);
-        el.style.setProperty('mso-para-margin', `${spacing.top} 0 ${spacing.bottom} 0`);
-      });
-      tmp.querySelectorAll('ul, ol').forEach((el) => {
-        el.style.marginTop = '0';
-        el.style.marginBottom = '0';
-        el.style.paddingLeft = el.style.paddingLeft || '24pt';
-      });
-      tmp.querySelectorAll('li').forEach((el) => {
-        const styleText = String(el.getAttribute('style') || '').toLowerCase();
-        const spacing = getSourceSpacing(el, styleText);
-        el.style.margin = `${spacing.top} 0 ${spacing.bottom} 0`;
-        preserveLineHeight(el, styleText);
-        el.style.setProperty('mso-margin-top-alt', spacing.top);
-        el.style.setProperty('mso-margin-bottom-alt', spacing.bottom);
-        el.style.setProperty('mso-para-margin', `${spacing.top} 0 ${spacing.bottom} 0`);
-      });
-      return tmp.innerHTML;
+        el.style.setProperty('mso-para-margin', `${spacing.top} 0 ${spacing.bottom} ${marginLeft}`);
+        return;
+      }
+      el.style.margin = `${spacing.top} 0 ${spacing.bottom} 0`;
+      preserveLineHeight(el, styleText);
+      el.style.setProperty('mso-margin-top-alt', spacing.top);
+      el.style.setProperty('mso-margin-bottom-alt', spacing.bottom);
+      el.style.setProperty('mso-para-margin', `${spacing.top} 0 ${spacing.bottom} 0`);
+    });
+    tmp.querySelectorAll('ul, ol').forEach((el) => {
+      el.style.marginTop = '0';
+      el.style.marginBottom = '0';
+      el.style.paddingLeft = el.style.paddingLeft || '24pt';
+    });
+    tmp.querySelectorAll('li').forEach((el) => {
+      const styleText = String(el.getAttribute('style') || '').toLowerCase();
+      const spacing = getSourceSpacing(el, styleText);
+      el.style.margin = `${spacing.top} 0 ${spacing.bottom} 0`;
+      preserveLineHeight(el, styleText);
+      el.style.setProperty('mso-margin-top-alt', spacing.top);
+      el.style.setProperty('mso-margin-bottom-alt', spacing.bottom);
+      el.style.setProperty('mso-para-margin', `${spacing.top} 0 ${spacing.bottom} 0`);
+    });
+    return tmp.innerHTML;
   };
 
   const copyHtmlPlainToClipboard = async (html, plain) => {
@@ -32667,9 +32193,9 @@ function buildStudentRecordsFromWorkbook(workbook) {
 
   const getEmailScriptsSectionHeadings = (sectionKey) =>
     sectionKey === 'enrolment-cutoff-dates' ? [getEnrolmentCutoffHeading()] :
-    Array.isArray(EMAIL_SCRIPTS_SECTION_HEADINGS[sectionKey])
-      ? EMAIL_SCRIPTS_SECTION_HEADINGS[sectionKey]
-      : [];
+      Array.isArray(EMAIL_SCRIPTS_SECTION_HEADINGS[sectionKey])
+        ? EMAIL_SCRIPTS_SECTION_HEADINGS[sectionKey]
+        : [];
 
   const copyEmailScriptsSectionByKey = async (sectionKey) => {
     const headings = getEmailScriptsSectionHeadings(sectionKey);
@@ -33076,8 +32602,8 @@ function buildStudentRecordsFromWorkbook(workbook) {
     const options = { preserveHeaderColours: true, preserveBodyCellColours: true, preserveCodeBandBorder: true };
     const corePart = buildSimpleTableCopyData(coreTable, '', options);
     const paragraphs = [title?.textContent?.trim(),
-      ...Array.from(summary?.querySelectorAll('p') || []).map((p) => p.textContent.trim()),
-      coreHeading?.textContent?.trim()].filter(Boolean);
+    ...Array.from(summary?.querySelectorAll('p') || []).map((p) => p.textContent.trim()),
+    coreHeading?.textContent?.trim()].filter(Boolean);
     const paragraphHtml = (text) => `<p style="font-family:Calibri,sans-serif;font-size:11pt;font-weight:400;color:#111;margin:0 0 8px;">${escapeHtml(text)}</p>`;
     const textParts = [...paragraphs, corePart.text];
     const htmlParts = [...paragraphs.map(paragraphHtml), corePart.html];
@@ -33571,13 +33097,13 @@ function buildStudentRecordsFromWorkbook(workbook) {
             {
               key: 'email',
               label: 'e',
-              fileName: toDocxName(emailScriptsInfo.fileName),
+              fileName: toEmailScriptsHtmName(emailScriptsInfo.fileName),
               path: getBestKnownActionPath('email', emailScriptsInfo.path),
             },
             {
               key: 'email-actions',
               label: '•••',
-              fileName: toDocxName(emailScriptsInfo.fileName),
+              fileName: toEmailScriptsHtmName(emailScriptsInfo.fileName),
               path: getBestKnownActionPath('email', emailScriptsInfo.path),
               tooltip: "Open Email Scripts dialog",
             },
@@ -33659,10 +33185,11 @@ function buildStudentRecordsFromWorkbook(workbook) {
       if (!parsed) throw new Error('Workbook read failed.');
       const { records, courseInfo } = parsed;
       studentRecords = records;
-      activeStudentId = '';
-      staffWorkbookState.setStudentRecord(null);
+      staffWorkbookState.setStudentRecord(activeStudentId
+        ? findStudentRecordById(activeStudentId) || staffWorkbookState.getStudentRecord()
+        : null);
       staffWorkbookState.setCourseInfo(courseInfo);
-      loadedStudentSnapshot = null;
+      if (!activeStudentId) loadedStudentSnapshot = null;
       clearStudentSearchDropdown();
       const modifiedMs = lastModified ? Date.parse(lastModified) : null;
       lastDroppedFileInfo = {
@@ -33866,12 +33393,14 @@ function buildStudentRecordsFromWorkbook(workbook) {
       .replace(/\bFoundations\s+of\b/gi, 'Fndtn of');
 
   const noSubjectsRequirementsMet = (code, completed) => {
-      const status = getRequisiteStatus({ id: code, completedSet: completed, plannedSet: new Set(), usePlanned: false });
-      if (!status.prereqMetNow || ((corequisites[code] || []).length > 0 && !status.coreqMetNow)) return false;
-      if (code !== getCapstoneStartCode()) return true;
-      const majorCodes = majorLayouts[getMajorKeyFromUi()] || [];
-      return getCapstoneRequirement({ completedSet: completed, plannedSet: new Set(), usePlanned: false,
-        completedMajorCount: majorCodes.filter(id => completed.has(id)).length, plannedMajorCount: 0 }).metNow;
+    const status = getRequisiteStatus({ id: code, completedSet: completed, plannedSet: new Set(), usePlanned: false });
+    if (!status.prereqMetNow || ((corequisites[code] || []).length > 0 && !status.coreqMetNow)) return false;
+    if (code !== getCapstoneStartCode()) return true;
+    const majorCodes = majorLayouts[getMajorKeyFromUi()] || [];
+    return getCapstoneRequirement({
+      completedSet: completed, plannedSet: new Set(), usePlanned: false,
+      completedMajorCount: majorCodes.filter(id => completed.has(id)).length, plannedMajorCount: 0
+    }).metNow;
   };
   const getOneSemesterPrerequisiteGaps = (candidateCodes, completedSet) => {
     return [...new Set(candidateCodes)].filter(code => !completedSet.has(code)).map(code => {
@@ -33887,15 +33416,15 @@ function buildStudentRecordsFromWorkbook(workbook) {
     clearTimeout(noSubjectsPopupTimer);
     noSubjectsPopupTimer = setTimeout(() => {
       if (!force && (semesterConfigError || getAvailableRows().length || getRemainingSubjectsCount() === 0 || isActiveStudentGraduated() ||
-          selectedListEl?.querySelector('.available-item-success'))) {
+        selectedListEl?.querySelector('.available-item-success'))) {
         suppressNextNoSubjectsNotice = false;
         lastNoSubjectsNotice = '';
         if (noSubjectsDialog.open) noSubjectsDialog.close();
         return;
       }
       if (completedMode || courseMapHistoryEntryOn || friendlyChat.open ||
-          codeModal?.classList.contains('show') || selectByTypingModal?.classList.contains('show') ||
-          courseMapAnimateChooser?.open || nextSemesterConfirmDialog?.open) return;
+        codeModal?.classList.contains('show') || selectByTypingModal?.classList.contains('show') ||
+        courseMapAnimateChooser?.open || nextSemesterConfirmDialog?.open) return;
       if (courseMapMajorSwitchAnimating) { scheduleNoSubjectsPopup({ force }); return; }
       const completedSet = new Set(Array.from(subjectState).filter(([, state]) => state.completed).map(([code]) => code));
       const candidates = [...getRemainingRows(), ...getRemainingElectiveRows()].map(row => row.id);
@@ -33919,13 +33448,13 @@ function buildStudentRecordsFromWorkbook(workbook) {
         explanation = summerCodes.length
           ? `<p>These subjects are running this Summer, but are unavailable to you for the reasons below:</p>
             <ul class="no-subjects-summer-list">${summerCodes.map(code => {
-              const missing = requisites(code).filter(id => !completedSet.has(id));
-              const reason = completedSet.has(code) ? 'You have already completed this subject.'
-                : missing.length ? `You have not satisfied the prerequisites/corequisites: ${missing.map(label).join('; ')}.`
-                  : !noSubjectsRequirementsMet(code, completedSet) ? 'You have not satisfied the prerequisite or major-subject requirements.'
-                    : 'Your Elective slots are already filled.';
-              return `<li>${label(code)}<div>${reason}</div></li>`;
-            }).join('')}</ul>`
+            const missing = requisites(code).filter(id => !completedSet.has(id));
+            const reason = completedSet.has(code) ? 'You have already completed this subject.'
+              : missing.length ? `You have not satisfied the prerequisites/corequisites: ${missing.map(label).join('; ')}.`
+                : !noSubjectsRequirementsMet(code, completedSet) ? 'You have not satisfied the prerequisite or major-subject requirements.'
+                  : 'Your Elective slots are already filled.';
+            return `<li>${label(code)}<div>${reason}</div></li>`;
+          }).join('')}</ul>`
           : '<p>No subjects are running this Summer.</p>';
       } else {
         const eligibleNotRunning = [...new Set(candidates)].filter(code => !isRunningThisSemester(code) &&
@@ -33937,9 +33466,9 @@ function buildStudentRecordsFromWorkbook(workbook) {
           : '<p>No remaining subjects fall into this group.</p>'}
           <h3>Running, but one prerequisite semester away</h3>
           <p>Complete the subjects on the right first. Future offerings still need to be checked.</p>${oneSemesterAway.length
-          ? `<table><thead><tr><th>Subject running this semester</th><th>Complete first</th></tr></thead><tbody>${oneSemesterAway.map(({ code, missing }) =>
-            `<tr><td>${label(code)}</td><td>${subjectList(missing)}</td></tr>`).join('')}</tbody></table>`
-          : '<p>No running subjects fall into this group. Other subjects may require a longer prerequisite sequence.</p>'}`;
+            ? `<table><thead><tr><th>Subject running this semester</th><th>Complete first</th></tr></thead><tbody>${oneSemesterAway.map(({ code, missing }) =>
+              `<tr><td>${label(code)}</td><td>${subjectList(missing)}</td></tr>`).join('')}</tbody></table>`
+            : '<p>No running subjects fall into this group. Other subjects may require a longer prerequisite sequence.</p>'}`;
       }
       document.getElementById('no-subjects-prerequisites').innerHTML = explanation;
       lastNoSubjectsNotice = key;
@@ -33959,7 +33488,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
   const graduationConfettiSeen = new Set();
   let graduationConfettiLayer = null;
   let graduationConfettiStudent = null;
-  let syncGraduationConfettiBounds = () => {};
+  let syncGraduationConfettiBounds = () => { };
   const graduationBanner = document.querySelector('.graduation-banner');
   const graduationCap = document.querySelector('.graduation-cap');
   const graduationCapArt = graduationCap?.querySelector('.graduation-cap-art');
@@ -34395,6 +33924,15 @@ function buildStudentRecordsFromWorkbook(workbook) {
     document.body.classList.add('graduation-dismissed');
   });
   const copyGraduationPanelContent = async (plainText, htmlText) => {
+    const compact = document.createElement('div');
+    compact.innerHTML = htmlText;
+    compact.querySelectorAll('p,ul,ol,li,section').forEach(element => {
+      element.style.margin = '0';
+      element.style.paddingTop = '0';
+      element.style.paddingBottom = '0';
+    });
+    htmlText = `<div style="font-size:11pt;line-height:normal">${compact.innerHTML}</div>`;
+    plainText = plainText.replace(/\n[\t ]*\n+/g, '\n').trim();
     if (window.ClipboardItem && navigator.clipboard?.write && window.isSecureContext) {
       try {
         await navigator.clipboard.write([
@@ -34410,6 +33948,1429 @@ function buildStudentRecordsFromWorkbook(workbook) {
     }
     return copyPlainText(plainText);
   };
+  const staffToolTitles = { chaser: 'Email & Phone Chaser', lists: 'Email Lists', credits: 'Validate credit transfers', triage: 'Triage', refresh: 'Refresh Workbook and Strata Enrolments', stats: 'Stats' };
+  const staffToolsModal = document.getElementById('staff-workbook-modal');
+  const staffToolsContent = document.getElementById('staff-workbook-content');
+  const updateStaffEmptyColumns = () => {
+    staffToolsContent.querySelectorAll('table').forEach(table => {
+      const rows = Array.from(table.tBodies).flatMap(body => Array.from(body.rows));
+      table.querySelectorAll('thead th').forEach(header => {
+        if (header.hasAttribute('data-copy-exclude')) return;
+        const populated = rows.some(row => {
+          const cell = row.cells[header.cellIndex];
+          if (!cell) return false;
+          const value = cell.querySelector('.staff-triage-value');
+          if (value) return !!staffChaserCellValue(value.textContent);
+          const copy = cell.cloneNode(true);
+          copy.querySelectorAll('button').forEach(button => button.remove());
+          const text = [copy.textContent, ...Array.from(copy.querySelectorAll('input,textarea,select'), input => input.value)].join('').trim();
+          return !!staffChaserCellValue(text);
+        });
+        header.classList.toggle('staff-empty-column', !populated);
+      });
+    });
+  };
+  const updateStaffCommentOverflow = () => {
+    const updates = Array.from(staffToolsContent.querySelectorAll('.staff-comment-cell .staff-triage-history, .staff-credit-review-text'), preview => ({
+      button: preview.parentElement.querySelector('[data-triage-expand], [data-staff-credit-expand]'),
+      hidden: !preview.parentElement.classList.contains('is-expanded') && (!preview.clientHeight || (preview.scrollHeight <= preview.clientHeight + 1 && preview.scrollWidth <= preview.clientWidth + 1)),
+    }));
+    updates.forEach(({ button, hidden }) => { if (button && button.hidden !== hidden) button.hidden = hidden; });
+  };
+  let staffEmptyColumnsRaf = 0;
+  const scheduleStaffEmptyColumns = () => {
+    if (staffEmptyColumnsRaf) return;
+    staffEmptyColumnsRaf = requestAnimationFrame(() => { staffEmptyColumnsRaf = 0; updateStaffEmptyColumns(); updateStaffCommentOverflow(); });
+  };
+  if (staffToolsContent) {
+    new MutationObserver(scheduleStaffEmptyColumns).observe(staffToolsContent, { childList: true, subtree: true });
+    staffToolsContent.addEventListener('input', scheduleStaffEmptyColumns);
+    new ResizeObserver(scheduleStaffEmptyColumns).observe(staffToolsContent);
+  }
+  const staffToolsStatus = document.getElementById('staff-workbook-status');
+  let staffTool = 'chaser', staffToolsBusy = false, staffChaserQuery = '', staffChaserRows = [];
+  let staffChaserEntries = [], staffChaserListNumber = '', staffChaserSortKey = -1, staffChaserSortDescending = false;
+  let staffTriageRows = null, staffTriageData = null, staffTriageBaseBuffer = null, staffTriagePage = 0, staffTriageFocus = '', staffTriageSortKey = -1, staffTriageSortDescending = false;
+  const staffTriageDeletedStudentIds = new Set();
+  let staffStrataRows = [], staffStrataHeaders = [], staffRefreshRunning = false, staffRefreshActionTaken = false;
+  let staffListResizeObserver = null;
+  const staffDatePrefix = () => `${new Date().toLocaleDateString('en-AU', { timeZone: 'Australia/Sydney' })} `;
+  const staffEmails = text => [...new Set((String(text || '').match(/[A-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || []).map(email => email.toLowerCase()))];
+  const staffToolStatus = (message, error = false, running = false) => {
+    running = !!running && !error && !!message;
+    if (staffToolsStatus.dataset.message === message && staffToolsStatus.classList.contains('is-error') === error && staffToolsStatus.classList.contains('is-running') === running) return;
+    staffToolsStatus.dataset.message = message;
+    staffToolsStatus.textContent = running ? message.replace(/(?:\.{3}|…)\s*$/,'') : message;
+    if (running) {
+      const dots = document.createElement('span');
+      dots.className = 'staff-status-dots'; dots.textContent = '...'; dots.setAttribute('aria-hidden','true');
+      staffToolsStatus.append(dots);
+    }
+    staffToolsStatus.classList.toggle('is-error', error);
+    staffToolsStatus.classList.toggle('is-running', running);
+    staffToolsStatus.setAttribute('aria-busy',String(running));
+  };
+  const staffTable = (headers, rows) => `<div class="staff-table-wrap"><table><thead><tr>${headers.map(value => `<th scope="col">${escapeHtml(value)}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(value => `<td>${escapeHtml(String(value ?? ''))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const staffWorkerRequest = (type, payload) => new Promise((resolve, reject) => {
+    const reading = type === 'readStaffData';
+    const worker = new Worker(reading ? SOURCE_WORKER_URL : TRIAGE_WORKER_URL);
+    const timer = setTimeout(() => { worker.terminate(); reject(new Error('The workbook operation timed out. Your original file has not been replaced.')); }, WORKER_PARSE_TIMEOUT_MS);
+    const finish = () => { clearTimeout(timer); worker.terminate(); };
+    worker.onerror = () => { finish(); reject(new Error('The workbook could not be processed.')); };
+    worker.onmessage = event => {
+      if (event.data?.type !== (reading ? 'staffDataRead' : 'staffWorkbookUpdated')) return;
+      finish();
+      if (!event.data.ok) reject(new Error(event.data.error || 'The workbook operation failed.'));
+      else resolve({ ...event.data, baseBuffer: payload.buffer });
+    };
+    const buffer = payload.buffer instanceof Uint8Array ? payload.buffer.slice().buffer : payload.buffer.slice(0);
+    worker.postMessage({ ...payload, type, buffer }, [buffer]);
+  });
+  const readStaffToolsData = async () => {
+    const file = triageWorkbookFileHandle ? await triageWorkbookFileHandle.getFile() : triageWorkbookFileObject || sourceWorkbookFileObject;
+    if (!file) throw new Error('Load Enrolment Data and Tracking.xlsx first.');
+    const result = await staffWorkerRequest('readStaffData', { buffer: await file.arrayBuffer() });
+    staffWorkbookData = result.staffData;
+    return file;
+  };
+  const staffTriageRecord = row => {
+    const headers = staffWorkbookData?.sheets?.triage?.headers || [];
+    const field = (...names) => {
+      const index = headers.findIndex(header => names.includes(normalizeHeader(header)));
+      return index < 0 ? '' : String(row.values[index] ?? '');
+    };
+    return { Student_IDs_Unique: /^S?\d{1,7}$/i.test(field('studentid')) ? normalizeStudentId(field('studentid')) : '', Family_Name: field('familynames'), Given_Name: field('givennames'), Primary_Email: field('primaryemail'), Institute_Email: field('instituteemail'), _triageRow: row };
+  };
+  const staffContacts = () => {
+    const records = [];
+    for (const record of [...studentRecords, ...(staffWorkbookData?.sheets?.triage?.rows || []).map(staffTriageRecord)]) {
+      const id = getStudentRecordId(record);
+      const emails = staffEmails([record.Primary_Email,record.Institute_Email,record.Secondary_Email].filter(Boolean).join(';'));
+      const existing = records.find(other => {
+        const otherId = getStudentRecordId(other);
+        return id && otherId ? id === otherId : emails.some(email => staffEmails([other.Primary_Email,other.Institute_Email,other.Secondary_Email].filter(Boolean).join(';')).includes(email));
+      });
+      if (!existing) records.push({ ...record });
+      else Object.entries(record).forEach(([key,value]) => { if (!existing[key] && value) existing[key] = value; });
+    }
+    return records;
+  };
+  const lookupStaffContacts = (query, records = staffContacts()) => {
+    const clean = String(query || '').trim().toLowerCase();
+    return records.filter(record => /^s?\d{7}$/i.test(clean)
+      ? getStudentRecordId(record) === normalizeStudentId(clean)
+      : [record.Primary_Email,record.Institute_Email,record.Secondary_Email].some(email => staffEmails(email).includes(clean)));
+  };
+  const staffChaserCellValue = value => {
+    const text = String(value ?? '').trim();
+    return /^\(blank\)$/i.test(text) ? '' : text;
+  };
+  const staffChaserPhone = value => {
+    let text = staffChaserCellValue(value);
+    if (/[eE]/.test(text)) {
+      const match = text.match(/^\+?(\d+)(?:\.(\d+))?[eE]\+?(\d+)$/);
+      // Rounded scientific notation cannot supply the missing phone digits.
+      if (!match || Number(match[3]) > (match[2] || '').length) return '';
+      const number = Number(text);
+      if (!Number.isSafeInteger(number) || number <= 0) return '';
+      text = String(number);
+      if (!/^\d{7,15}$/.test(text)) return '';
+    }
+    return text.replace(/^(4\d{8})$/, '0$1');
+  };
+  const staffChaserMobile = value => {
+    const text = staffChaserPhone(staffChaserCellValue(value).replace(/[\s()-]/g, '')).replace(/\./g, '')
+      .replace(/^\+?610?(4\d{8})$/, '0$1');
+    return /^04\d{8}$/.test(text) ? text : '';
+  };
+  const staffChaserHeaders = ['Check','ID','Family name','Given name','Mobile','Landline','Institute email','Primary email','Secondary email','Suspended'];
+  let staffChaserSelectionAnchor = null, staffChaserSelecting = false, staffTableSelectionDragged = false;
+  const selectStaffChaserCells = cell => {
+    const anchor = staffChaserSelectionAnchor;
+    if (!anchor || cell.closest('table') !== anchor.closest('table')) return;
+    const rowStart = Math.min(anchor.parentElement.rowIndex, cell.parentElement.rowIndex);
+    const rowEnd = Math.max(anchor.parentElement.rowIndex, cell.parentElement.rowIndex);
+    const colStart = Math.min(anchor.cellIndex, cell.cellIndex);
+    const colEnd = Math.max(anchor.cellIndex, cell.cellIndex);
+    cell.closest('table').querySelectorAll('tbody td').forEach(td => {
+      td.classList.toggle('is-cell-selected', td.parentElement.rowIndex >= rowStart && td.parentElement.rowIndex <= rowEnd && td.cellIndex >= colStart && td.cellIndex <= colEnd);
+    });
+  };
+  document.addEventListener('mousedown', event => {
+    if (event.button !== 0) return;
+    staffTableSelectionDragged = false;
+    if (event.target.closest('button,input,textarea,select')) return;
+    const cell = event.target.closest('#staff-chaser-results td, #staff-triage-results td[data-triage-cell]:not(.is-editing)');
+    if (!cell) {
+      staffToolsContent?.querySelectorAll('.is-cell-selected').forEach(td => td.classList.remove('is-cell-selected'));
+      staffChaserSelectionAnchor = null;
+      return;
+    }
+    event.preventDefault();
+    window.getSelection()?.removeAllRanges();
+    if (!cell.hasAttribute('tabindex')) cell.tabIndex = -1;
+    cell.focus({ preventScroll: true });
+    staffChaserSelectionAnchor = cell;
+    staffChaserSelecting = true;
+    staffTableSelectionDragged = false;
+    selectStaffChaserCells(cell);
+  });
+  staffToolsContent?.addEventListener('mouseover', event => {
+    const cell = event.target.closest('#staff-chaser-results td, #staff-triage-results td[data-triage-cell]:not(.is-editing)');
+    if (staffChaserSelecting && cell && cell.closest('table') === staffChaserSelectionAnchor?.closest('table')) {
+      if (cell !== staffChaserSelectionAnchor) staffTableSelectionDragged = true;
+      selectStaffChaserCells(cell);
+    }
+  });
+  document.addEventListener('mouseup', () => { staffChaserSelecting = false; });
+  document.addEventListener('click', event => { if (staffTableSelectionDragged) { staffTableSelectionDragged = false; event.preventDefault(); event.stopImmediatePropagation(); } }, true);
+  document.addEventListener('copy', event => {
+    if (!['chaser','triage'].includes(staffTool) || staffTriageEditor || event.target.closest('input,textarea') || !staffToolsModal?.classList.contains('show') || !staffChaserSelectionAnchor || !event.clipboardData) return;
+    const rows = Array.from(staffToolsContent.querySelectorAll(staffTool === 'triage' ? '#staff-triage-results tbody tr' : '#staff-chaser-results tbody tr'))
+      .map(row => Array.from(row.querySelectorAll('.is-cell-selected')).map(cell => (cell.querySelector('.staff-triage-value') || cell).textContent.trim()))
+      .filter(row => row.length);
+    if (!rows.length) return;
+    event.preventDefault();
+    event.clipboardData.setData('text/plain', rows.map(row => row.join('\t')).join('\n'));
+    event.clipboardData.setData('text/html', `<table>${rows.map(row => `<tr>${row.map(value => `<td>${escapeHtml(value)}</td>`).join('')}</tr>`).join('')}</table>`);
+  });
+  const renderStaffChaserResults = () => {
+    staffChaserSelectionAnchor = null;
+    staffChaserSelecting = false;
+    const entries = [...staffChaserEntries];
+    if (staffChaserSortKey >= 0) entries.sort((a,b) => String(a.values[staffChaserSortKey] ?? '').localeCompare(String(b.values[staffChaserSortKey] ?? ''), undefined, { numeric: true, sensitivity: 'base' }) * (staffChaserSortDescending ? -1 : 1));
+    staffChaserRows = entries.flatMap(entry => entry.record ? [entry.record] : []);
+    const showCheck = entries.some(entry => staffChaserCellValue(entry.values[0]));
+    const columns = staffChaserHeaders.map((label,index) => ({ label,index })).filter(({ index }) => index !== 0 || showCheck);
+    const headers = columns.map(({ label,index }) => `<th scope="col" aria-sort="${index === staffChaserSortKey ? staffChaserSortDescending ? 'descending' : 'ascending' : 'none'}"><button type="button" data-staff-chaser-sort="${index}" data-column-label="${escapeHtml(label)}">${escapeHtml(label)} <span class="staff-chaser-sort-direction">${index === staffChaserSortKey && staffChaserSortDescending ? 'Z..A' : 'A..Z'}</span></button></th>`).join('');
+    document.getElementById('staff-chaser-results').innerHTML = entries.length
+      ? `<div class="staff-table-wrap"><table><thead><tr>${headers}</tr></thead><tbody>${entries.map(entry => `<tr>${columns.map(({ index }) => `<td data-staff-column="${index}">${escapeHtml(String(entry.values[index] ?? ''))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+      : '<p>No contacts to show. Choose an email list or untick the Triage exclusion to include students already in Triage.</p>';
+  };
+  const updateStaffChaser = () => {
+    const excludeTriage = document.getElementById('staff-chaser-exclusions')?.checked;
+    const triage = staffWorkbookData.sheets.triage;
+    const triageIds = new Set([...triageRecords.keys(), ...(triage?.rows || []).map(row => getStudentRecordId(staffTriageRecord(row))).filter(Boolean)]);
+    const emailColumns = (triage?.headers || []).flatMap((header,index) => /email/i.test(header) ? [index] : []);
+    const triageEmails = new Set((triage?.rows || []).flatMap(row => emailColumns.flatMap(index => staffEmails(row.values[index]))));
+    const tokens = [...new Set(staffChaserQuery.match(/[A-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}|\bS?\d{7}\b/gi) || [])];
+    const seen = new Set(), entries = [];
+    const contacts = staffContacts();
+    let excludedCount = 0;
+    for (const token of tokens) {
+      const matches = lookupStaffContacts(token, contacts);
+      if (!matches.length) { entries.push({ values: ['Not found',token,'','','','','','','',''] }); continue; }
+      for (const record of matches) {
+        const key = getStudentRecordId(record) || String(record.Primary_Email || '').toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const emails = staffEmails([record.Primary_Email,record.Institute_Email,record.Secondary_Email].filter(Boolean).join(';'));
+        const inTriage = triageIds.has(getStudentRecordId(record)) || emails.some(email => triageEmails.has(email));
+        if (excludeTriage && inTriage) { excludedCount++; continue; }
+        const excluded = !!record.Detail_Sources?.EmailExclusions || emails.some(email => (staffWorkbookData.exclusions || []).includes(email));
+        const checks = [matches.length > 1 ? 'Multiple matches - check ID' : '', inTriage ? 'In Triage' : '', excluded ? 'Email exclusion' : ''].filter(Boolean).join('; ');
+        entries.push({ record, values: [checks,getStudentRecordId(record),String(record.Family_Name || '').toUpperCase(),record.Given_Name,staffChaserMobile(record.Mobile),staffChaserPhone(studentDetailValue(record,'Landline','Home Phone')),record.Institute_Email,record.Primary_Email,record.Secondary_Email,record.Suspended].map(staffChaserCellValue) });
+      }
+    }
+    staffChaserEntries = entries;
+    renderStaffChaserResults();
+    const missing = entries.filter(entry => !entry.record).length;
+    staffToolStatus(`${staffChaserRows.length} contacts found${excludedCount ? `; ${excludedCount} already in Triage excluded` : ''}${missing ? `; ${missing} inputs not found` : ''}.`);
+  };
+  const renderStaffChaser = () => {
+    staffToolsContent.innerHTML = `<div class="staff-tool-controls"><label>Start from an email list <select id="staff-chaser-list"><option value="">Choose a list</option>${(staffWorkbookData.emailLists || []).filter(list => staffEmails(list.recipients).length).map(list => `<option value="${list.number}"${String(list.number) === staffChaserListNumber ? ' selected' : ''}>${escapeHtml(list.title)} (${escapeHtml(String(list.students))} students)</option>`).join('')}</select></label><label><input id="staff-chaser-exclusions" type="checkbox" checked> Exclude students already in Triage (matched by ID or email)</label></div><p>Email opt-outs are always excluded from copied emails. Drag across cells to select a column or a rectangular range, then copy.</p><div id="staff-chaser-results"></div>`;
+    updateStaffChaser();
+  };
+  const staffListStudentIds = list => [...new Set((String(list.details || '').replace(/[A-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,'').match(/\bS?\d{7}\b/gi) || []).map(id => id.replace(/^s/i,'')))].join(', ');
+  const updateStaffListOverflow = (boxes = staffToolsContent.querySelectorAll('.staff-list-scroll')) => {
+    const updates = Array.from(boxes, box => {
+      const button = box.querySelector('[data-staff-list-expand]');
+      const expanded = box.classList.contains('is-expanded');
+      return { button, expanded, hidden: !expanded && box.scrollHeight <= box.clientHeight + 1 };
+    });
+    updates.forEach(({ button, expanded, hidden }) => {
+      if (button.hidden !== hidden) button.hidden = hidden;
+      const text = expanded ? '\u2212' : '+';
+      if (button.textContent !== text) button.textContent = text;
+      if (button.getAttribute('aria-expanded') !== String(expanded)) {
+        button.setAttribute('aria-expanded',String(expanded));
+        button.setAttribute('aria-label',`${expanded ? 'Collapse' : 'Expand'} ${button.dataset.staffListExpand}`);
+      }
+    });
+  };
+  const renderStaffLists = () => {
+    const isCount = value => /^\d[\d,]*$/.test(String(value ?? '').trim());
+    const source = staffWorkbookData.emailLists || [];
+    const start = source.findIndex(list => normalizeHeader(list.title) === 'description');
+    const lists = source.slice(start + 1).filter(list => (isCount(list.students) && isCount(list.addresses)) || staffEmails(list.recipients).length);
+    const cell = (text,label) => `<div class="staff-list-scroll" tabindex="0" aria-label="${escapeHtml(label)}"><div class="staff-list-scroll-grid"><div>${escapeHtml(text)}</div><button type="button" data-staff-list-expand="${escapeHtml(label)}" aria-expanded="false" aria-label="Expand ${escapeHtml(label)}" hidden>+</button></div></div>`;
+    staffToolsContent.innerHTML = `<div class="staff-tool-controls"><label>Go to email list <select id="staff-email-list-jump"><option value="">Choose a list</option>${lists.map(list => `<option value="${list.number}">${escapeHtml(list.title)}</option>`).join('')}</select></label></div><div class="staff-table-wrap"><table class="staff-email-lists-table"><colgroup><col style="width:26%"><col style="width:1%"><col style="width:1%"><col style="width:43.5%"><col style="width:14.5%"></colgroup><thead><tr><th>Description</th><th>Student<br>Count</th><th>Email<br>count</th><th>Email Lists</th><th>Student IDs</th></tr></thead><tbody>${lists.map(list => `<tr id="staff-email-list-${list.number}" class="staff-email-list-row" tabindex="-1"><td>${escapeHtml(list.title)}${staffEmails(list.recipients).length ? `<div class="staff-list-actions"><button type="button" data-staff-list-copy="${list.number}">Copy recipients</button><button type="button" data-staff-list-chase="${list.number}">Open in Chaser</button></div>` : ''}</td><td>${escapeHtml(list.students)}</td><td>${escapeHtml(list.addresses)}</td><td>${cell(list.recipients,'email addresses')}</td><td>${cell(staffListStudentIds(list),'student IDs')}</td></tr>`).join('')}</tbody></table></div>`;
+    staffListResizeObserver?.disconnect();
+    if (typeof ResizeObserver === 'function') {
+      staffListResizeObserver = new ResizeObserver(entries => updateStaffListOverflow(entries.map(entry => entry.target)));
+      staffToolsContent.querySelectorAll('.staff-list-scroll').forEach(box => staffListResizeObserver.observe(box));
+    }
+    updateStaffListOverflow();
+  };
+  const getCreditValidationSemester = () => {
+    const identity = getConfiguredSemesterIdentity();
+    const index = identity?.semester === 'SS' ? identity.year * 2 + 1 :
+      identity ? identity.year * 2 + (identity.semester === 'S1' ? 0 : 1) - 1 : getCurrentStudySemesterIndex() - 1;
+    return { index, label: `${Math.floor(index / 2)} Semester ${index % 2 + 1}` };
+  };
+  const isCreditValidationStudent = (record, semesterIndex) => {
+    if (isGraduatedStudentRecord(record)) return false;
+    const studied = (code,result,date) => {
+      if (!code || /^(CRT|RPL)$/i.test(String(result || '').trim())) return false;
+      return getStudySemesterInfoFromDate(getGradeDateValue(date))?.index === semesterIndex;
+    };
+    if ((record.Raw_History || []).some(row => studied(row['Enrolment Unit'], row['Result ID'], row['Result Date']))) return true;
+    return (parseManualEntriesFromText(String(record.Results_List || '')).resultEntries || [])
+      .some(entry => studied(entry.id, entry.result, entry.date));
+  };
+  const renderStaffCreditTransfers = () => {
+    staffToolsContent.innerHTML = `<p>Search all students who studied last semester (${escapeHtml(getCreditValidationSemester().label)}) and have not graduated for possible unprocessed credit transfers and problematic credits. Students do not need to be enrolled this semester to be checked.</p><p>Checks include proposed credits missing from history, differences between proposed and recorded credits, subjects both credited and studied and passed, credits overlapping current enrolments, amendments needing review, missing source documents, and student folders still inside a Nandini holding folder. Findings need review against the approved credit documents; this search does not change student records. It uses the loaded workbook; refresh and reload first for the latest credit documents.</p><div class="staff-tool-controls"><button type="button" class="staff-credit-search" data-staff-action="validate-credit-transfers">Search</button></div><div id="staff-credit-results"></div>`;
+  };
+  const getNandiniCreditFolders = (record, review) => {
+    const id = getStudentRecordId(record);
+    const paths = [record.CRT_Location, record.SharePoint_StudentForms, review.document, review.amendmentDocument]
+      .flatMap(value => String(value || '').split(/\r?\n/)).map(value => value.trim()).filter(Boolean);
+    return [...new Set(paths)].filter(path => {
+      let decoded = path;
+      try {
+        if (/^https?:\/\//i.test(path)) {
+          const url = new URL(path);
+          decoded = url.searchParams.get('id') || url.pathname;
+        }
+        decoded = decodeURIComponent(decoded);
+      } catch { /* Retain usable path text when an escape is malformed. */ }
+      const parts = decoded.split(/[\\/]+/).filter(Boolean);
+      const isFile = part => /\.(?:pdf|docx?|xlsx?|msg|eml|txt)$/i.test(part);
+      let studentFolder = parts.findIndex(part => !isFile(part) && id && normalizeStudentId(part.match(/^s?(\d{1,7})(?=\D|$)/i)?.[1] || '') === id);
+      if (studentFolder < 0) studentFolder = parts.length - (isFile(parts.at(-1) || '') ? 2 : 1);
+      return parts.slice(0, studentFolder).some(part => /nandini/i.test(part));
+    });
+  };
+  const staffCreditTransferIssues = record => {
+    const history = record.Raw_History?.length ? record.Raw_History :
+      (parseManualEntriesFromText(String(record.Results_List || '')).resultEntries || []).map(entry => ({ 'Enrolment Unit': entry.id, 'Result ID': entry.result }));
+    const review = creditReviewDetails({ ...record, Raw_History: history });
+    const issues = [];
+    const add = (label, codes) => { if (codes.length) issues.push(`${label}: ${codes.join(', ')}.`); };
+    add('Possible unprocessed credits', review.unprocessed);
+    add('Credit transfer history differs from the proposed credits', review.mismatch);
+    add('Credit granted and subject also studied and passed', review.duplicate);
+    const passed = new Set(history.filter(row => getGradeStatus(row['Result ID']) === 'pass' && !/^(CRT|RPL)$/i.test(row['Result ID'] || ''))
+      .flatMap(row => String(row['Enrolment Unit'] || '').toUpperCase().match(/\b(?:BIT|USE)\d{3}\b/g) || []));
+    add('Proposed credit for a subject already studied and passed', review.proposed.filter(code => passed.has(code)));
+    const credited = history.filter(row => /^(CRT|RPL)$/i.test(row['Result ID'] || ''))
+      .flatMap(row => String(row['Enrolment Unit'] || '').toUpperCase().match(/\b(?:BIT|USE)\d{3}\b/g) || []);
+    const current = new Set([...parseInStrataCodes(record.Strata_Enrolment_Subjects), ...parseCurrentEntriesFromResults(record.Results_List || '').keys()]);
+    add('Credited or proposed subject also currently enrolled', [...new Set([...credited, ...review.proposed])].filter(code => current.has(code)));
+    if (review.amendments) issues.push(`Amendment needs review against history and the original approval: ${review.amendments}.`);
+    if (review.proposed.length && !review.document) issues.push('Proposed credits have no source credit document recorded.');
+    if (review.amendments && !review.amendmentDocument) issues.push('Amendment has no source document recorded.');
+    const nandiniFolders = getNandiniCreditFolders(record, review);
+    if (nandiniFolders.length) issues.push('Student folder is inside a folder whose name contains "Nandini". Two possibilities: Nandini has not yet completed her work, which is the case if the credits are not yet in the student folder; or she has completed her work but forgotten to move the student folder up one level, outside the Nandini folder. Check the student folder and credit records to confirm which applies.');
+    return { issues, documents: [...new Set([review.document, review.amendmentDocument, ...nandiniFolders].filter(Boolean))] };
+  };
+  const searchStaffCreditTransfers = async button => {
+    if (!studentRecords.length) throw new Error('Load the student workbook before searching credit transfers.');
+    const semester = getCreditValidationSemester();
+    const current = studentRecords.filter(record => isCreditValidationStudent(record, semester.index));
+    const results = document.getElementById('staff-credit-results');
+    results.replaceChildren();
+    button.classList.add('is-running');
+    button.setAttribute('aria-busy', 'true');
+    const rows = [];
+    try {
+      for (let index = 0; index < current.length; index++) {
+        if (index % 50 === 0) {
+          staffToolStatus(`Checking credit transfers: ${index} / ${current.length} students`, false, true);
+          await new Promise(resolve => setTimeout(resolve, 0));
+          if (staffTool !== 'credits') return;
+        }
+        const record = current[index];
+        const review = staffCreditTransferIssues(record);
+        if (!review.issues.length) continue;
+        const details = [getStudentRecordId(record), record.Family_Name, record.Given_Name]
+          .map(value => escapeHtml(staffChaserCellValue(value)));
+        const emails = staffEmails([record.Institute_Email,record.Primary_Email].filter(Boolean).join('; ')).map(escapeHtml).join('; <br>');
+        const documents = review.documents.flatMap(value => String(value).split(/\r?\n/)).filter(Boolean).map(path => {
+          const href = creditDocumentHref(path);
+          let name = getPathBasename(path) || path;
+          try { name = decodeURIComponent(name); } catch { }
+          const characters = Array.from(name);
+          const label = characters.length > 20 ? characters.slice(0,20).join('') + '...' : name;
+          return href ? `<a href="${escapeHtml(href)}" title="${escapeHtml(name)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>` : `<span title="${escapeHtml(name)}">${escapeHtml(label)}</span>`;
+        }).join('<br>');
+        rows.push(`<tr>${details.map((value,index) => `<td>${index ? `<div class="staff-credit-name">${value}</div>` : value}</td>`).join('')}<td class="staff-credit-review"><div class="staff-credit-review-text">${review.issues.map(escapeHtml).join('<br>')}</div><button type="button" data-staff-credit-expand hidden aria-expanded="false" title="Show all issues" aria-label="Show all issues">+</button></td><td>${documents}</td><td class="staff-credit-emails">${emails}</td><td>${escapeHtml(staffChaserMobile(record.Mobile))}</td></tr>`);
+      }
+      results.innerHTML = rows.length ? `<div class="staff-table-wrap"><table class="staff-credit-table"><colgroup><col class="staff-credit-id-col"><col class="staff-credit-name-col"><col class="staff-credit-name-col"><col><col class="staff-credit-documents-col"><col class="staff-credit-emails-col"><col class="staff-credit-mobile-col"></colgroup><thead><tr>${['ID','Family name','Given name','Issues to review','Source documents','Emails','Mobile'].map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : current.length ? '<p>No credit transfer issues found in the loaded data for current students.</p>' : `<p>No students who studied in ${escapeHtml(semester.label)} and have not graduated were identified. Check that dated results are included in the loaded workbook.</p>`;
+      staffToolStatus(`Checked ${current.length} students who studied in ${semester.label} and have not graduated; ${rows.length} student${rows.length === 1 ? ' has' : 's have'} issues to review.`);
+    } finally {
+      button.classList.remove('is-running');
+      button.removeAttribute('aria-busy');
+    }
+  };
+  const addStaffTriageDraft = (query, automatic = false) => {
+    const matches = lookupStaffContacts(query);
+    if (matches.length > 1) throw new Error('This email matches more than one student. Enter their student ID.');
+    const known = matches[0];
+    const id = known ? getStudentRecordId(known) : /^S?\d{7}$/i.test(query.trim()) ? normalizeStudentId(query) : '';
+    const email = known?.Primary_Email || staffEmails(query)[0] || '';
+    if (!id && !email) throw new Error('Enter a seven-digit student ID or personal email address.');
+    const duplicate = staffTriageRows.find(row => {
+      const record = row.record; return (id && getStudentRecordId(record) === id) || (email && String(record.Primary_Email || '').toLowerCase() === email.toLowerCase());
+    });
+    if (duplicate) { staffTriageFocus = duplicate.key; staffTriagePage = Math.floor(staffTriageRows.indexOf(duplicate)/40); return false; }
+    const source = known || { Student_IDs_Unique: id, Primary_Email: email, Family_Name: '', Given_Name: '' };
+    const instituteEmail = staffEmails(source.Institute_Email || studentDetailValue(source,'Institute email','Institute Email Address'))[0] || (id ? `s${id}@student.mp.edu.au` : '');
+    const combinedEmails = staffEmails([instituteEmail,email].filter(Boolean).join('; ')).join('; ');
+    const record = { ...source, Institute_Email: instituteEmail };
+    const defaults = { studentid: id, familynames: record.Family_Name || '', givennames: record.Given_Name || '', primaryemail: email, instituteemail: instituteEmail, instituteemailaddress: instituteEmail, email: combinedEmails, emails: combinedEmails, comboemail: combinedEmails, combinedemail: combinedEmails, combinedemails: combinedEmails, handledby: getCurrentTeacherNameForTriage(), friendlyname: studentDetailValue(record,'Friendly name') || String(record.Given_Name || '').split(/\s+/)[0], comments: '', alteredstate: '', alteredstatus: '', detailscrtongoingdomesticetc: record.Raw_History?.length ? 'Ongoing - International' : 'New - International - Don\'t know if CT' };
+    const values = staffTriageData.headers.map(header => defaults[normalizeHeader(header)] ?? studentDetailValue(record,header));
+    const row = { key: crypto.randomUUID(), record, values, originalValues: [...values], isNew: true, automatic, dirty: true, highlightNew: true };
+    staffTriageRows.unshift(row); staffTriageFocus = row.key; staffTriagePage = 0;
+    staffTriageSortKey = -1; staffTriageSortDescending = false;
+    return true;
+  };
+  let staffTriageEditor = null, staffTriageEditPrompt = null;
+  const isStaffTriageColumnEditable = index => {
+    const label = normalizeHeader(staffTriageData?.headers[index] || '');
+    return ['primaryemail','familynames','givennames','comments','alteredstate','alteredstatus','handledby'].includes(label) ||
+      (label === 'friendlyname' && staffTriageData?.formulaColumns?.[index] === false);
+  };
+  const syncStaffTriageSaveButton = () => {
+    const button = document.getElementById('staff-workbook-save');
+    const pending = !!staffTriageRows?.some(row => row.dirty && (!row.automatic || row.userEdited));
+    button.textContent = 'Save to Triage sheet';
+    button.hidden = staffTool !== 'triage' || !pending;
+    button.disabled = staffToolsBusy || !!staffTriageEditor || !pending;
+  };
+  const updateStaffTriageDirty = row => {
+    row.userEdited = !!row.deleted || row.values.some((value,index) => String(value ?? '') !== String(row.originalValues[index] ?? ''));
+    row.dirty = row.isNew || row.userEdited;
+    row.record = staffTriageRecord(row);
+  };
+  const finishStaffTriageEdit = save => {
+    const editor = staffTriageEditor;
+    if (!editor) return;
+    if (save && editor.input.value !== editor.initial) {
+      editor.row.values[editor.index] = editor.input.value;
+      editor.row.highlightNew = false;
+      updateStaffTriageDirty(editor.row);
+    }
+    staffTriageEditor = null;
+    const scroll = document.querySelector('#staff-triage-results .staff-table-wrap');
+    const left = scroll?.scrollLeft || 0, top = scroll?.scrollTop || 0;
+    renderStaffTriageRows();
+    const restored = document.querySelector('#staff-triage-results .staff-table-wrap');
+    if (restored) { restored.scrollLeft = left; restored.scrollTop = top; }
+    const cell = staffToolsContent.querySelector(`[data-triage-key="${editor.row.key}"] [data-triage-cell="${editor.index}"]`);
+    cell?.focus({ preventScroll: true });
+  };
+  const requestStaffTriageEditDecision = () => {
+    const editor = staffTriageEditor;
+    if (!editor || staffTriageEditPrompt?.open) return;
+    if (editor.input.value === editor.initial) { finishStaffTriageEdit(false); return; }
+    const dialog = document.createElement('dialog');
+    dialog.className = 'staff-triage-dialog';
+    dialog.setAttribute('aria-label', 'Save cell edit');
+    dialog.innerHTML = '<p>Keep this cell edit in your pending Triage changes?</p><p>Use Save to Triage sheet afterwards to write it to the workbook.</p><div class="modal-actions"><button type="button" data-decision="save">Save</button><button type="button" data-decision="discard">Don\'t save</button><button type="button" data-decision="continue">Keep editing</button></div>';
+    staffTriageEditPrompt = dialog;
+    const dismiss = decision => {
+      dialog.close(); dialog.remove(); staffTriageEditPrompt = null;
+      if (decision === 'continue') editor.input.focus();
+      else finishStaffTriageEdit(decision === 'save');
+    };
+    dialog.addEventListener('click', event => { const button = event.target.closest('[data-decision]'); if (button) dismiss(button.dataset.decision); });
+    dialog.addEventListener('cancel', event => { event.preventDefault(); dismiss('continue'); });
+    document.body.appendChild(dialog); dialog.showModal();
+  };
+  const startStaffTriageEdit = cell => {
+    const index = Number(cell.dataset.triageCell);
+    if (staffToolsBusy || !isStaffTriageColumnEditable(index) || staffTriageEditor) return;
+    const row = staffTriageRows.find(row => row.key === cell.closest('[data-triage-key]').dataset.triageKey);
+    if (row.deleted) return;
+    const comments = normalizeHeader(staffTriageData.headers[index]) === 'comments';
+    const value = String(row.values[index] ?? '');
+    const prefix = comments ? staffDatePrefix() : '';
+    const initial = comments ? `${prefix}${value ? '\n' + value : ''}` : value;
+    cell.classList.add('is-editing'); cell.removeAttribute('title');
+    cell.innerHTML = '<textarea class="staff-triage-cell-input" rows="5"></textarea><div class="staff-triage-cell-actions"><button type="button" data-triage-cell-save>Save</button><button type="button" data-triage-cell-cancel>Cancel</button></div>';
+    const input = cell.querySelector('textarea');
+    input.setAttribute('aria-label', `Edit ${staffTriageData.headers[index]}`);
+    input.value = initial;
+    if (normalizeHeader(staffTriageData.headers[index]) === 'handledby') {
+      const suggestions = document.createElement('div');
+      suggestions.className = 'staff-triage-teacher-suggestions';
+      suggestions.id = 'staff-triage-teacher-suggestions';
+      suggestions.setAttribute('role', 'listbox');
+      suggestions.setAttribute('aria-label', 'Teacher suggestions');
+      input.setAttribute('aria-autocomplete', 'list');
+      input.setAttribute('aria-controls', suggestions.id);
+      input.after(suggestions);
+      input.addEventListener('input', () => {
+        const prefix = input.value.trim().toLowerCase();
+        suggestions.replaceChildren();
+        TRIAGE_HANDLED_BY_OPTIONS.filter(name => prefix && name.toLowerCase().startsWith(prefix)).forEach(name => {
+          const option = document.createElement('button');
+          option.type = 'button'; option.textContent = name; option.setAttribute('role', 'option');
+          option.addEventListener('mousedown', event => event.preventDefault());
+          option.addEventListener('click', () => { input.value = name; suggestions.replaceChildren(); input.focus(); input.setSelectionRange(name.length, name.length); });
+          suggestions.appendChild(option);
+        });
+      });
+    }
+    staffTriageEditor = { row, index, cell, input, initial };
+    syncStaffTriageSaveButton();
+    input.focus();
+    if (comments) input.setSelectionRange(prefix.length, prefix.length);
+    else input.select();
+  };
+  staffToolsContent?.addEventListener('click', event => {
+    const deletion = event.target.closest('[data-triage-delete], [data-triage-restore]');
+    if (deletion) {
+      const row = staffTriageRows.find(row => row.key === deletion.closest('[data-triage-key]').dataset.triageKey);
+      const mark = deleted => {
+        const wrap = deletion.closest('.staff-table-wrap'), left = wrap.scrollLeft, top = wrap.scrollTop;
+        row.deleted = deleted; updateStaffTriageDirty(row); renderStaffTriageRows();
+        const restored = document.querySelector('#staff-triage-results .staff-table-wrap');
+        restored.scrollLeft = left; restored.scrollTop = top;
+      };
+      if (deletion.hasAttribute('data-triage-restore')) { mark(false); return; }
+      const dialog = document.createElement('dialog'); dialog.className = 'staff-triage-dialog';
+      dialog.setAttribute('aria-label', 'Delete Triage row');
+      dialog.innerHTML = `<p>Delete the Triage row for ${escapeHtml([getStudentRecordId(row.record),row.record.Given_Name,row.record.Family_Name].filter(Boolean).join(' '))}?</p><p>The row will be marked for deletion. Save to Triage sheet applies the deletion to the workbook; Undo restores it before saving.</p><div class="modal-actions"><button type="button" data-confirm-delete>Delete</button><button type="button" data-cancel-delete>Cancel</button></div>`;
+      dialog.addEventListener('click', event => {
+        if (event.target.closest('[data-confirm-delete]')) { dialog.close(); mark(true); }
+        else if (event.target.closest('[data-cancel-delete]')) dialog.close();
+      });
+      dialog.addEventListener('close', () => dialog.remove());
+      document.body.appendChild(dialog); dialog.showModal(); return;
+    }
+    const sort = event.target.closest('[data-triage-sort]');
+    if (sort) {
+      const index = Number(sort.dataset.triageSort);
+      staffTriageSortDescending = staffTriageSortKey === index && !staffTriageSortDescending;
+      staffTriageSortKey = index; staffTriagePage = 0; renderStaffTriageRows(); return;
+    }
+    if (event.target.closest('[data-triage-email]')) return;
+    const cell = event.target.closest('[data-triage-cell]');
+    if (!cell) return;
+    if (event.target.closest('[data-triage-cell-save]')) { finishStaffTriageEdit(true); return; }
+    if (event.target.closest('[data-triage-cell-cancel]')) { requestStaffTriageEditDecision(); return; }
+    if (event.target.closest('[data-triage-expand]')) {
+      const row = staffTriageRows.find(row => row.key === cell.closest('[data-triage-key]').dataset.triageKey);
+      const dialog = document.createElement('dialog'); dialog.className = 'staff-triage-dialog staff-triage-comments-dialog';
+      dialog.setAttribute('aria-label', 'All comments');
+      dialog.innerHTML = '<h3>All comments</h3><div class="staff-triage-all-comments"></div><button type="button">Close</button>';
+      dialog.querySelector('div').textContent = row.values[Number(cell.dataset.triageCell)] || 'No comments';
+      dialog.querySelector('button').addEventListener('click', () => dialog.close());
+      dialog.addEventListener('close', () => { dialog.remove(); cell.focus({ preventScroll: true }); });
+      document.body.appendChild(dialog); dialog.showModal(); return;
+    }
+    if (event.target.closest('[data-triage-undo]')) {
+      const row = staffTriageRows.find(row => row.key === cell.closest('[data-triage-key]').dataset.triageKey);
+      const index = Number(cell.dataset.triageCell);
+      row.values[index] = row.originalValues[index];
+      updateStaffTriageDirty(row);
+      const wrap = cell.closest('.staff-table-wrap'), left = wrap.scrollLeft, top = wrap.scrollTop;
+      renderStaffTriageRows();
+      const restored = document.querySelector('#staff-triage-results .staff-table-wrap');
+      restored.scrollLeft = left; restored.scrollTop = top; return;
+    }
+    if (!cell.classList.contains('is-editing')) startStaffTriageEdit(cell);
+  });
+  document.addEventListener('click', event => {
+    if (!staffTriageEditor || staffTriageEditor.cell.contains(event.target) || event.target.closest('.staff-triage-dialog')) return;
+    event.preventDefault(); event.stopImmediatePropagation(); requestStaffTriageEditDecision();
+  }, true);
+  staffToolsContent?.addEventListener('focusout', () => {
+    setTimeout(() => {
+      if (staffTriageEditor && !staffTriageEditor.cell.contains(document.activeElement) && !document.activeElement?.closest('.staff-triage-dialog')) requestStaffTriageEditDecision();
+    }, 0);
+  });
+  staffToolsContent?.addEventListener('keydown', event => {
+    if (staffTriageEditor || event.target.closest('button,input,textarea,select')) return;
+    const cell = event.target.closest('[data-triage-cell].is-editable');
+    if (cell && (event.key === 'Enter' || event.key === 'F2')) { event.preventDefault(); startStaffTriageEdit(cell); }
+  });
+  const staffTriageFilters = new Set();
+  const staffTriageFilterGroups = [
+    ['Enrolment', [['sharepoint','In SharePoint'],['strata','In Strata'],['discussion','In discussion only']]],
+    ['Student type', [['international','International'],['fmp','FMP'],['domestic','Domestic']]],
+    ['Study status', [['new','New'],['ongoing','Ongoing'],['returning','Returning'],['app','APP'],['incomplete','Incomplete']]],
+    ['Other', [['suspended','Suspended']]],
+  ];
+  const staffTriageField = (row, ...labels) => {
+    const index = staffTriageData.headers.findIndex(header => labels.some(label => normalizeHeader(header) === normalizeHeader(label)));
+    return index < 0 ? '' : staffChaserCellValue(row.values[index]);
+  };
+  const setStaffTriageFilter = (key, checked) => {
+    if (checked) staffTriageFilters.add(key); else staffTriageFilters.delete(key);
+    if (key === 'returning') {
+      ['app','incomplete'].forEach(child => { if (checked) staffTriageFilters.add(child); else staffTriageFilters.delete(child); });
+    } else if (['app','incomplete'].includes(key)) {
+      if (staffTriageFilters.has('app') && staffTriageFilters.has('incomplete')) staffTriageFilters.add('returning');
+      else staffTriageFilters.delete('returning');
+    }
+  };
+  const renderStaffTriageFilterOptions = () => {
+    const dropdown = document.getElementById('staff-triage-filters');
+    if (!dropdown) return;
+    const altered = new Map();
+    staffTriageRows.forEach(row => {
+      const value = staffTriageField(row,'Altered State','Altered Status');
+      if (value) altered.set(`altered:${value.toLowerCase()}`,value);
+    });
+    const groups = [...staffTriageFilterGroups, ['Altered status', Array.from(altered).sort((a,b) => a[1].localeCompare(b[1]))]];
+    const valid = new Set(groups.flatMap(([,options]) => options.map(([key]) => key)));
+    staffTriageFilters.forEach(key => { if (!valid.has(key)) staffTriageFilters.delete(key); });
+    const panel = dropdown.querySelector('[data-triage-filter-options]');
+    const signature = JSON.stringify(groups);
+    if (panel.dataset.options !== signature) {
+      panel.innerHTML = groups.filter(([,options]) => options.length).map(([label,options]) => `<fieldset><legend>${escapeHtml(label)}</legend>${options.map(([key,text]) => `<label class="staff-triage-filter-option${['app','incomplete'].includes(key) ? ' is-child' : ''}"><input type="checkbox" data-triage-filter-option="${escapeHtml(key)}">${escapeHtml(text)}</label>`).join('')}</fieldset>`).join('');
+      panel.dataset.options = signature;
+    }
+    panel.querySelectorAll('[data-triage-filter-option]').forEach(input => { input.checked = staffTriageFilters.has(input.dataset.triageFilterOption); });
+    dropdown.querySelector('summary').textContent = staffTriageFilters.size ? `Filters (${staffTriageFilters.size})` : 'Filters';
+  };
+  const matchesStaffTriageFilters = (row, source) => {
+    if (!staffTriageFilters.size) return true;
+    const yes = value => !!staffChaserCellValue(value) && !/^(?:0|false|no|n|none|#n\/a)$/i.test(String(value).trim());
+    const record = source || row.record;
+    const triage = triageRecords.get(getStudentRecordId(row.record)) || {};
+    const details = staffTriageField(row,'Details (CRT ongoing domestic etc)','Status details') || triage.statusDetails || '';
+    const inStrata = yes(staffTriageField(row,'In Strata','Strata') || record.Strata_Enrolment_Subjects || triage.inStrata);
+    const onSharePoint = yes(staffTriageField(row,'On SharePoint','In SharePoint','SharePoint') || triage.onSharePoint);
+    const app = /\bAPP\b/i.test([staffTriageField(row,'APR APP','APP'),record.APR_APP,details].join(' ')) || yes(staffTriageField(row,'APP'));
+    const incomplete = yes(staffTriageField(row,'Incomplete')) || yes(record.In_Deferred) || /\bincomplete\b|\bdefer(?:red)?\b/i.test(details) ||
+      (!app && (/\breturning\b/i.test(details) || (!!source && !!getReturningStudentInfo(record))));
+    const fmp = yes(staffTriageField(row,'FMP') || record.FMP) || /\bFMP\b/i.test(details);
+    const fee = getFeeStatusDetails(record);
+    const domestic = /\bdomestic\b/i.test(details) || (fee.feeStatus !== 'unknown' && !!fee.domesticFees);
+    const international = /\binternational\b/i.test(details) || fmp || (!!source && isInternationalStudent(record));
+    const history = !!source && getStudentHasEnrolmentHistoryForRecord(record);
+    const traits = {
+      sharepoint: onSharePoint, strata: inStrata, discussion: !onSharePoint && !inStrata,
+      international, fmp, domestic, app, incomplete,
+      new: /^new\b/i.test(details) || (!!source && !history && !app && !incomplete),
+      ongoing: /^ongoing\b/i.test(details) || (history && !app && !incomplete),
+      suspended: yes(staffTriageField(row,'Suspended','Suspended?') || record.Suspended),
+    };
+    const groups = [['sharepoint','strata','discussion'],['international','fmp','domestic'],['new','ongoing','app','incomplete'],['suspended']];
+    if (!groups.every(keys => { const selected = keys.filter(key => staffTriageFilters.has(key)); return !selected.length || selected.some(key => traits[key]); })) return false;
+    const altered = [...staffTriageFilters].filter(key => key.startsWith('altered:'));
+    return !altered.length || altered.includes(`altered:${staffTriageField(row,'Altered State','Altered Status').toLowerCase()}`);
+  };
+  staffToolsContent?.addEventListener('change', event => {
+    const input = event.target.closest('[data-triage-filter-option]');
+    if (!input) return;
+    setStaffTriageFilter(input.dataset.triageFilterOption,input.checked);
+    renderStaffTriageRows();
+  });
+  staffToolsContent?.addEventListener('click', event => {
+    if (!event.target.closest('[data-triage-filters-clear]')) return;
+    staffTriageFilters.clear(); renderStaffTriageRows();
+  });
+  document.addEventListener('click', event => {
+    const dropdown = document.getElementById('staff-triage-filters');
+    if (dropdown?.open && !dropdown.contains(event.target)) dropdown.open = false;
+  });
+  const groupStaffTriageDuplicates = rows => {
+    const parents = rows.map((_,index) => index);
+    const root = index => parents[index] === index ? index : (parents[index] = root(parents[index]));
+    const identities = new Map();
+    rows.forEach((row,index) => {
+      const id = getStudentRecordId(row.record);
+      const keys = [...(id ? [`id:${id}`] : []), ...staffEmails(row.record.Primary_Email).map(email => `email:${email}`)];
+      keys.forEach(key => {
+        if (identities.has(key)) parents[root(index)] = root(identities.get(key));
+        else identities.set(key,index);
+      });
+    });
+    const groups = new Map();
+    rows.forEach((row,index) => {
+      const key = root(index);
+      if (!groups.has(key)) groups.set(key,[]);
+      groups.get(key).push(row);
+    });
+    return Array.from(groups.values()).flat();
+  };
+  const renderStaffTriageRows = () => {
+    staffChaserSelectionAnchor = null;
+    staffChaserSelecting = false;
+    const query = String(document.getElementById('staff-triage-filter')?.value || '').toLowerCase();
+    renderStaffTriageFilterOptions();
+    const recordsById = new Map(studentRecords.map(record => [getStudentRecordId(record),record]));
+    const recordsByEmail = new Map(studentRecords.flatMap(record => staffEmails(record.Primary_Email).map(email => [email,record])));
+    const eligible = staffTriageRows.filter(row => matchesStaffTriageFilters(row, recordsById.get(getStudentRecordId(row.record)) || staffEmails(row.record.Primary_Email).map(email => recordsByEmail.get(email)).find(Boolean)));
+    const matching = eligible.filter(row => row.values.join(' ').toLowerCase().includes(query));
+    const matchingIds = new Set(matching.map(row => getStudentRecordId(row.record)).filter(Boolean));
+    const matchingEmails = new Set(matching.flatMap(row => staffEmails(row.record.Primary_Email)));
+    let rows = eligible.filter(row => matching.includes(row) || matchingIds.has(getStudentRecordId(row.record)) || staffEmails(row.record.Primary_Email).some(email => matchingEmails.has(email)));
+    const idCounts = new Map(), emailCounts = new Map();
+    staffTriageRows.forEach(row => {
+      const id = getStudentRecordId(row.record);
+      if (id) idCounts.set(id, (idCounts.get(id) || 0) + 1);
+      staffEmails(row.record.Primary_Email).forEach(email => emailCounts.set(email, (emailCounts.get(email) || 0) + 1));
+    });
+    const duplicateReason = row => [
+      (idCounts.get(getStudentRecordId(row.record)) || 0) > 1 ? `Duplicate Student ID: ${getStudentRecordId(row.record)}` : '',
+      ...staffEmails(row.record.Primary_Email).filter(email => emailCounts.get(email) > 1).map(email => `Duplicate Primary email: ${email}`),
+    ].filter(Boolean).join('; ');
+    if (staffTriageSortKey >= 0) rows.sort((a,b) => String(a.values[staffTriageSortKey] ?? '').localeCompare(String(b.values[staffTriageSortKey] ?? ''), undefined, { numeric: true, sensitivity: 'base' }) * (staffTriageSortDescending ? -1 : 1));
+    else rows = groupStaffTriageDuplicates(rows);
+    const headers = staffTriageData.headers;
+    const index = label => headers.findIndex(header => normalizeHeader(header) === label);
+    const comments = index('comments'), emailColumns = headers.map((header,i) => /email/.test(normalizeHeader(header)) ? i : -1).filter(i => i >= 0);
+    const preferredEmails = [index('primaryemail'),index('instituteemail')].filter(i => i >= 0);
+    const emails = [...preferredEmails,...emailColumns.filter(i => !preferredEmails.includes(i))];
+    const first = [index('studentid'),index('familynames'),index('givennames'),comments].filter(i => i >= 0);
+    const order = [...first,...headers.map((_,i) => i).filter(i => !first.includes(i) && !emails.includes(i)),...emails];
+    document.getElementById('staff-triage-results').innerHTML = `<div class="staff-table-wrap"><table><thead><tr>${order.map(i => `<th scope="col" aria-sort="${i === staffTriageSortKey ? staffTriageSortDescending ? 'descending' : 'ascending' : 'none'}"><button type="button" data-triage-sort="${i}" data-column-label="${escapeHtml(headers[i])}">${escapeHtml(headers[i])} <span>${i === staffTriageSortKey && staffTriageSortDescending ? 'Z..A' : 'A..Z'}</span></button></th>`).join('')}<th data-copy-exclude scope="col">Delete row</th></tr></thead><tbody>${rows.map(row => `<tr data-triage-key="${row.key}" class="${duplicateReason(row) ? 'is-duplicate' : ''}${row.deleted ? ' staff-triage-deleted' : ''}${row.highlightNew && !row.deleted ? ' staff-triage-new' : ''}">${order.map(i => {
+      const editable = !row.deleted && isStaffTriageColumnEditable(i);
+      const changed = String(row.values[i] ?? '') !== String(row.originalValues[i] ?? '');
+      const value = String(row.values[i] ?? '');
+      const addresses = emails.includes(i) ? staffEmails(value) : [];
+      const firstName = String(row.record.Given_Name || '').trim().split(/\s+/)[0] || '';
+      const body = `Hi${firstName ? ' ' + firstName : ''},\n\n\nKind regards,\n${getCurrentTeacherNameForTriage()}`;
+      const href = addresses.length ? `mailto:${addresses.map(encodeURIComponent).join(',')}?subject=${encodeURIComponent('Enrolment update')}&body=${encodeURIComponent(body)}` : '';
+      const display = href ? `<a data-triage-email href="${escapeHtml(href)}" title="Email ${escapeHtml(addresses.join('; '))}">${escapeHtml(value)}</a>` : escapeHtml(value);
+      return `<td data-triage-cell="${i}" class="staff-triage-cell${editable ? ' is-editable' : ''}${changed ? ' is-changed' : ''}${i === comments ? ' staff-comment-cell' : ''}"${editable ? ' tabindex="0"' : ''} title="${escapeHtml([duplicateReason(row), i === comments ? value : editable ? 'Click to edit; use the pencil for email cells' : 'Read only'].filter(Boolean).join('\n'))}"><div class="staff-triage-value${i === comments ? ' staff-triage-history' : ''}">${display}</div>${changed ? '<button type="button" class="staff-triage-undo" data-triage-undo title="Undo this cell" aria-label="Undo this cell">&#8630;</button>' : ''}${editable ? '<button type="button" class="staff-triage-edit" data-triage-edit title="Edit cell" aria-label="Edit cell">&#9998;</button>' : ''}${i === comments ? '<button type="button" class="staff-triage-expand" data-triage-expand hidden title="Show all comments" aria-label="Show all comments">+</button>' : ''}</td>`;
+    }).join('')}<td data-copy-exclude><button type="button" ${row.deleted ? 'data-triage-restore title="Undo row deletion" aria-label="Undo row deletion">&#8630;' : 'data-triage-delete title="Delete row" aria-label="Delete row">&#128465;'}${row.deleted ? ' Undo' : ''}</button></td></tr>`).join('')}</tbody></table></div>`;
+    syncStaffTriageSaveButton();
+  };
+  const closeStaffTriageAutocomplete = () => {
+    const input = document.getElementById('staff-triage-add');
+    const menu = document.getElementById('staff-triage-contacts');
+    if (menu) menu.hidden = true;
+    input?.setAttribute('aria-expanded', 'false');
+    input?.removeAttribute('aria-activedescendant');
+  };
+  const initStaffTriageAutocomplete = () => {
+    const input = document.getElementById('staff-triage-add');
+    const menu = document.getElementById('staff-triage-contacts');
+    let matches = [], active = -1;
+    const choose = index => {
+      const record = matches[index];
+      if (!record) return;
+      input.value = getStudentRecordId(record) || record.Primary_Email || '';
+      closeStaffTriageAutocomplete(); input.focus();
+      // Focus may refresh suggestions; keep the chosen value closed.
+      closeStaffTriageAutocomplete();
+    };
+    const update = () => {
+      const query = input.value.trim().toLowerCase();
+      const numeric = query.match(/^s?(\d{1,7})$/)?.[1];
+      const contacts = staffContacts();
+      if (numeric) {
+        matches = contacts.filter(record => getStudentRecordId(record).startsWith(numeric));
+        if (!matches.length) matches = contacts.filter(record => getStudentRecordId(record).includes(numeric));
+      } else {
+        matches = contacts.filter(record => [record.Primary_Email, record.Given_Name, record.Family_Name, record.Full_Name]
+          .some(value => String(value || '').toLowerCase().includes(query)));
+      }
+      if (!query) matches = [];
+      active = -1; menu.replaceChildren(); input.removeAttribute('aria-activedescendant');
+      matches.forEach((record,index) => {
+        const id = getStudentRecordId(record);
+        const emails = staffEmails(record.Primary_Email);
+        const inTriage = staffTriageRows.some(row => !row.deleted && ((id && getStudentRecordId(row.record) === id) || staffEmails(row.record.Primary_Email).some(email => emails.includes(email))));
+        const option = document.createElement('button');
+        option.type = 'button'; option.tabIndex = -1; option.id = `staff-triage-contact-${index}`;
+        option.className = `staff-triage-contact${inTriage ? ' is-in-triage' : ''}`;
+        option.setAttribute('role', 'option'); option.setAttribute('aria-selected', 'false');
+        option.textContent = formatStudentSearchLabel(record, true);
+        option.addEventListener('mousedown', event => event.preventDefault());
+        option.addEventListener('click', () => choose(index));
+        menu.appendChild(option);
+      });
+      menu.hidden = !matches.length; input.setAttribute('aria-expanded', String(!menu.hidden));
+    };
+    input.addEventListener('input', update);
+    input.addEventListener('focus', update);
+    input.addEventListener('blur', () => setTimeout(closeStaffTriageAutocomplete, 0));
+    input.addEventListener('keydown', event => {
+      if (!menu.hidden && ['ArrowDown','ArrowUp'].includes(event.key)) {
+        event.preventDefault();
+        active = active < 0 ? (event.key === 'ArrowDown' ? 0 : matches.length - 1) :
+          (active + (event.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length;
+        Array.from(menu.children).forEach((option,index) => option.setAttribute('aria-selected', String(index === active)));
+        const option = menu.children[active];
+        input.setAttribute('aria-activedescendant', option.id); option.scrollIntoView({ block: 'nearest' });
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        if (!menu.hidden && active >= 0) choose(active);
+        else if (!menu.hidden && matches.length === 1 && !lookupStaffContacts(input.value).length) choose(0);
+        closeStaffTriageAutocomplete();
+        staffToolsContent.querySelector('[data-staff-action="add-triage"]').click();
+      }
+    });
+  };
+  const renderStaffTriage = () => {
+    const data = staffWorkbookData.sheets.triage;
+    if (!data) { staffToolsContent.innerHTML = '<p>The loaded workbook has no Triage roster.</p>'; return; }
+    if (!staffTriageRows || (staffTriageData !== data && !staffTriageRows.some(row => row.dirty))) {
+      staffTriageData = data; staffTriageBaseBuffer = triageWorkbookBuffer;
+      staffTriageRows = data.rows.map(row => ({ ...row, key: `row-${row.number}`, values: [...row.values], originalValues: [...row.values], record: staffTriageRecord(row), dirty: false })).reverse();
+      const current = staffTriageRows.findIndex(row => getStudentRecordId(row.record) === activeStudentId);
+      if (current >= 0) staffTriagePage = Math.floor(current/40);
+      else if (getActiveStudentRecord() && !staffTriageDeletedStudentIds.has(activeStudentId)) addStaffTriageDraft(activeStudentId, true);
+    }
+    staffToolsContent.innerHTML = `<div class="staff-tool-controls"><label>Find a row <input id="staff-triage-filter" type="search"></label><details id="staff-triage-filters" class="staff-triage-filters"><summary>Filters</summary><div class="staff-triage-filter-panel"><button type="button" data-triage-filters-clear>Clear all</button><p>Match any checked option within a group, and every selected group.</p><div data-triage-filter-options></div></div></details><button type="button" data-triage-filters-clear>Clear</button><label>Add by ID or primary email <span class="staff-triage-student-search"><input id="staff-triage-add" type="text" role="combobox" autocomplete="off" aria-autocomplete="list" aria-controls="staff-triage-contacts" aria-expanded="false"><span id="staff-triage-contacts" role="listbox" aria-label="Students" hidden></span></span></label><button type="button" data-staff-action="add-triage">Add / find student</button></div><p>Click a cell or its pencil to edit. Drag to select columns or a range, then press Ctrl+C to copy. Click an email address to open a draft. New comments start with today's date above earlier comments. Cell Save keeps an edit pending; Save to Triage sheet writes it to the workbook. ${triageWorkbookFileHandle ? '' : 'Use Load from folder to enable saving.'}</p><div id="staff-triage-results"></div>`;
+    initStaffTriageAutocomplete();
+    renderStaffTriageRows();
+  };
+  const markStaffRefreshAction = () => {
+    staffRefreshActionTaken = true;
+    const reload = document.getElementById('staff-refresh-reload');
+    if (reload) reload.hidden = false;
+  };
+  const renderStaffRefresh = () => {
+    staffToolsContent.innerHTML = `<p class="staff-refresh-close-notice">Save and close <strong>Enrolment Data and Tracking.xlsx</strong> first.</p><ol class="staff-refresh-steps"><li><p>Refresh updates the workbook's queries and calculations and rereads credit proposals and amendments.</p><p>Refresh will update 2 sheets with SharePoint data - Student Forms (sent for Nandini) and Credit Transfers.</p><div class="staff-tool-controls"><button type="button" data-staff-action="refresh-workbook"${staffRefreshRunning ? ' disabled' : ''}>Refresh workbook and credit documents</button></div></li><li><label class="staff-paste-label">For Strata, paste into this box an export of Class Listing Report. Include the table header and ensure the columns match the workbook columns<textarea id="staff-strata-paste" rows="5" spellcheck="false" aria-describedby="staff-strata-error"></textarea></label><p id="staff-strata-error" class="staff-strata-error" role="alert" hidden></p><div class="staff-tool-controls"><button type="button" data-staff-action="preview-strata">Preview paste</button><button type="button" id="staff-import-strata" data-staff-action="import-strata" disabled>Save to StrataEnrolments</button></div><div id="staff-strata-preview"></div></li></ol><div id="staff-refresh-reload" class="staff-refresh-reload"${staffRefreshActionTaken ? '' : ' hidden'}><button type="button" data-staff-action="reload-workbook">Reload saved workbook</button></div>`;
+  };
+  const buildStaffStatsReport = () => {
+    const rows = staffWorkbookData?.sheets?.stats?.rows;
+    if (!rows) return null;
+    const values = number => (rows.find(row => row.number === number)?.values || []).map(value => String(value ?? '').trim());
+    const line = number => values(number).filter(Boolean).join(' ');
+    const title = number => escapeHtml(line(number));
+    const summary = [line(5),line(6),line(7)];
+    const headers = values(10), breakdown = [11,12,13,14,16,18].map(values).filter(row => row.some(Boolean));
+    const subjectHeaders = values(26).slice(0,4), subjects = [27,28,29,30].map(number => values(number).slice(0,4)).filter(row => row.some(Boolean));
+    const legend = [
+      line(21) || 'Ongoing = continuing on from previous semester.',
+      'New = FMP is Fuzhou/MP. F is all other international. SHD is domestic',
+      'Returning = Studied with us last semester or the one before (APP, or Incomplete such as deferred).',
+    ];
+    const headingStyle = 'margin:0 0 10px;font-size:15pt;line-height:1.25;font-weight:700;';
+    const cellText = text => escapeHtml(text || '').replace(/\n/g,'<br>');
+    const table = (columns,data,colour,subjectTable = false) => {
+      const visible = columns.map((label,index) => ({ label,index })).filter(({ label }) => label);
+      const spacer = '<td aria-hidden="true" width="24" style="width:24px;min-width:24px;padding:0;border:0;background:#fff;"></td>';
+      return `<table cellpadding="0" cellspacing="0" style="width:auto;max-width:100%;border-collapse:collapse;table-layout:auto;border:0;font-size:11pt;line-height:1.35;"><thead><tr>${visible.map(({ label,index },position) => `${!subjectTable && position === 5 ? spacer : ''}<th scope="col" style="padding:12px 10px;white-space:nowrap;text-align:${index ? 'center' : 'left'};vertical-align:bottom;background:${colour};color:#ffffff;font-weight:700;border:0;">${cellText(label)}</th>`).join('')}</tr></thead><tbody>${data.map((row,rowIndex) => {
+        const total = /^Total turned up$/i.test(row[0]);
+        const background = total ? '#e8eff7' : rowIndex % 2 ? '#f7f9fc' : '#ffffff';
+        return `<tr>${visible.map(({ index },position) => `${!subjectTable && position === 5 ? spacer : ''}<td style="padding:8px 10px;white-space:nowrap;text-align:${index ? 'center' : 'left'};vertical-align:middle;background:${background};color:#172b3a;border:0;border-bottom:1px solid #dbe2e9;${total ? `border-top:2px solid ${colour};` : ''}font-weight:${total || index === 1 || (subjectTable && index === 0) ? '700' : '400'};">${cellText(row[index])}</td>`).join('')}</tr>`;
+      }).join('')}</tbody></table>`;
+    };
+    const html = `<div class="staff-stats-report" style="box-sizing:border-box;width:100%;max-width:1080px;padding:18px;background:#ffffff;color:#172b3a;font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.4;">
+      <div style="margin:0 0 24px;"><h3 style="${headingStyle}color:#203864;">${escapeHtml(summary[0])}</h3><ul style="margin:0;padding-left:24px;list-style-type:disc;">${summary.slice(1).map(text => `<li style="margin:0 0 4px;padding-left:2px;">${escapeHtml(text.replace(/^\s*[•·*-]\s*/,''))}</li>`).join('')}</ul></div>
+      <h3 style="${headingStyle}color:#203864;">${title(9)}</h3>${table(headers,breakdown,'#203864')}
+      <div style="margin:12px 0 26px;text-align:left;"><p style="margin:0 0 5px;font-weight:700;color:#315a86;">Legend</p>${legend.map(text => {
+        const split = text.indexOf(' =');
+        return `<p style="margin:0 0 5px;"><strong>${escapeHtml(text.slice(0,split))}</strong>${escapeHtml(text.slice(split))}</p>`;
+      }).join('')}</div>
+      <h3 style="${headingStyle}color:#244b5a;">${title(25)}</h3>${table(subjectHeaders,subjects,'#244b5a',true)}
+      ${line(31) ? `<p style="margin:8px 0 0;color:#526777;">${escapeHtml(line(31))}</p>` : ''}</div>`;
+    const text = [...summary,'',line(9),headers.join('\t'),...breakdown.map(row => row.join('\t')),'','Legend',...legend,'',line(25),subjectHeaders.join('\t'),...subjects.map(row => row.join('\t')),line(31)].join('\n');
+    return { html, text };
+  };
+  const copyStaffStatsReport = async (report, requireHtml = false) => {
+    if (window.ClipboardItem && navigator.clipboard?.write && window.isSecureContext) {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({
+          'text/plain': new Blob([report.text],{type:'text/plain'}),
+          'text/html': new Blob([report.html],{type:'text/html'}),
+        })]);
+        return true;
+      } catch { /* A formatted email can still be downloaded if rich clipboard access fails. */ }
+    }
+    return requireHtml ? false : copyPlainText(report.text);
+  };
+  const renderStaffStats = () => {
+    const report = buildStaffStatsReport();
+    staffToolsContent.innerHTML = `<div class="staff-tool-controls"><label>Email to <input type="email" id="staff-stats-recipient" autocomplete="email"></label></div>${report ? report.html : '<p>The loaded workbook has no Stats sheet.</p>'}`;
+  };
+  const renderStaffTool = () => {
+    document.getElementById('staff-workbook-title').textContent = staffToolTitles[staffTool];
+    syncStaffTriageSaveButton();
+    document.getElementById('staff-workbook-email').hidden = staffTool !== 'stats';
+    document.getElementById('staff-workbook-email-sazia').hidden = staffTool !== 'stats';
+    document.getElementById('staff-workbook-copy').hidden = ['refresh','lists'].includes(staffTool);
+    if (staffTool !== 'lists') staffListResizeObserver?.disconnect();
+    document.getElementById('staff-workbook-copy').textContent = staffTool === 'stats' ? 'Copy report' : staffTool === 'chaser' ? 'Copy whole table' : 'Copy table';
+    staffToolsModal.querySelectorAll('[data-staff-action^="copy-"]').forEach(button => { button.hidden = staffTool !== 'chaser' || !staffWorkbookData; });
+    staffToolsModal.querySelectorAll('[data-staff-tool]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.staffTool === staffTool)));
+    if (!staffWorkbookData) { staffToolsContent.innerHTML = '<p>Load Enrolment Data and Tracking.xlsx to use these tools.</p>'; return; }
+    ({ chaser: renderStaffChaser, lists: renderStaffLists, credits: renderStaffCreditTransfers, triage: renderStaffTriage, refresh: renderStaffRefresh, stats: renderStaffStats })[staffTool]();
+  };
+  const showStaffTool = async tool => {
+    if (!staffFacing || !staffToolTitles[tool]) return;
+    staffTool = tool; staffToolStatus('');
+    staffToolsModal.classList.add('show'); staffToolsModal.setAttribute('aria-hidden','false');
+    if (!staffWorkbookData && (triageWorkbookFileObject || sourceWorkbookFileObject)) {
+      staffToolsContent.textContent = 'Reading workbook…';
+      try { await readStaffToolsData(); } catch (error) { staffToolStatus(error.message,true); }
+    }
+    renderStaffTool(); document.getElementById('close-staff-workbook').focus();
+  };
+  const hideStaffTools = () => {
+    if (staffTriageEditor) { requestStaffTriageEditDecision(); return; }
+    staffToolsModal.classList.remove('show');staffToolsModal.setAttribute('aria-hidden','true');
+  };
+  const saveStaffTriage = async () => {
+    if (!useTriageWriter) throw new Error('Enable Triage writing in Settings before saving.');
+    const dirty = staffTriageRows.filter(row => row.dirty);
+    if (!dirty.length) return;
+    if (!triageWorkbookFileHandle || !staffTriageBaseBuffer) throw new Error('Load the workbook with Load from folder before saving Triage.');
+    if (!await ensureFileHandleReadWritePermission(triageWorkbookFileHandle) || !await ensureTriageWorkbookClosedForWrite()) return;
+    const headers = staffTriageData.headers.map(normalizeHeader), at = (row,label) => String(row.values[headers.indexOf(label)] || '').trim();
+    const updates = dirty.filter(row => !row.automatic || row.userEdited).map(row => {
+      const id = getStudentRecordId(row.record), email = at(row,'primaryemail');
+      const layout = { headerRow: staffTriageData.headerRow, startColumn: staffTriageData.startColumn, headers: staffTriageData.headers };
+      if (row.deleted) return row.isNew ? null : { studentId: id, originalId: row.originalValues[headers.indexOf('studentid')], originalEmail: row.originalValues[headers.indexOf('primaryemail')], rowNumber: row.number, deleted: true, layout, cells: [], values: {} };
+      if (row.isNew && !at(row,'familynames') && !at(row,'givennames')) throw new Error('Enter a family or given name for each new Triage row.');
+      if (!id && !staffEmails(email).length) throw new Error('Each row needs a student ID or primary email.');
+      const cells = row.values.flatMap((value,index) => isStaffTriageColumnEditable(index) && (row.isNew || String(value ?? '') !== String(row.originalValues[index] ?? '')) ? [{ index, value: String(value ?? '') }] : []);
+      return { studentId: id, originalId: row.originalValues[headers.indexOf('studentid')], originalEmail: row.originalValues[headers.indexOf('primaryemail')], rowNumber: row.number, isNew: !!row.isNew,
+        layout: { headerRow: staffTriageData.headerRow, startColumn: staffTriageData.startColumn, headers: staffTriageData.headers }, cells,
+        values: row.isNew ? { familyName: at(row,'familynames'), givenName: at(row,'givennames'), familyNameEdited: true, givenNameEdited: true, handledBy: at(row,'handledby'), ...(id ? {} : { primaryEmail: email, primaryEmailEdited: true }) } : {} };
+    }).filter(Boolean);
+    if (!updates.length) { staffTriageRows = staffTriageRows.filter(row => !(row.isNew && row.deleted)); renderStaffTool(); return; }
+    const result = await staffWorkerRequest('saveStaffTriageRows',{ buffer: staffTriageBaseBuffer, updates, parseInfo: triageParseInfo, rowLane: getResolvedTriageWritingLane() });
+    if (!await writeUpdatedTriageWorkbook(result)) return;
+    let backupSaved = true;
+    for (const change of result.changes) {
+      if (change.deleted && change.studentId) staffTriageDeletedStudentIds.add(change.studentId);
+      if (change.studentId && !change.deleted) triageRecords.set(change.studentId,{ ...(triageRecords.get(change.studentId) || {}), ...change.values });
+      if (!await appendTriageUpdateBackup({ ...result, oldRow: change.oldRow, newRow: change.newRow },{action:'Staff Triage save',studentId:change.studentId,values:change.values})) backupSaved = false;
+    }
+    staffTriageRows = null;
+    await readStaffToolsData();
+    for (const change of result.changes.filter(change => change.deleted && change.studentId)) {
+      const remaining = staffWorkbookData.sheets.triage?.rows.find(row => getStudentRecordId(staffTriageRecord(row)) === change.studentId);
+      if (!remaining) triageRecords.delete(change.studentId);
+    }
+    renderStaffTool(); updateStudentPreview();
+    const deletedCount = result.changes.filter(change => change.deleted).length;
+    staffToolStatus(`Saved ${result.changes.length} Triage row change${result.changes.length === 1 ? '' : 's'}${deletedCount ? `, including ${deletedCount} deletion${deletedCount === 1 ? '' : 's'}` : ''}.${backupSaved ? '' : ' The separate update log could not be saved.'}`, !backupSaved);
+  };
+  const previewStaffStrata = (showEmptyError = true) => {
+    const input = document.getElementById('staff-strata-paste'), errorMessage = document.getElementById('staff-strata-error');
+    const preview = document.getElementById('staff-strata-preview');
+    staffStrataRows = []; staffStrataHeaders = [];
+    document.getElementById('staff-import-strata').disabled = true;
+    input.removeAttribute('aria-invalid'); errorMessage.hidden = true; errorMessage.textContent = ''; preview.innerHTML = '';
+    const text = input.value.trim();
+    if (text) markStaffRefreshAction();
+    if (!text && !showEmptyError) { staffToolStatus(''); return false; }
+    try {
+      if (!text) throw new Error('Paste the Class Listing Report, including its table header row.');
+      const expected = staffWorkbookData?.sheets?.strata?.headers;
+      if (!expected || expected.length !== 25 || expected.some(header => !String(header).trim())) throw new Error('The workbook column headers are unavailable. Reload the workbook before validating the paste.');
+      const book = XLSX.read(text,{type:'string',raw:true,FS:'\t'});
+      const rows = XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]],{header:1,defval:'',raw:true}).filter(row => row.some(value => String(value).trim()));
+      const headerIndex = rows.findIndex(row => row.some(value => ['studentid','moduleuocid'].includes(normalizeHeader(value))));
+      if (headerIndex < 0) throw new Error('No table header row was pasted. Copy the Class Listing Report again, including the table header row.');
+      const headers = rows[headerIndex].map(value => String(value).trim());
+      const normalize = value => String(value ?? '').trim().replace(/\s+/g,' ').toLowerCase();
+      const mismatches = Array.from({length:Math.max(headers.length,expected.length)},(_,index) => normalize(headers[index]) === normalize(expected[index]) ? '' : `Column ${XLSX.utils.encode_col(index)}: expected "${expected[index] || '(no column)'}", received "${headers[index] || '(missing)'}"`).filter(Boolean);
+      if (mismatches.length) throw new Error(`Column headers do not match the workbook. ${mismatches.join('; ')}. Copy the same columns in the same order.`);
+      const data = rows.slice(headerIndex+1);
+      if (!data.length) throw new Error('The table header is present, but no enrolment rows were pasted.');
+      if (data.some(row => row.length !== 25 || !/^S?\d{7}$/i.test(String(row[0]).trim()) || !/^[A-Z]{3,5}\d{3}$/i.test(String(row[6]).trim()))) throw new Error('Every enrolment row must match the 25 workbook columns, with a seven-digit student ID in A and Module/UoC ID in G.');
+      staffStrataRows = data.map(row => row.map(value => String(value)));
+      staffStrataHeaders = headers;
+      const excluded = data.filter(row => String(row[5]).includes('9') || String(row[7]).toUpperCase() === 'W').length;
+      preview.innerHTML = `<p>${data.length} enrolment rows for ${new Set(data.map(row => String(row[0]))).size} students. Saving replaces the existing StrataEnrolments data and removes any old trailing rows. ${excluded} rows have CN containing 9 or status W and are excluded by the workbook's enrolment calculations.</p>` + staffTable(['ID','Family','Given','CN','Subject','Status','Academic year'],data.slice(0,8).map(row => [row[0],row[1],row[2],row[5],row[6],row[7],row[23]]));
+      document.getElementById('staff-import-strata').disabled = false;
+      staffToolStatus('Column headers match. Ready to replace the existing StrataEnrolments data.');
+      return true;
+    } catch (error) {
+      input.setAttribute('aria-invalid','true'); errorMessage.textContent = error.message; errorMessage.hidden = false;
+      staffToolStatus(error.message,true);
+      return false;
+    }
+  };
+  const importStaffStrata = async () => {
+    if (hasUnsavedStaffTriage()) throw new Error('Save your Triage changes before importing a new Strata export.');
+    if (!staffStrataRows.length) throw new Error('Preview the paste before saving.');
+    if (!triageWorkbookFileHandle || !triageWorkbookBuffer) throw new Error('Load the workbook with Load from folder before saving the Strata export.');
+    if (!await ensureFileHandleReadWritePermission(triageWorkbookFileHandle) || !await ensureTriageWorkbookClosedForWrite()) return;
+    const result = await staffWorkerRequest('importStaffStrataRows',{buffer:triageWorkbookBuffer,rows:staffStrataRows,headers:staffStrataHeaders});
+    if (!await writeUpdatedTriageWorkbook(result)) return;
+    staffTriageRows = null;
+    staffToolStatus(`Replaced StrataEnrolments with ${result.importedRows} rows; previous data and old trailing rows were removed. Refresh the workbook to update its calculated lists and stats.`);
+    staffStrataRows = []; document.getElementById('staff-import-strata').disabled = true;
+  };
+  document.addEventListener('click',event => { const button=event.target.closest('[data-staff-tool]');if(button) { event.preventDefault();if(!staffToolsBusy) void showStaffTool(button.dataset.staffTool); } });
+  staffToolsContent?.addEventListener('input',event => {
+    if (event.target.id === 'staff-triage-filter') { staffTriagePage=0;renderStaffTriageRows(); }
+    if (event.target.id === 'staff-strata-paste') previewStaffStrata(false);
+  });
+  staffToolsContent?.addEventListener('change',event => {
+    if (event.target.id === 'staff-email-list-jump' && event.target.value) {
+      const row = document.getElementById(`staff-email-list-${event.target.value}`);
+      row?.scrollIntoView({behavior:'smooth',block:'start'}); row?.focus({preventScroll:true});
+    }
+    if (event.target.id === 'staff-chaser-list') { staffChaserListNumber=event.target.value;staffChaserQuery=(staffWorkbookData.emailLists || []).find(list => list.number === Number(event.target.value))?.recipients || '';updateStaffChaser(); }
+    if (event.target.id === 'staff-chaser-exclusions') updateStaffChaser();
+  });
+  const runStaffAction = async (action, button) => {
+    if (['refresh-workbook','preview-strata','import-strata'].includes(action)) markStaffRefreshAction();
+    if (action === 'add-triage') {
+      const added = addStaffTriageDraft(document.getElementById('staff-triage-add').value);
+      document.getElementById('staff-triage-filter').value = '';
+      staffTriageFilters.clear();
+      closeStaffTriageAutocomplete(); renderStaffTriageRows();
+      if (added) {
+        const table = staffToolsContent.querySelector('#staff-triage-results .staff-table-wrap');
+        if (table) table.scrollTop = 0;
+      }
+      const row = staffToolsContent.querySelector(`[data-triage-key="${staffTriageFocus}"]`);
+      if (!added) row?.scrollIntoView({ block: 'nearest' });
+      staffToolStatus(added ? 'New row added at the top, ready to complete and save.' : 'Student already in Triage; showing their existing row.');
+    }
+    const emailFields = { 'copy-emails': ['Institute_Email','Primary_Email'], 'copy-institute-emails': ['Institute_Email'], 'copy-personal-emails': ['Primary_Email'], 'copy-personal-secondary-emails': ['Primary_Email','Secondary_Email'] };
+    if (emailFields[action]) {
+      const values=staffChaserRows.filter(record => !record.Detail_Sources?.EmailExclusions).flatMap(record => emailFields[action].map(field => record[field]));
+      const emails=staffEmails(values.filter(Boolean).join(';')).filter(email => !(staffWorkbookData.exclusions || []).includes(email));
+      if(await copyPlainText(emails.join('; '))) { flashCopyButton(button);staffToolStatus(`Copied ${emails.length} email addresses.`); }
+    }
+    if (action === 'copy-phones' && await copyPlainText([...new Set(staffChaserRows.map(record=>staffChaserMobile(record.Mobile)).filter(Boolean))].join('\n'))) flashCopyButton(button);
+    if (action === 'validate-credit-transfers') await searchStaffCreditTransfers(button);
+    if (action === 'preview-strata') previewStaffStrata();
+    if (action === 'import-strata') await importStaffStrata();
+    if (action === 'reload-workbook') await reloadStaffWorkbook();
+    if (action === 'refresh-workbook') await refreshStaffWorkbook();
+  };
+  staffToolsModal?.addEventListener('click',async event => {
+    const button=event.target.closest('button');if(!button || staffToolsBusy || (!staffToolsContent.contains(button) && !button.dataset.staffAction)) return;
+    try {
+      if (button.hasAttribute('data-staff-credit-expand')) {
+        const expanded = button.closest('.staff-credit-review').classList.toggle('is-expanded');
+        button.textContent = expanded ? '\u2212' : '+';
+        button.setAttribute('aria-expanded',String(expanded));
+        button.setAttribute('aria-label',expanded ? 'Collapse issues' : 'Show all issues');
+        button.title = expanded ? 'Collapse issues' : 'Show all issues';
+        updateStaffCommentOverflow();
+      }
+      if (button.hasAttribute('data-staff-list-expand')) { const box=button.closest('.staff-list-scroll');box.classList.toggle('is-expanded');updateStaffListOverflow([box]); }
+      if (button.hasAttribute('data-staff-chaser-sort')) { const key=Number(button.dataset.staffChaserSort);staffChaserSortDescending=staffChaserSortKey===key && !staffChaserSortDescending;staffChaserSortKey=key;renderStaffChaserResults(); }
+      if (button.dataset.staffListCopy) { const list=staffWorkbookData.emailLists.find(list=>list.number===Number(button.dataset.staffListCopy));if(await copyPlainText(list.recipients)) flashCopyButton(button); }
+      if (button.dataset.staffListChase) { staffChaserListNumber=button.dataset.staffListChase;staffChaserQuery=staffWorkbookData.emailLists.find(list=>list.number===Number(button.dataset.staffListChase)).recipients;await showStaffTool('chaser'); }
+      if (button.dataset.staffPage) { staffTriagePage=Math.max(0,staffTriagePage+Number(button.dataset.staffPage));renderStaffTriageRows(); }
+      if (button.dataset.staffAction) { staffToolsBusy=true;button.disabled=true;await runStaffAction(button.dataset.staffAction,button); }
+    } catch(error) { staffToolStatus(error.message,true); }
+    finally { staffToolsBusy=false;button.disabled=false;if (staffTool === 'triage') syncStaffTriageSaveButton(); }
+  });
+  const copyStaffTable = async button => {
+    if (staffTool === 'stats') {
+      const report = buildStaffStatsReport();
+      if (!report) return false;
+      const copied = await copyStaffStatsReport(report);
+      if (copied && button) flashCopyButton(button);
+      return copied;
+    }
+    const table=staffToolsContent.querySelector('table'); if(!table) return false;
+    const clone=table.cloneNode(true);clone.querySelectorAll('[data-copy-exclude]').forEach(node=>node.remove());
+    clone.querySelectorAll('[data-staff-chaser-sort], [data-triage-sort]').forEach(button=>button.replaceWith(document.createTextNode(button.dataset.columnLabel)));
+    clone.querySelectorAll('[data-triage-undo], [data-triage-edit], [data-triage-expand], [data-staff-credit-expand]').forEach(button=>button.remove());
+    clone.querySelectorAll('input,textarea').forEach(input=>input.replaceWith(document.createTextNode(input.value)));
+    const text=[...clone.rows].map(row=>[...row.cells].map(cell=>cell.textContent.trim()).join('\t')).join('\n');
+    const copied=await copyGraduationPanelContent(text,clone.outerHTML);if(copied && button) flashCopyButton(button);return copied;
+  };
+  document.getElementById('staff-workbook-copy')?.addEventListener('click',event=>void copyStaffTable(event.currentTarget));
+  const emailStaffStats = async (button, toSazia = false) => {
+    const report = buildStaffStatsReport();
+    if (!report) { staffToolStatus('Load a workbook containing Stats first.',true); return; }
+    const recipient = document.getElementById('staff-stats-recipient');
+    if (!toSazia && (!recipient.reportValidity() || !staffEmails(recipient.value).length)) { staffToolStatus('Enter a recipient email address.',true);return; }
+    const to = toSazia ? 'SaziaParvin@melbournepolytechnic.edu.au' : staffEmails(recipient.value).join('; ');
+    const cc = toSazia ? 'UmaJagan@melbournepolytechnic.edu.au; NandiniBiskunda@melbournepolytechnic.edu.au' : '';
+    const firstName = toSazia ? 'Sazia' : 'colleagues';
+    const subject = `BIT enrolment stats — ${getCurrentSemesterEmailLabel()}`;
+    button.disabled = true;
+    try {
+      if (await copyStaffStatsReport(report,true) && launchOutlookComDraftFromClipboard(to,subject,firstName,cc)) {
+        staffToolStatus('Opening a formatted Outlook draft for review.');
+        return;
+      }
+      const { salutation, signoff } = buildEmailDraftPartsSync(firstName);
+      const html = `<html><body style="font-family:Calibri,Arial,sans-serif;font-size:11pt;"><p>${escapeHtml(salutation)}</p>${report.html}<p>${escapeHtml(signoff).replace(/\n/g,'<br>')}</p></body></html>`;
+      const encode = text => btoa(Array.from(new TextEncoder().encode(text),byte => String.fromCharCode(byte)).join(''));
+      const wrap = text => encode(text).match(/.{1,76}/g)?.join('\r\n') || '';
+      const boundary = `planner-stats-${crypto.randomUUID()}`;
+      const message = [`To: ${to.replace(/;/g,',')}`, ...(cc ? [`Cc: ${cc.replace(/;/g,',')}`] : []), `Subject: =?UTF-8?B?${encode(subject)}?=`, 'X-Unsent: 1', 'MIME-Version: 1.0', `Content-Type: multipart/alternative; boundary="${boundary}"`, '', `--${boundary}`, 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', wrap(`${salutation}\n\n${report.text}\n\n${signoff}`), `--${boundary}`, 'Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', wrap(html), `--${boundary}--`, ''].join('\r\n');
+      const url = URL.createObjectURL(new Blob([message],{type:'message/rfc822'}));
+      const link = document.createElement('a');link.href=url;link.download='BIT-enrolment-stats.eml';link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      staffToolStatus('Formatted email draft downloaded. Open it in your email app to review and send.');
+    } catch (error) { staffToolStatus(error.message,true); }
+    finally { button.disabled = false; }
+  };
+  document.getElementById('staff-workbook-email')?.addEventListener('click',event=>void emailStaffStats(event.currentTarget));
+  document.getElementById('staff-workbook-email-sazia')?.addEventListener('click',event=>void emailStaffStats(event.currentTarget,true));
+  document.getElementById('staff-workbook-save')?.addEventListener('click',async event => {
+    if(staffToolsBusy) return;staffToolsBusy=true;event.currentTarget.disabled=true;
+    try { staffToolStatus('Saving Triage…',false,true);await saveStaffTriage(); } catch(error) {staffToolStatus(error.message,true);}
+    finally {
+      if (staffToolsStatus.classList.contains('is-running')) staffToolStatus('No Triage changes saved.');
+      staffToolsBusy=false;syncStaffTriageSaveButton();
+    }
+  });
+  ['close-staff-workbook','close-staff-workbook-cta'].forEach(id=>bindModalCloseControl(document.getElementById(id),hideStaffTools));
+  staffToolsModal?.addEventListener('click',event=>{if(event.target===staffToolsModal)hideStaffTools();});
+  document.addEventListener('keydown', event => {
+    if (!staffToolsModal?.classList.contains('show')) return;
+    const filters = document.getElementById('staff-triage-filters');
+    if (event.key === 'Escape' && filters?.open) {
+      event.preventDefault(); event.stopImmediatePropagation(); filters.open = false; filters.querySelector('summary').focus(); return;
+    }
+    if (event.key === 'Escape' && event.target.id === 'staff-triage-add' && event.target.getAttribute('aria-expanded') === 'true') {
+      event.preventDefault(); event.stopImmediatePropagation(); closeStaffTriageAutocomplete(); return;
+    }
+    if (document.querySelector('.staff-triage-dialog[open]')) { if (event.key === 'Escape') event.stopImmediatePropagation(); return; }
+    if (staffTriageEditor) {
+      if (event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); requestStaffTriageEditDecision(); }
+      return;
+    }
+    if (event.target.closest('[data-triage-cell].is-editable') && ['Enter','F2'].includes(event.key)) return;
+    if (event.key === 'Escape' || (event.key === 'Enter' && !event.target.closest('input,textarea,select,button,a,summary'))) {
+      event.preventDefault(); event.stopImmediatePropagation(); hideStaffTools();
+    }
+  }, true);
+  document.getElementById('staff-workbook-tools')?.classList.toggle('hidden-initial', !staffFacing || !staffWorkbookData || !sourceWorkbookFileObject);
+
+  function hasUnsavedStaffTriage() { return staffTriageRows?.some(row=>row.dirty && (!row.automatic || row.userEdited)); }
+  async function reloadStaffWorkbook() {
+    if(hasUnsavedStaffTriage()) throw new Error('Save your Triage changes before reloading the workbook.');
+    if(!triageWorkbookFileHandle) throw new Error('Use Load from folder to reload the saved workbook.');
+    const file=await triageWorkbookFileHandle.getFile(), buffer=await file.arrayBuffer();
+    const selectedId=activeStudentId;
+    const selections=[...subjectState].filter(([,state])=>state.toggled).map(([code])=>code);
+    triageWorkbookBuffer=buffer.slice(0);
+    const parsed=await parseWorkbookDataAsync(buffer);
+    if(!parsed?.records?.length) throw new Error('The refreshed workbook has no student records.');
+    studentRecords=parsed.records;staffWorkbookState.setCourseInfo(parsed.courseInfo);
+    sourceWorkbookFileObject=triageWorkbookFileObject=file;
+    staffTriageRows=null;
+    await parseTriageWorkbookBuffer(triageWorkbookBuffer.slice(0),++triageParseRunId);
+    if(selectedId) {
+      clearActiveStudentState({keepInput:true,keepExtractedId:false,skipPreviewUpdate:true});
+      const record=findStudentRecordById(selectedId);
+      if(record) applyStudentSearchSelection(record,{committed:false,skipReminder:true});
+      selections.forEach(code=>{const state=subjectState.get(code);if(state && !state.completed) state.toggled=true;});
+      applySubjectStateToCells();conditionalRecompute({force:true,usePlanned:true});updateSelectedList();
+    }
+    renderStaffTool();staffToolStatus('Reloaded the saved workbook.');
+  }
+  async function refreshStaffWorkbook() {
+    if(staffRefreshRunning) return;
+    if(hasUnsavedStaffTriage()) throw new Error('Save your Triage changes before refreshing the workbook.');
+    if(getClientOs()!=='windows' || !isEnrolProtocolEnabled()) throw new Error('Enable Windows integration to refresh the workbook in Excel.');
+    if(!triageWorkbookFileHandle) throw new Error('Use Load from folder before refreshing the workbook.');
+    const file=await triageWorkbookFileHandle.getFile();
+    if(file.name!=='Enrolment Data and Tracking.xlsx') throw new Error('Open Enrolment Data and Tracking.xlsx with Load from folder to refresh it.');
+    let directory=triageWorkbookDirectoryHandle;
+    if(!directory) {
+      const root=await getStoredStaffFolderHandleWithReadGrant(), path=root && await root.resolve(triageWorkbookFileHandle);
+      if(path) { directory=root;for(const part of path.slice(0,-1)) directory=await directory.getDirectoryHandle(part); }
+    }
+    if(!directory) throw new Error('Select the Operations folder with Load from folder so refresh progress can be read.');
+    const semester=await getOperationalSemesterFolderPath();
+    if(!semester) throw new Error('The current semester folder is unavailable. Check settings.txt.');
+    const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+    const hash=[...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,'0')).join('');
+    const requestId=crypto.randomUUID();
+    const started=launchEnrolProtocol(joinPath(joinPath(semester,'Enrolment System'),file.name),{protocolHost:'run',workbookRefresh:true,refreshRequestId:requestId,workbookHash:hash,creditTransfersRootPath:joinPath(getPathDirname(semester.replace(/[\\/]+$/,'')),'credit transfers'),tempRootPath:joinPath(semester,'Our temp and working files')});
+    if(!started) throw new Error('The Windows refresh helper could not be started.');
+    staffRefreshRunning=true;
+    try {
+      const deadline=Date.now()+330000;
+      staffToolStatus('Waiting for Windows integration to start the refresh…',false,true);
+      while(Date.now()<deadline) {
+        let status=null;
+        try {
+          const statusFile=await (await directory.getFileHandle('.planner-refresh-status.json')).getFile();
+          status=JSON.parse((await statusFile.text()).replace(/^\uFEFF/,''));
+        } catch { /* The helper may still be creating or replacing the status file. */ }
+        if(status?.requestId===requestId) {
+          staffToolStatus(status.message || 'Refreshing workbook…',status.state==='error',status.state==='running');
+          if(status.state==='error') throw new Error(status.message);
+          if(status.state==='complete') { staffToolStatus('Reloading the refreshed workbook…',false,true);await reloadStaffWorkbook();staffToolStatus(status.message);return; }
+        }
+        await new Promise(resolve=>setTimeout(resolve,1000));
+      }
+      throw new Error('No completed refresh was reported. Check Windows integration and reload the saved workbook after it finishes.');
+    } finally { staffRefreshRunning=false; }
+  }
+
+  function studentDetailValue(record, ...labels) {
+    for (const source of [record, ...Object.values(record?.Detail_Sources || {})]) {
+      for (const label of labels) {
+        const key = Object.keys(source || {}).find(key => normalizeHeader(key) === normalizeHeader(label));
+        if (key && source[key] !== '' && source[key] != null) return String(source[key]);
+      }
+    }
+    return '';
+  }
+  function isProposedCredit(code) {
+    const record = getActiveStudentRecord();
+    if (!staffFacing || !record || !creditReviewDetails(record).proposed.includes(code)) return false;
+    return !subjectState.get(code)?.completed && record.Proposed_Credit_States?.[code] !== 'absent';
+  }
+  function cycleProposedCredit(code) {
+    const record = getActiveStudentRecord();
+    if (!staffFacing || !record || !creditReviewDetails(record).proposed.includes(code)) return false;
+    const next = subjectState.get(code)?.completed ? 'absent' : isProposedCredit(code) ? 'completed' : 'proposed';
+    (record.Proposed_Credit_States ||= {})[code] = next;
+    subjectState.set(code, { completed: next === 'completed', toggled: false });
+    manualEntryResults = manualEntryResults.filter(entry => entry.id !== code);
+    manualEntryMeta.delete(code);
+    if (next === 'completed') {
+      manualEntryResults.push({ id: code, result: 'CRT', date: '' });
+      manualEntryMeta.set(code, { result: 'CRT', date: '' });
+    }
+    applySubjectStateToCells(); rebuildElectiveBitStateFromState();
+    setElectiveCredits(buildElectiveAssignments(), true);
+    conditionalRecompute({ force: true, usePlanned: false });
+    updateElectiveWarning(); updateSelectedList(); updateResetState();
+    if (courseMapModal?.classList.contains('show')) updateCourseMapStatuses();
+    updateBookmarkableSettingsUrl();
+    return true;
+  }
+  function creditReviewDetails(record) {
+    const codes = value => [...new Set((String(value).match(/\b(?:BIT|USE)\d{3}\b/gi) || []).map(code => code.toUpperCase()))];
+    const source = record?.Detail_Sources?.CRT || record || {};
+    const value = label => {
+      const text = String(Object.entries(source).find(([key]) => normalizeHeader(key) === normalizeHeader(label))?.[1] ?? '').trim();
+      return /^(?:0[\s,;]*)+$/.test(text) ? '' : text;
+    };
+    const proposedText = value('Proposed credit codes');
+    const proposed = codes(proposedText);
+    const amendments = value('Amendment codes');
+    const document = value('Credit document');
+    const amendmentDocument = value('Amendment document');
+    const history = record?.Raw_History || [];
+    const credited = new Set(history.filter(row => /^(CRT|RPL)$/i.test(row['Result ID'] || '')).flatMap(row => codes(row['Enrolment Unit'])));
+    const passed = new Set(history.filter(row => getGradeStatus(row['Result ID']) === 'pass' && !/^(CRT|RPL)$/i.test(row['Result ID'] || '')).flatMap(row => codes(row['Enrolment Unit'])));
+    const duplicate = [...credited].filter(code => passed.has(code));
+    const mismatch = proposedText ? [...new Set([...proposed.filter(code => !credited.has(code)), ...[...credited].filter(code => !proposed.includes(code))])] : [];
+    return { proposed, unprocessed: proposed.filter(code => !credited.has(code) && !passed.has(code)), amendments, document, amendmentDocument, duplicate, mismatch };
+  }
+  function creditDocumentHref(path) {
+    const text = String(path || '').trim();
+    if (/^https?:\/\//i.test(text)) return text;
+    const relative = text.match(/(?:^|[\\/])General - Bachelor of Information Technology Operations[\\/](.+)$/i)?.[1];
+    if (relative) {
+      const library = new URL(CREDIT_TRANSFERS_SHAREPOINT_URL);
+      const root = library.searchParams.get('id').replace(/\/credit transfers\/?$/i, '');
+      return library.origin + [...root.split('/'), ...relative.split(/[\\/]/)].map(segment => encodeURIComponent(segment)).join('/');
+    }
+    return /^(file:)/i.test(text) || isAbsoluteFsPath(text) ? toFolderHref(text) : '';
+  }
+  function creditReviewMessages(record) {
+    if (!record) return [];
+    const review = creditReviewDetails(record);
+    const link = path => String(path || '').split(/\r?\n/).filter(Boolean).map(path => {
+      const href = creditDocumentHref(path);
+      return href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(getPathBasename(path) || path)}</a>` : escapeHtml(path);
+    }).join('; ');
+    const messages = [];
+    if (review.amendments) messages.push({ severity: 'warning', title: 'Credit transfer amendment', html: `<p>Credit transfer amendment: ${escapeHtml(review.amendments)}. ${link(review.amendmentDocument)}</p>` });
+    if (review.mismatch.length) messages.push({ severity: 'error', title: 'Credit transfer mismatch', html: `<p>Credit transfer history differs from the proposed credits: ${escapeHtml(review.mismatch.join(', '))}. Check ${link(review.document)}${review.amendments ? ' and the amendment before changing the approved history' : ' before processing the application'}.</p>` });
+    if (review.duplicate.length) {
+      const free = Math.max(0, programRequirements.elective - getCompletedElectiveCount());
+      messages.push({ severity: 'warning', title: 'Credit also studied and passed', html: `<p>${escapeHtml(review.duplicate.join(', '))}: credit was granted and the subject was also studied and passed. ${free ? `${free} elective slot${free === 1 ? ' is' : 's are'} still available. Consider an amendment to replace the duplicate credit with an eligible USE credit, subject to approval and the original study supporting it.` : 'All elective slots are filled, so an additional USE credit would not count toward graduation. Review the credit application before requesting a substitution.'}</p>` });
+    }
+    return messages;
+  }
+  const fullDetailsModal = document.getElementById('full-student-details-modal');
+  const fullDetailsContent = document.getElementById('full-student-details-content');
+  const fullDetailsButton = document.getElementById('open-full-student-details');
+  let fullDetailsTables = [];
+  const fullDetailsLine = (label, value, alert = false, html = false) => value === '' || value == null ? ''
+    : `<p class="full-details-line${alert ? ' full-details-alert' : ''}"><strong>${escapeHtml(label)}:</strong> <span class="full-details-value">${html ? value : escapeHtml(String(value))}</span></p>`;
+  const fullDetailsSection = (title, body, valuesOnly = false, copy = true) => `<section class="full-details-section"${valuesOnly ? ' data-values-only' : ''}><h3>${escapeHtml(title)}${copy ? `<button type="button" class="full-details-copy-icon" aria-label="Copy ${escapeHtml(title)}" title="Copy ${escapeHtml(title)}">⧉</button>` : ''}</h3><div class="full-details-section-content">${body}</div></section>`;
+  const fullDetailsTable = (title, headers, rows, sortable = true) => {
+    const index = fullDetailsTables.push({ headers, rows, sortKey: -1, descending: false }) - 1;
+    return fullDetailsSection(title, `<table data-details-table="${index}"><thead><tr>${headers.map((header, key) => `<th scope="col">${sortable ? `<button type="button" data-details-sort="${key}">${escapeHtml(header)} ↕</button>` : escapeHtml(header)}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(value => `<td>${escapeHtml(String(value ?? ''))}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
+  };
+  const buildFullStudentDetails = () => {
+    const record = getActiveStudentRecord();
+    fullDetailsTables = [];
+    if (!record) return '<p>Select a student to see their full details.</p>';
+    const value = (...labels) => studentDetailValue(record, ...labels);
+    const family = String(record.Family_Name || '').toUpperCase();
+    const given = toProperCase(record.Given_Name || '');
+    const phone = [record.Mobile, value('Landline', 'Home phone')].filter(Boolean).map(number => String(number).replace(/^(4\d{8})$/, '0$1'));
+    const emails = [...new Set([record.Institute_Email, record.Primary_Email, record.Secondary_Email].filter(Boolean))];
+    const emailHtml = emails.map(email => {
+      const recipients = [...new Set([record.Institute_Email, record.Primary_Email, ...(email === record.Secondary_Email ? [record.Secondary_Email] : [])].filter(Boolean))];
+      const teacher = emailScriptsCache?.preferences?.signOffName || getSettingsSignOffPrefs()?.signOffName || '';
+      const body = `Hi ${toProperCase(getStudentFirstName(record))},\n\n\n\n${teacher}`;
+      return `<a href="mailto:${escapeHtml(recipients.join(';'))}?subject=${encodeURIComponent(`Enrolment in ${getCurrentSemesterEmailLabel()}`)}&amp;body=${encodeURIComponent(body)}">${escapeHtml(email)}</a>`;
+    }).join('; ');
+    const personalFields = [
+      ['ID', record.Student_IDs_Unique], ['Name', [family, given].filter(Boolean).join(', ')],
+      ['Phone', [...new Set(phone)].map(number => `<a href="tel:${escapeHtml(String(number).replace(/[^+\d]/g, ''))}">${escapeHtml(String(number))}</a>`).join(' '), false, true],
+      ['Emails', emailHtml, false, true], ['DOB', formatDobForCopy(record.DOB)],
+      ['Gender', value('Gender')], ['USI', value('USI', 'Verified USI')],
+      ['Citizen/Residency', value('Residency', 'Citizen/Residency Status (E358)')], ['Country of birth', value('Country of Birth')],
+      ['Nationality', record.Nationality], ['Visa', record.Visa_Type], ['Visa expiry', value('Visa Expiry')],
+      ['Passport', value('Passport')], ['Term address', value('Term Address')],
+      [record.International_Office_Location_Label || 'Location', record.International_Office_Location],
+      ['International Office notes', record.International_Office_Notes || record.Detail_Sources?.InternationalOffice?.Notes],
+    ];
+    const history = record.Raw_History || [];
+    const failures = new Map();
+    const studiedCounts = new Map();
+    history.filter(row => row['Result ID'] && !/^(CRT|RPL)$/i.test(row['Result ID'])).forEach(row => {
+      const code = row['Enrolment Unit']; studiedCounts.set(code,(studiedCounts.get(code) || 0)+1);
+    });
+    history.filter(row => isFailGradeToken(row['Result ID'])).forEach(row => {
+      const code = row['Enrolment Unit']; failures.set(code, (failures.get(code) || 0) + 1);
+    });
+    const remaining = getRemainingSubjectsNotPlanned();
+    const possibleMajors = Object.keys(majorLayouts).filter(key => new Set(getActiveElectiveCodes(key)).size <= programRequirements.elective);
+    const majors = Object.keys(majorLayouts).map(key => `${getMajorNameFromKey(key)}: ${majorLayouts[key].filter(code => subjectState.get(code)?.completed).length} completed${possibleMajors.includes(key) ? '' : ' (exceeds elective capacity)'}`);
+    const triage = triageRecords.get(getStudentRecordId(record)) || {};
+    const offered = /offered/i.test(record.Accepted_Offered || '') && !/accepted/i.test(record.Accepted_Offered || '');
+    const studyFields = [
+      ...(offered ? [['Accepted or Offered', record.Accepted_Offered, true]] : []),
+      ['Status (E358)', value('Status (E358)', 'Citizen/Residency Status (E358)')],
+      ['Status (E599)', value('Status (E599)')], ['Credit Points Earned', record.Credit_Points_Earned],
+      ['Credit Points Enrolled', value('Credit Points Enrolled')],
+      ['Major', `${possibleMajors.length === 1 ? `Locked in to ${getMajorNameFromKey(possibleMajors[0])} by elective capacity` : `Not locked in; ${possibleMajors.length} options`}${getSelectedMajorKey() ? `; selected ${getMajorNameFromKey(getMajorKeyFromUi())}` : ''}; ${majors.join('; ')}`],
+      ['APR/APP', record.APR_APP, !!record.APR_APP], ['APR/APP history', value('APR APP History', 'APR history', 'APP history')],
+      ['APR/APP condition', record.APR_APP_Condition, !!record.APR_APP_Condition],
+      ['Suspension flag', record.Suspended, /^(Y|yes|1)$/i.test(record.Suspended)], ['Suspension name', record.Suspended_Names, !!record.Suspended_Names],
+      ['Failures per subject', [...failures].map(([code, count]) => `${code}: ${count}`).join(', '), failures.size > 0],
+      ['Subjects studied more than once', [...studiedCounts].filter(([,count]) => count > 1).map(([code,count]) => `${code}: ${count}`).join(', '), true],
+      ['Can enrol?', record['Allow_Enrol?'], record['Allow_Enrol?'] === 'N'],
+      ['Student status', getReturningStudentInfo(record) ? 'Returning' : getStudentHasEnrolmentHistoryForRecord(record) ? 'Ongoing' : record.Accepted_Offered || record.Detail_Sources?.Applications ? 'New' : 'Unknown'],
+      ['Triage status', triage.statusDetails || triage.alteredStatus || triage.status],
+      ...(!offered ? [['Accepted or Offered', record.Accepted_Offered]] : []),
+      ['On hold subjects', record.SuppsAndHolds, !!record.SuppsAndHolds],
+      ['Notes and flags', [record.Student_Flag, ...(record.Student_Flags || [])].filter(Boolean).join('; '), true],
+      ['Email exclusion list', record.Detail_Sources?.EmailExclusions ? 'Yes' : '', true],
+      ['Email add list', record.Detail_Sources?.EmailsAdd ? 'Yes' : ''],
+      ['Remaining subject count', String(remaining), [4, 8, 12, 16].some(count => remaining < count && remaining >= count - 3)],
+      ['Start date', formatDobForCopy(record.Intake_Start_Date || value('Start Date'))], ['Expected graduation date', value('Expected Graduation Date', 'End Date')],
+      ['Sources', Object.entries(record).filter(([key, val]) => /^In_/.test(key) && /^(yes|y|1|true)$/i.test(String(val))).map(([key]) => key.replace(/^In_/, '').replaceAll('_', ' ')).join(', ')],
+      ['Study chain alert', chainDelayError?.title || '', !!chainDelayError],
+    ];
+    const seenFields = new Set([...personalFields,...studyFields].map(([label]) => normalizeHeader(label)));
+    const columnKeys = buildStudentColumnKeyMap();
+    const coveredKeys = new Set(['Student_IDs_Unique','Full_Name','Family_Name','Given_Name','Mobile','Landline','Institute_Email','Primary_Email','Secondary_Email','DOB','Gender','USI','Residency','Country_of_Birth','Nationality','Visa_Type','Passport','Term_Address','Accepted_Offered','Intake_Start_Date','Credit_Points_Earned','Credit_Points_Enrolled','Suspended','Suspended_Names','Allow_Enrol?']);
+    for (const [source, fields] of Object.entries(record.Detail_Sources || {})) {
+      if (!['Students','InternationalOffice','APP APR','APP APR History','Applications'].includes(source)) continue;
+      for (const [label, content] of Object.entries(fields)) {
+        if (content == null || String(content).trim() === '' || (String(content) === '0' && /date|course/i.test(label)) || seenFields.has(normalizeHeader(label)) || coveredKeys.has(columnKeys[normalizeHeader(label)]) || /student.?id|family|given|full.?name|first.?name|last.?name/i.test(label)) continue;
+        seenFields.add(normalizeHeader(label));
+        const target = ['Students','InternationalOffice'].includes(source) && !/course|enrol|credit|status|start|end|offer|accept|APR|APP|suspension|continuing/i.test(label) ? personalFields : studyFields;
+        target.push([`${source === 'APP APR History' ? 'APR/APP history – ' : ''}${label}`,content,/APR|APP|suspension|flag|conditions/i.test(source+' '+label)]);
+      }
+    }
+    const numericMarks = history.map(row => ({ mark: Number(row['Final Mark']), date: getGradeDateValue(row['Result Date']) }))
+      .filter((entry, index) => String(history[index]['Final Mark'] ?? '').trim() && Number.isFinite(entry.mark));
+    const average = entries => entries.length ? (entries.reduce((sum, entry) => sum + entry.mark, 0) / entries.length).toFixed(1) : '';
+    const letter = mark => mark === '' ? '' : Number(mark) >= 80 ? 'HD' : Number(mark) >= 70 ? 'D' : Number(mark) >= 60 ? 'CR' : Number(mark) >= 50 ? 'P' : 'N';
+    const cutoff = new Date(); cutoff.setFullYear(cutoff.getFullYear() - 1);
+    const overall = average(numericMarks), pastYear = average(numericMarks.filter(entry => entry.date >= cutoff));
+    studyFields.push(['Average score', overall], ['Average letter grade', letter(overall)], ['Average score past year', pastYear], ['Average letter grade past year', letter(pastYear)]);
+    let html = `<div class="full-details-summary-grid">${fullDetailsSection('Personal data', personalFields.map(fields => fullDetailsLine(...fields)).join(''), true)}${fullDetailsSection('Study related information', studyFields.map(fields => fullDetailsLine(...fields)).join(''))}</div>`;
+    html += fullDetailsSection('Triage history', `<div class="full-details-triage">${escapeHtml(triage.comments || 'None')}</div>`, false, !!triage.comments);
+    const enrolmentRows = [...new Map([...workbookCurrent, ...manualEntryCurrent])].map(([code, meta]) => {
+      const data = timetable[code] || {};
+      const raw = record.Raw_Enrolments?.find(row => (row['Module/UoC ID'] || row['Enrolment Unit']) === code);
+      const date = Object.entries(raw || {}).find(([label]) => /^(enrolmentdate|dateenrolled|enrolleddate|enrolmentstartdate)$/.test(normalizeHeader(label)))?.[1];
+      return { code, meta, data, date: date ? formatDobForCopy(date) : '' };
+    }).sort((a, b) => ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].indexOf(a.data.day) - ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].indexOf(b.data.day) || String(a.data.time || a.data.slot).localeCompare(String(b.data.time || b.data.slot), undefined, { numeric: true }));
+    if (enrolmentRows.length) html += fullDetailsTable('Current enrolments', ['Code','Name','Enrolment date','Day','Time','Room','Teacher'], enrolmentRows.map(({code,date,data}) => [code,getSubjectName(code),date,data.day,data.slot ? formatTimeRange(getDisplayTimeRange(data.slot)) : data.time,data.room,data.teacher]), false);
+    html += history.length ? fullDetailsTable('History', ['Code','Name','Grade','Score','Date','Core/Stream'], history.map(row => {
+      const code = row['Enrolment Unit']; return [code,getSubjectName(code),row['Result ID'],row['Final Mark'],row['Result Date'],buildStreamLabel(code)];
+    })) : getHistoryRows().length ? fullDetailsTable('History', ['Code','Name','Grade','Score','Date','Core/Stream'], getHistoryRows().map(row => [row.displayCode || row.id,row.displayName || getSubjectName(row.id),row.result,'',row.date,row.displayStream || buildStreamLabel(row.id)])) : fullDetailsSection('History','<p>No study history.</p>',false,false);
+    html += fullDetailsTable('Subjects Remaining', ['Code','Name','Core/Stream'], [...getRemainingRows(), ...getRemainingElectiveRows()].map(row => [row.id,getSubjectName(row.id),buildStreamLabel(row.id)]));
+    const review = creditReviewDetails(record);
+    const resource = path => path && (/^(https?:|file:)/i.test(path) || isAbsoluteFsPath(path))
+      ? `<a href="${escapeHtml(creditDocumentHref(path))}" target="_blank" rel="noopener">${escapeHtml(path)}</a>` : escapeHtml(path || '');
+    html += fullDetailsSection('Possible Unprocessed Credit Transfers', fullDetailsLine('Subjects', review.unprocessed.join(', '), review.unprocessed.length > 0) + fullDetailsLine('Source document', resource(review.document), false, true) + fullDetailsLine('CRT form folder', resource(record.CRT_Location), false, true) + creditReviewMessages(record).map(message => `<div class="full-details-alert">${message.html}</div>`).join('') || '<p>None</p>');
+    html += fullDetailsSection('Possible Study Plan', buildGraduationTooltipHtml({ includeCopyHint: false }));
+    return html;
+  };
+  const copyFullStudentSituation = async (button) => {
+    if (getEarlyGradAnalysis({ graduationTooltip: true })?.pending) await graduationPlanCache.ready;
+    const container = document.createElement('div');
+    container.innerHTML = fullDetailsModal.classList.contains('show') ? fullDetailsContent.innerHTML : buildFullStudentDetails();
+    container.querySelectorAll('th button').forEach(button => button.replaceWith(document.createTextNode(button.textContent.replace(/ ↕$/, ''))));
+    container.querySelectorAll('button').forEach(button => button.remove());
+    container.querySelectorAll('th').forEach(th => { th.textContent = th.textContent.replace(/ ↕$/, ''); });
+    const text = htmlToPlainText(container.innerHTML.replace(/<\/t[dh]>/gi, '\t').replace(/<\/(?:tr|p|h3|section)>/gi, '\n'));
+    if (await copyGraduationPanelContent(text, container.innerHTML)) flashCopyButton(button);
+  };
+  const hideFullStudentDetails = () => {
+    fullDetailsModal.classList.remove('show');
+    fullDetailsModal.setAttribute('aria-hidden', 'true');
+    fullDetailsButton.setAttribute('aria-expanded', 'false');
+    fullDetailsButton.focus();
+  };
+  fullDetailsButton?.addEventListener('click', async () => {
+    fullDetailsContent.innerHTML = buildFullStudentDetails();
+    fullDetailsModal.classList.add('show');
+    fullDetailsModal.setAttribute('aria-hidden', 'false');
+    fullDetailsButton.setAttribute('aria-expanded', 'true');
+    document.getElementById('close-full-student-details').focus();
+    const triageBox = fullDetailsContent.querySelector('.full-details-triage');
+    if (triageBox) fullDetailsResizeObserver.observe(triageBox);
+    const studentId = activeStudentId;
+    if (getEarlyGradAnalysis({ graduationTooltip: true })?.pending) await graduationPlanCache.ready;
+    if (fullDetailsModal.classList.contains('show') && studentId === activeStudentId) {
+      fullDetailsResizeObserver.disconnect();
+      fullDetailsContent.innerHTML = buildFullStudentDetails();
+      const triageBox = fullDetailsContent.querySelector('.full-details-triage');
+      if (triageBox) fullDetailsResizeObserver.observe(triageBox);
+    }
+  });
+  ['close-full-student-details', 'close-full-student-details-cta'].forEach(id => bindModalCloseControl(document.getElementById(id), hideFullStudentDetails));
+  document.getElementById('copy-full-student-details')?.addEventListener('click', event => { void copyFullStudentSituation(event.currentTarget); });
+  fullDetailsContent?.addEventListener('click', async event => {
+    const sort = event.target.closest('[data-details-sort]');
+    if (sort) {
+      const table = sort.closest('table');
+      const state = fullDetailsTables[Number(table.dataset.detailsTable)];
+      const key = Number(sort.dataset.detailsSort);
+      state.descending = state.sortKey === key && !state.descending;
+      state.sortKey = key;
+      state.rows.sort((a,b) => String(a[key] ?? '').localeCompare(String(b[key] ?? ''), undefined, { numeric: true, sensitivity: 'base' }) * (state.descending ? -1 : 1));
+      table.querySelector('tbody').innerHTML = state.rows.map(row => `<tr>${row.map(value => `<td>${escapeHtml(String(value ?? ''))}</td>`).join('')}</tr>`).join('');
+      table.querySelectorAll('th').forEach((th, index) => th.setAttribute('aria-sort', index === key ? state.descending ? 'descending' : 'ascending' : 'none'));
+      return;
+    }
+    const copy = event.target.closest('.full-details-copy-icon');
+    if (copy) {
+      const section = copy.closest('section');
+      const body = section.querySelector('.full-details-section-content');
+      const text = section.hasAttribute('data-values-only') ? [...body.querySelectorAll('.full-details-value')].map(value => value.textContent).join('\n')
+        : htmlToPlainText(body.innerHTML.replace(/<\/t[dh]>/gi, '\t').replace(/<\/(?:tr|p)>/gi, '\n'));
+      if (await copyPlainText(text)) flashCopyButton(copy);
+    } else if (!event.target.closest('a,button')) {
+      const line = event.target.closest('.full-details-line');
+      if (line && await copyPlainText(line.querySelector('.full-details-value').textContent)) triggerFlash(line);
+    }
+  });
+  const fullDetailsResizeObserver = new ResizeObserver(entries => {
+    if (!fullDetailsModal?.classList.contains('show')) return;
+    const box = fullDetailsModal.querySelector('.modal');
+    for (const entry of entries) {
+      const rect = box.getBoundingClientRect();
+      const contentRect = entry.target.getBoundingClientRect();
+      if (contentRect.right > rect.right - 24) box.style.width = `${Math.min(window.innerWidth - 32, rect.width + contentRect.right - rect.right + 24)}px`;
+      if (entry.target.dataset.previousHeight) box.style.height = `${Math.min(window.innerHeight - 32, rect.height + entry.contentRect.height - Number(entry.target.dataset.previousHeight))}px`;
+      entry.target.dataset.previousHeight = String(entry.contentRect.height);
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (!fullDetailsModal?.classList.contains('show')) return;
+    if (event.key === 'Escape' || (event.key === 'Enter' && !event.target.closest('button,a,input,textarea,select'))) {
+      event.preventDefault(); event.stopImmediatePropagation(); hideFullStudentDetails();
+    }
+  }, true);
   const hideSuggestedCompletionPlanModal = () => {
     suggestedCompletionPlanModal.classList.remove('show');
     suggestedCompletionPlanModal.setAttribute('aria-hidden', 'true');
@@ -34470,13 +35431,15 @@ function buildStudentRecordsFromWorkbook(workbook) {
         if (tooltip?.innerHTML.trim()) return { target: node, getHtml: () => tooltip.innerHTML };
       }
       if (node.matches('.course-map-cell[data-subject]')) {
-        return { target: node, getHtml: () => {
-          const code = node.dataset.subject;
-          const content = getCourseMapIsStaffMode() ? buildCourseMapTooltipHtmlFromMainGrid(code) : '';
-          const hint = getCourseMapSwitchMajorHint(node);
-          return (content || escapeHtml(getCourseMapPrereqText(code)).replace(/\n/g, '<br>')) +
-            (hint ? `<div>${escapeHtml(hint)}</div>` : '');
-        } };
+        return {
+          target: node, getHtml: () => {
+            const code = node.dataset.subject;
+            const content = getCourseMapIsStaffMode() ? buildCourseMapTooltipHtmlFromMainGrid(code) : '';
+            const hint = getCourseMapSwitchMajorHint(node);
+            return (content || escapeHtml(getCourseMapPrereqText(code)).replace(/\n/g, '<br>')) +
+              (hint ? `<div>${escapeHtml(hint)}</div>` : '');
+          }
+        };
       }
       if (node.matches('[role="tooltip"], .subject-tooltip, .ui-tooltip, .sem-tooltip, .course-map-tooltip, .sidebar-tooltip, .hover-tooltip') && node.innerHTML.trim()) {
         return { target: node, getHtml: () => node.innerHTML };
@@ -35515,32 +36478,36 @@ function buildStudentRecordsFromWorkbook(workbook) {
   });
   const startCourseMapAnimation = (stream) => {
     if (!['ns', 'ba', 'sd'].includes(stream) || courseMapMajorSwitchAnimating) return;
-    if (!courseMapMajorSwitchSnapshot) {
-      courseMapMajorSwitchSnapshot = {
-        explainMode: courseMapStructureExplainMode,
-        expandedStream: courseMapStructureExpandedStream,
-      };
-      courseMapStructureExplainMode = true;
-      courseMapStructureExpandedStream = '';
-      renderCourseMapModal();
-    }
+    const startRects = captureCourseMapStructureRects();
     courseMapMajorSwitchSnapshot = null;
     courseMapMajorSwitchAnimating = true;
     courseMapAnimateChooser?.close();
+    courseMapStructureExplainMode = true;
+    courseMapStructureExpandedStream = stream;
     // Use the normal major-selection path so prerequisites, electives and warnings update too.
     setMajorDropdownSelection(mapStreamKeyToDropdownValue(stream));
     updateBookmarkableSettingsUrl();
     updateCourseMapDefaultViewButtonLabels();
-    // Let the overview render, then use the existing stream transition.
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (!courseMapStructureExplainMode || !courseMapModal?.classList.contains('show')) {
-        finishCourseMapMajorSwitch();
-        return;
-      }
-      const label = courseMapContent.querySelector(`.course-map-stream[data-stream="${stream}"] .course-map-stream-label .stream-name`);
-      if (label) label.click();
-      else finishCourseMapMajorSwitch();
-    }));
+    renderCourseMapModal();
+    requestAnimationFrame(() => {
+      const animations = [];
+      courseMapContent.querySelectorAll('.course-map-stream[data-stream]').forEach(section => {
+        const before = startRects[section.dataset.stream];
+        const grid = section.querySelector('.course-map-stream-grid');
+        if (!before || !grid) return;
+        [...grid.children].filter(cell => cell.classList.contains('course-map-cell')).forEach((cell,index) => {
+          const start = before.cells[index], end = cell.getBoundingClientRect();
+          if (!start?.width || !end.width) return;
+          animations.push(cell.animate([{ transformOrigin: 'top left', transform: `translate(${start.left-end.left}px,${start.top-end.top}px) scale(${start.width/end.width},${start.height/end.height})` }, { transformOrigin: 'top left', transform: 'none' }], { duration: 1500, easing: 'ease-in-out' }).finished);
+        });
+        const name = section.querySelector('.stream-name');
+        if (name && before.name) {
+          const end = name.getBoundingClientRect();
+          animations.push(name.animate([{ transform: `translate(${before.name.left-end.left}px,${before.name.top-end.top}px)` },{transform:'none'}],{duration:1500,easing:'ease-in-out'}).finished);
+        }
+      });
+      Promise.allSettled(animations).then(finishCourseMapMajorSwitch);
+    });
   };
   document.getElementById('close-course-map-animate-chooser')?.addEventListener('click', () => {
     courseMapAnimateChooser.close();
@@ -35551,7 +36518,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
     else if (event.target === courseMapAnimateChooser) {
       const rect = courseMapAnimateChooser.getBoundingClientRect();
       if (event.clientX < rect.left || event.clientX > rect.right ||
-          event.clientY < rect.top || event.clientY > rect.bottom) courseMapAnimateChooser.close();
+        event.clientY < rect.top || event.clientY > rect.bottom) courseMapAnimateChooser.close();
     }
   });
   courseMapAnimateChooser?.addEventListener('keydown', (event) => {
@@ -35568,10 +36535,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
         explainMode: courseMapStructureExplainMode,
         expandedStream: courseMapStructureExpandedStream,
       };
-      courseMapStructureExplainMode = true;
-      courseMapStructureExpandedStream = '';
       hideCourseMapShowHideDialog();
-      renderCourseMapModal();
       courseMapAnimateChooser?.showModal();
       courseMapExplainStructureViewButton.setAttribute('aria-expanded', 'true');
       positionCourseMapAnimateChooser();
@@ -35608,6 +36572,21 @@ function buildStudentRecordsFromWorkbook(workbook) {
   }
   // Do not close the colour key modal on backdrop click; only via X.
   const courseMapSemesterPillsToggle = document.getElementById('toggle-course-map-semester-pills');
+  document.getElementById('toggle-course-map-displays')?.addEventListener('change', event => {
+    const off = event.target.checked;
+    document.documentElement.classList.toggle('course-map-displays-off', off);
+    document.getElementById('course-map-displays-label').textContent = `Turn off colouring and displays: (all are ${off ? 'off' : 'on'})`;
+    let afterMaster = false;
+    courseMapShowHideDialog.querySelectorAll('.course-map-show-hide-row').forEach(row => {
+      if (row.contains(event.target)) { afterMaster = true; return; }
+      if (!afterMaster) return;
+      row.classList.toggle('is-disabled', off);
+      row.querySelectorAll('input,select,button').forEach(control => {
+        if (off) { control.dataset.displayWasDisabled = String(control.disabled); control.disabled = true; }
+        else { control.disabled = control.dataset.displayWasDisabled === 'true'; delete control.dataset.displayWasDisabled; }
+      });
+    });
+  });
   courseMapSemesterPillsToggle.checked = new URLSearchParams(window.location.search).get('courseMapSemesterPills') !== '0';
   courseMapModal.classList.toggle('course-map-semester-pills-off', !courseMapSemesterPillsToggle.checked);
   courseMapSemesterPillsToggle.addEventListener('change', () => {
@@ -35719,7 +36698,6 @@ function buildStudentRecordsFromWorkbook(workbook) {
       event.stopPropagation();
       const nextVisible = !isCourseMapShowHideDialogVisible();
       hideCourseMapModeDialog();
-      hideCourseMapImageDialog();
       setCourseMapShowHideDialogVisible(nextVisible);
     });
   }
@@ -35733,7 +36711,6 @@ function buildStudentRecordsFromWorkbook(workbook) {
       event.stopPropagation();
       if (!staffFacing) return;
       hideCourseMapShowHideDialog();
-      hideCourseMapImageDialog();
       hideCourseMapModeDialog();
       setCourseMapStaffModeFromControl(!getCourseMapIsStaffMode());
     });
@@ -35753,52 +36730,6 @@ function buildStudentRecordsFromWorkbook(workbook) {
     if (courseMapModeActions?.contains(event.target)) return;
     hideCourseMapModeDialog();
   }, true);
-  function setCourseMapImageDialogVisible(isVisible) {
-    if (!courseMapImageDialog || !openCourseMapImageActionsButton) return;
-    courseMapImageDialog.setAttribute('aria-hidden', isVisible ? 'false' : 'true');
-    openCourseMapImageActionsButton.setAttribute('aria-expanded', isVisible ? 'true' : 'false');
-  }
-  function hideCourseMapImageDialog() {
-    setCourseMapImageDialogVisible(false);
-  }
-  function isCourseMapImageDialogVisible() {
-    return courseMapImageDialog?.getAttribute('aria-hidden') === 'false';
-  }
-  if (openCourseMapImageActionsButton) {
-    openCourseMapImageActionsButton.addEventListener('click', (event) => {
-      event.stopPropagation();
-      const nextVisible = !isCourseMapImageDialogVisible();
-      hideCourseMapShowHideDialog();
-      hideCourseMapModeDialog();
-      setCourseMapImageDialogVisible(nextVisible);
-    });
-  }
-  if (courseMapImageActions) {
-    courseMapImageActions.addEventListener('click', (event) => {
-      if (event.target?.closest?.('#course-map-image-dialog, #open-course-map-image-actions')) {
-        event.stopPropagation();
-      }
-    });
-  }
-  document.addEventListener('click', (event) => {
-    if (!isCourseMapImageDialogVisible()) return;
-    if (courseMapImageActions?.contains(event.target)) return;
-    hideCourseMapImageDialog();
-  });
-  if (copyCourseMapImageButton) {
-    copyCourseMapImageButton.addEventListener('click', () => {
-      flashCopyButton(copyCourseMapImageButton);
-      hideCourseMapImageDialog();
-      copyCourseMapImage();
-    });
-  }
-  if (downloadCourseMapImageButton) {
-    downloadCourseMapImageButton.addEventListener('click', () => {
-      flashCopyButton(downloadCourseMapImageButton);
-      hideCourseMapImageDialog();
-      downloadCourseMapImage();
-    });
-  }
   if (closeNextSemester) closeNextSemester.addEventListener('click', hideNextSemesterModal);
   if (closeNextSemesterCta) closeNextSemesterCta.addEventListener('click', hideNextSemesterModal);
   if (copyNextSemester) {
@@ -35895,8 +36826,8 @@ function buildStudentRecordsFromWorkbook(workbook) {
         const grid = sourceCell?.parentElement;
         const sourceIndex = grid
           ? Array.from(grid.children)
-              .filter((item) => item.classList?.contains('course-map-cell'))
-              .indexOf(sourceCell)
+            .filter((item) => item.classList?.contains('course-map-cell'))
+            .indexOf(sourceCell)
           : -1;
         if (section && sourceIndex >= 0) {
           startRect = overviewRects[section.dataset.stream || '']?.cells?.[sourceIndex] || null;
@@ -36286,6 +37217,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
   enableOutsideClickClose(remainingModal, hideRemainingModal);
   enableOutsideClickClose(oldCodesModal, hideOldCodesModal);
   enableOutsideClickClose(suggestedCompletionPlanModal, hideSuggestedCompletionPlanModal);
+  enableOutsideClickClose(fullDetailsModal, hideFullStudentDetails);
   if (oldCodesModal) {
     oldCodesModal.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') hideOldCodesModal();
@@ -36329,7 +37261,38 @@ function buildStudentRecordsFromWorkbook(workbook) {
       .join(' and/or ');
     el.innerHTML = `Fill the 4 Elective boxes above (<span class="stream-label-mid">Elective 1</span> to <span class="stream-label-mid">Elective 4</span>) with subjects from these ${streamText} streams:`;
   };
+  let majorOutlineGeneration = 0;
+  const outlineMajorCards = (cards, pulse) => {
+    const rects = cards.map(card => card.getBoundingClientRect()).filter(rect => rect.width && rect.height);
+    if (!rects.length) return null;
+    const rows = [];
+    rects.sort((a,b) => a.top-b.top || a.left-b.left).forEach(rect => {
+      let row = rows.find(row => Math.abs(row.top-rect.top) < 4);
+      if (!row) { row = { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right }; rows.push(row); }
+      row.left = Math.min(row.left,rect.left); row.right = Math.max(row.right,rect.right); row.bottom = Math.max(row.bottom,rect.bottom);
+    });
+    const points = [[rows[0].left-3,rows[0].top-3],[rows[0].right+3,rows[0].top-3]];
+    rows.forEach((row,index) => {
+      const bottom = rows[index+1] ? (row.bottom+rows[index+1].top)/2 : row.bottom+3;
+      points.push([row.right+3,bottom]);
+      if (rows[index+1]) points.push([rows[index+1].right+3,bottom]);
+    });
+    for (let index=rows.length-1; index>=0; index--) {
+      const row=rows[index], bottom=index===rows.length-1 ? row.bottom+3 : (row.bottom+rows[index+1].top)/2;
+      points.push([row.left-3,bottom]);
+      points.push([row.left-3,index ? (rows[index-1].bottom+row.top)/2 : row.top-3]);
+    }
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.classList.add('major-group-outline'); if (pulse) svg.classList.add('is-pulsing');
+    const path = document.createElementNS(svg.namespaceURI,'path');
+    path.setAttribute('d',points.map(([x,y],index) => `${index ? 'L' : 'M'}${x},${y}`).join(' ')+' Z');
+    path.setAttribute('fill','none'); path.setAttribute('stroke',getComputedStyle(cards[0]).borderTopColor);
+    path.setAttribute('stroke-linejoin','round'); svg.appendChild(path); document.body.appendChild(svg);
+    return svg;
+  };
   const updateMajor = () => {
+    const previousMajor = currentMajorKey;
+    const before = new Map(subjects.filter(cell => cell.dataset.subject).map(cell => [cell.dataset.subject, cell.getBoundingClientRect()]));
     const sheet = document.querySelector('.sheet');
     const dualKey = document.querySelector('.key .dual');
     const dualRow = dualKey?.parentElement;
@@ -36375,9 +37338,24 @@ function buildStudentRecordsFromWorkbook(workbook) {
     resetAvailableListSnapshot();
     updateSelectedList();
     if (majorChanged && !initialLoad) {
-      wiggleSubjectCards(subjects.filter((cell) =>
-        cell.classList.contains('can-select-now') && !cell.classList.contains('completed')
-      ));
+      const generation = ++majorOutlineGeneration;
+      document.querySelectorAll('.major-group-outline').forEach(outline => outline.remove());
+      const movements = subjects.map(cell => {
+        const start=before.get(cell.dataset.subject), end=cell.getBoundingClientRect();
+        if (!start?.width || !end.width || (start.left===end.left && start.top===end.top)) return null;
+        return cell.animate([{ transformOrigin:'top left', transform:`translate(${start.left-end.left}px,${start.top-end.top}px) scale(${start.width/end.width},${start.height/end.height})` },{transformOrigin:'top left',transform:'none'}],{duration:600,easing:'ease-in-out'}).finished;
+      }).filter(Boolean);
+      Promise.allSettled(movements).then(() => {
+        if (generation !== majorOutlineGeneration) return;
+        const majorCodes = new Set(majorLayouts[currentMajorKey] || []);
+        const previousCodes = new Set(majorLayouts[previousMajor] || []);
+        const outlines = [outlineMajorCards(subjects.filter(cell => mainGrid.contains(cell) && majorCodes.has(cell.dataset.subject)),true)];
+        if (previousMajor !== currentMajorKey) outlines.push(outlineMajorCards(subjects.filter(cell => electivesGrid.contains(cell) && previousCodes.has(cell.dataset.subject)),false));
+        setTimeout(() => {
+          outlines.forEach(outline => outline?.remove());
+          if (generation === majorOutlineGeneration) wiggleSubjectCards(subjects.filter(cell => cell.classList.contains('can-select-now') && !cell.classList.contains('completed')));
+        },1500);
+      });
     }
   };
 
@@ -36657,6 +37635,25 @@ function buildStudentRecordsFromWorkbook(workbook) {
     enablePanelResize(primarySidebar, { key: 'sidebar', fixFlexOnResize: true });
     enablePanelResize(dropSidebar, { key: 'drop-sidebar', fixFlexOnResize: true });
     enablePanelResize(mainContent, { key: 'main-content', fixFlexOnResize: true, defaultWidth: 1543 });
+    const grid = mainContent?.querySelector('.main-grid');
+    let defaultsFrame = null;
+    const updateStaffDefaultWidths = () => {
+      defaultsFrame = null;
+      const canExpand = document.body.classList.contains('staff-mode') && window.innerWidth > 1280 &&
+        dropSidebar?.classList.contains('is-active') && grid &&
+        grid.getBoundingClientRect().width + dropSidebar.getBoundingClientRect().width - 355 >= 1226;
+      document.body.classList.toggle('staff-wide-drop-sidebar', !!canExpand);
+    };
+    const scheduleStaffDefaultWidths = () => {
+      if (defaultsFrame === null) defaultsFrame = requestAnimationFrame(updateStaffDefaultWidths);
+    };
+    window.addEventListener('resize', scheduleStaffDefaultWidths, {passive:true});
+    window.visualViewport?.addEventListener('resize', scheduleStaffDefaultWidths, {passive:true});
+    if (typeof ResizeObserver === 'function') {
+      const widthsObserver = new ResizeObserver(scheduleStaffDefaultWidths);
+      [primarySidebar,dropSidebar,grid].filter(Boolean).forEach(panel => widthsObserver.observe(panel));
+    }
+    updateStaffDefaultWidths();
   } catch { }
 
   try {
@@ -36669,6 +37666,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
       },
       onResizeEnd: (panel) => {
         panel.dataset.userMoved = 'true';
+        panel.style.height = 'auto';
       },
     });
   } catch { }
@@ -36817,11 +37815,6 @@ function buildStudentRecordsFromWorkbook(workbook) {
       if (isCourseMapModeDialogVisible()) {
         e.preventDefault();
         hideCourseMapModeDialog();
-        return;
-      }
-      if (isCourseMapImageDialogVisible()) {
-        e.preventDefault();
-        hideCourseMapImageDialog();
         return;
       }
       const closeTopModal = (modal, closeFn) => {
@@ -37023,13 +38016,10 @@ function buildStudentRecordsFromWorkbook(workbook) {
         finishElectiveOptionsScroll = null;
         scheduleElectiveOptionsButton();
         if (!highlight) return;
-        highlightPlannerSection(electivesGrid);
-        electivesGrid.querySelectorAll('.subject-card:not(.empty):not(.elective-spacer)').forEach(cell => {
-          cell.animate([
-            { boxShadow: 'inset 0 0 0 3px #ffd700' },
-            { boxShadow: 'inset 0 0 0 3px #ffd700' },
-          ], { duration: 500 });
-        });
+        electivesGrid.animate([
+          { outline: '3px solid #c99a00', outlineOffset: '3px' },
+          { outline: '3px solid #c99a00', outlineOffset: '3px' },
+        ], { duration: 500 });
       };
       animatePlannerScroll(root, target, () => finish());
       finishElectiveOptionsScroll = finish;

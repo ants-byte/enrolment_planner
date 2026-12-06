@@ -28,7 +28,6 @@ const STUDENT_COLUMNS = [
   'FMP',
   'Suspended',
   'Suspended_Names',
-  'Allow_Enrol?',
   'Passed_subjects',
   'Results_List',
   'Failed_Count',
@@ -40,13 +39,23 @@ const STUDENT_COLUMNS = [
   'APR_APP_Condition',
   'APR_APP_Attended',
   'Student_Flag',
+  'Allow_Enrol?', 'Gender', 'USI', 'Landline', 'Residency', 'Country_of_Birth',
+  'Passport', 'Term_Address', 'Credit_Points_Enrolled', 'Expected_Graduation_Date',
+  'Proposed_Credit_Codes', 'Credit_Document', 'Amendment_Codes', 'Amendment_Document',
 ];
-
 const STUDENT_COLUMN_ALIASES = {
-  Student_IDs_Unique: ['Student ID', 'Student ID as String', 'Student IDs Unique', 'StudentID', 'Student_ID'],
+  Student_IDs_Unique: ['Student ID', 'Student ID as String', 'Student IDs Unique', 'StudentID', 'Student_ID', 'Student Number'],
   Full_Name: ['Full Name', 'Full Names'],
   Family_Name: ['Family', 'Family Name', 'Family Names', 'Surname', 'Last Name'],
   Given_Name: ['Given', 'Given Name', 'Given Names', 'First Name'],
+  USI: ['Verified USI'],
+  Residency: ['Citizen/Residency Status (E358)'],
+  DOB: ['Birth Date', 'Date of Birth'],
+  Institute_Email: ['Institute Email Address'],
+  Suspended: ['Suspension Flag'],
+  Suspended_Names: ['Suspension Names'],
+  Landline: ['Home Phone', 'Landline Phone'],
+  Student_Flag: ['Student Flags'],
 };
 
 const COURSE_INFO_RANGES = [
@@ -74,6 +83,8 @@ const SOURCE_SHEET_NAMES = [
   'Student Flags', 'STUDENT FLAGS', 'student flags',
   'Student_Flags', 'STUDENT_FLAGS', 'student_flags',
   'Student notes', 'Student notes ts',
+  'Applications', 'APP APR', 'APP APR History', 'EmailsAdd', 'EmailExclusions', 'InternationalOffice', 'CRT',
+  'EmailLists', 'Email&PhoneChaser', 'Stats', 'Triage',
 ];
 const TRIAGE_SHEET_NAMES = ['Triage', 'TRIAGE', 'triage'];
 
@@ -460,6 +471,63 @@ function buildRawStrataEnrolments(workbook) {
   return enrolments;
 }
 
+function enrichStudentRecords(workbook, records) {
+  const byId = new Map(records.map(record => [normalizeStudentId(record.Student_IDs_Unique), record]));
+  const byEmail = new Map(records.flatMap(record => [record.Institute_Email,record.Primary_Email,record.Secondary_Email].filter(Boolean).map(email => [email.trim().toLowerCase(),record])));
+  const keyMap = buildStudentColumnKeyMap();
+  const idHeaders = new Set(['studentid', 'studentnumber', 'studentidsunique', 'studentidasstring', 'reviewstudentid']);
+  for (const name of ['StudentsWebWorkings', 'Students', 'InternationalOffice', 'Applications', 'StrataEnrolments', 'Results', 'CRT', 'APP APR', 'APP APR History', 'EmailExclusions', 'EmailsAdd']) {
+    const sheet = workbook.Sheets?.[name];
+    if (!sheet) continue;
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: false, range: { s: { r: 0, c: 0 }, e: XLSX.utils.decode_range(sheet['!ref']).e } });
+    const emailHeaders = new Set(['email', 'emailaddress', 'enteremailaddresshere', 'primaryemail']);
+    const headerIndex = rows.slice(0, 50).findIndex(row => row.some(value => idHeaders.has(normalizeHeader(value)))
+      || (['EmailExclusions','EmailsAdd'].includes(name) && row.some(value => emailHeaders.has(normalizeHeader(value)))));
+    if (headerIndex < 0) continue;
+    const headers = rows[headerIndex].map(value => String(value).trim());
+    const reviewIdIndex = headers.findIndex(value => normalizeHeader(value) === 'reviewstudentid');
+    const idIndex = reviewIdIndex >= 0 ? reviewIdIndex : headers.findIndex(value => idHeaders.has(normalizeHeader(value)));
+    const emailIndex = headers.findIndex(value => emailHeaders.has(normalizeHeader(value)));
+    rows.slice(headerIndex + 1).forEach((row, offset) => {
+      const record = byId.get(normalizeStudentId(row[idIndex])) || byEmail.get(String(row[emailIndex] || '').trim().toLowerCase());
+      if (!record) return;
+      const fields = {};
+      headers.forEach((header, column) => {
+        // The review table is independent of the Power Query table to its left.
+        if (name === 'CRT' && reviewIdIndex >= 0 && column < reviewIdIndex) return;
+        if (!header || row[column] === '' || row[column] == null) return;
+        const cell = Array.isArray(sheet) ? sheet[headerIndex + 1 + offset]?.[column]
+          : sheet['!data']?.[headerIndex + 1 + offset]?.[column] || sheet[XLSX.utils.encode_cell({ r: headerIndex + 1 + offset, c: column })];
+        let value = getCellHyperlink(cell, sheet, workbook) || String(row[column]).trim();
+        if (/date|birth|expiry/i.test(header) && typeof cell?.v === 'number' && cell.v > 0) {
+          const date = XLSX.SSF.parse_date_code(cell.v);
+          if (date) value = `${String(date.d).padStart(2,'0')}/${String(date.m).padStart(2,'0')}/${date.y}`;
+        }
+        fields[header] = value;
+        const key = keyMap[normalizeHeader(header)];
+        if (key && !record[key]) record[key] = value;
+      });
+      record.Detail_Sources ||= {};
+      // Repeated Results and Strata rows belong in tables, not flattened personal data.
+      if (name === 'Results' || name === 'StrataEnrolments') {
+        const key = name === 'Results' ? 'Raw_History' : 'Raw_Enrolments';
+        (record[key] ||= []).push(fields);
+      } else {
+        if (name === 'APP APR History') Object.keys(fields).forEach(key => {
+          const previous = record.Detail_Sources[name]?.[key];
+          if (previous && previous !== fields[key]) fields[key] = `${previous}; ${fields[key]}`;
+        });
+        record.Detail_Sources[name] = { ...record.Detail_Sources[name], ...fields };
+      }
+      if (name === 'InternationalOffice') {
+        record.International_Office_Location_Label = headers[10];
+        record.International_Office_Location = row[10] || '';
+      }
+    });
+  }
+  return records;
+}
+
 function buildStudentRecordsFromWorkbook(workbook) {
   if (!workbook) return [];
   const sheetName = workbook.Sheets?.StudentsWebWorkings ? 'StudentsWebWorkings' : 'Students';
@@ -666,7 +734,7 @@ function buildStudentRecordsFromWorkbook(workbook) {
     }
     records.push(record);
   }
-  return records;
+  return enrichStudentRecords(workbook, records);
 }
 
 function buildCourseInfoFromWorkbook(workbook) {
@@ -694,6 +762,54 @@ function buildCourseInfoFromWorkbook(workbook) {
   return info;
 }
 
+function buildStaffWorkbookData(workbook) {
+  const result = { sheets: {}, emailLists: [], exclusions: [] };
+  const cellAt = (sheet, r, c) => Array.isArray(sheet) ? sheet[r]?.[c]
+    : sheet?.['!data']?.[r]?.[c] || sheet?.[XLSX.utils.encode_cell({ r, c })];
+  const findSheet = label => Object.keys(workbook.Sheets || {}).find(name => normalizeHeader(name) === normalizeHeader(label));
+  for (const label of ['Triage', 'EmailLists', 'Stats', 'EmailExclusions', 'EmailsAdd']) {
+    const name = findSheet(label), sheet = workbook.Sheets?.[name];
+    if (!sheet?.['!ref']) continue;
+    const raw = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: false, range: { s: { r: 0, c: 0 }, e: label === 'Stats' ? { r: 30, c: 8 } : XLSX.utils.decode_range(sheet['!ref']).e } });
+    if (label === 'Stats') {
+      result.sheets.stats = { name, headers: [], rows: Array.from({ length: 27 }, (_, offset) => ({
+        number: offset + 5, values: Array.from({ length: 8 }, (_, c) => {
+          const cell = cellAt(sheet, offset + 4, c + 1); return cell?.w ?? cell?.v ?? '';
+        }),
+      })) };
+    } else if (label === 'EmailLists') {
+      result.emailLists = raw.slice(0, 100).flatMap((row, r) => {
+        const title = String(row[1] || '').trim();
+        if (!title || r < 3) return [];
+        return [{ number: r + 1, title, recipients: String(row[2] || ''), students: row[3] ?? '', addresses: row[4] ?? '', details: String(row[5] || ''), notes: String(row[6] || '') }];
+      });
+    } else if (label === 'Triage') {
+      const header = raw.slice(0, 50).findIndex(row => row.some(value => normalizeHeader(value) === 'comments') && row.some(value => normalizeHeader(value) === 'studentid'));
+      if (header < 0) continue;
+      const start = raw[header].findIndex(value => normalizeHeader(value) === 'studentid');
+      const end = raw[header].findIndex(value => normalizeHeader(value) === 'comments');
+      const formulaColumns = Array.from({ length: end - start + 1 }, (_, index) =>
+        raw.slice(header + 1).some((_, offset) => {
+          const cell = cellAt(sheet, header + offset + 1, start + index);
+          return !!(cell?.f || cell?.F);
+        }));
+      result.sheets.triage = { name, headerRow: header + 1, startColumn: start, formulaColumns, headers: raw[header].slice(start, end + 1), rows: raw.slice(header + 1).flatMap((row, offset) => {
+        const values = row.slice(start, end + 1);
+        // Ignore spare formula rows and retain people identified only by email.
+        if (![values[0], values[1], values[2], ...values.slice(4, 7)].some(value => String(value || '').trim())) return [];
+        return [{ number: header + offset + 2, values }];
+      }) };
+    } else if (label === 'EmailExclusions') {
+      result.exclusions = [...new Set(raw.flatMap(row => row.flatMap(value => String(value).match(/[A-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [])).map(value => value.toLowerCase()))];
+    }
+  }
+  const strataName = findSheet('StrataEnrolments'), strata = workbook.Sheets?.[strataName];
+  if (strata) result.sheets.strata = { name: strataName, headers: Array.from({length:25},(_,column) => {
+    const cell = cellAt(strata,4,column); return String(cell?.w ?? cell?.v ?? '').trim();
+  }) };
+  return result;
+}
+
 const parseWorkbook = (buffer) => {
   const workbook = XLSX.read(buffer, {
     type: 'array',
@@ -709,6 +825,7 @@ const parseWorkbook = (buffer) => {
   return {
     records: buildStudentRecordsFromWorkbook(workbook),
     courseInfo: buildCourseInfoFromWorkbook(workbook),
+    staffData: buildStaffWorkbookData(workbook),
   };
 };
 
@@ -1260,6 +1377,13 @@ try {
 
 self.onmessage = (event) => {
   const data = event?.data || {};
+  if (data.type === 'readStaffData') {
+    try {
+      const workbook = XLSX.read(data.buffer, { type: 'array', cellText: true, sheets: ['Triage','EmailLists','Email Lists','Stats','EmailExclusions','EmailsAdd','StrataEnrolments'] });
+      self.postMessage({ type: 'staffDataRead', ok: true, staffData: buildStaffWorkbookData(workbook) });
+    } catch (error) { self.postMessage({ type: 'staffDataRead', ok: false, error: error.message }); }
+    return;
+  }
   if (data.type === 'parseWorkbook') {
     try {
       const result = parseWorkbook(data.buffer);
@@ -1268,6 +1392,7 @@ self.onmessage = (event) => {
         ok: true,
         records: result.records,
         courseInfo: result.courseInfo,
+        staffData: result.staffData,
       });
     } catch (error) {
       self.postMessage({

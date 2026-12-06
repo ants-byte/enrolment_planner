@@ -38,7 +38,7 @@ Last Modified: 11/07/2026
   <link
     href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500;700&family=Merriweather:wght@400;700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261130-sas-pill-size">
+  <link rel="stylesheet" href="styles.css?v=20261204-document-updates">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0b0b0b">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -82,6 +82,7 @@ Last Modified: 11/07/2026
   <div class="page">
     <aside id="drop-sidebar" class="drop-sidebar" aria-label="Student workbook drop zone">
       <div id="folder-shortcuts-panel" class="folder-shortcuts-panel hidden-initial" aria-label="Folder shortcuts">
+        <button id="open-full-student-details" class="clear-button secondary hidden-initial" type="button" aria-haspopup="dialog" aria-controls="full-student-details-modal" aria-expanded="false">Full details</button>
         <div class="folder-shortcuts-row">
           <button id="folder-shortcut-semester" class="folder-shortcut-btn hidden-initial" type="button"></button>
           <button id="folder-shortcut-student-forms-date" class="folder-shortcut-btn hidden-initial"
@@ -92,9 +93,6 @@ Last Modified: 11/07/2026
         </div>
         <div class="folder-shortcuts-row folder-shortcuts-row-credit hidden-initial">
           <button id="folder-shortcut-student-forms" class="folder-shortcut-btn hidden-initial" type="button"></button>
-          <button id="folder-shortcut-student-forms-date-dialog" class="folder-shortcut-btn hidden-initial"
-            type="button"></button>
-          <button id="folder-shortcut-teacher-dialog" class="folder-shortcut-btn hidden-initial" type="button"></button>
           <button id="folder-shortcut-credit-sp" class="folder-shortcut-btn hidden-initial" type="button"></button>
           <button id="folder-shortcut-credit-local" class="folder-shortcut-btn hidden-initial" type="button"></button>
           <button id="folder-shortcut-credit-sugg" class="folder-shortcut-btn hidden-initial" type="button"></button>
@@ -127,8 +125,8 @@ Last Modified: 11/07/2026
         <label for="student-id-input">Student ID, email, or name</label>
         <div class="student-search-input-wrap">
           <input id="student-id-input" type="text" placeholder="Enter student ID or paste text" autocomplete="off"
-            aria-keyshortcuts="Control+Alt+S"
-            data-tooltip-html="<div>Search by student ID, email, or name.</div><div class=&quot;tooltip-line-gap&quot;>Press Ctrl+Alt+S to move focus here.</div>" />
+            aria-keyshortcuts="Alt+S"
+            data-tooltip-html="<div>Search by student ID, email, or name.</div><div class=&quot;tooltip-line-gap&quot;>Press Alt+S to move focus here.</div>" />
           <button id="recent-students-button" class="clear-button secondary student-search-recent" type="button"
             aria-label="Previously displayed students" aria-haspopup="menu" aria-expanded="false"
             aria-controls="recent-students-menu" title="Previously displayed students" disabled>▼</button>
@@ -139,6 +137,9 @@ Last Modified: 11/07/2026
         <div id="student-search-empty" class="student-search-empty" aria-live="polite"></div>
         <div id="student-search-dropdown" class="student-search-dropdown" hidden></div>
         <div id="student-data-preview" class="student-data-preview" aria-live="polite"></div>
+      </div>
+      <div id="staff-workbook-tools" class="staff-workbook-tools hidden-initial" aria-label="Workbook tools">
+        <button type="button" class="clear-button secondary" data-staff-tool="chaser" aria-haspopup="dialog" aria-controls="staff-workbook-modal">Workbook tools</button>
       </div>
     </aside>
     <aside class="sidebar">
@@ -288,27 +289,27 @@ Last Modified: 11/07/2026
           <h3 class="sidebar-group-heading">Information</h3>
 
           <div class="next-sem-actions">
+            <div class="student-planning-actions">
             <button id="open-history" class="clear-button secondary" type="button">Your history</button>
             <button id="open-remaining" class="clear-button secondary" type="button"
               data-tooltip="See a list of all subjects you have not yet completed.&#10;&#10;Your available elective options will be shown in a second table, and you'll know that a maximum of four electives can be counted toward your course.">Your
               remaining
               subjects</button>
-            <button id="open-next-semester" class="clear-button secondary" type="button">Next semester options</button>
-            <button id="move-to-next-semester" class="clear-button secondary planning-action-muted" type="button" hidden
-              data-tooltip="Treat current enrolments and selections as completed, then plan the following semester.">Select
-              for
-              future semesters</button>
             <button id="open-suggested-completion-plan" class="clear-button secondary" type="button"
-              aria-haspopup="dialog" aria-controls="suggested-completion-plan-modal" aria-expanded="false">Suggested completion plan</button>
+              aria-haspopup="dialog" aria-controls="suggested-completion-plan-modal" aria-expanded="false">Suggested graduation plan</button>
             <div id="skip-semester-section" class="sidebar-section">
               <button id="skip-semester" class="clear-button secondary" type="button" aria-pressed="false"
                 data-tooltip="Keep current semester selections and plan next semester, even if nothing is selected.">Next semester planning</button>
             </div>
+            <button id="move-to-next-semester" class="clear-button secondary planning-action-muted" type="button" hidden
+              data-tooltip="Treat current enrolments and selections as completed, then plan the following semester.">Plan each semester’s…</button>
+            </div>
+            <button id="open-next-semester" class="clear-button secondary" type="button">Next semester options</button>
             <div class="page-section-shortcuts">
               <button id="scroll-to-colour-key" class="clear-button secondary page-section-shortcut" type="button"
                 hidden>See Colour Key<span class="page-section-arrow">↘</span></button>
               <button id="scroll-to-sas-subjects" class="clear-button secondary page-section-shortcut" type="button"
-                hidden>See SAS information<span class="page-section-arrow">↘</span></button>
+                hidden>See SAS information <img class="sas-heading-logo" src="images/SAS_logo_horiz.svg.png" alt="SAS"><span class="page-section-arrow">↘</span></button>
             </div>
             <div class="semester-timetable-section dim-when-complete">
               <button id="show-semester-timetable" class="clear-button secondary" type="button"
@@ -384,65 +385,64 @@ Last Modified: 11/07/2026
                     <path d="M3 5h18v2H3zm0 6h18v2H3zm0 6h18v2H3z" />
                   </svg>
                 </button>
-                <div id="settings-menu" class="title-settings-menu" hidden>
+                <div id="settings-menu" class="title-settings-menu" role="region" aria-label="Settings" hidden>
+                  <div class="settings-drawer-heading"><h2>Settings</h2><button id="close-settings-menu" type="button" aria-label="Close settings">&#215;</button></div>
                   <button id="open-instructions-help" class="title-settings-action title-help-button" type="button"
                     aria-label="Help and Support" aria-haspopup="dialog" aria-controls="instructions-modal"
                     aria-expanded="false" data-tooltip="Help and Support">Help and Support</button>
                   <div class="title-settings-field title-settings-font-field" role="group" aria-label="Font size settings">
                     <button id="settings-font-size-decrease" class="title-settings-font-adjust" type="button"
-                      aria-label="Decrease font size by 1 pixel">−</button>
+                      aria-label="Decrease font size by 2 pixels">−</button>
                     <button id="settings-font-size-increase" class="title-settings-font-adjust" type="button"
-                      aria-label="Increase font size by 1 pixel">+</button>
+                      aria-label="Increase font size by 2 pixels">+</button>
                     <input id="settings-root-font-size" class="title-settings-font-slider" type="range" min="10"
-                      max="32" step="1" value="16" aria-label="Font size in pixels" />
+                      max="32" step="1" value="16" aria-label="Font size in pixels" data-tooltip="Click to the left or right of the handle to change font size by 2px, or drag to adjust." />
                     <span id="settings-font-size-label" aria-live="polite">Font size: 16px</span>
                     <button id="settings-font-size-reset" class="title-settings-font-adjust" type="button"
                       aria-label="Reset font size to default">Reset</button>
                   </div>
-                  <div class="title-settings-font-family-row title-settings-separator-before" role="group"
-                    aria-label="Font family settings">
-                    <button class="title-settings-font-family" type="button" data-font-family="segoe">Segoe UI</button>
-                    <button class="title-settings-font-family" type="button" data-font-family="calibri">Calibri</button>
-                    <button class="title-settings-font-family" type="button" data-font-family="roboto">Roboto</button>
-                    <button class="title-settings-font-family" type="button" data-font-family="mono">Mono</button>
-                    <button class="title-settings-font-family" type="button"
-                      data-font-family="sans-code">SansCode</button>
-                    <button class="title-settings-font-family" type="button" data-font-family="cambria">Cambria</button>
-                    <button class="title-settings-font-family" type="button"
-                      data-font-family="merriweather">Merriweather</button>
-                  </div>
+                  <label class="settings-font-choice">Font family:
+                    <select id="settings-font-family" aria-label="Font family">
+                      <option value="segoe">Segoe UI</option>
+                      <option value="calibri">Calibri</option>
+                      <option value="roboto">Roboto</option>
+                      <option value="mono">Mono</option>
+                      <option value="sans-code">SansCode</option>
+                      <option value="cambria">Cambria</option>
+                      <option value="merriweather">Merriweather</option>
+                    </select>
+                  </label>
                   <label class="title-settings-check title-settings-card-theme-check title-settings-separator-before"
                     data-guidance-template="Tick to show background colours on subject cards (orange for core subjects, green for Network Security, blue for Business Analytics, purple for Software Development, and grey for the [[ELECTIVE_COUNT]] Elective placeholders)."
                     data-tooltip="">
-                    <input id="settings-card-theme-colours" type="checkbox" />
-                    <span id="settings-card-theme-label">Subject cards background colours (are off)</span>
+                    <input id="settings-card-theme-colours" type="checkbox" role="switch" />
+                    <span id="settings-card-theme-label">Colour card backgrounds</span>
                   </label>
                   <div class="title-settings-icon-row" role="group" aria-label="Colour and display settings">
                     <button id="settings-accessible-colours" class="title-settings-icon-action" type="button"
-                      aria-label="Colour Selector"
+                      aria-label="Fine-tune colours"
                       data-tooltip-html="<div>Find your own preferred colour options.</div><div class=&quot;tooltip-line-gap&quot;>If you then bookmark this site, you can use the bookmarks to return to those settings.</div>">
                       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                         <path
                           d="M12 3a9 9 0 0 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a1.5 1.5 0 0 1 0-3h2a7 7 0 0 0-2-10Zm-4 8.5A1.5 1.5 0 1 1 8 8.5a1.5 1.5 0 0 1 0 3Zm3-4A1.5 1.5 0 1 1 11 4.5a1.5 1.5 0 0 1 0 3Zm4 1A1.5 1.5 0 1 1 15 5.5a1.5 1.5 0 0 1 0 3Zm1 4A1.5 1.5 0 1 1 16 9.5a1.5 1.5 0 0 1 0 3Z" />
                       </svg>
-                      <span>Colour Selector</span>
+                      <span>Fine-tune colours</span>
                     </button>
                     <button id="settings-reset-colours" class="title-settings-icon-action" type="button"
-                      aria-label="Reset/Default colours"
-                      data-tooltip="Return colour mode and colour palette to the default settings.">
+                      aria-label="Reset appearance"
+                      data-tooltip="Restore default colours, fonts, sidebar widths and chat appearance, and remove appearance settings from the URL.">
                       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                         <path d="M12 5V2L7 7l5 5V8a5 5 0 1 1-4.58 7H4.26A8 8 0 1 0 12 5Z" />
                       </svg>
-                      <span>Reset/Default colours</span>
+                      <span>Reset appearance</span>
                     </button>
                   </div>
                   <div class="title-settings-reset-row title-settings-separator-before" role="group"
                     aria-label="Page reset controls">
                     <button id="settings-default-sidebar-widths" class="title-settings-action" type="button"
-                      data-tooltip-html="<div>Reset the sidebars, main grid, and Course Map to their default widths.</div><div class=&quot;tooltip-line-gap&quot;>All width measurements will be removed from the URL.</div>">Default
-                      widths</button>
+                      data-tooltip-html="<div>Reset the sidebars, main grid, and Course Map to their default widths.</div><div class=&quot;tooltip-line-gap&quot;>All width measurements will be removed from the URL.</div>">Restore default widths</button>
                     <button id="settings-reset-page" class="title-settings-action" type="button"
-                      data-tooltip="Clear all entries and reset appearance and size to default">Reset page</button>
+                      data-tooltip="Clear all entries and reset appearance and size to default">Reset planner</button>
                   </div>
                   <div id="settings-pwa-setup-actions"
                     class="title-settings-pwa-actions title-settings-separator-before" role="group"
@@ -455,14 +455,14 @@ Last Modified: 11/07/2026
                       setup</button>
                   </div>
                   <label class="title-settings-check title-settings-separator-before"
-                    data-tooltip-html="<div>Tick if you want this page to open the Course Map by default.</div><div class=&quot;tooltip-line-gap&quot;>Tick off if you want to see the main grid (and the sidebar(s)) when the page first loads.</div>">
-                    <input id="settings-course-map-default" type="checkbox" />
-                    <span id="settings-course-map-label">Course map mode (is off)</span>
+                    data-tooltip-html="<div>Tick if you want this site to open at 'Course Map' by default.</div>">
+                    <input id="settings-course-map-default" type="checkbox" role="switch" />
+                    <span id="settings-course-map-label">Course Map mode</span>
                   </label>
                   <div id="settings-triage-writing-field"
                     class="title-settings-field title-settings-triage-lane-field title-settings-separator-before">
                     <div class="title-settings-section-heading">
-                      <span>Triage Writing Controls</span>
+                      <span>Triage writing</span>
                       <button id="settings-triage-writing-explanation" class="title-settings-mini-action" type="button"
                         aria-haspopup="dialog" aria-controls="triage-writing-explanation-modal"
                         data-tooltip-html="<div>Click to read long form explanation of how to use this site to write to Enrolment Data and Tracking.xlsx.</div><div class=&quot;tooltip-line-gap&quot;>Or just hover over options for explanations.</div>">Explanation</button>
@@ -470,8 +470,8 @@ Last Modified: 11/07/2026
                     <div class="title-settings-triage-controls">
                       <label class="title-settings-check title-settings-triage-writer-check"
                         data-tooltip-html="<div>Tick to enable writing to the Enrolment Data and Tracking workbook from this site.</div><div class=&quot;tooltip-line-gap&quot;>Disable to hide all Triage write buttons and reminders from this site.</div><div class=&quot;tooltip-line-gap&quot;>This does not affect reading of Enrolment Data and Tracking.xlsx. All student information from the workbook will still be displayed as normal.</div>">
-                        <input id="settings-use-triage-writer" type="checkbox" checked />
-                        <span id="settings-use-triage-writer-label">Enable/Disable Triage writing (is enabled)</span>
+                        <input id="settings-use-triage-writer" type="checkbox" role="switch" checked />
+                        <span id="settings-use-triage-writer-label">Allow Triage writing</span>
                       </label>
                       <label class="title-settings-radio-row"
                         data-tooltip-html="<div>You are the only one working today so there is no risk of 2 teacher's overwriting each other's Triage entries.</div><div class=&quot;tooltip-line-gap&quot;>The difference with the other options is that no empty rows will be purposefully left in the workbook. New students will be written to the next available row.</div>">
@@ -494,9 +494,7 @@ Last Modified: 11/07/2026
                         <div>Even = Antony</div>
                         <div class="title-settings-triage-flex-row"
                           data-tooltip-html="<div>If David is not working today, make &quot;Everyone Else&quot; Odd. If Antony's not working, make it Even.</div><div class=&quot;tooltip-line-gap&quot;>If 3 are working (David and Antony plus you), don’t use this option. Use instead the &quot;Three or more workers&quot; option below.</div>">
-                          <button id="settings-triage-two-other-lane" class="title-settings-toggle-button"
-                            type="button">Even</button>
-                          <span>= Everyone Else</span>
+                          <label for="settings-triage-two-other-lane">Everyone else uses</label><select id="settings-triage-two-other-lane" class="title-settings-select"><option value="odd">Odd rows</option><option value="even">Even rows</option></select>
                         </div>
                       </div>
                       <label class="title-settings-radio-row title-settings-triage-three-row"
@@ -796,7 +794,7 @@ Last Modified: 11/07/2026
               </div>
             </div>
             </details>
-            <details id="sas-details" class="supporting-details"><summary>SAS certificates and badges</summary>
+            <details id="sas-details" class="supporting-details"><summary>SAS certificates and badges <img class="sas-heading-logo" src="images/SAS_logo_horiz.svg.png" alt="SAS"></summary>
             <div class="footnote" id="sas-footnote"></div>
             </details>
           </div>
@@ -804,44 +802,66 @@ Last Modified: 11/07/2026
       </div>
     </main>
   </div>
+  <div id="staff-workbook-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal staff-workbook-modal" role="dialog" aria-modal="true" aria-labelledby="staff-workbook-title">
+      <button type="button" id="close-staff-workbook" class="modal-close" aria-label="Close workbook tools">X</button>
+      <nav class="staff-workbook-tabs" aria-label="Workbook tools">
+        <button type="button" data-staff-tool="chaser">Email &amp; Phone Chaser</button><button type="button" data-staff-tool="lists">Email lists</button><button type="button" data-staff-tool="triage">Triage</button><button type="button" data-staff-tool="refresh">Refresh / Strata paste</button><button type="button" data-staff-tool="stats">Stats</button><button type="button" data-staff-tool="credits">Validate credit transfers</button>
+      </nav>
+      <div class="modal-header"><div id="staff-workbook-title" class="modal-title">Workbook tools</div></div>
+      <div id="staff-workbook-content" class="modal-body"></div>
+      <p id="staff-workbook-status" class="staff-workbook-status" role="status" aria-live="polite"></p>
+      <div class="modal-actions"><button type="button" data-staff-action="copy-emails" class="clear-button secondary" title="Copy both institute and primary email addresses." hidden>Copy emails</button><button type="button" data-staff-action="copy-institute-emails" class="clear-button secondary" hidden>Copy institute emails</button><button type="button" data-staff-action="copy-personal-emails" class="clear-button secondary" hidden>Copy primary emails</button><button type="button" data-staff-action="copy-personal-secondary-emails" class="clear-button secondary" hidden>Copy primary &amp; secondary emails</button><button type="button" data-staff-action="copy-phones" class="clear-button secondary" hidden>Copy mobile numbers</button><button type="button" id="staff-workbook-copy" class="clear-button secondary">Copy table</button><button type="button" id="staff-workbook-email" class="clear-button" hidden>Email stats</button><button type="button" id="staff-workbook-email-sazia" class="clear-button" hidden title="To Sazia Parvin; CC Uma Jagan and Nandini Biskunda">Email to Sazia CC Uma &amp; Nandini</button><button type="button" id="staff-workbook-save" class="clear-button" hidden>Save to Triage sheet</button><button type="button" id="close-staff-workbook-cta" class="clear-button secondary">Close</button></div>
+    </div>
+  </div>
+  <div id="full-student-details-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal full-student-details-modal" role="dialog" aria-modal="true" aria-labelledby="full-student-details-title">
+      <div class="modal-header"><div class="modal-title" id="full-student-details-title">Full Student Details</div><button id="close-full-student-details" class="modal-close" type="button" aria-label="Close full student details">X</button></div>
+      <div id="full-student-details-content" class="modal-body"></div>
+      <div class="modal-actions"><button id="copy-full-student-details" class="clear-button" type="button">Copy to clipboard</button><button id="close-full-student-details-cta" class="clear-button secondary" type="button">Close</button></div>
+    </div>
+  </div>
   <div id="folder-shortcuts-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal folder-shortcuts-modal" role="dialog" aria-modal="true"
       aria-labelledby="folder-shortcuts-modal-title">
       <div class="modal-header">
-        <div class="modal-title" id="folder-shortcuts-modal-title">Shortcuts to folders and files</div>
+        <div class="modal-title" id="folder-shortcuts-modal-title">Folders, forms and student actions</div>
         <button class="modal-close" id="close-folder-shortcuts-modal" aria-label="Close folder shortcuts">X</button>
       </div>
       <div class="modal-body">
-        <div class="folder-shortcuts-modal-section">
-          <h3>Main locations</h3>
+        <section class="folder-shortcuts-modal-section">
+          <h3>Locations</h3>
           <div id="folder-shortcuts-main-host" class="folder-shortcuts-modal-buttons">
+            <button id="folder-shortcut-semester-dialog" class="folder-shortcut-btn hidden-initial" type="button"></button>
             <button id="folder-shortcut-supporting-documents" class="folder-shortcut-btn" type="button">Supporting documents</button>
-            <button id="folder-shortcut-semester-dialog" class="folder-shortcut-btn hidden-initial"
-              type="button"></button>
-            <button id="folder-shortcut-student-forms-date-main-dialog" class="folder-shortcut-btn hidden-initial"
-              type="button"></button>
-            <button id="folder-shortcut-teacher-main-dialog" class="folder-shortcut-btn hidden-initial"
-              type="button"></button>
           </div>
-        </div>
-        <div class="folder-shortcuts-modal-section">
-          <h3>Student Forms</h3>
-          <div id="folder-shortcuts-student-forms-host" class="folder-shortcuts-modal-buttons"></div>
-        </div>
-        <div class="folder-shortcuts-modal-section">
-          <h3>Credit Transfers</h3>
+          <div id="folder-shortcuts-student-forms-host" class="folder-shortcuts-modal-buttons">
+            <button id="folder-shortcut-student-forms-date-main-dialog" class="folder-shortcut-btn hidden-initial" type="button"></button>
+            <button id="folder-shortcut-teacher-main-dialog" class="folder-shortcut-btn hidden-initial" type="button"></button>
+          </div>
+          <h4>Credit Transfers</h4>
           <div id="folder-shortcuts-credit-host" class="folder-shortcuts-modal-buttons"></div>
+        </section>
+        <section class="folder-shortcuts-modal-section folder-shortcuts-forms">
+          <h3>Open a form</h3>
+          <p class="folder-shortcuts-description">Open a template and copy the selected student's details.</p>
           <div id="folder-shortcuts-credit-docs-host" class="folder-shortcuts-modal-buttons"></div>
-        </div>
-        <div class="folder-shortcuts-modal-section">
-          <h3>Credit Transfer &amp; Student Forms</h3>
+        </section>
+        <section class="folder-shortcuts-modal-section folder-shortcuts-student-actions">
+          <h3>Student actions</h3>
+          <p class="folder-shortcuts-description">Select a student to use these actions.</p>
           <div id="folder-shortcuts-credit-construction-host" class="folder-shortcuts-modal-buttons">
-            <button id="folder-shortcut-ct-temp" class="folder-shortcut-btn hidden-initial" type="button">CT -&gt;
-              Temp</button>
-            <button id="folder-shortcut-stud-forms" class="folder-shortcut-btn hidden-initial" type="button">Stud
-              Forms</button>
+            <button id="folder-shortcut-temp-create" class="folder-shortcut-btn" type="button">Create Temp folder (or open)</button>
+            <button id="folder-shortcut-ct-temp" class="folder-shortcut-btn hidden-initial" type="button">Move credit folder from SharePoint to teacher Temp</button>
+            <button id="folder-shortcut-stud-forms" class="folder-shortcut-btn hidden-initial" type="button">Create (or open) SharePoint ‘Student Forms’ folder</button>
+            <button id="folder-shortcut-copy-personals" class="folder-shortcut-btn folder-shortcut-btn-blue" type="button">Copy personal details for form filling</button>
+            <button id="folder-shortcut-copy-situation" class="folder-shortcut-btn" type="button">Copy full student situation</button>
           </div>
-        </div>
+        </section>
+        <section class="folder-shortcuts-modal-section folder-shortcuts-files">
+          <h3>Open files and links</h3>
+          <div id="folder-shortcuts-files-host" class="folder-shortcuts-modal-buttons"></div>
+        </section>
       </div>
       <div class="modal-actions">
         <button id="close-folder-shortcuts-cta" class="clear-button secondary" type="button">Close</button>
@@ -1351,7 +1371,7 @@ Last Modified: 11/07/2026
   <div id="suggested-completion-plan-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal suggested-completion-plan-modal" role="dialog" aria-modal="true" aria-labelledby="suggested-completion-plan-title">
       <div class="modal-header">
-        <div class="modal-title" id="suggested-completion-plan-title">Suggested completion plan</div>
+        <div class="modal-title" id="suggested-completion-plan-title">Suggested graduation plan</div>
         <button id="close-suggested-completion-plan" class="modal-close" type="button" aria-label="Close suggested completion plan">X</button>
       </div>
       <div id="suggested-completion-plan-content" class="modal-body"></div>
@@ -1583,8 +1603,8 @@ Last Modified: 11/07/2026
         <div id="course-map-header-strip" class="course-map-header-strip" hidden>
           <div class="course-map-header-search-wrap">
             <input id="course-map-student-search" class="course-map-student-search" type="text"
-              placeholder="Search student" autocomplete="off" aria-keyshortcuts="Control+Alt+S"
-              data-tooltip-html="<div>Search by student ID, email, or name.</div><div class=&quot;tooltip-line-gap&quot;>Press Ctrl+Alt+S to move focus here.</div>" />
+              placeholder="Search student" autocomplete="off" aria-keyshortcuts="Alt+S"
+              data-tooltip-html="<div>Search by student ID, email, or name.</div><div class=&quot;tooltip-line-gap&quot;>Press Alt+S to move focus here.</div>" />
             <button id="course-map-recent-students-button" class="clear-button secondary student-search-recent"
               type="button" aria-label="Recently loaded students" aria-haspopup="menu" aria-expanded="false"
               aria-controls="course-map-recent-students-menu" title="Previously displayed students" disabled>▼</button>
@@ -1623,6 +1643,10 @@ Last Modified: 11/07/2026
               <button id="reset-course-map-font-size" class="course-map-font-size-reset" type="button">Font</button>
               <input id="course-map-font-size" type="range" min="0.75" max="2" step="0.05" value="1"
                 aria-label="Course map font size">
+            </div>
+            <div class="toggle-row course-map-show-hide-row">
+              <label class="switch"><input id="toggle-course-map-displays" type="checkbox" aria-label="Turn off colouring and displays"><span class="slider"></span></label>
+              <span id="course-map-displays-label" class="switch-label">Turn off colouring and displays: (all are on)</span>
             </div>
             <div class="toggle-row course-map-show-hide-row">
               <label class="switch">
@@ -1743,18 +1767,6 @@ Last Modified: 11/07/2026
         <button id="course-map-next-semester" class="clear-button secondary hidden-initial" type="button"
           data-tooltip-html="Show subjects that should become available next semester based on the current selections.">Next
           semester options</button>
-        <div class="course-map-image-actions">
-          <button id="open-course-map-image-actions" class="clear-button secondary" type="button" aria-haspopup="dialog"
-            aria-expanded="false" aria-controls="course-map-image-dialog"
-            data-tooltip-html="Copy or download an image of the Course Map.">Image</button>
-          <div id="course-map-image-dialog" class="course-map-image-dialog" role="dialog" aria-modal="false"
-            aria-hidden="true" aria-labelledby="course-map-image-dialog-title">
-            <h3 id="course-map-image-dialog-title">Grab an image of the map, showing selections</h3>
-            <button id="copy-course-map-image" class="clear-button secondary" type="button">Copy image to
-              Clipboard</button>
-            <button id="download-course-map-image" class="clear-button secondary" type="button">Download image</button>
-          </div>
-        </div>
         <button id="course-map-email-tools" class="clear-button secondary course-map-email-tools hidden-initial"
           type="button" hidden
           data-tooltip-html="Open email and clipboard tools for the loaded Email Scripts file.">Email</button>
@@ -1934,7 +1946,7 @@ Last Modified: 11/07/2026
   <div id="colour-settings-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal colour-settings-modal" role="dialog" aria-modal="true" aria-labelledby="colour-settings-title">
       <div class="modal-header">
-        <div class="modal-title" id="colour-settings-title">Colour Settings for Subject Cards</div>
+        <div class="modal-title" id="colour-settings-title">Fine-tune subject colours</div>
         <button class="modal-close" id="close-colour-settings" aria-label="Close colour settings">X</button>
       </div>
       <div class="modal-body">
@@ -1942,7 +1954,7 @@ Last Modified: 11/07/2026
       </div>
       <div class="modal-actions">
         <button id="colour-settings-defaults" class="clear-button secondary colour-settings-defaults-button"
-          type="button" aria-label="Default colours"
+          type="button" aria-label="Restore default colours"
           data-tooltip="Reset all colour settings: font colour, subject-card backgrounds, mustard/magenta/teal mode, bands, backgrounds, and sliders.">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M7.5 8H4V4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -1950,7 +1962,7 @@ Last Modified: 11/07/2026
             <path d="M4.7 8A7 7 0 1 1 5.9 16.4" fill="none" stroke="currentColor" stroke-width="2"
               stroke-linecap="round" />
           </svg>
-        </button>
+        <span>Restore default colours</span></button>
         <button id="close-colour-settings-cta" class="clear-button secondary" type="button">Close</button>
       </div>
     </div>
@@ -2387,7 +2399,7 @@ Last Modified: 11/07/2026
   </dialog>
   <script src="vendor/xlsx.full.min.js"></script>
   <script src="vendor/mammoth.browser.min.js"></script>
-  <script src="script.js?v=20261129-course-map-cream-select"></script>
+  <script src="script.js?v=20261204-document-updates"></script>
   <footer class="site-footer">
     <div>Created by Antony Di Serio for Melbourne Polytechnic</div>
     <div id="site-modified">Last modified: <time datetime="2026-11-28T23:58:41.746Z">10:58 AM, 29/11/2026</time> (Melbourne time)</div>

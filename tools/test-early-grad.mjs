@@ -58,7 +58,23 @@ const check = (result, fixture) => {
 const result = context.calculate(input);
 check(result, input);
 assert.equal(result.baseline.plan.at(-1).year, 2029);
-assert.ok(result.options.some(plan => plan.mode === 'civil'), 'Civil USE should produce an earlier conditional example');
+// Fixed offerings make this positive case independent of the live semester config.
+const core = Array.from({ length: 19 }, (_, i) => `BIT${String(i + 1).padStart(3, '0')}`);
+const civilInput = {
+  ...input, core, majors: { ns: [] }, completed: [], current: [], useCredits: 3,
+  hasPriorHistory: true, majorOptions: ['ns'], start: { year: 2027, semester: 'S2' },
+  capstone: { start: 'BIT371', end: 'BIT372', minimumCompleted: 0, minimumConcurrent: 0 },
+  subjects: Object.fromEntries([...core, 'BIT999'].map(code => [code, {
+    prerequisites: [], corequisites: [], availability: 'Any', currentSummer: false,
+    futureSummer: ['BIT001', 'BIT002'].includes(code),
+  }])),
+};
+const civilResult = context.calculate(civilInput);
+check(civilResult, civilInput);
+assert.ok(civilResult.options.some(plan => plan.mode === 'civil'), 'two core Summer offerings and one unused USE slot can advance completion');
+const civilUsedResult = context.calculate({ ...civilInput, civilUsed: true });
+check(civilUsedResult, { ...civilInput, civilUsed: true });
+assert.ok(civilUsedResult.options.every(plan => !plan.done.has('USE:CIVIL')));
 const used = { ...input, civilUsed: true };
 const usedResult = context.calculate(used);
 check(usedResult, used);
@@ -81,23 +97,23 @@ const limited = {
 };
 const limitedResult = context.calculate(limited);
 check(limitedResult, limited);
-assert.ok(limitedResult.options.length > 0);
+assert.ok(limitedResult.baseline.plan.flatMap(term => term.codes).includes('F'), 'the baseline must fill the last elective slot');
 assert.ok(limitedResult.options.every(plan => plan.external === 0), 'necessary regular-semester electives consume the last USE slot');
 
 const alertContext = vm.createContext({
-  getEarlyGradAnalysis: () => result, isOptionalSummerSemester: () => true,
+  getEarlyGradAnalysis: () => civilResult, isOptionalSummerSemester: () => true,
   formatLongSemesterIdentity: term => `${term.year} ${term.semester}`,
   getMajorNameFromKey: key => key, escapeHtml: value => String(value), summerSchoolLikelySubjectCodes: [],
 });
-result.input = input;
-const evidenceContext = vm.createContext({ getEarlyGradAnalysis: () => result });
+civilResult.input = civilInput;
+const evidenceContext = vm.createContext({ getEarlyGradAnalysis: () => civilResult });
 const evidenceStart = source.indexOf('  const getEarlyGradChatContext =');
 const evidenceEnd = source.indexOf('  const getSummerSchoolOpportunityAlert =', evidenceStart);
 vm.runInContext(source.slice(evidenceStart, evidenceEnd) + '\nthis.evidence = getEarlyGradChatContext;', evidenceContext);
 const evidence = evidenceContext.evidence();
 assert.equal(evidence.conditional, true);
-assert.equal(evidence.remainingCount, 18);
-assert.equal(evidence.completedCount, 6);
+assert.equal(evidence.remainingCount, 20);
+assert.equal(evidence.completedCount, 3);
 assert.equal(evidence.civilPreviouslyCredited, null, 'unknown provenance must not become a confirmed unused Civil credit');
 assert.ok(evidence.examples.some(plan => plan.source === 'civil'));
 assert.ok(evidence.examples.length <= 4);
@@ -107,34 +123,20 @@ vm.runInContext(source.slice(alertStart, alertEnd) + '\nthis.alert = getSummerSc
 const html = alertContext.alert().html;
 const text = html.replace(/<[^>]+>/g, '');
 assert.match(text, /BET207 Engineering Management 1/);
-assert.match(text, /Bachelor of Engineering Technology \(Civil\) was the only MP school/);
+assert.match(text, /Bachelor of Engineering Technology \(Civil\) is the only Melbourne Polytechnic/);
 assert.match(text, /Bachelor of Information Technology \(BIT\)/);
 assert.match(html, /<strong>5<\/strong>/);
 assert.match(html, /<strong>five-subject option<\/strong>/);
 assert.match(html, /<strong>Summer<\/strong>/);
 assert.match(html, /<strong>USE<\/strong>/);
 assert.match(html, /<strong>BET207<\/strong>/);
-assert.match(text, /18 subjects remain; 6 subjects are completed/);
+assert.match(text, /20 subjects remain; 3 subjects are completed/);
 assert.match(html, /you <strong>may<\/strong> have options/);
 assert.doesNotMatch(text, /Total:/);
-assert.match(html, /might recur.*might not/);
-assert.match(html, /extraordinary circumstances/);
-assert.match(html, /almost zero chance/);
-const other = {
-  ...result.options[0], mode: 'other', external: 1, major: input.major,
-  plan: [{ year: 2027, semester: 'S2', index: 0, codes: ['BIT105'] },
-    { year: 2027, semester: 'SS', index: 1, codes: ['USE:OTHER1'] }],
-};
-const singleSummer = {
-  input: { ...input, civilUsed: true }, options: [other],
-  baseline: { ...other, plan: [...other.plan, { year: 2028, semester: 'S1', index: 2, codes: ['BIT108'] }] },
-};
-alertContext.getEarlyGradAnalysis = () => singleSummer;
-alertContext.isOptionalSummerSemester = () => false;
-const bracket = alertContext.alert().html;
-assert.match(bracket.replace(/<[^>]+>/g, ''), /replying to this email from enrol_bit asking which MP schools are running Summer/);
-assert.ok(bracket.replace(/<[^>]+>/g, '').endsWith('Summer.)'), 'provider note must be last');
-alertContext.isOptionalSummerSemester = () => true;
-singleSummer.options.push({ ...other, mode: 'bit', external: 0 });
-assert.doesNotMatch(alertContext.alert().html, /external provider/, 'current BIT opportunities suppress the provider note');
+assert.match(text, /maximum study load is two subjects in any one Summer/);
+assert.match(text, /at most once across the degree/);
+assert.match(text, /increasingly likely that no subjects will run over Summer/);
+assert.match(text, /offering, prerequisites, place and credit approval/);
+alertContext.getEarlyGradAnalysis = () => ({ ...civilResult, options: [] });
+assert.equal(alertContext.alert(), null, 'no alert without a feasible earlier plan');
 console.log('EarlyGrad checks passed: feasible sequences, equal totals, Civil once only, elective limits, overload year and Summer loads.');

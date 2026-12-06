@@ -7,6 +7,7 @@ This registers a per-user Windows protocol handler so the web app can open local
 It also supports one-click file workflows by query params:
 
 - `mkdir=<abs path>` create folder (and parents)
+- `workbookRefresh=1` with `path`, `requestId`, `workbookHash`, `creditRoot` and optional `tempRoot` refreshes the closed enrolment workbook in a separate Excel instance, then scans credit documents. Progress is written to `.planner-refresh-status.json`; replacement requires the original SHA-256 to match and saves a copy in `.planner-backups`. This needs desktop Excel and Python with `lxml` and `pypdf`.
 - `mkdirFallback=<abs path>` fallback folder path if primary parent is unavailable
 - `copyFrom=<abs file path>` + `copyTo=<abs file path>` copy template/file
 - `copyFromFallback=<abs file path>` fallback source file if primary source is missing

@@ -1,4 +1,4 @@
-param(
+﻿param(
   [Parameter(Mandatory = $true, Position = 0)]
   [string]$Uri
 )
@@ -351,7 +351,7 @@ function Get-CtFolderClipboardValues {
     $studentId = ([string]$FallbackStudentId).Trim()
     $nameRemainder = $folderName.Trim()
   }
-  $nameRemainder = $nameRemainder.Trim(' ', '-', '_')
+  $nameRemainder = ($nameRemainder -replace '(?i)\s*[-–]?\s*\bC(?:R)?T\s*$', '').Trim(' ', '-', '_')
 
   $givenOrRemainder = ''
   $family = ''
@@ -366,7 +366,9 @@ function Get-CtFolderClipboardValues {
     $givenOrRemainder = $nameRemainder
   }
 
-  return @($givenOrRemainder, $family, $studentId, $folderName) |
+  $namePart = (@($family, $givenOrRemainder) | Where-Object { $_ }) -join ', '
+  $fullLabel = (@($studentId, $namePart) | Where-Object { $_ }) -join ' '
+  return @($givenOrRemainder, $family, $studentId, $fullLabel) |
     Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) }
 }
 
@@ -376,6 +378,7 @@ function Copy-CtFolderClipboardDetails {
     [string]$FallbackStudentId
   )
   $values = @(Get-CtFolderClipboardValues -FolderPath $FolderPath -FallbackStudentId $FallbackStudentId)
+  if ($script:CtStudentClipboardLabel) { $values += $script:CtStudentClipboardLabel }
   foreach ($value in $values) {
     try {
       Set-Clipboard -Value ([string]$value)
@@ -565,6 +568,44 @@ function Ensure-CtCreditDoc {
   return $target
 }
 
+function Assert-CtMovePaths {
+  param([string]$Source, [string]$CreditRoot, [string]$TempRoot, [string]$TeacherTemp, [string]$Destination = '')
+  $resolved = [IO.Path]::GetFullPath($Source).TrimEnd('\')
+  $allowed = @($CreditRoot, $TempRoot) | Where-Object {
+    $resolved.StartsWith([IO.Path]::GetFullPath($_).TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)
+  }
+  $tempResolved = [IO.Path]::GetFullPath($TeacherTemp).TrimEnd('\')
+  if (-not $allowed -or -not $tempResolved.StartsWith([IO.Path]::GetFullPath($TempRoot).TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
+    throw 'The credit-transfer move is outside the configured credit and teacher-temp folders.'
+  }
+  if ($Destination -and -not [IO.Path]::GetFullPath($Destination).StartsWith($tempResolved + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'The destination is outside the configured teacher Temp folder.' }
+}
+
+function Get-CtSafeFolderName {
+  param([string]$Name, [string]$StudentId, [string]$TeacherTemp, [string]$CreditRoot, [string]$Source = '')
+  $baseName = ($Name -replace '(?i)\s*[-–]?\s*\bC(?:R)?T\s*$', '').Trim()
+  $baseName = ($baseName -replace '[<>:"/\\|?*\x00-\x1F]', ' ').Trim(' ', '.')
+  if (-not $baseName) { $baseName = $StudentId }
+  $suffix = ' – CRT'
+  $relativeLength = 0
+  if ($Source -and (Test-Path -LiteralPath $Source -PathType Container)) {
+    Get-ChildItem -LiteralPath $Source -Recurse -File -ErrorAction Stop | ForEach-Object {
+      $relativeLength = [Math]::Max($relativeLength, $_.FullName.Length - $Source.TrimEnd('\').Length)
+    }
+  }
+  # Allow the later move into a dated Student Forms folder as well as the current teacher Temp.
+  $semesterRoot = Split-Path -Path (Split-Path -Path $TeacherTemp -Parent) -Parent
+  $futureParent = Join-Path $semesterRoot 'Student Forms\99 12 31 Wednesday'
+  $parentLength = [Math]::Max($TeacherTemp.TrimEnd('\').Length, $futureParent.Length)
+  $limit = [Math]::Min(50, 259 - $parentLength - 1 - [Math]::Max(70, $relativeLength))
+  if ($limit -lt ($StudentId.Length + $suffix.Length)) { throw 'A file inside this folder has too long a relative path. Shorten that file path before moving the folder.' }
+  while ($baseName.Length + $suffix.Length -gt $limit -and $baseName -match ',\s*\S') {
+    $baseName = ($baseName -replace '\s+[^\s,]+$', '').TrimEnd(' ', ',')
+  }
+  if ($baseName.Length + $suffix.Length -gt $limit) { $baseName = $StudentId }
+  return $baseName + $suffix
+}
+
 function Invoke-CtTempWorkflow {
   param(
     [string]$StudentId,
@@ -586,6 +627,7 @@ function Invoke-CtTempWorkflow {
     New-Item -ItemType Directory -Path $TeacherTemp -Force | Out-Null
   }
 
+  $StudentFolderName = Get-CtSafeFolderName -Name $StudentFolderName -StudentId $StudentId -TeacherTemp $TeacherTemp -CreditRoot $CreditRoot
   $matches = @(Get-CtAllMatches -StudentId $StudentId -CreditRoot $CreditRoot -TempRoot $TempRoot -TeacherTemp $TeacherTemp)
   Write-CtStatus -StatusPath $StatusPath -StudentId $StudentId -CreditRoot $CreditRoot -Matches $matches
 
@@ -641,8 +683,11 @@ function Invoke-CtTempWorkflow {
     if ($choice -eq 'Cancel' -or -not $choice) { return }
     if ($choice -eq 'Take Control') {
       Show-CtInfo -Message 'Update Triage by putting your own name in the Handled by column.'
-      $destination = Join-Path $TeacherTemp (Split-Path -Path $folder -Leaf)
+      Assert-CtMovePaths -Source $folder -CreditRoot $CreditRoot -TempRoot $TempRoot -TeacherTemp $TeacherTemp
+      $safeName = Get-CtSafeFolderName -Name $StudentFolderName -StudentId $StudentId -TeacherTemp $TeacherTemp -CreditRoot $CreditRoot -Source $folder
+      $destination = Join-Path $TeacherTemp $safeName
       if (Test-Path -LiteralPath $destination) { $destination = Get-UniquePath -PathValue $destination }
+      Assert-CtMovePaths -Source $folder -CreditRoot $CreditRoot -TempRoot $TempRoot -TeacherTemp $TeacherTemp -Destination $destination
       Move-Item -LiteralPath $folder -Destination $destination
       $folder = $destination
     }
@@ -665,8 +710,11 @@ function Invoke-CtTempWorkflow {
   )
   if ($choice -eq 'Cancel' -or -not $choice) { return }
   if ($choice -eq 'Move') {
-    $destination = Join-Path $TeacherTemp (Split-Path -Path $folder -Leaf)
+    Assert-CtMovePaths -Source $folder -CreditRoot $CreditRoot -TempRoot $TempRoot -TeacherTemp $TeacherTemp
+    $safeName = Get-CtSafeFolderName -Name $StudentFolderName -StudentId $StudentId -TeacherTemp $TeacherTemp -CreditRoot $CreditRoot -Source $folder
+    $destination = Join-Path $TeacherTemp $safeName
     if (Test-Path -LiteralPath $destination) { $destination = Get-UniquePath -PathValue $destination }
+    Assert-CtMovePaths -Source $folder -CreditRoot $CreditRoot -TempRoot $TempRoot -TeacherTemp $TeacherTemp -Destination $destination
     Move-Item -LiteralPath $folder -Destination $destination
     $folder = $destination
   }
@@ -747,7 +795,8 @@ function Invoke-OutlookEmailDraft {
     [string]$To,
     [string]$Subject,
     [string]$Salutation,
-    [string]$Signoff
+    [string]$Signoff,
+    [string]$Cc = ''
   )
   if ([string]::IsNullOrWhiteSpace($To)) {
     Show-CtInfo -Message 'Cannot create Outlook draft because no recipient was supplied.'
@@ -771,6 +820,7 @@ $bodyHtml
     $outlook = New-Object -ComObject Outlook.Application
     $mail = $outlook.CreateItem(0)
     $mail.To = $To
+    $mail.CC = $Cc
     $mail.Subject = $Subject
     $mail.HTMLBody = $html
     $mail.Display()
@@ -797,6 +847,7 @@ $overwriteRaw = Get-QueryValue -Query $parsedUri.Query -Name 'overwrite'
 $overwrite = [bool]($overwriteRaw -match '^(1|true|yes|y)$')
 $openFileRaw = Get-QueryValue -Query $parsedUri.Query -Name 'openFile'
 $openFile = [bool]($openFileRaw -match '^(1|true|yes|y)$')
+$openDirectory = [bool]((Get-QueryValue -Query $parsedUri.Query -Name 'openDirectory') -match '^(1|true|yes|y)$')
 $studentIdText = ([string](Get-QueryValue -Query $parsedUri.Query -Name 'sid')).Trim()
 $dobText = ([string](Get-QueryValue -Query $parsedUri.Query -Name 'dob')).Trim()
 $internationalText = ([string](Get-QueryValue -Query $parsedUri.Query -Name 'intl')).Trim()
@@ -820,8 +871,10 @@ $templatePrimaryPath = Resolve-QueryPath -ParsedUri $parsedUri -Name 'template1'
 $templateFallbackPath = Resolve-QueryPath -ParsedUri $parsedUri -Name 'template2'
 $teacherNameText = ([string](Get-QueryValue -Query $parsedUri.Query -Name 'teacher')).Trim()
 $studentFolderNameText = ([string](Get-QueryValue -Query $parsedUri.Query -Name 'folderName')).Trim()
+$script:CtStudentClipboardLabel = ([string](Get-QueryValue -Query $parsedUri.Query -Name 'studentClipboardLabel')).Trim()
 $creditFileNameText = ([string](Get-QueryValue -Query $parsedUri.Query -Name 'creditFileName')).Trim()
 $emailToText = ([string](Get-QueryValue -Query $parsedUri.Query -Name 'to')).Trim()
+$emailCcText = ([string](Get-QueryValue -Query $parsedUri.Query -Name 'cc')).Trim()
 $emailSubjectText = ([string](Get-QueryValue -Query $parsedUri.Query -Name 'subject')).Trim()
 $emailSalutationText = ([string](Get-QueryValue -Query $parsedUri.Query -Name 'salutation')).Trim()
 $emailSignoffText = ([string](Get-QueryValue -Query $parsedUri.Query -Name 'signoff')).Trim()
@@ -835,8 +888,13 @@ $creditFormWordFields = @{
   Mobile = $mobileText
 }
 
+if ((Get-QueryValue -Query $parsedUri.Query -Name 'workbookRefresh') -eq '1') {
+  & (Join-Path $PSScriptRoot 'refresh-enrolment-workbook.ps1') -WorkbookPath $targetPath -RequestId (Get-QueryValue -Query $parsedUri.Query -Name 'requestId') -ExpectedHash (Get-QueryValue -Query $parsedUri.Query -Name 'workbookHash') -CreditRoot $creditRootPath -TempRoot $tempRootPath
+  exit 0
+}
+
 if ($emailDraft) {
-  Invoke-OutlookEmailDraft -To $emailToText -Subject $emailSubjectText -Salutation $emailSalutationText -Signoff $emailSignoffText
+  Invoke-OutlookEmailDraft -To $emailToText -Cc $emailCcText -Subject $emailSubjectText -Salutation $emailSalutationText -Signoff $emailSignoffText
   exit 0
 }
 
@@ -969,6 +1027,10 @@ if (-not $selectPath -and $selectFallbackPath -and (Test-Path -LiteralPath $sele
 }
 
 if ($selectPath -and -not (Test-Path -LiteralPath $selectPath)) {
+  $selectPath = ''
+}
+if ($openDirectory -and $selectPath -and (Test-Path -LiteralPath $selectPath -PathType Container)) {
+  $targetPath = $selectPath
   $selectPath = ''
 }
 

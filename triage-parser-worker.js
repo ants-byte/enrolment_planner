@@ -932,7 +932,7 @@ const normalizeTriageRowLane = (value) => {
 };
 const triageRowMatchesLane = (rowNumber, lane) =>
   !lane || Number(rowNumber) % lane.laneCount === lane.laneIndex;
-const findTriageSheetPath = (cfb) => {
+const findTriageSheetPath = (cfb, names = TRIAGE_SHEET_NAMES) => {
   const workbookXml = getZipEntryText(cfb, 'xl/workbook.xml');
   const relsXml = getZipEntryText(cfb, 'xl/_rels/workbook.xml.rels');
   if (!workbookXml || !relsXml) return '';
@@ -942,7 +942,7 @@ const findTriageSheetPath = (cfb) => {
   while ((sheetMatch = sheetRegex.exec(workbookXml))) {
     const sheetTag = sheetMatch[0];
     const name = getXmlAttr(sheetTag, 'name');
-    if (!TRIAGE_SHEET_NAMES.some((candidate) => candidate.toLowerCase() === name.toLowerCase())) continue;
+    if (!names.some((candidate) => candidate.toLowerCase() === name.toLowerCase())) continue;
     relId = getXmlAttr(sheetTag, 'r:id');
     break;
   }
@@ -1240,6 +1240,7 @@ const isExpectedTriageWriteColumn = (sheetXml, sharedStrings, key, col, parseInf
     alteredStatus: new Set(['alteredstatus']),
     statusDetails: new Set(['detailscrtongoingdomesticetc']),
     comments: new Set(['comments', 'comment']),
+    primaryEmail: new Set(['primaryemail', 'personalemail']),
   };
   if (expectedHeadings[key]) return expectedHeadings[key].has(heading);
   return true;
@@ -1359,13 +1360,15 @@ const prependTriageCommentToWorkbook = (buffer, studentId, comment, parseInfo = 
 
 const updateTriageFieldValuesInWorkbook = async (buffer, studentId, values = {}, parseInfo = null, options = {}) => {
   const cleanStudentId = normalizeStudentId(studentId);
+  const lookupEmail = String(values.lookupEmail || '').trim().toLowerCase();
   const cleanValues = {};
   const canWriteFamilyName = values.familyNameEdited === true;
   const canWriteGivenName = values.givenNameEdited === true;
-  ['familyName', 'givenName', 'handledBy', 'alteredStatus', 'statusDetails', 'comments'].forEach((key) => {
+  ['familyName', 'givenName', 'primaryEmail', 'handledBy', 'alteredStatus', 'statusDetails', 'comments'].forEach((key) => {
     if (Object.prototype.hasOwnProperty.call(values, key)) {
       if (key === 'familyName' && !canWriteFamilyName) return;
       if (key === 'givenName' && !canWriteGivenName) return;
+      if (key === 'primaryEmail' && values.primaryEmailEdited !== true) return;
       const cleanValue = String(values[key] ?? '').trim();
       if (['familyName', 'givenName'].includes(key) && !cleanValue) return;
       cleanValues[key] = cleanValue;
@@ -1377,17 +1380,17 @@ const updateTriageFieldValuesInWorkbook = async (buffer, studentId, values = {},
     commentLength: cleanValues.comments?.length || 0,
     parseInfo,
   });
-  if (!buffer || !cleanStudentId) {
+  if (!buffer || (!cleanStudentId && !lookupEmail)) {
     return { ok: false, error: 'Missing student/comment data.' };
   }
   const packageBytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
-  const cfb = XLSX.CFB.read(packageBytes, { type: 'buffer' });
+  const cfb = options.packageCfb || XLSX.CFB.read(packageBytes, { type: 'buffer' });
   const sheetCount = (getZipEntryText(cfb, 'xl/workbook.xml').match(/<sheet\b/g) || []).length;
   const sheetPath = findTriageSheetPath(cfb);
   const sheetEntry = sheetPath ? getZipEntry(cfb, sheetPath) : null;
   if (!sheetPath || !sheetEntry?.content) return { ok: false, error: 'Triage sheet XML was not found.', sheetCount };
   let sheetXml = decodeUtf8(sheetEntry.content);
-  const sharedStrings = readSharedStrings(cfb);
+  const sharedStrings = options.sharedStrings || readSharedStrings(cfb);
   console.info('[Triage save worker] package read', { sheetCount, sheetPath, sharedStringCount: sharedStrings.length });
 
   const requestedKeys = Object.keys(cleanValues);
@@ -1401,11 +1404,19 @@ const updateTriageFieldValuesInWorkbook = async (buffer, studentId, values = {},
   const idColName = XLSX.utils.encode_col(getVisibleTriageStudentIdColumn(sheetXml, sharedStrings) ?? idCol);
   const idCellRegex = new RegExp(`<c\\b[^>]*\\br="${idColName}(\\d+)"[^>]*(?:/>|(?<!/)>[\\s\\S]*?<\\/c>)`, 'g');
   let idMatch = null;
-  while ((idMatch = idCellRegex.exec(sheetXml))) {
+  while (cleanStudentId && (idMatch = idCellRegex.exec(sheetXml))) {
     if (normalizeStudentId(getCellTextFromXml(idMatch[0], sharedStrings)) === cleanStudentId) {
       targetRow = Number(idMatch[1]);
       break;
     }
+  }
+  if (!cleanStudentId && lookupEmail) {
+    const emailCol = getTriageEditableColumns(sheetXml, sharedStrings, parseInfo, ['primaryEmail']).fieldCols.primaryEmail;
+    if (emailCol === null) return { ok: false, error: 'Primary email column was not found.' };
+    const emailCells = sheetXml.matchAll(new RegExp(`<c\\b[^>]*\\br="${XLSX.utils.encode_col(emailCol)}(\\d+)"[^>]*(?:/>|(?<!/)>[\\s\\S]*?<\\/c>)`, 'g'));
+    const matches = [...emailCells].filter(cell => getCellTextFromXml(cell[0], sharedStrings).trim().toLowerCase() === lookupEmail);
+    if (matches.length > 1) return { ok: false, error: 'This email matches more than one Triage row. Use the student ID.' };
+    targetRow = matches.length ? Number(matches[0][1]) : -1;
   }
   if (targetRow < 0) return { ok: false, error: 'This student was not found in Triage.' };
   console.info('[Triage save worker] row found', { targetRow });
@@ -1433,34 +1444,35 @@ const updateTriageFieldValuesInWorkbook = async (buffer, studentId, values = {},
   sheetEntry.size = sheetEntry.content.length;
   removeCalcChainFromWorkbookPackage(cfb);
   setWorkbookActiveSheetToTriage(cfb);
-  const output = await writeCompressedTriagePackage(cfb);
+  const output = options.deferWrite ? null : await writeCompressedTriagePackage(cfb);
   console.info('[Triage save worker] package written', { outputBytes: output?.byteLength || null, sheetCount });
-  return { ok: true, output, next: nextValues.comments, values: nextValues, oldRow, newRow, sheetCount };
+  return { ok: true, output, next: nextValues.comments, values: nextValues, oldRow, newRow, sheetCount, targetRow };
 };
 
-const addTriageRowToWorkbook = async (buffer, studentId, values = {}, parseInfo = null, rowLane = '') => {
+const addTriageRowToWorkbook = async (buffer, studentId, values = {}, parseInfo = null, rowLane = '', options = {}) => {
   const cleanStudentId = normalizeStudentId(studentId || values.studentId);
   const cleanValues = {};
   const canWriteFamilyName = values.familyNameEdited === true;
   const canWriteGivenName = values.givenNameEdited === true;
-  ['familyName', 'givenName', 'handledBy', 'alteredStatus', 'statusDetails', 'comments'].forEach((key) => {
+  ['familyName', 'givenName', 'primaryEmail', 'handledBy', 'alteredStatus', 'statusDetails', 'comments'].forEach((key) => {
     if (Object.prototype.hasOwnProperty.call(values, key)) {
       if (key === 'familyName' && !canWriteFamilyName) return;
       if (key === 'givenName' && !canWriteGivenName) return;
+      if (key === 'primaryEmail' && values.primaryEmailEdited !== true) return;
       const cleanValue = String(values[key] ?? '').trim();
       if (['familyName', 'givenName'].includes(key) && !cleanValue) return;
       cleanValues[key] = cleanValue;
     }
   });
-  if (!buffer || !cleanStudentId) return { ok: false, error: 'Missing student data.' };
+  if (!buffer || (!cleanStudentId && !cleanValues.primaryEmail)) return { ok: false, error: 'Enter a student ID or primary email.' };
   const packageBytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
-  const cfb = XLSX.CFB.read(packageBytes, { type: 'buffer' });
+  const cfb = options.packageCfb || XLSX.CFB.read(packageBytes, { type: 'buffer' });
   const sheetCount = (getZipEntryText(cfb, 'xl/workbook.xml').match(/<sheet\b/g) || []).length;
   const sheetPath = findTriageSheetPath(cfb);
   const sheetEntry = sheetPath ? getZipEntry(cfb, sheetPath) : null;
   if (!sheetPath || !sheetEntry?.content) return { ok: false, error: 'Triage sheet XML was not found.', sheetCount };
   let sheetXml = decodeUtf8(sheetEntry.content);
-  const sharedStrings = readSharedStrings(cfb);
+  const sharedStrings = options.sharedStrings || readSharedStrings(cfb);
   const requestedKeys = Object.keys(cleanValues);
   const { idCol, fieldCols } = getTriageEditableColumns(sheetXml, sharedStrings, parseInfo, requestedKeys);
   if (idCol === null || requestedKeys.some((key) => fieldCols[key] === null)) {
@@ -1470,10 +1482,15 @@ const addTriageRowToWorkbook = async (buffer, studentId, values = {}, parseInfo 
   const idColName = XLSX.utils.encode_col(getVisibleTriageStudentIdColumn(sheetXml, sharedStrings) ?? idCol);
   const idCellRegex = new RegExp(`<c\\b[^>]*\\br="${idColName}(\\d+)"[^>]*(?:/>|(?<!/)>[\\s\\S]*?<\\/c>)`, 'g');
   let idMatch = null;
-  while ((idMatch = idCellRegex.exec(sheetXml))) {
+  while (cleanStudentId && (idMatch = idCellRegex.exec(sheetXml))) {
     if (normalizeStudentId(getCellTextFromXml(idMatch[0], sharedStrings)) === cleanStudentId) {
       return { ok: false, error: 'This student is already in Triage.', sheetCount };
     }
+  }
+  if (cleanValues.primaryEmail && fieldCols.primaryEmail !== null) {
+    const column = XLSX.utils.encode_col(fieldCols.primaryEmail);
+    const cells = sheetXml.matchAll(new RegExp(`<c\\b[^>]*\\br="${column}\\d+"[^>]*(?:/>|(?<!/)>[\\s\\S]*?<\\/c>)`, 'g'));
+    if ([...cells].some(cell => getCellTextFromXml(cell[0], sharedStrings).trim().toLowerCase() === cleanValues.primaryEmail.toLowerCase())) return { ok: false, error: 'This email is already in Triage. Edit the existing row.' };
   }
 
   const lane = normalizeTriageRowLane(rowLane);
@@ -1489,6 +1506,10 @@ const addTriageRowToWorkbook = async (buffer, studentId, values = {}, parseInfo 
     // An ID already written by a previous add still makes this row occupied.
     const idCell = row.xml.match(new RegExp(`<c\\b[^>]*\\br="${idColName}${row.rowNumber}"[^>]*(?:/>|(?<!/)>[\\s\\S]*?<\\/c>)`))?.[0] || '';
     if (getCellTextFromXml(idCell, sharedStrings).trim()) return false;
+    if (['familyName','givenName','primaryEmail','comments'].some(key => {
+      const column = fieldCols[key];
+      return column !== null && getCellTextFromXml(getCellXmlFromSheetXml(row.xml, `${XLSX.utils.encode_col(column)}${row.rowNumber}`), sharedStrings).trim();
+    })) return false;
     const freeCell = row.xml.match(new RegExp(`<c\\b[^>]*\\br="${freeColName}${row.rowNumber}"[^>]*(?:/>|(?<!/)>[\\s\\S]*?<\\/c>)`))?.[0] || '';
     return !getCellTextFromXml(freeCell, sharedStrings).trim();
   };
@@ -1616,8 +1637,157 @@ const addTriageRowToWorkbook = async (buffer, studentId, values = {}, parseInfo 
   sheetEntry.size = sheetEntry.content.length;
   removeCalcChainFromWorkbookPackage(cfb);
   setWorkbookActiveSheetToTriage(cfb);
-  const output = await writeCompressedTriagePackage(cfb);
+  const output = options.deferWrite ? null : await writeCompressedTriagePackage(cfb);
   return { ok: true, output, values: rowValues, oldRow, newRow, targetRow, sheetCount };
+};
+
+const applyStaffTriageCells = (packageCfb, update, targetRow) => {
+  const sheetPath = findTriageSheetPath(packageCfb);
+  const sheetEntry = sheetPath ? getZipEntry(packageCfb, sheetPath) : null;
+  if (!sheetEntry?.content) throw new Error('Triage sheet XML was not found.');
+  let sheetXml = decodeUtf8(sheetEntry.content);
+  const sharedStrings = readSharedStrings(packageCfb);
+  const layout = update.layout;
+  if (!layout || !Number.isInteger(targetRow) || targetRow <= layout.headerRow || !Number.isInteger(layout.startColumn) || layout.startColumn < 0) throw new Error('Invalid Triage row or column metadata. Reload the workbook.');
+  const maxCol = getMaxUsedColInSheetXml(sheetXml);
+  const headers = getRowValuesFromSheetXml(sheetXml, layout.headerRow, sharedStrings, maxCol);
+  if (!layout.headers?.length || layout.headers.some((header, index) => normalizeHeader(header) !== normalizeHeader(headers[layout.startColumn + index]))) throw new Error('Triage headers changed. Reload the workbook before saving.');
+  const oldRow = getRowValuesFromSheetXml(sheetXml, targetRow, sharedStrings, maxCol);
+  if (!update.isNew) {
+    const idIndex = layout.headers.findIndex(header => normalizeHeader(header) === 'studentid');
+    const emailIndex = layout.headers.findIndex(header => normalizeHeader(header) === 'primaryemail');
+    const matches = update.originalId ? normalizeStudentId(oldRow[layout.startColumn + idIndex]) === normalizeStudentId(update.originalId)
+      : emailIndex >= 0 && String(oldRow[layout.startColumn + emailIndex] || '').trim().toLowerCase() === String(update.originalEmail || '').trim().toLowerCase();
+    if (!matches) throw new Error('The Triage student row changed. Reload before saving.');
+  }
+  if (update.deleted) {
+    // Clear only this Triage table entry. Keep formulas and independent tables
+    // on the same worksheet in place, so other row references do not shift.
+    for (let index = 0; index < layout.headers.length; index++) {
+      const address = `${XLSX.utils.encode_col(layout.startColumn + index)}${targetRow}`;
+      const pattern = new RegExp(`<c\\b[^>]*\\br="${address}"[^>]*(?:/>|(?<!/)>[\\s\\S]*?<\\/c>)`);
+      const cell = sheetXml.match(pattern)?.[0];
+      if (cell && /<f\b/.test(cell)) {
+        sheetXml = sheetXml.replace(pattern, cell.replace(/<v\b[^>]*>[\s\S]*?<\/v>/g, '').replace(/<is\b[^>]*>[\s\S]*?<\/is>/g, ''));
+      } else {
+        const cleared = updateCellInSheetXml(sheetXml, address, '');
+        if (!cleared.ok) throw new Error(cleared.error || 'Could not delete the Triage entry.');
+        sheetXml = cleared.xml;
+      }
+    }
+    const newRow = getRowValuesFromSheetXml(sheetXml, targetRow, sharedStrings, maxCol);
+    sheetEntry.content = encodeUtf8(sheetXml);
+    sheetEntry.size = sheetEntry.content.length;
+    removeCalcChainFromWorkbookPackage(packageCfb);
+    setWorkbookActiveSheetToTriage(packageCfb);
+    return { ok: true, values: { deleted: true }, oldRow, newRow, targetRow };
+  }
+  const formulaColumns = new Set();
+  for (const cell of sheetXml.matchAll(/<c\b[^>]*\br="([A-Z]+)\d+"[^>]*(?<!\/)>[\s\S]*?<\/c>/g)) {
+    if (/<f\b/.test(cell[0])) formulaColumns.add(XLSX.utils.decode_col(cell[1]));
+  }
+  const values = {};
+  const fieldNames = { familynames: 'familyName', givennames: 'givenName', primaryemail: 'primaryEmail', comments: 'comments', handledby: 'handledBy', alteredstate: 'alteredStatus', alteredstatus: 'alteredStatus', detailscrtongoingdomesticetc: 'statusDetails' };
+  for (const change of update.cells) {
+    const index = change.index;
+    if (!Number.isInteger(index) || index < 0 || index >= layout.headers.length) throw new Error('Invalid Triage cell column.');
+    const col = layout.startColumn + index;
+    const heading = normalizeHeader(layout.headers[index]);
+    if (!['primaryemail','familynames','givennames','comments','friendlyname','alteredstate','alteredstatus','handledby'].includes(heading)) throw new Error(`The ${layout.headers[index]} column is read only.`);
+    if (formulaColumns.has(col) && !['primaryemail','familynames','givennames','comments','alteredstate','alteredstatus','handledby'].includes(heading)) throw new Error(`The ${layout.headers[index]} column contains formulas and cannot be edited.`);
+    const updated = updateCellInSheetXml(sheetXml, `${XLSX.utils.encode_col(col)}${targetRow}`, String(change.value ?? ''));
+    if (!updated.ok) throw new Error(updated.error || 'Could not update Triage cell.');
+    sheetXml = updated.xml;
+    values[fieldNames[heading] || layout.headers[index]] = String(change.value ?? '');
+  }
+  const newRow = getRowValuesFromSheetXml(sheetXml, targetRow, sharedStrings, maxCol);
+  sheetEntry.content = encodeUtf8(sheetXml);
+  sheetEntry.size = sheetEntry.content.length;
+  removeCalcChainFromWorkbookPackage(packageCfb);
+  setWorkbookActiveSheetToTriage(packageCfb);
+  return { ok: true, values, oldRow, newRow, targetRow };
+};
+
+const saveStaffTriageRows = async (buffer, updates, parseInfo, rowLane) => {
+  if (!Array.isArray(updates) || !updates.length) throw new Error('There are no Triage changes to save.');
+  const packageCfb = XLSX.CFB.read(new Uint8Array(buffer), { type: 'buffer' });
+  const options = { packageCfb, sharedStrings: readSharedStrings(packageCfb), deferWrite: true, prependComment: true };
+  const changes = [];
+  for (const update of updates) {
+    let result;
+    if (Array.isArray(update.cells)) {
+      let added;
+      if (update.isNew) {
+        added = await addTriageRowToWorkbook(buffer, update.studentId, update.values, parseInfo, rowLane, options);
+        if (!added.ok) throw new Error(added.error);
+      }
+      result = applyStaffTriageCells(packageCfb, update, added?.targetRow ?? update.rowNumber);
+      if (added) result.oldRow = added.oldRow;
+    } else {
+      result = update.isNew
+        ? await addTriageRowToWorkbook(buffer, update.studentId, update.values, parseInfo, rowLane, options)
+        : await updateTriageFieldValuesInWorkbook(buffer, update.studentId, update.values, parseInfo, options);
+    }
+    if (!result.ok) throw new Error(result.error);
+    changes.push({ studentId: update.studentId, deleted: !!update.deleted, email: result.values.primaryEmail || update.values.lookupEmail || update.values.primaryEmail || update.originalEmail || '', values: result.values, targetRow: result.targetRow, oldRow: result.oldRow, newRow: result.newRow });
+  }
+  return { ok: true, output: await writeCompressedTriagePackage(packageCfb), sheetCount: (getZipEntryText(packageCfb, 'xl/workbook.xml').match(/<sheet\b/g) || []).length, changes };
+};
+
+const importStaffStrataRows = async (buffer, rows, headers) => {
+  if (!Array.isArray(headers) || headers.length !== 25) throw new Error('Include the matching 25-column table header. Nothing was saved.');
+  if (!Array.isArray(rows) || !rows.length || rows.some(row => !Array.isArray(row) || row.length !== 25)) throw new Error('Paste the complete 25-column Strata export.');
+  if (rows.some(row => !/^S?\d{7}$/i.test(String(row[0]).trim()) || !/^[A-Z]{3,5}\d{3}$/i.test(String(row[6]).trim()))) throw new Error('Each Strata row needs a seven-digit student ID and a subject code in column G.');
+  const cfb = XLSX.CFB.read(new Uint8Array(buffer), { type: 'buffer' });
+  const path = findTriageSheetPath(cfb, ['StrataEnrolments']);
+  const entry = path && getZipEntry(cfb, path);
+  if (!entry?.content) throw new Error('The workbook has no StrataEnrolments sheet.');
+  let xml = decodeUtf8(entry.content);
+  const strings = readSharedStrings(cfb);
+  const header = getRowValuesFromSheetXml(xml, 5, strings, 24);
+  const normalize = value => String(value ?? '').trim().replace(/\s+/g,' ').toLowerCase();
+  const mismatches = header.flatMap((expected,index) => normalize(expected) === normalize(headers[index]) ? [] : [`${XLSX.utils.encode_col(index)} (expected "${expected}", received "${headers[index]}")`]);
+  if (mismatches.length) throw new Error(`Column headers do not match the saved workbook: ${mismatches.join('; ')}. Nothing was saved.`);
+  if (normalizeHeader(header[0]) !== 'studentid' || normalizeHeader(header[6]) !== 'moduleuocid' || normalizeHeader(header[23]) !== 'academicyear') throw new Error('The Strata source columns do not match the 25-column export. Nothing was saved.');
+  const styles = Array.from({ length: 25 }, (_, c) => getCellXmlFromSheetXml(xml, `${XLSX.utils.encode_col(c)}6`).match(/\bs="[^"]*"/)?.[0] || '');
+  const lastRow = rows.length + 5;
+  const seen = new Set();
+  const cellsFor = number => (rows[number - 6] || []).map((value, column) => {
+    const ref = `${XLSX.utils.encode_col(column)}${number}`, style = styles[column] ? ` ${styles[column]}` : '';
+    const text = String(value ?? '');
+    return [8,17,18,23].includes(column) && /^-?\d+(?:\.\d+)?$/.test(text.trim())
+      ? `<c r="${ref}"${style}><v>${Number(text)}</v></c>`
+      : `<c r="${ref}"${style} t="inlineStr"><is><t xml:space="preserve">${escapeXmlText(text)}</t></is></c>`;
+  }).join('');
+  xml = xml.replace(/<row\b[^>]*\br="(\d+)"[^>]*(?:\/>|(?<!\/)>[\s\S]*?<\/row>)/g, (row, numberText) => {
+    const number = Number(numberText);
+    if (number < 6) return row;
+    seen.add(number);
+    const start = row.match(/^<row\b[^>]*>/)[0].replace(/\/>$/, '>');
+    const retained = [...row.matchAll(/<c\b[^>]*\br="([A-Z]+\d+)"[^>]*(?:\/>|(?<!\/)>[\s\S]*?<\/c>)/g)].filter(cell => colIndexFromCellRef(cell[1]) > 24).map(cell => cell[0]).join('');
+    return `${start}${cellsFor(number)}${retained}</row>`;
+  });
+  for (let number = 6; number <= lastRow; number++) {
+    if (seen.has(number)) continue;
+    const row = `<row r="${number}">${cellsFor(number)}</row>`;
+    const next = [...xml.matchAll(/<row\b[^>]*\br="(\d+)"[^>]*>/g)].find(match => Number(match[1]) > number);
+    xml = next ? xml.slice(0,next.index) + row + xml.slice(next.index) : xml.replace('</sheetData>',row+'</sheetData>');
+  }
+  xml = expandSheetDimensionToRow(xml, lastRow);
+  entry.content = encodeUtf8(xml); entry.size = entry.content.length;
+  const relPath = path.replace(/([^/]+)$/, '_rels/$1.rels');
+  for (const rel of getZipEntryText(cfb, relPath).matchAll(/<Relationship\b[^>]*>/g)) {
+    if (!/\/table$/.test(getXmlAttr(rel[0],'Type'))) continue;
+    const table = getZipEntry(cfb, resolveRelationshipTarget(path,getXmlAttr(rel[0],'Target')));
+    if (!table?.content) continue;
+    let tableXml = decodeUtf8(table.content);
+    const tag = tableXml.match(/<table\b[^>]*>/)?.[0] || '';
+    if (!/^StrataEnrolments$/i.test(getXmlAttr(tag,'displayName')) && !/^A5:Y\d+$/.test(getXmlAttr(tag,'ref'))) continue;
+    tableXml = tableXml.replace(/(<(?:table|autoFilter)\b[^>]*\bref=")[^"]+("[^>]*>)/g, `$1A5:Y${lastRow}$2`);
+    table.content = encodeUtf8(tableXml); table.size = table.content.length;
+  }
+  removeCalcChainFromWorkbookPackage(cfb);
+  return { ok: true, output: await writeCompressedTriagePackage(cfb), sheetCount: (getZipEntryText(cfb,'xl/workbook.xml').match(/<sheet\b/g) || []).length, importedRows: rows.length };
 };
 
 try {
@@ -1632,6 +1802,13 @@ try {
 
 self.onmessage = async (event) => {
   const data = event?.data || {};
+  if (['saveStaffTriageRows','importStaffStrataRows'].includes(data.type)) {
+    try {
+      const result = data.type === 'saveStaffTriageRows' ? await saveStaffTriageRows(data.buffer,data.updates,data.parseInfo,data.rowLane) : await importStaffStrataRows(data.buffer,data.rows,data.headers);
+      self.postMessage({ type: 'staffWorkbookUpdated', ...result });
+    } catch (error) { self.postMessage({ type: 'staffWorkbookUpdated', ok: false, error: error.message }); }
+    return;
+  }
   if (data.type === 'parseWorkbook') {
     try {
       const result = parseWorkbook(data.buffer);
