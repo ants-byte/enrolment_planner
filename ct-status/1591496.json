@@ -1,0 +1,31 @@
+﻿{
+    "studentId":  "1591496",
+    "count":  1,
+    "updatedAt":  "2026-12-08T21:11:21.9628280+11:00",
+    "locations":  [
+                      {
+                          "path":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1591496 HALLINNA LOKUGE Minuka Madhawa",
+                          "label":  "Credit folder is in \u0027general Credit Transfer folder\u0027",
+                          "area":  "credit",
+                          "teacher":  "",
+                          "inCurrentTeacher":  false,
+                          "files":  [
+                                        "1591496 HALLINNA LOKUGE Minuka - Credits SIGNED.docx",
+                                        "1591496 HALLINNA LOKUGE Minuka - Credits SIGNED.pdf",
+                                        "1591496 HALLINNA LOKUGE Minuka - Credits.docx",
+                                        "1591496 Minuka IT Enrolment Strategy.docx",
+                                        "Current Transcript - UTS.pdf",
+                                        "Subject Information(BRM).pdf",
+                                        "Subject Information(citp).pdf",
+                                        "Subject Information(NF).pdf",
+                                        "Subject Information(PRO).pdf",
+                                        "Subject Information(WS).pdf",
+                                        "Subject InformationData analysis.pdf",
+                                        "Subject Informationi(infosec).pdf"
+                                    ],
+                          "creditDocument":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1591496 HALLINNA LOKUGE Minuka Madhawa\\1591496 HALLINNA LOKUGE Minuka - Credits SIGNED.docx",
+                          "strategyDocument":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1591496 HALLINNA LOKUGE Minuka Madhawa\\1591496 Minuka IT Enrolment Strategy.docx"
+                      }
+                  ],
+    "error":  ""
+}

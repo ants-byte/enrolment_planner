@@ -2,7 +2,7 @@ import { plannerInstructions } from './planner-instructions.mjs';
 import config from './semester-config.json' with { type: 'json' };
 export { ChatUsage } from './chat-usage.mjs';
 import { handleChat } from './planner-chat.mjs';
-import { normalizeCompleted } from './planner-history.mjs';
+import { normalizeCompleted, resolveSubjectCode } from './planner-history.mjs';
 import { informationTools, describeSubject, getCourseInformation, searchEmailScripts, searchEnrolmentRules, studentSemesterDetails } from './mcp-information.mjs';
 
 const subjects = Object.fromEntries(Object.entries(config.subjects).filter(([code]) => /^BIT\d+$/.test(code)));
@@ -40,7 +40,7 @@ export function planSubjects(args) {
   const current = config.semesterDetails.semester_S1_S2_SS;
   const semester = args.semester || current;
   const isMajor = code => subjects[code].majorStreams?.includes(args.major);
-  const proposed = [...new Set((args.proposed || []).map(code => code.trim().toUpperCase()))];
+  const proposed = [...new Set((args.proposed || []).map(resolveSubjectCode))];
   if (proposed.some(code => !subjects[code])) throw new Error('Unknown proposed subject code');
   const majorCount = [...completed].filter(isMajor).length;
   const electiveCount = [...completed].filter(code => !subjects[code].core && !isMajor(code)).length + (args.unspecifiedElectiveCredits || 0);
@@ -50,7 +50,7 @@ export function planSubjects(args) {
   const required = remaining.filter(code => subjects[code].core || isMajor(code));
   const electiveOptions = electiveSlots ? remaining.filter(code => !subjects[code].core && !isMajor(code)) : [];
   const running = code => {
-    if (semester === current) return Object.hasOwn(config.timetable, code);
+    if (semester === current) return !config.readingUnits?.[code] && Object.hasOwn(config.timetable, code);
     if (semester === 'SS') return false; // Future summer offerings are not published.
     if (config.subjectsRunning.semester1Only.includes(code)) return semester === 'S1';
     if (config.subjectsRunning.semester2Only.includes(code)) return semester === 'S2';

@@ -2,7 +2,7 @@ import { plannerInstructions } from './planner-instructions.mjs';
 import config from './semester-config.json' with { type: 'json' };
 import { usageRequest, restrictionMessage } from './chat-usage.mjs';
 import { emailStudentPrompt } from './prompt-email.mjs';
-import { normalizeHistory } from './planner-history.mjs';
+import { normalizeHistory, resolveSubjectCode } from './planner-history.mjs';
 const model = 'gpt-6.1-sol';
 const instructions = `${plannerInstructions}
 Whenever the student supplies or corrects study history (including main-planner context), call record_planner_history with the complete explicitly reported history, separating passed, approved credits, failed and currently studying subjects. Do not infer completion from wishes or your own suggestions. This structured history updates the main planner immediately in the background when the reply reaches the website; the student does not need to close chat. Record a major only if the student explicitly chose it. Never record a comparison/default major as their choice. Call this before plan_subjects; use the same completed history in both. Never erase earlier history merely because it is not repeated in a follow-up. For explicit removals or corrections, call record_planner_history with the full revised history, including empty arrays when the last subject is removed. Never claim a history change was made without recording it through that tool.`;
@@ -184,7 +184,7 @@ async function handleBrowserChat(request, env, definitions, handlers, browserId,
   };
   let stage = 'AI-ROUND-1';
   const latestText = history.at(-1).content.replace(/^Main planner context \(student-entered\):\n[^\n]*\n\n/, '');
-  const requestedCodes = [...new Set([...latestText.matchAll(/\b(?:BIT)?(\d{3})\b/gi)].map(match => `BIT${match[1]}`).filter(code => config.subjects[code]))];
+  const requestedCodes = [...new Set([...latestText.matchAll(/\b(?:BIT)?(\d{3})\b/gi)].map(match => resolveSubjectCode(`BIT${match[1]}`)).filter(code => config.subjects[code]))];
   const needsPlan = !/^(?:what (?:is|are)\b|explain\b|tell me about\b)/i.test(latestText.trim()) && /timetable|can i (?:take|study|enrol)|(?:want|like|intend|plan)\s+to\s+(?:take|study|enrol)|choose|suggest|recommend|eligible|eligibility|what (?:can|should) i study/i.test(latestText);
   const checkedPlans = [];
   try {

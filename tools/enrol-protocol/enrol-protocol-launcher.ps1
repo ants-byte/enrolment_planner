@@ -200,7 +200,8 @@ function Set-WordTableCellText {
 function Invoke-CreditFormWordAutofill {
   param(
     [string]$FilePath,
-    [hashtable]$Values
+    [hashtable]$Values,
+    [switch]$NewForm
   )
   if ([string]::IsNullOrWhiteSpace($FilePath)) { return $false }
   if (-not (Test-Path -LiteralPath $FilePath -PathType Leaf)) { return $false }
@@ -248,6 +249,7 @@ function Invoke-CreditFormWordAutofill {
     Set-WordTableCellText -Table $table -Row 5 -Column 4 -Value $Values.Email
     Set-WordTableCellText -Table $table -Row 5 -Column 2 -Value $Values.Mobile
 
+    if ($NewForm) { Set-CtNewFormSections -Document $doc -Values $Values -DatesOnly }
     $doc.Save()
     return $true
   } catch {
@@ -334,6 +336,151 @@ function Open-CtPath {
   }
 }
 
+function Get-CtWordRows {
+  param($Table)
+  $rows = @{}
+  # Range.Cells works even when Word disables Rows.Item for vertical merges.
+  foreach ($cell in $Table.Range.Cells) {
+    $index = [int]$cell.RowIndex
+    if (-not $rows.ContainsKey($index)) { $rows[$index] = [Collections.Generic.List[object]]::new() }
+    $rows[$index].Add($cell)
+  }
+  foreach ($index in ($rows.Keys | Sort-Object)) {
+    $cells = $rows[$index].ToArray()
+    [pscustomobject]@{Number=$index;Cells=$cells;Text=(($cells | ForEach-Object { $_.Range.Text }) -join ' ' -replace '[\r\a]',' ' -replace '\s+',' ').Trim()}
+  }
+}
+
+function Set-CtWordCellValue {
+  param($Cell, [string]$Value)
+  $range = $Cell.Range.Duplicate
+  if ($range.End -gt $range.Start) { $range.End-- }
+  $range.Text = $Value -replace '(\r\n|\r|\n)',' '
+}
+
+function Get-CtSectionDGroups {
+  param($Document)
+  $groups = [Collections.Generic.List[object]]::new()
+  foreach ($table in $Document.Tables) {
+    $inside = $false
+    $group = $null
+    foreach ($row in @(Get-CtWordRows -Table $table)) {
+      $text = $row.Text
+      if ($text -match '^Section\s+D\b') { $inside=$true; continue }
+      if ($inside -and $text -match '^Section\s+[E-J]\b') { break }
+      if (-not $inside) { continue }
+      $cells = $row.Cells
+      $first = ($cells[0].Range.Text -replace '[\r\a]',' ').Trim()
+      if ($first -match '^Institution\s*:') {
+        $group = [pscustomobject]@{Table=$table;Header=$cells;Slots=[Collections.Generic.List[object]]::new();Subjects=[Collections.Generic.List[object]]::new()}
+        $groups.Add($group)
+        continue
+      }
+      if (-not $group -or $cells.Count -lt 5 -or $first -match '^(Subject\s*Name|SCHOOL\s*USE|SL\s*/|Assessor)') { continue }
+      $group.Slots.Add($row)
+      $values = @(for ($column=1; $column -le 5; $column++) { ($cells[$column-1].Range.Text -replace '[\r\a]',' ').Trim() })
+      if ($values[3] -match '\b(?:BIT|USE)\s*\d{3}\b') { $group.Subjects.Add($values) }
+    }
+  }
+  return $groups.ToArray()
+}
+
+function Copy-CtStrategySectionD {
+  param($WordApplication, $Target, [string]$StrategyPath)
+  $source = $null
+  $opened = $false
+  try {
+    foreach ($candidate in $WordApplication.Documents) { if (PathsEqual $candidate.FullName $StrategyPath) { $source=$candidate; break } }
+    if (-not $source) { $source=$WordApplication.Documents.Open($StrategyPath,$false,$true,$false); $opened=$true }
+    $from = @(Get-CtSectionDGroups -Document $source)
+    $to = @(Get-CtSectionDGroups -Document $Target)
+    if (-not $from.Count -or -not $to.Count) { throw 'Could not identify Section D in the Enrolment Strategy and Credit form.' }
+    for ($index=0; $index -lt $from.Count; $index++) {
+      if ($from[$index].Subjects.Count -and ($index -ge $to.Count -or $from[$index].Subjects.Count -gt $to[$index].Slots.Count)) { throw 'Section D has more subjects than the Credit form can hold. Review the documents before continuing.' }
+    }
+    for ($index=0; $index -lt [Math]::Min($from.Count,$to.Count); $index++) {
+      foreach ($column in @(2,4)) {
+        $value = ($from[$index].Header[$column-1].Range.Text -replace '[\r\a]',' ').Trim()
+        Set-CtWordCellValue -Cell $to[$index].Header[$column-1] -Value $value
+      }
+      for ($subject=0; $subject -lt $from[$index].Subjects.Count; $subject++) {
+        for ($column=1; $column -le 5; $column++) {
+          Set-CtWordCellValue -Cell $to[$index].Slots[$subject].Cells[$column-1] -Value $from[$index].Subjects[$subject][$column-1]
+        }
+      }
+    }
+  } finally { if ($opened -and $source) { $source.Close(0) } }
+}
+
+function Set-CtNewFormSections {
+  param($Document, [hashtable]$Values, [switch]$DatesOnly, [switch]$OnlyMissingDates)
+  $today = [string]$Values.Today
+  if (-not $today) { $today = [TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTime]::UtcNow,'AUS Eastern Standard Time').ToString('dd/MM/yyyy') }
+  foreach ($table in $Document.Tables) {
+    $section = ''
+    foreach ($row in @(Get-CtWordRows -Table $table)) {
+      $text = $row.Text
+      if ($text -match '^Section\s+([A-J])\b') { $section=$Matches[1]; continue }
+      if (-not $DatesOnly -and $section -eq 'G' -and $text -match 'End\s*Date') {
+        $graduation = if ($Values.International -eq 'N') { 'Not applicable - domestic student' } elseif ($Values.Graduation) { [string]$Values.Graduation } else { 'Graduation estimate requires review.' }
+        Set-CtWordCellValue -Cell $row.Cells[1] -Value $graduation
+      }
+      if ($section -eq 'I' -and $text -match '^(RECEIVED BY SCHOOL|RECOMMENDED\.)') {
+        $existingDate = ($row.Cells[-1].Range.Text -replace '[\r\a]','').Trim()
+        if ($OnlyMissingDates -and $existingDate -match '^\d{1,2}/\d{1,2}/\d{2,4}$') { continue }
+        Set-CtWordCellValue -Cell $row.Cells[-1] -Value $today
+      }
+    }
+  }
+}
+
+function Open-CtCreditDocument {
+  param([string]$FilePath, $WordApplication = $null, [hashtable]$Values = $null, [string]$StrategyPath = '', [switch]$NewForm)
+  if ([IO.Path]::GetExtension($FilePath) -notmatch '^\.docx?$') {
+    Open-CtPath -PathValue $FilePath
+    return
+  }
+  if (-not $WordApplication) {
+    try { $WordApplication = [Runtime.InteropServices.Marshal]::GetActiveObject('Word.Application') }
+    catch { $WordApplication = New-Object -ComObject Word.Application }
+  }
+  $WordApplication.Visible = $true
+  $document = $null
+  foreach ($openDocument in $WordApplication.Documents) {
+    if (PathsEqual $openDocument.FullName $FilePath) { $document = $openDocument; break }
+  }
+  if (-not $document) { $document = $WordApplication.Documents.Open($FilePath,$false,$false,$false) }
+  if (-not $document) { throw "Could not open the credit form in Word: $FilePath" }
+  if ($Values) {
+    if ($document.Tables.Count -lt 1) {
+      # A previously opened document can still be loading; reopen the actual file explicitly.
+      $document = $WordApplication.Documents.Open($FilePath,$false,$false,$false)
+    }
+    if ($document.Tables.Count -lt 1) { throw "Cannot find the personal-details table in $FilePath. No form fields were changed." }
+    $table = $document.Tables.Item(1)
+    $fields = @(
+      @{Key='StudentId';Row=2;Column=2}, @{Key='Gender';Row=2;Column=4},
+      @{Key='Dob';Row=2;Column=6}, @{Key='International';Row=2;Column=8},
+      @{Key='FamilyName';Row=3;Column=2}, @{Key='GivenName';Row=3;Column=4},
+      @{Key='Address';Row=4;Column=2}, @{Key='Mobile';Row=5;Column=2}, @{Key='Email';Row=5;Column=4}
+    )
+    $personalRows = @{}
+    foreach ($personalRow in @(Get-CtWordRows -Table $table)) { $personalRows[$personalRow.Number]=$personalRow }
+    foreach ($field in $fields) {
+      $value = [string]$Values[$field.Key]
+      if ([string]::IsNullOrWhiteSpace($value)) { continue }
+      $cell = $personalRows[$field.Row].Cells[$field.Column-1]
+      if (-not [string]::IsNullOrWhiteSpace(($cell.Range.Text -replace '[\r\a]',''))) { continue }
+      Set-CtWordCellValue -Cell $cell -Value $value
+    }
+    if ($StrategyPath) { Copy-CtStrategySectionD -WordApplication $WordApplication -Target $document -StrategyPath $StrategyPath }
+    Set-CtNewFormSections -Document $document -Values $Values -DatesOnly:(-not $NewForm) -OnlyMissingDates:(-not $NewForm)
+    $document.Save()
+  }
+  $document.Activate()
+  $WordApplication.Activate()
+}
+
 function Get-CtFolderClipboardValues {
   param(
     [string]$FolderPath,
@@ -410,21 +557,22 @@ function Get-CtMatches {
     [string]$TempRootPath,
     [string]$TeacherTempPath
   )
-  $matches = @()
+  $folders = @()
+  if ($StudentId -notmatch '^\d{6,7}$') { return $folders }
   if ([string]::IsNullOrWhiteSpace($RootPath) -or -not (Test-Path -LiteralPath $RootPath -PathType Container)) {
-    return $matches
+    return $folders
   }
   $queue = New-Object System.Collections.Generic.Queue[object]
   $queue.Enqueue([pscustomobject]@{ Path = $RootPath; Depth = 0 })
   while ($queue.Count -gt 0) {
     $item = $queue.Dequeue()
     if ($item.Depth -ge 2) { continue }
-    $children = Get-ChildItem -LiteralPath $item.Path -Directory -ErrorAction SilentlyContinue
+    $children = Get-ChildItem -LiteralPath $item.Path -Directory -ErrorAction Stop
     foreach ($child in $children) {
       $depth = [int]$item.Depth + 1
       $name = [string]$child.Name
-      $isMatch = $name.StartsWith($StudentId, [System.StringComparison]::OrdinalIgnoreCase) -or
-        ($depth -gt 1 -and $name.IndexOf($StudentId, [System.StringComparison]::OrdinalIgnoreCase) -ge 0)
+      $idMatch = [regex]::Match($name,'(?i)(?<!\d)s?(\d{6,7})(?!\d)')
+      $isMatch = $idMatch.Success -and $idMatch.Groups[1].Value.PadLeft(7,'0') -eq $StudentId.PadLeft(7,'0') -and ($idMatch.Index -eq 0 -or $depth -gt 1)
       if ($isMatch) {
         $teacher = ''
         $inCurrentTeacher = $false
@@ -432,7 +580,7 @@ function Get-CtMatches {
           $teacher = Get-CtRelativeRootName -FullPath $child.FullName -RootPath $TempRootPath
           $inCurrentTeacher = PathsEqual (Split-Path -Path $child.FullName -Parent) $TeacherTempPath
         }
-        $matches += [pscustomobject]@{
+        $folders += [pscustomobject]@{
           Path = [string]$child.FullName
           Name = $name
           Area = $Area
@@ -444,7 +592,7 @@ function Get-CtMatches {
       $queue.Enqueue([pscustomobject]@{ Path = [string]$child.FullName; Depth = $depth })
     }
   }
-  return $matches
+  return $folders
 }
 
 function Get-CtLocationLabel {
@@ -483,7 +631,8 @@ function Write-CtStatus {
     [string]$StatusPath,
     [string]$StudentId,
     [string]$CreditRoot,
-    [object[]]$Matches
+    [object[]]$Matches,
+    [string]$ErrorMessage = ''
   )
   if ([string]::IsNullOrWhiteSpace($StatusPath)) { return }
   try {
@@ -495,6 +644,9 @@ function Write-CtStatus {
         area = [string]$_.Area
         teacher = [string]$_.Teacher
         inCurrentTeacher = [bool]$_.InCurrentTeacher
+        files = @(Get-ChildItem -LiteralPath $_.Path -File -ErrorAction Stop | Sort-Object Name | ForEach-Object { $_.Name })
+        creditDocument = Get-CtCreditDoc -FolderPath $_.Path -StudentId $StudentId
+        strategyDocument = Get-CtStrategyDoc -FolderPath $_.Path
       }
     })
     $payload = [pscustomobject]@{
@@ -502,6 +654,7 @@ function Write-CtStatus {
       count = $locations.Count
       updatedAt = (Get-Date).ToString('o')
       locations = $locations
+      error = $ErrorMessage
     }
     $payload | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $StatusPath -Encoding UTF8
   } catch {
@@ -529,12 +682,21 @@ function Get-CtCreditDoc {
   if ([string]::IsNullOrWhiteSpace($FolderPath) -or -not (Test-Path -LiteralPath $FolderPath -PathType Container)) {
     return ''
   }
-  $doc = Get-ChildItem -LiteralPath $FolderPath -File -Filter "$StudentId*.docx" -ErrorAction SilentlyContinue |
-    Where-Object { $_.Name -match '(?i)credit' } |
-    Sort-Object Name |
+  $doc = Get-ChildItem -LiteralPath $FolderPath -File -ErrorAction Stop |
+    Where-Object { $_.Name -match '(?i)credit' -and $_.Name -notmatch '(?i)enrol.*strat' -and $_.Extension -match '^\.(docx?|pdf|rtf)$' } |
+    Sort-Object @{Expression={$_.Extension -ne '.docx'}},Name |
     Select-Object -First 1
   if ($null -eq $doc) { return '' }
   return [string]$doc.FullName
+}
+
+function Get-CtStrategyDoc {
+  param([string]$FolderPath)
+  $doc = Get-ChildItem -LiteralPath $FolderPath -File -ErrorAction Stop |
+    Where-Object { $_.Name -match '(?i)enrol.*strat' -and $_.Extension -match '^\.(docx?|pdf|rtf)$' } |
+    Sort-Object Name | Select-Object -First 1
+  if ($doc) { return [string]$doc.FullName }
+  return ''
 }
 
 function Ensure-CtCreditDoc {
@@ -560,7 +722,11 @@ function Ensure-CtCreditDoc {
   if (-not (Test-Path -LiteralPath $FolderPath -PathType Container)) {
     New-Item -ItemType Directory -Path $FolderPath -Force | Out-Null
   }
-  $target = Join-Path $FolderPath $CreditFileName
+  $safeFileName = [IO.Path]::GetFileName($CreditFileName) -replace '[<>:"/\\|?*\x00-\x1F]', ''
+  $stem = [IO.Path]::GetFileNameWithoutExtension($safeFileName)
+  if (-not $stem.StartsWith($StudentId)) { $stem = "$StudentId - Credit (HE)" }
+  if ($stem.Length -gt 45) { $stem = $stem.Substring(0,45).TrimEnd(' ','.') }
+  $target = Join-Path $FolderPath ($stem + '.docx')
   if (Test-Path -LiteralPath $target) {
     $target = Get-UniquePath -PathValue $target
   }
@@ -604,6 +770,84 @@ function Get-CtSafeFolderName {
   }
   if ($baseName.Length + $suffix.Length -gt $limit) { $baseName = $StudentId }
   return $baseName + $suffix
+}
+
+function Invoke-CtFolderAction {
+  param([string]$Action, [string]$Source, [string]$StudentId, [string]$CreditRoot, [string]$TempRoot,
+    [string]$TeacherTemp, [string]$StatusPath, [string]$StudentFolderName, [string]$CreditFileName,
+    [string]$TemplatePrimary, [string]$TemplateFallback, [string]$ClipboardJson, [hashtable]$Values = $null)
+  $found = @()
+  try {
+    if ($StudentId -notmatch '^\d{6,7}$') { throw 'Enter a valid student ID first.' }
+    if (-not $Values) { $Values = @{} }
+    $Values.StudentId = $StudentId
+    if ($Action -notin @('create','move','open-folder','open-file')) { throw 'Unknown credit-folder action.' }
+    $found = @(Get-CtAllMatches -StudentId $StudentId -CreditRoot $CreditRoot -TempRoot $TempRoot -TeacherTemp $TeacherTemp)
+    if ($Action -eq 'create') {
+      if ($found.Count) { throw 'A folder already exists for this student. Use Open/Move instead.' }
+      $safeName = Get-CtSafeFolderName -Name $StudentFolderName -StudentId $StudentId -TeacherTemp $TeacherTemp -CreditRoot $CreditRoot
+      $folder = Join-Path $TeacherTemp $safeName
+      Assert-CtMovePaths -Source $folder -CreditRoot $CreditRoot -TempRoot $TempRoot -TeacherTemp $TeacherTemp -Destination $folder
+    } else {
+      $match = $found | Where-Object { PathsEqual $_.Path $Source } | Select-Object -First 1
+      if (-not $match) { throw 'This folder was moved or is no longer in the search results. Close this dialog and search again.' }
+      $folder = [string]$match.Path
+      if ($StudentFolderName -match ('^' + [regex]::Escape($StudentId) + '\s*[-–]?\s*CRT$')) { $StudentFolderName = [string]$match.Name }
+      if ($CreditFileName -eq "$StudentId - Credit (HE).docx") {
+        $label = @(Get-CtFolderClipboardValues -FolderPath $folder -FallbackStudentId $StudentId) | Select-Object -Last 1
+        if ($label) { $CreditFileName = "$label - Credit (HE).docx" }
+      }
+    }
+    $doc = if ($Action -eq 'create') { '' } else { Get-CtCreditDoc -FolderPath $folder -StudentId $StudentId }
+    if ($Action -eq 'open-folder') { Open-CtPath -PathValue $folder }
+    elseif ($Action -eq 'open-file') {
+      if ($doc) { Open-CtCreditDocument -FilePath $doc -Values $Values }
+      else {
+        $doc = Get-CtStrategyDoc -FolderPath $folder
+        if (-not $doc) { throw 'No credit document or Enrolment Strategy is available to open.' }
+        Open-CtCreditDocument -FilePath $doc
+      }
+    } else {
+      # Validate the template before creating or moving anything.
+      if (-not $doc -and -not (($TemplatePrimary -and (Test-Path -LiteralPath $TemplatePrimary -PathType Leaf)) -or ($TemplateFallback -and (Test-Path -LiteralPath $TemplateFallback -PathType Leaf)))) {
+        throw 'The Credit (HE) template is missing from the teacher temp and Supporting Documents folders.'
+      }
+      if ($Action -eq 'create') {
+        if (Test-Path -LiteralPath $folder) { throw 'The destination already exists. Search again before creating a folder.' }
+        $null = New-Item -ItemType Directory -Path $folder -Force
+      } elseif (-not (PathsEqual ([IO.Path]::GetDirectoryName($folder)) $TeacherTemp)) {
+        Assert-CtMovePaths -Source $folder -CreditRoot $CreditRoot -TempRoot $TempRoot -TeacherTemp $TeacherTemp
+        $safeName = Get-CtSafeFolderName -Name $StudentFolderName -StudentId $StudentId -TeacherTemp $TeacherTemp -CreditRoot $CreditRoot -Source $folder
+        $destination = Join-Path $TeacherTemp $safeName
+        Assert-CtMovePaths -Source $folder -CreditRoot $CreditRoot -TempRoot $TempRoot -TeacherTemp $TeacherTemp -Destination $destination
+        if (Test-Path -LiteralPath $destination) { throw 'A folder with this name already exists in your temp folder. No folders were merged or overwritten.' }
+        $null = New-Item -ItemType Directory -Path $TeacherTemp -Force
+        Move-Item -LiteralPath $folder -Destination $destination -ErrorAction Stop
+        $folder = $destination
+      }
+      $newForm = -not (Get-CtCreditDoc -FolderPath $folder -StudentId $StudentId)
+      $doc = Ensure-CtCreditDoc -FolderPath $folder -StudentId $StudentId -CreditFileName $CreditFileName -TemplatePrimary $TemplatePrimary -TemplateFallback $TemplateFallback
+      if (-not $doc) { throw 'Could not prepare the credit document.' }
+      Open-CtPath -PathValue $folder
+      $details = if ($ClipboardJson) { @(ConvertFrom-Json $ClipboardJson) } else { @($StudentId) }
+      foreach ($value in $details) {
+        if ([string]::IsNullOrWhiteSpace([string]$value)) { continue }
+        Set-Clipboard -Value ([string]$value)
+        Start-Sleep -Milliseconds $CtClipboardDelayMilliseconds
+      }
+      if ($newForm) {
+        $strategy = if ($Action -eq 'move' -and $match.Area -eq 'credit') { Get-CtStrategyDoc -FolderPath $folder } else { '' }
+        $formValues = if ($Values) { $Values.Clone() } else { @{} }
+        Open-CtCreditDocument -FilePath $doc -Values $formValues -StrategyPath $strategy -NewForm
+      }
+      else { Open-CtCreditDocument -FilePath $doc -Values $Values }
+    }
+    Write-CtStatusForStudent -StatusPath $StatusPath -StudentId $StudentId -CreditRoot $CreditRoot -TempRoot $TempRoot -TeacherTemp $TeacherTemp
+  } catch {
+    $message = $_.Exception.Message
+    $found = @(Get-CtAllMatches -StudentId $StudentId -CreditRoot $CreditRoot -TempRoot $TempRoot -TeacherTemp $TeacherTemp)
+    Write-CtStatus -StatusPath $StatusPath -StudentId $StudentId -CreditRoot $CreditRoot -Matches $found -ErrorMessage $message
+  }
 }
 
 function Invoke-CtTempWorkflow {
@@ -759,23 +1003,61 @@ function ConvertTo-HtmlText {
   return [System.Net.WebUtility]::HtmlEncode($text) -replace "(\r\n|\r|\n)", '<br>'
 }
 
+function ConvertFrom-CtClipboardHtmlBytes {
+  param([byte[]]$Bytes)
+  $raw = [System.Text.Encoding]::UTF8.GetString($Bytes).TrimEnd([char]0)
+  if ($raw -match '(?s)<!--StartFragment-->(.*)<!--EndFragment-->') {
+    return [string]$Matches[1]
+  }
+  if ($raw -match '(?s)StartHTML:(\d+).*?EndHTML:(\d+)') {
+    $start = [int]$Matches[1]
+    $end = [int]$Matches[2]
+    if ($start -ge 0 -and $end -gt $start -and $end -le $Bytes.Length) {
+      return [System.Text.Encoding]::UTF8.GetString($Bytes, $start, $end - $start)
+    }
+  }
+  return $raw
+}
+
+function Get-CtClipboardHtmlBytes {
+  if (-not ('CtClipboardHtml' -as [type])) {
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class CtClipboardHtml {
+  [DllImport("user32.dll")] static extern bool OpenClipboard(IntPtr owner);
+  [DllImport("user32.dll")] static extern bool CloseClipboard();
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern uint RegisterClipboardFormat(string name);
+  [DllImport("user32.dll")] static extern IntPtr GetClipboardData(uint format);
+  [DllImport("kernel32.dll")] static extern IntPtr GlobalLock(IntPtr handle);
+  [DllImport("kernel32.dll")] static extern bool GlobalUnlock(IntPtr handle);
+  [DllImport("kernel32.dll")] static extern UIntPtr GlobalSize(IntPtr handle);
+  public static byte[] Read() {
+    if (!OpenClipboard(IntPtr.Zero)) return null;
+    try {
+      IntPtr handle = GetClipboardData(RegisterClipboardFormat("HTML Format"));
+      if (handle == IntPtr.Zero) return null;
+      IntPtr pointer = GlobalLock(handle);
+      if (pointer == IntPtr.Zero) return null;
+      try {
+        byte[] bytes = new byte[checked((int)GlobalSize(handle).ToUInt64())];
+        Marshal.Copy(pointer, bytes, 0, bytes.Length);
+        return bytes;
+      } finally { GlobalUnlock(handle); }
+    } finally { CloseClipboard(); }
+  }
+}
+'@
+  }
+  return [CtClipboardHtml]::Read()
+}
+
 function Get-ClipboardHtmlFragment {
   try {
+    # CF_HTML is UTF-8. WinForms' string conversion can decode it as ANSI.
+    $bytes = Get-CtClipboardHtmlBytes
+    if ($bytes -and $bytes.Length) { return ConvertFrom-CtClipboardHtmlBytes $bytes }
     Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
-    if ([System.Windows.Forms.Clipboard]::ContainsData('HTML Format')) {
-      $raw = [string][System.Windows.Forms.Clipboard]::GetData('HTML Format')
-      if ($raw -match '(?s)<!--StartFragment-->(.*)<!--EndFragment-->') {
-        return [string]$Matches[1]
-      }
-      if ($raw -match 'StartHTML:(\d+).*?EndHTML:(\d+)') {
-        $start = [int]$Matches[1]
-        $end = [int]$Matches[2]
-        if ($start -ge 0 -and $end -gt $start -and $end -le $raw.Length) {
-          return $raw.Substring($start, $end - $start)
-        }
-      }
-      if ($raw) { return $raw }
-    }
     if ([System.Windows.Forms.Clipboard]::ContainsText()) {
       return ConvertTo-HtmlText ([System.Windows.Forms.Clipboard]::GetText())
     }
@@ -790,15 +1072,92 @@ function Get-ClipboardHtmlFragment {
   return ''
 }
 
+function Add-CtInlineEmailImages {
+  param($Mail, [string]$Html, [string]$SourcePath)
+  $temporaryFiles = [System.Collections.Generic.List[string]]::new()
+  try {
+    return [regex]::Replace($Html, '(?is)(<img\b[^>]*?\bsrc\s*=\s*)(["''])(.*?)\2', {
+      param($match)
+      $src = [System.Net.WebUtility]::HtmlDecode($match.Groups[3].Value)
+      if ($src -match '^cid:') { return $match.Value }
+      $mime = ''
+      if ($src -match '^data:(image/[\w.+-]+);base64,(.+)$') {
+        $mime = $Matches[1]
+        $bytes = [Convert]::FromBase64String($Matches[2])
+        $path = Join-Path ([IO.Path]::GetTempPath()) (([guid]::NewGuid().ToString()) + '.' + ($mime.Split('/')[1] -replace '[^a-zA-Z0-9]',''))
+        $temporaryFiles.Add($path)
+        [IO.File]::WriteAllBytes($path,$bytes)
+      } else {
+        $path = $src
+        if ($src -match '^file:') {
+          $path = ([uri]$src).LocalPath
+        } elseif ($src -notmatch '^https?://' -and -not [IO.Path]::IsPathRooted($src)) {
+          if (-not $SourcePath) { throw 'The Email Scripts source path is needed to embed its images.' }
+          if ($SourcePath -match '^https?://') {
+            $path = ([uri]::new([uri]$SourcePath,$src)).AbsoluteUri
+          } else {
+            $directory = if (Test-Path -LiteralPath $SourcePath -PathType Container) { $SourcePath } else { [IO.Path]::GetDirectoryName($SourcePath) }
+            $path = Join-Path $directory ([uri]::UnescapeDataString(($src -split '[?#]',2)[0]))
+          }
+        }
+        if ($path -match '^https?://') {
+          $url = $path
+          $path = Join-Path ([IO.Path]::GetTempPath()) (([guid]::NewGuid().ToString()) + [IO.Path]::GetExtension(([uri]$url).AbsolutePath))
+          $temporaryFiles.Add($path)
+          Invoke-WebRequest -Uri $url -OutFile $path -UseBasicParsing -TimeoutSec 20 -ErrorAction Stop
+        }
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Cannot find Email Scripts image: $src" }
+      }
+      $cid = [guid]::NewGuid().ToString() + '@email-scripts'
+      $attachment = $Mail.Attachments.Add($path,1,0)
+      $attachment.PropertyAccessor.SetProperty('http://schemas.microsoft.com/mapi/proptag/0x3712001F',$cid)
+      $attachment.PropertyAccessor.SetProperty('http://schemas.microsoft.com/mapi/proptag/0x7FFE000B',$true)
+      if ($mime) { $attachment.PropertyAccessor.SetProperty('http://schemas.microsoft.com/mapi/proptag/0x370E001F',$mime) }
+      return $match.Groups[1].Value + '"cid:' + $cid + '"'
+    })
+  } finally {
+    foreach ($temporaryFile in $temporaryFiles) { Remove-Item -LiteralPath $temporaryFile -Force -ErrorAction SilentlyContinue }
+  }
+}
+
+function Resolve-CtEmailAttachmentPath {
+  param([string]$AttachmentPath, [string]$SourcePath, [string]$BasePath = '')
+  if (-not $AttachmentPath -or [IO.Path]::IsPathRooted($AttachmentPath)) { return $AttachmentPath }
+  if ($BasePath) {
+    if ($BasePath -match '^file:') { $BasePath = ([uri]$BasePath).LocalPath }
+    $candidate = [IO.Path]::GetFullPath((Join-Path $BasePath $AttachmentPath))
+    if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
+    throw "Cannot find the required email attachment in the current semester folder: $candidate"
+  }
+  if ($SourcePath -match '^file:') { $SourcePath = ([uri]$SourcePath).LocalPath }
+  if (-not $SourcePath -or $SourcePath -match '^https?://') {
+    throw 'A local Email Scripts path is needed to resolve the relative attachment.'
+  }
+  $directory = if (Test-Path -LiteralPath $SourcePath -PathType Container) { $SourcePath } else { [IO.Path]::GetDirectoryName($SourcePath) }
+  # Find the nearest enrolment folder containing Supporting Documents.
+  while ($directory) {
+    $candidate = [IO.Path]::GetFullPath((Join-Path $directory $AttachmentPath))
+    if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
+    $directory = [IO.Path]::GetDirectoryName($directory)
+  }
+  throw "Cannot find the required email attachment relative to Email Scripts: $AttachmentPath"
+}
+
 function Invoke-OutlookEmailDraft {
   param(
     [string]$To,
     [string]$Subject,
     [string]$Salutation,
     [string]$Signoff,
-    [string]$Cc = ''
+    [string]$Cc = '',
+    [string]$Bcc = '',
+    [string]$AttachmentPathsJson = '',
+    [switch]$CompleteBody,
+    [string]$SourcePath = '',
+    [string]$AttachmentPath = '',
+    [string]$AttachmentBasePath = ''
   )
-  if ([string]::IsNullOrWhiteSpace($To)) {
+  if ([string]::IsNullOrWhiteSpace($To) -and [string]::IsNullOrWhiteSpace($Bcc)) {
     Show-CtInfo -Message 'Cannot create Outlook draft because no recipient was supplied.'
     return
   }
@@ -817,20 +1176,76 @@ $bodyHtml
 </body></html>
 "@
   try {
+    if ($CompleteBody) { $html = "<html><body>$bodyHtml</body></html>" }
+    $requestedAttachments = @()
+    if ($AttachmentPath) { $requestedAttachments += $AttachmentPath }
+    if ($AttachmentPathsJson) {
+      foreach ($item in (ConvertFrom-Json -InputObject $AttachmentPathsJson)) { $requestedAttachments += [string]$item }
+    }
+    $resolvedAttachments = foreach ($requested in $requestedAttachments) {
+      $resolved = Resolve-CtEmailAttachmentPath -AttachmentPath ([string]$requested) -SourcePath $SourcePath -BasePath $AttachmentBasePath
+      if (-not (Test-Path -LiteralPath $resolved -PathType Leaf)) { throw "Cannot find the required email attachment: $resolved" }
+      $resolved
+    }
     $outlook = New-Object -ComObject Outlook.Application
     $mail = $outlook.CreateItem(0)
     $mail.To = $To
     $mail.CC = $Cc
+    $mail.BCC = $Bcc
     $mail.Subject = $Subject
-    $mail.HTMLBody = $html
+    $mail.HTMLBody = Add-CtInlineEmailImages -Mail $mail -Html $html -SourcePath $SourcePath
+    foreach ($attachment in $resolvedAttachments) { $null = $mail.Attachments.Add($attachment,1) }
     $mail.Display()
   } catch {
     Show-CtInfo -Message "Could not create Outlook draft.`n`n$($_.Exception.Message)"
   }
 }
 
+function Invoke-SemesterUpdate {
+  param([uri]$ParsedUri, [string]$Mode)
+  $requestId = Get-QueryValue -Query $ParsedUri.Query -Name 'semesterRequestId'
+  if ($requestId -notmatch '^[a-f0-9-]{36}$' -or $Mode -notin @('inspect','preview','apply')) { throw 'Invalid semester-update request.' }
+  $sitePath = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
+  $directory = Join-Path $sitePath 'semester-update__'
+  [void][IO.Directory]::CreateDirectory($directory)
+  $statusFile = Join-Path $directory "$requestId.json"
+  function Write-SemesterStatus($Value) {
+    $json = ConvertTo-Json -InputObject $Value -Depth 64
+    [IO.File]::WriteAllText("$statusFile.tmp",$json,[Text.UTF8Encoding]::new($false))
+    Move-Item -LiteralPath "$statusFile.tmp" -Destination $statusFile -Force
+  }
+  Write-SemesterStatus @{requestId=$requestId;state='running'}
+  try {
+    $system = Resolve-QueryPath -ParsedUri $ParsedUri -Name 'semesterSystem'
+    if (-not $system) { $system = [IO.Path]::GetDirectoryName($sitePath) }
+    if (-not [IO.Path]::IsPathRooted($system)) { throw 'The Enrolment System folder path is invalid.' }
+    $request = Get-QueryValue -Query $ParsedUri.Query -Name 'semesterPayload'
+    $null = ConvertFrom-Json -InputObject $request
+    $inputFile = Join-Path $directory "$requestId-input.json"
+    [IO.File]::WriteAllText($inputFile,$request,[Text.UTF8Encoding]::new($false))
+    $arguments = @((Join-Path $sitePath 'tools\update-semester-dates.py'),'--site',$sitePath,'--enrolment-system',$system,'--request-json',$inputFile,'--output',(Join-Path $directory $requestId))
+    if ($Mode -eq 'inspect') { $arguments += '--inspect' }
+    if ($Mode -eq 'apply') {
+      $previewId = Get-QueryValue -Query $ParsedUri.Query -Name 'semesterPreviewId'
+      if ($previewId -notmatch '^[a-f0-9-]{36}$') { throw 'Preview the proposed update first.' }
+      $arguments += @('--apply','--expected-report',(Join-Path $directory "$previewId\report.json"))
+    }
+    $python = (Get-Command python.exe -ErrorAction Stop).Source
+    $oldPreference = $ErrorActionPreference
+    try { $ErrorActionPreference = 'Continue'; $output = (& $python @arguments 2>&1 | Out-String); $exitCode = $LASTEXITCODE }
+    finally { $ErrorActionPreference = $oldPreference }
+    if ($exitCode -ne 0) { throw $output.Trim() }
+    $report = Get-Content -LiteralPath (Join-Path $directory "$requestId\report.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+    Write-SemesterStatus @{requestId=$requestId;state='complete';applied=($Mode -eq 'apply');report=$report;output=$output.Trim()}
+  } catch {
+    Write-SemesterStatus @{requestId=$requestId;state='error';error=$_.Exception.Message}
+  }
+}
+
 $parsedUri = Get-ParsedUri -RawUri $Uri
 if ($null -eq $parsedUri) { exit 1 }
+$semesterUpdateMode = Get-QueryValue -Query $parsedUri.Query -Name 'semesterUpdate'
+if ($semesterUpdateMode) { Invoke-SemesterUpdate -ParsedUri $parsedUri -Mode $semesterUpdateMode; exit 0 }
 
 $targetPath = Resolve-TargetPath -ParsedUri $parsedUri
 $selectPath = Resolve-QueryPath -ParsedUri $parsedUri -Name 'select'
@@ -886,6 +1301,10 @@ $creditFormWordFields = @{
   GivenName = $givenNameText
   Email = $emailText
   Mobile = $mobileText
+  Gender = Get-QueryValue -Query $parsedUri.Query -Name 'gender'
+  Address = Get-QueryValue -Query $parsedUri.Query -Name 'address'
+  Today = Get-QueryValue -Query $parsedUri.Query -Name 'formDate'
+  Graduation = Get-QueryValue -Query $parsedUri.Query -Name 'graduation'
 }
 
 if ((Get-QueryValue -Query $parsedUri.Query -Name 'workbookRefresh') -eq '1') {
@@ -894,7 +1313,17 @@ if ((Get-QueryValue -Query $parsedUri.Query -Name 'workbookRefresh') -eq '1') {
 }
 
 if ($emailDraft) {
-  Invoke-OutlookEmailDraft -To $emailToText -Cc $emailCcText -Subject $emailSubjectText -Salutation $emailSalutationText -Signoff $emailSignoffText
+  Invoke-OutlookEmailDraft -To $emailToText -Cc $emailCcText -Bcc (Get-QueryValue -Query $parsedUri.Query -Name 'bcc') -AttachmentPathsJson (Get-QueryValue -Query $parsedUri.Query -Name 'emailAttachments') -CompleteBody:((Get-QueryValue -Query $parsedUri.Query -Name 'emailCompleteBody') -eq '1') -Subject $emailSubjectText -Salutation $emailSalutationText -Signoff $emailSignoffText -SourcePath (Get-QueryValue -Query $parsedUri.Query -Name 'emailSource') -AttachmentPath (Get-QueryValue -Query $parsedUri.Query -Name 'emailAttachment') -AttachmentBasePath (Get-QueryValue -Query $parsedUri.Query -Name 'emailAttachmentBase')
+  exit 0
+}
+
+$ctAction = Get-QueryValue -Query $parsedUri.Query -Name 'ctAction'
+if ($ctAction) {
+  if (-not $statusPath) {
+    $sitePath = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
+    $statusPath = Join-Path $sitePath ("ct-status\$studentIdText.json")
+  }
+  Invoke-CtFolderAction -Action $ctAction -Source (Resolve-QueryPath -ParsedUri $parsedUri -Name 'ctSource') -StudentId $studentIdText -CreditRoot $creditRootPath -TempRoot $tempRootPath -TeacherTemp $teacherTempPath -StatusPath $statusPath -StudentFolderName $studentFolderNameText -CreditFileName $creditFileNameText -TemplatePrimary $templatePrimaryPath -TemplateFallback $templateFallbackPath -ClipboardJson (Get-QueryValue -Query $parsedUri.Query -Name 'ctClipboard') -Values $creditFormWordFields
   exit 0
 }
 
@@ -1035,7 +1464,8 @@ if ($openDirectory -and $selectPath -and (Test-Path -LiteralPath $selectPath -Pa
 }
 
 if ($selectPath -and (Test-Path -LiteralPath $selectPath -PathType Leaf)) {
-  $null = Invoke-CreditFormWordAutofill -FilePath $selectPath -Values $creditFormWordFields
+  $isNewCreditForm = $effectiveCopyToPath -and (PathsEqual $selectPath $effectiveCopyToPath) -and ([IO.Path]::GetFileName($selectPath) -match '(?i)credit')
+  $null = Invoke-CreditFormWordAutofill -FilePath $selectPath -Values $creditFormWordFields -NewForm:$isNewCreditForm
 }
 
 if (-not $targetPath -and $selectPath) {

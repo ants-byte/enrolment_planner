@@ -1,0 +1,20 @@
+﻿{
+    "studentId":  "1602494",
+    "count":  1,
+    "updatedAt":  "2026-12-07T18:30:47.0795415+11:00",
+    "locations":  [
+                      {
+                          "path":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Our temp and working files\\Antony\\1602494 – CRT",
+                          "label":  "Credit folder appears to be in \u0027Antony\u0027s Our temp and working files\u0027 folder",
+                          "area":  "temp",
+                          "teacher":  "Antony",
+                          "inCurrentTeacher":  true,
+                          "files":  [
+                                        "1602494 - Credit (HE).docx"
+                                    ],
+                          "creditDocument":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Our temp and working files\\Antony\\1602494 – CRT\\1602494 - Credit (HE).docx",
+                          "strategyDocument":  ""
+                      }
+                  ],
+    "error":  ""
+}

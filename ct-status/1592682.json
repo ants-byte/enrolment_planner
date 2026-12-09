@@ -1,0 +1,38 @@
+﻿{
+    "studentId":  "1592682",
+    "count":  1,
+    "updatedAt":  "2026-12-08T20:59:46.3195960+11:00",
+    "locations":  [
+                      {
+                          "path":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1592682 HUMAGAIN, Mahima",
+                          "label":  "Credit folder is in \u0027general Credit Transfer folder\u0027",
+                          "area":  "credit",
+                          "teacher":  "",
+                          "inCurrentTeacher":  false,
+                          "files":  [
+                                        "1592682 HUMAGAIN, Mahima - Credit (HE) Form.pdf",
+                                        "1592682 HUMAGAIN, Mahima - Credit (HE) v2 SIGNED.docx",
+                                        "1592682 HUMAGAIN, Mahima - Credit (HE) v2. ONLY 7.docx",
+                                        "1592682 HUMAGAIN, Mahima - Credit (HE) v2.docx",
+                                        "1592682 Mahima-IT Enrolment Strategy--updated one. docx.docx",
+                                        "Application Form.pdf",
+                                        "Bachelor of Early Childhood Education Transcript - SCHE.pdf",
+                                        "Bachelor of Information and Communications Technology Transcipt - WSU.pdf",
+                                        "CoEs.pdf",
+                                        "Passport.pdf",
+                                        "PTE.pdf",
+                                        "Student Visa.pdf",
+                                        "UNIT OUTLINE - COMP2004 Computer NetworkingATMC.PDF",
+                                        "Unit Outline - SciencesCOMP2013 LAN Workshop5.PDF",
+                                        "Unit Outline -101175390.PDF",
+                                        "Unit Outline -101175393.PDF",
+                                        "Unit Outline -101175395 (1).PDF",
+                                        "Year 10.pdf",
+                                        "Year 12.pdf"
+                                    ],
+                          "creditDocument":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1592682 HUMAGAIN, Mahima\\1592682 HUMAGAIN, Mahima - Credit (HE) v2 SIGNED.docx",
+                          "strategyDocument":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1592682 HUMAGAIN, Mahima\\1592682 Mahima-IT Enrolment Strategy--updated one. docx.docx"
+                      }
+                  ],
+    "error":  ""
+}

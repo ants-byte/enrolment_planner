@@ -1,0 +1,25 @@
+﻿{
+    "studentId":  "1594961",
+    "count":  1,
+    "updatedAt":  "2026-12-08T21:20:40.3437846+11:00",
+    "locations":  [
+                      {
+                          "path":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\0 2026 Sem 2 - For Nandini - Antony s forgottens\\1594961 OOI, Shing Shing - CT",
+                          "label":  "Credit folder is in \u00270 2026 Sem 2 - For Nandini - Antony s forgottens\u0027 within Credit Transfers on SharePoint",
+                          "area":  "credit",
+                          "teacher":  "",
+                          "inCurrentTeacher":  false,
+                          "files":  [
+                                        "1594961 OOI, Shing Shin - IT Enrolment Strategy.docx",
+                                        "1594961 OOI, Shing Shing - Credit (HE) Form.docx",
+                                        "1594961 OOI, Shing Shing - Credit (HE) SIGNED.docx",
+                                        "Cert Iv.pdf",
+                                        "Diploma.pdf",
+                                        "SHING SHING OOI.pdf"
+                                    ],
+                          "creditDocument":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\0 2026 Sem 2 - For Nandini - Antony s forgottens\\1594961 OOI, Shing Shing - CT\\1594961 OOI, Shing Shing - Credit (HE) Form.docx",
+                          "strategyDocument":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\0 2026 Sem 2 - For Nandini - Antony s forgottens\\1594961 OOI, Shing Shing - CT\\1594961 OOI, Shing Shin - IT Enrolment Strategy.docx"
+                      }
+                  ],
+    "error":  ""
+}

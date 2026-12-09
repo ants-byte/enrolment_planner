@@ -1,0 +1,33 @@
+﻿{
+    "studentId":  "1586424",
+    "count":  1,
+    "updatedAt":  "2026-12-08T21:06:11.0332289+11:00",
+    "locations":  [
+                      {
+                          "path":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1586424 RAYO DE LA Victor",
+                          "label":  "Credit folder is in \u0027general Credit Transfer folder\u0027",
+                          "area":  "credit",
+                          "teacher":  "",
+                          "inCurrentTeacher":  false,
+                          "files":  [
+                                        "1586424 RAYO DE LA CUBA Victor - Credit (HE) V2 SIGNED.pdf",
+                                        "1586424 RAYO DE LA CUBA, Victor Hugo - Credit (HE).docx",
+                                        "1586424-Rayo-IT Enrolment Strategy--updated one. docx.pdf",
+                                        "19_CIT2308.pdf",
+                                        "notas udp ING DEF-2.pdf",
+                                        "RAYO DE LA ACUBA Victor Hugo_Intention letter for admission.pdf",
+                                        "RAYO DE LA CUBA Victor Hugo_ Grades certificate.pdf",
+                                        "RAYO DE LA CUBA Victor Hugo_Career suspension 2025.pdf",
+                                        "RAYO DE LA CUBA Victor Hugo_High school certicate.pdf",
+                                        "RAYO DE LA CUBA Victor Hugo_Passport.pdf",
+                                        "RAYO DE LA CUBA Victor Hugo_PTE.pdf",
+                                        "RAYO DE LA CUBA, Victor Hugo International_HE_Scholarship_20_.pdf",
+                                        "RAYO DE LA CUBA, Victor Hugo_Student Payment Schedule.pdf",
+                                        "Unit outlines.zip"
+                                    ],
+                          "creditDocument":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1586424 RAYO DE LA Victor\\1586424 RAYO DE LA CUBA, Victor Hugo - Credit (HE).docx",
+                          "strategyDocument":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1586424 RAYO DE LA Victor\\1586424-Rayo-IT Enrolment Strategy--updated one. docx.pdf"
+                      }
+                  ],
+    "error":  ""
+}

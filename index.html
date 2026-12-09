@@ -138,8 +138,9 @@ Last Modified: 11/07/2026
         <div id="student-search-dropdown" class="student-search-dropdown" hidden></div>
         <div id="student-data-preview" class="student-data-preview" aria-live="polite"></div>
       </div>
-      <div id="staff-workbook-tools" class="staff-workbook-tools hidden-initial" aria-label="Workbook tools">
-        <button type="button" class="clear-button secondary" data-staff-tool="chaser" aria-haspopup="dialog" aria-controls="staff-workbook-modal">Workbook tools</button>
+      <div id="staff-workbook-tools" class="staff-workbook-tools hidden-initial" aria-label="Tools">
+        <button type="button" id="open-workbook-tools" class="clear-button secondary" data-staff-tool="chaser" aria-haspopup="dialog" aria-controls="staff-workbook-modal">Tools</button>
+        <button type="button" id="open-email-scripts" class="clear-button secondary" aria-haspopup="dialog" aria-controls="email-scripts-access-modal">Email Scripts</button>
       </div>
     </aside>
     <aside class="sidebar">
@@ -201,14 +202,14 @@ Last Modified: 11/07/2026
             Select what's likely for you.</span></div>
         <div class="major-dropdown" id="major-select" data-value="undecided">
           <button type="button" class="major-toggle" id="major-toggle" aria-haspopup="listbox" aria-expanded="false">
-            <span id="major-current-label">Unsure - using Network Security</span>
+            <span id="major-current-label">Unsure - using Cyber Security</span>
             <span class="major-caret" aria-hidden="true">▾</span>
           </button>
           <ul class="major-options" role="listbox">
-            <li role="option" data-value="network">Network Security</li>
-            <li role="option" data-value="ba">Business Analytics</li>
-            <li role="option" data-value="sd">Software Development</li>
-            <li role="option" data-value="undecided" class="selected">Unsure (use Network Security)</li>
+            <li role="option" data-value="network">Cyber Security</li>
+            <li role="option" data-value="ba">AI Data Analytics</li>
+            <li role="option" data-value="sd">Intelligent Software Development</li>
+            <li role="option" data-value="undecided" class="selected">Unsure (use Cyber Security)</li>
           </ul>
         </div>
       </div>
@@ -342,6 +343,7 @@ Last Modified: 11/07/2026
           <button id="next-semester-back-to-today" type="button">Back to today</button>
         </div>
       </div>
+      <button id="open-reading-units" class="clear-button secondary reading-units-sidebar" type="button" hidden>Reading Unit(s)</button>
     </aside>
     <main id="main-content" role="main" class="main-content">
       <div class="sheet">
@@ -413,7 +415,7 @@ Last Modified: 11/07/2026
                     </select>
                   </label>
                   <label class="title-settings-check title-settings-card-theme-check title-settings-separator-before"
-                    data-guidance-template="Tick to show background colours on subject cards (orange for core subjects, green for Network Security, blue for Business Analytics, purple for Software Development, and grey for the [[ELECTIVE_COUNT]] Elective placeholders)."
+                    data-guidance-template="Tick to show background colours on subject cards (orange for core subjects, green for Cyber Security, blue for AI Data Analytics, purple for Intelligent Software Development, and grey for the [[ELECTIVE_COUNT]] Elective placeholders)."
                     data-tooltip="">
                     <input id="settings-card-theme-colours" type="checkbox" role="switch" />
                     <span id="settings-card-theme-label">Colour card backgrounds</span>
@@ -691,9 +693,9 @@ Last Modified: 11/07/2026
           <div class="electives-label" id="electives-label"><span class="inline-electives-heading">Available
               Electives.</span> Complete any 4:</div>
           <div class="electives-grid">
-            <div class="subject-card dual-split elective-stream clickable" data-slot="r1c1" data-subject="BIT245">
-              <span class="subject-code">BIT245</span>
-              <span class="subject-note subject-title">Web Development</span>
+            <div class="subject-card dual-split elective-stream clickable" data-slot="r1c1" data-subject="BIT216">
+              <span class="subject-code">BIT216</span>
+              <span class="subject-note subject-title">Web Application Development</span>
               <span class="prerequsites-note">Prerequisites: BIT111</span>
             </div>
             <div class="subject-card elective-spacer placeholder-card" data-slot="r1c2"></div>
@@ -701,58 +703,58 @@ Last Modified: 11/07/2026
             <div class="subject-card elective-spacer placeholder-card" data-slot="r1c4"></div>
             <div class="subject-card elective-spacer placeholder-card" data-slot="r1c5"></div>
 
-            <div class="subject-card ba elective-stream clickable" data-slot="r2c1" data-subject="BIT236">
-              <span class="subject-code">BIT236</span>
-              <span class="subject-note subject-title">Enterprise Resources</span>
+            <div class="subject-card ba elective-stream clickable" data-slot="r2c1" data-subject="BIT215">
+              <span class="subject-code">BIT215</span>
+              <span class="subject-note subject-title">AI-enabled Enterprise Big Data Visualisation</span>
               <span class="prerequsites-note">Prerequisites: BIT106, BIT231</span>
             </div>
             <div class="subject-card ba elective-stream clickable" data-slot="r2c2" data-subject="BIT355">
               <span class="subject-code">BIT355</span>
               <span class="subject-note subject-title">Business Intelligence</span>
-              <span class="prerequsites-note">Prerequisites: BIT230, BIT236</span>
+              <span class="prerequsites-note">Prerequisites: BIT230, BIT215</span>
               <div class="sas"></div>
             </div>
             <div class="subject-card ba elective-stream clickable" data-slot="r2c3" data-subject="BIT356">
               <span class="subject-code">BIT356</span>
               <span class="subject-note subject-title">Knowledge Management Systems</span>
-              <span class="prerequsites-note">Prerequisites: BIT230, BIT236</span>
+              <span class="prerequsites-note">Prerequisites: BIT230, BIT215</span>
               <div class="sas"></div>
             </div>
-            <div class="subject-card ba elective-stream clickable" data-slot="r2c4" data-subject="BIT357">
-              <span class="subject-code">BIT357</span>
-              <span class="subject-note subject-title">Business Analysis</span>
+            <div class="subject-card ba elective-stream clickable" data-slot="r2c4" data-subject="BIT315">
+              <span class="subject-code">BIT315</span>
+              <span class="subject-note subject-title">Business Process Automation</span>
               <span class="prerequsites-note">Prerequisite: BIT230</span>
             </div>
-            <div class="subject-card ba elective-stream clickable" data-slot="r2c5" data-subject="BIT363">
-              <span class="subject-code">BIT363</span>
-              <span class="subject-note subject-title">E-Business Systems</span>
-              <span class="prerequsites-note">Prerequisites: BIT230, BIT245</span>
+            <div class="subject-card ba elective-stream clickable" data-slot="r2c5" data-subject="BIT316">
+              <span class="subject-code">BIT316</span>
+              <span class="subject-note subject-title">AI-powered e-Business</span>
+              <span class="prerequsites-note">Prerequisites: BIT230, BIT216</span>
             </div>
 
             <div class="subject-card software elective-stream clickable" data-slot="r3c1" data-subject="BIT235">
               <span class="subject-code">BIT235</span>
               <span class="subject-note subject-title">Object Oriented Programming</span>
-              <span class="prerequsites-note">Co-requisite: BIT245</span>
+              <span class="prerequsites-note">Co-requisite: BIT216</span>
             </div>
-            <div class="subject-card software elective-stream clickable" data-slot="r3c2" data-subject="BIT246">
-              <span class="subject-code">BIT246</span>
-              <span class="subject-note subject-title">Object Oriented RAD</span>
+            <div class="subject-card software elective-stream clickable" data-slot="r3c2" data-subject="BIT217">
+              <span class="subject-code">BIT217</span>
+              <span class="subject-note subject-title">Applied AI for Software Solutions</span>
               <span class="prerequsites-note">Prerequisites: BIT235</span>
             </div>
-            <div class="subject-card software elective-stream clickable" data-slot="r3c3" data-subject="BIT358">
-              <span class="subject-code">BIT358</span>
-              <span class="subject-note subject-title">Advanced Databases</span>
+            <div class="subject-card software elective-stream clickable" data-slot="r3c3" data-subject="BIT318">
+              <span class="subject-code">BIT318</span>
+              <span class="subject-note subject-title">Advanced Databases and Data Intelligence</span>
               <span class="prerequsites-note">Prerequisites: BIT231</span>
               <div class="sas"></div>
             </div>
-            <div class="subject-card software elective-stream clickable" data-slot="r3c4" data-subject="BIT364">
-              <span class="subject-code">BIT364</span>
-              <span class="subject-note subject-title">Non-Relational Database Management</span>
+            <div class="subject-card software elective-stream clickable" data-slot="r3c4" data-subject="BIT319">
+              <span class="subject-code">BIT319</span>
+              <span class="subject-note subject-title">Software Delivery Automation</span>
               <span class="prerequsites-note">Prerequisites: BIT231</span>
             </div>
-            <div class="subject-card software elective-stream clickable" data-slot="r3c5" data-subject="BIT351">
-              <span class="subject-code">BIT351</span>
-              <span class="subject-note subject-title">Mobile Application Development</span>
+            <div class="subject-card software elective-stream clickable" data-slot="r3c5" data-subject="BIT317">
+              <span class="subject-code">BIT317</span>
+              <span class="subject-note subject-title">Mobile and Intelligent Application Development</span>
               <span class="prerequsites-note">Prerequisites: BIT231, BIT235</span>
             </div>
           </div>
@@ -766,15 +768,15 @@ Last Modified: 11/07/2026
               </div>
               <div class="key-item">
                 <div class="swatch network"></div>
-                Network Security stream subject
+                Cyber Security stream subject
               </div>
               <div class="key-item">
                 <div class="swatch software"></div>
-                Software Development stream subject
+                Intelligent Software Development stream subject
               </div>
               <div class="key-item">
                 <div class="swatch ba"></div>
-                Business Analytics stream subject
+                AI Data Analytics stream subject
               </div>
               <div class="key-item">
                 <div class="swatch dual"></div>
@@ -804,14 +806,14 @@ Last Modified: 11/07/2026
   </div>
   <div id="staff-workbook-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal staff-workbook-modal" role="dialog" aria-modal="true" aria-labelledby="staff-workbook-title">
-      <button type="button" id="close-staff-workbook" class="modal-close" aria-label="Close workbook tools">X</button>
-      <nav class="staff-workbook-tabs" aria-label="Workbook tools">
-        <button type="button" data-staff-tool="chaser">Email &amp; Phone Chaser</button><button type="button" data-staff-tool="lists">Email lists</button><button type="button" data-staff-tool="triage">Triage</button><button type="button" data-staff-tool="refresh">Refresh / Strata paste</button><button type="button" data-staff-tool="stats">Stats</button><button type="button" data-staff-tool="credits">Validate credit transfers</button>
+      <button type="button" id="close-staff-workbook" class="modal-close" aria-label="Close tools">X</button>
+      <nav class="staff-workbook-tabs" aria-label="Tools">
+        <button type="button" data-staff-tool="chaser">Email &amp; Phone Chaser</button><button type="button" data-staff-tool="lists">Email lists</button><button type="button" data-staff-tool="triage">Triage</button><button type="button" data-staff-tool="refresh">Refresh / Strata paste</button><button type="button" data-staff-tool="stats">Stats</button><button type="button" data-staff-tool="credits">Validate credit transfers</button><button type="button" data-staff-tool="semester">Semester start</button><button type="button" data-staff-tool="update">Update</button>
       </nav>
-      <div class="modal-header"><div id="staff-workbook-title" class="modal-title">Workbook tools</div></div>
+      <div class="modal-header"><div id="staff-workbook-title" class="modal-title">Tools</div></div>
       <div id="staff-workbook-content" class="modal-body"></div>
       <p id="staff-workbook-status" class="staff-workbook-status" role="status" aria-live="polite"></p>
-      <div class="modal-actions"><button type="button" data-staff-action="copy-emails" class="clear-button secondary" title="Copy both institute and primary email addresses." hidden>Copy emails</button><button type="button" data-staff-action="copy-institute-emails" class="clear-button secondary" hidden>Copy institute emails</button><button type="button" data-staff-action="copy-personal-emails" class="clear-button secondary" hidden>Copy primary emails</button><button type="button" data-staff-action="copy-personal-secondary-emails" class="clear-button secondary" hidden>Copy primary &amp; secondary emails</button><button type="button" data-staff-action="copy-phones" class="clear-button secondary" hidden>Copy mobile numbers</button><button type="button" id="staff-workbook-copy" class="clear-button secondary">Copy table</button><button type="button" id="staff-workbook-email" class="clear-button" hidden>Email stats</button><button type="button" id="staff-workbook-email-sazia" class="clear-button" hidden title="To Sazia Parvin; CC Uma Jagan and Nandini Biskunda">Email to Sazia CC Uma &amp; Nandini</button><button type="button" id="staff-workbook-save" class="clear-button" hidden>Save to Triage sheet</button><button type="button" id="close-staff-workbook-cta" class="clear-button secondary">Close</button></div>
+      <div class="modal-actions"><button type="button" data-staff-action="copy-emails" class="clear-button secondary" title="Copy both institute and primary email addresses." hidden>Copy emails</button><button type="button" data-staff-action="copy-institute-emails" class="clear-button secondary" hidden>Copy institute emails</button><button type="button" data-staff-action="copy-personal-emails" class="clear-button secondary" hidden>Copy primary emails</button><button type="button" data-staff-action="copy-personal-secondary-emails" class="clear-button secondary" hidden>Copy primary &amp; secondary emails</button><button type="button" data-staff-action="copy-phones" class="clear-button secondary" hidden>Copy mobile numbers</button><button type="button" id="staff-workbook-copy" class="clear-button secondary">Copy table</button><button type="button" id="staff-workbook-email" class="clear-button" hidden>Create email</button><button type="button" id="staff-workbook-email-sazia" class="clear-button" hidden title="Create email for Sazia Parvin; CC Uma Jagan and Nandini Biskunda">Create email for Sazia CC Uma &amp; Nandini</button><button type="button" id="staff-workbook-save" class="clear-button" hidden>Save to Triage sheet</button><button type="button" id="close-staff-workbook-cta" class="clear-button secondary">Close</button></div>
     </div>
   </div>
   <div id="full-student-details-modal" class="modal-overlay" aria-hidden="true">
@@ -934,9 +936,9 @@ Last Modified: 11/07/2026
                 changes.</p>
               <p>You'll see that the 3 options are:</p>
               <ul class="instructions-sublist">
-                <li>Network Security</li>
-                <li>Business Analytics</li>
-                <li>Software Development</li>
+                <li>Cyber Security</li>
+                <li>AI Data Analytics</li>
+                <li>Intelligent Software Development</li>
               </ul>
               <p><strong>Your 1st Semester?</strong> You don't need to decide yet (assuming you don't have credit
                 transfers either).</p>
@@ -945,9 +947,9 @@ Last Modified: 11/07/2026
                 <li>Some soft advice that will help keep your options for next semester and beyond:
                   <ul class="instructions-sublist">
                     <li>Choose <span id="guidance-first-semester-network-subjects"></span> if you have a feeling that
-                      Network Security may become your major.</li>
+                      Cyber Security may become your major.</li>
                     <li>Study <span id="guidance-first-semester-general-subjects"></span> this semester.</li>
-                    <li>If you have a feeling Software Development may become your major, study <span
+                    <li>If you have a feeling Intelligent Software Development may become your major, study <span
                         id="guidance-first-semester-software-subjects"></span> now.</li>
                   </ul>
                 </li>
@@ -1347,6 +1349,12 @@ Last Modified: 11/07/2026
       </div>
       <div class="modal-body">
         <div class="old-codes-table-wrap">
+          <h3 class="ancient-codes-heading">Pre 2027</h3>
+          <table class="old-codes-table">
+            <thead><tr><th>2026 subjects</th><th>Current subjects</th></tr></thead>
+            <tbody id="pre-2027-codes-table-body"></tbody>
+          </table>
+          <h3 class="ancient-codes-heading">Pre 2026</h3>
           <table class="old-codes-table">
             <thead>
               <tr>
@@ -1356,7 +1364,7 @@ Last Modified: 11/07/2026
             </thead>
             <tbody id="old-codes-table-body"></tbody>
           </table>
-          <h3 class="ancient-codes-heading">Ancient codes</h3>
+          <h3 class="ancient-codes-heading">Very old codes</h3>
           <table class="old-codes-table">
             <thead><tr><th>Old subjects</th><th>New subjects</th></tr></thead>
             <tbody id="ancient-codes-table-body"></tbody>
@@ -1614,6 +1622,7 @@ Last Modified: 11/07/2026
           </div>
           <div id="course-map-student-info-strip" class="course-map-student-info-strip" aria-live="polite"></div>
         </div>
+        <button id="maximize-course-map" type="button" aria-label="Maximize course map" title="Maximize course map"><span aria-hidden="true"></span></button>
         <button class="modal-close" id="close-course-map" aria-label="Close course map">X</button>
       </div>
       <div class="modal-body">
@@ -1621,9 +1630,9 @@ Last Modified: 11/07/2026
           <button id="close-course-map-animate-chooser" type="button" aria-label="Close stream chooser">×</button>
           <h3 id="course-map-animate-title">Choose your major</h3>
           <div class="course-map-animate-choices">
-            <button class="clear-button" type="button" data-animate-stream="ns">Network Security</button>
-            <button class="clear-button" type="button" data-animate-stream="ba">Business Analytics</button>
-            <button class="clear-button" type="button" data-animate-stream="sd">Software Development</button>
+            <button class="clear-button" type="button" data-animate-stream="ns">Cyber Security</button>
+            <button class="clear-button" type="button" data-animate-stream="ba">AI Data Analytics</button>
+            <button class="clear-button" type="button" data-animate-stream="sd">Intelligent Software Development</button>
           </div>
         </dialog>
         <div id="course-map-content" class="course-map-content"></div>
@@ -1644,9 +1653,23 @@ Last Modified: 11/07/2026
               <input id="course-map-font-size" type="range" min="0.75" max="2" step="0.05" value="1"
                 aria-label="Course map font size">
             </div>
+            <button id="restore-course-map-size" class="clear-button secondary" type="button" disabled>Restore to default size</button>
             <div class="toggle-row course-map-show-hide-row">
-              <label class="switch"><input id="toggle-course-map-displays" type="checkbox" aria-label="Turn off colouring and displays"><span class="slider"></span></label>
-              <span id="course-map-displays-label" class="switch-label">Turn off colouring and displays: (all are on)</span>
+              <label class="switch"><input id="toggle-course-map-heading-course" type="checkbox" aria-label="Add course name to heading"><span class="slider"></span></label>
+              <span class="switch-label">Add course name to heading</span>
+            </div>
+            <div class="toggle-row course-map-show-hide-row">
+              <label class="switch"><input id="toggle-course-map-heading-semester" type="checkbox" aria-label="Add next semester to heading"><span class="slider"></span></label>
+              <span class="switch-label">Add next semester to heading</span>
+            </div>
+            <div class="toggle-row course-map-show-hide-row">
+              <label class="switch"><input id="toggle-course-map-displays" type="checkbox" aria-labelledby="course-map-displays-label"><span class="slider"></span></label>
+              <label id="course-map-displays-label" class="switch-label" for="toggle-course-map-displays">Turn off all visualisations</label>
+            </div>
+            <fieldset id="course-map-visualisations" aria-labelledby="course-map-displays-label">
+            <div class="toggle-row course-map-show-hide-row">
+              <label class="switch"><input type="checkbox" id="toggle-course-map-card-backgrounds" aria-label="Subject card backgrounds" checked><span class="slider"></span></label>
+              <span class="switch-label">Subject card backgrounds</span>
             </div>
             <div class="toggle-row course-map-show-hide-row">
               <label class="switch">
@@ -1714,13 +1737,23 @@ Last Modified: 11/07/2026
 
             <div class="toggle-row course-map-show-hide-row" id="course-map-ai-names-row" hidden>
               <label class="switch">
-                <input type="checkbox" id="toggle-course-map-ai-names" aria-label="Show proposed AI course map names">
+                <input type="checkbox" id="toggle-course-map-ai-names" aria-label="Use 2026 subject codes and names">
                 <span class="slider"></span>
               </label>
-              <span class="switch-label" id="course-map-ai-names-toggle-label">Proposed AI course map names</span>
+              <span class="switch-label" id="course-map-ai-names-toggle-label">Use 2026 subject codes and names</span>
             </div>
-
-
+            </fieldset>
+            <div class="toggle-row course-map-show-hide-row">
+              <label class="switch"><input type="checkbox" id="toggle-course-map-block-background" aria-label="24-block background colour" checked><span class="slider"></span></label>
+              <span class="switch-label">24-block background colour</span>
+            </div>
+            <div class="toggle-row course-map-show-hide-row">
+              <label class="switch">
+                <input type="checkbox" id="toggle-course-map-explain-arrows" aria-label="Show major and elective arrows and caption" checked>
+                <span class="slider"></span>
+              </label>
+              <span class="switch-label">Major/elective arrows and caption</span>
+            </div>
           </div>
         </div>
         <div class="course-map-mode-actions">
@@ -2319,7 +2352,7 @@ Last Modified: 11/07/2026
       </details>
       <h2 id="friendly-chat-title">Subject Planner <span>AI</span></h2>
       <button id="reset-friendly-chat" type="button" title="Start a new chat" aria-label="Start a new chat"
-        aria-keyshortcuts="Alt+n" hidden>New Chat</button>
+        hidden>New Chat</button>
       <button id="close-friendly-chat" type="button" aria-label="Close friendly chat"><svg viewBox="0 0 24 24"
           width="20" height="20" aria-hidden="true">
           <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />

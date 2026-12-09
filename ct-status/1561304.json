@@ -1,0 +1,20 @@
+﻿{
+    "studentId":  "1561304",
+    "count":  1,
+    "updatedAt":  "2026-12-08T10:41:47.8801276+11:00",
+    "locations":  [
+                      {
+                          "path":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Our temp and working files\\Antony\\1561304 LIANG, Yichen – CRT",
+                          "label":  "Credit folder appears to be in \u0027Antony\u0027s Our temp and working files\u0027 folder",
+                          "area":  "temp",
+                          "teacher":  "Antony",
+                          "inCurrentTeacher":  true,
+                          "files":  [
+                                        "1561304 LIANG, Yichen - Credit (HE).docx"
+                                    ],
+                          "creditDocument":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 26_SS\\Our temp and working files\\Antony\\1561304 LIANG, Yichen – CRT\\1561304 LIANG, Yichen - Credit (HE).docx",
+                          "strategyDocument":  ""
+                      }
+                  ],
+    "error":  ""
+}

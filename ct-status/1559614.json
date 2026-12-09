@@ -1,0 +1,26 @@
+﻿{
+    "studentId":  "1559614",
+    "count":  1,
+    "updatedAt":  "2026-12-08T18:30:16.3337264+11:00",
+    "locations":  [
+                      {
+                          "path":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1559614 CEBALLOS-BASCUR Kevin",
+                          "label":  "Credit folder is in \u0027general Credit Transfer folder\u0027",
+                          "area":  "credit",
+                          "teacher":  "",
+                          "inCurrentTeacher":  false,
+                          "files":  [
+                                        "1559614 CEBALLOS-BASCUR Kevin - Credit (HE) 2(signed).docx",
+                                        "1559614 CEBALLOS-BASCUR Kevin - Credit (HE) 2(signed)-ok_Redacted.pdf",
+                                        "1559614 CEBALLOS-BASCUR Kevin - Credit (HE) 2.docx",
+                                        "passport.jpg",
+                                        "passport2.jpg",
+                                        "Scan_20260310 (2).png",
+                                        "Scan_20260310.png"
+                                    ],
+                          "creditDocument":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1559614 CEBALLOS-BASCUR Kevin\\1559614 CEBALLOS-BASCUR Kevin - Credit (HE) 2(signed).docx",
+                          "strategyDocument":  ""
+                      }
+                  ],
+    "error":  ""
+}

@@ -1,0 +1,26 @@
+﻿{
+    "studentId":  "1572398",
+    "count":  1,
+    "updatedAt":  "2026-12-08T18:35:19.5610091+11:00",
+    "locations":  [
+                      {
+                          "path":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1572398 AMBAKUMBURA Bihandu Nemaka - CT",
+                          "label":  "Credit folder is in \u0027general Credit Transfer folder\u0027",
+                          "area":  "credit",
+                          "teacher":  "",
+                          "inCurrentTeacher":  false,
+                          "files":  [
+                                        "1572398 AMBAKUMBURA Bihandu - Credits (HE) SIGNED.pdf",
+                                        "1572398 AMBAKUMBURA Bihandu - Credits (HE).docx",
+                                        "COS10025_2024-HX01-COS10025-271392_Unit_Outline.pdf",
+                                        "Re Your USI too please.msg",
+                                        "Swinburne Foundation Year (Science_Engineering) (2) (1).docx",
+                                        "Swinburne Foundation Year (Science_Engineering) (2) (1).pdf",
+                                        "TNE10005_2024-HS2-TNE10005-276067_Unit_Outline.pdf"
+                                    ],
+                          "creditDocument":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1572398 AMBAKUMBURA Bihandu Nemaka - CT\\1572398 AMBAKUMBURA Bihandu - Credits (HE).docx",
+                          "strategyDocument":  ""
+                      }
+                  ],
+    "error":  ""
+}

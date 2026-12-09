@@ -33,7 +33,8 @@ def document_text(path):
     if path.suffix.lower() == '.docx':
         with zipfile.ZipFile(path) as archive:
             root = ET.fromstring(archive.read('word/document.xml'))
-            return '\n'.join(' '.join(node.itertext()) for node in root.findall('.//{*}p'))
+            # Word formatting runs may split a code (e.g. BIT10 + 6); do not add spaces.
+            return '\n'.join(''.join(text.text or '' for text in node.findall('.//{*}t')) for node in root.findall('.//{*}p'))
     if path.suffix.lower() == '.pdf':
         from pypdf import PdfReader
         reader = PdfReader(path)

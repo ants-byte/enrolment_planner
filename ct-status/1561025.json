@@ -1,0 +1,35 @@
+﻿{
+    "studentId":  "1561025",
+    "count":  1,
+    "updatedAt":  "2026-12-08T18:31:46.4027348+11:00",
+    "locations":  [
+                      {
+                          "path":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1561025 RAZZAQ Junaid",
+                          "label":  "Credit folder is in \u0027general Credit Transfer folder\u0027",
+                          "area":  "credit",
+                          "teacher":  "",
+                          "inCurrentTeacher":  false,
+                          "files":  [
+                                        "1561025 RAZZAQ Junaid - IT Enrolment Strategy.docx",
+                                        "1561025 RAZZAQ Junaid, Credit (HE) Form - signed (1).pdf",
+                                        "1561025 RAZZAQ Junaid, Credit (HE) Form - signed.pdf",
+                                        "1561025 RAZZAQ Junaid, Credit (HE) Form.docx",
+                                        "AF_Melb. Polytechnic_Jumaid Razzaq.pdf",
+                                        "Bachelor Transcript VU Official ..pdf",
+                                        "CoE Certificate (E2288E71) - NBIT.pdf",
+                                        "HSSC DEGREE.pdf",
+                                        "IMMI Grant Notification.pdf",
+                                        "NIT1101 - Web Development and CMS  VU.pdf",
+                                        "NIT1102 - Introduction to Programming _ Victoria University.pdf",
+                                        "NIT1203 - Introduction to Project Management  VU.pdf",
+                                        "NIT1204 - Web Application and Server Management  CV.pdf",
+                                        "Passport.pdf",
+                                        "PTE.pdf",
+                                        "SSC.pdf"
+                                    ],
+                          "creditDocument":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1561025 RAZZAQ Junaid\\1561025 RAZZAQ Junaid, Credit (HE) Form.docx",
+                          "strategyDocument":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1561025 RAZZAQ Junaid\\1561025 RAZZAQ Junaid - IT Enrolment Strategy.docx"
+                      }
+                  ],
+    "error":  ""
+}

@@ -1,0 +1,23 @@
+﻿{
+    "studentId":  "1575875",
+    "count":  1,
+    "updatedAt":  "2026-12-08T20:01:24.5418689+11:00",
+    "locations":  [
+                      {
+                          "path":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1575875 MADI, Allazhar – CRT",
+                          "label":  "Credit folder is in \u0027general Credit Transfer folder\u0027",
+                          "area":  "credit",
+                          "teacher":  "",
+                          "inCurrentTeacher":  false,
+                          "files":  [
+                                        "1575875 MADI Allazhar - Credit (HE) Form SIGNED.docx",
+                                        "1575875 MADI Allazhar - Credit (HE) Form.docx",
+                                        "catalog-2024-2025-academic-year_compressed.pdf",
+                                        "transcript  Semester 1 only.pdf"
+                                    ],
+                          "creditDocument":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1575875 MADI, Allazhar – CRT\\1575875 MADI Allazhar - Credit (HE) Form SIGNED.docx",
+                          "strategyDocument":  ""
+                      }
+                  ],
+    "error":  "This folder was moved or is no longer in the search results. Close this dialog and search again."
+}

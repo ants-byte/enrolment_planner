@@ -10,6 +10,29 @@
     "price_per_Unit": "$2,360.00",
     "price_per_CSP_Unit": "$1,192.00"
   },
+  "semesterStartEmails": {
+    "attachmentsFolder": "Enrolment System/Welcome_Enrol email PDF attachments",
+    "attachmentsByGroup": {
+      "diploma": [
+        "1 Enrolment and Orientation Guide - MP Dip graduates.pdf",
+        "2 Selecting your Subjects. MP students.pdf",
+        "3 Frequently Asked Questions (FAQ) - MP Dip.pdf",
+        "4 Hold onto me (FYI).pdf"
+      ],
+      "fmp": [
+        "1 Enrolment and Orientation Guide - FMP graduates.pdf",
+        "2 Selecting your Subjects. FMP students.docx",
+        "3 Frequently Asked Questions (FAQ).pdf",
+        "4 Hold onto me (FYI).pdf"
+      ],
+      "new": [
+        "1 Enrolment and Orientation Guide.pdf",
+        "2 Selecting your Subjects.pdf",
+        "3 Frequently Asked Questions (FAQ).pdf",
+        "4 Hold onto me (FYI).pdf"
+      ]
+    }
+  },
   "fileNaming": {
     "_instructions": [
       "Use one workbook named 'Enrolment Data and Tracking.xlsx' for student data and Triage.",
@@ -19,34 +42,99 @@
     "workbookFileName": "Enrolment Data and Tracking.xlsx"
   },
   "staff": {
-    "AD": { "displayName": "Antony Di Serio" },
-    "AO": { "displayName": "Anthony Overmars" },
-    "CT": { "displayName": "Tony, Sita, TBA", "isTeam": true },
-    "DM": { "displayName": "Dominic Mammone" },
-    "DR": { "displayName": "David Robinson" },
-    "MK": { "displayName": "Md Sarwar Kamal" },
-    "NQ": { "displayName": "Nidha Qazi" },
-    "NW": { "displayName": "Nikki Wan" },
-    "PE": { "displayName": "Promise Enwereonye" },
-    "RA": { "displayName": "Russul Al-Anni" },
-    "SH": { "displayName": "Sarang Hashemi" },
-    "SN": { "displayName": "Shzaa Niazi" },
-    "XW": { "displayName": "Xiaodong Wang (Tony)" },
-    "YW": { "displayName": "Ye Wei (Silva)" }
+    "AD": {
+      "displayName": "Antony Di Serio"
+    },
+    "AO": {
+      "displayName": "Anthony Overmars"
+    },
+    "CT": {
+      "displayName": "Tony, Sita, TBA",
+      "isTeam": true
+    },
+    "DM": {
+      "displayName": "Dominic Mammone"
+    },
+    "DR": {
+      "displayName": "David Robinson"
+    },
+    "MK": {
+      "displayName": "Md Sarwar Kamal"
+    },
+    "NQ": {
+      "displayName": "Nidha Qazi"
+    },
+    "NW": {
+      "displayName": "Nikki Wan"
+    },
+    "PE": {
+      "displayName": "Promise Enwereonye"
+    },
+    "RA": {
+      "displayName": "Russul Al-Anni"
+    },
+    "SH": {
+      "displayName": "Sarang Hashemi"
+    },
+    "SN": {
+      "displayName": "Shzaa Niazi"
+    },
+    "XW": {
+      "displayName": "Xiaodong Wang (Tony)"
+    },
+    "YW": {
+      "displayName": "Ye Wei (Silva)"
+    }
   },
   "timetable": {
-    "BIT314": { "day": "Tuesday", "time": "AM", "room": "TBA", "staffId": "PE" },
-    "BIT108": { "day": "Wednesday", "time": "AM", "room": "TBA", "staffId": "SN" },
-    "BIT352": { "day": "Thursday", "time": "AM", "room": "TBA", "staffId": "PE" },
-    "BIT355": { "day": "Friday", "time": "AM", "room": "TBA", "staffId": "YW" }
+    "BIT314": {
+      "day": "Tuesday",
+      "time": "AM",
+      "room": "TBA",
+      "staffId": "PE"
+    },
+    "BIT108": {
+      "day": "Wednesday",
+      "time": "AM",
+      "room": "TBA",
+      "staffId": "SN"
+    },
+    "BIT352": {
+      "day": "Thursday",
+      "time": "AM",
+      "room": "TBA",
+      "staffId": "PE"
+    },
+    "BIT355": {
+      "day": "Friday",
+      "time": "AM",
+      "room": "TBA",
+      "staffId": "YW"
+    }
   },
   "subjectsRunning": {
-    "semester1Only": ["BIT351", "BIT355", "BIT357", "BIT358"],
-    "semester2Only": ["BIT246", "BIT363", "BIT356", "BIT364"]
+    "semester1Only": [
+      "BIT317",
+      "BIT355",
+      "BIT315",
+      "BIT318"
+    ],
+    "semester2Only": [
+      "BIT217",
+      "BIT316",
+      "BIT356",
+      "BIT319"
+    ]
   },
   "timeSlots": {
-    "AM": { "start": "9:00 am", "end": "12:00 pm" },
-    "PM": { "start": "1:00 pm", "end": "4:00 pm" }
+    "AM": {
+      "start": "9:00 am",
+      "end": "12:00 pm"
+    },
+    "PM": {
+      "start": "1:00 pm",
+      "end": "4:00 pm"
+    }
   },
   "programRequirements": {
     "_instructions": [
@@ -70,37 +158,251 @@
       "BIT371's majorSubjectRequirement controls its additional completed-major and concurrent-major thresholds.",
       "SAS badge subjects are derived from sasSpecialisations; do not flag them here."
     ],
-    "BIT105": { "name": "Business Enquiry and Communication", "core": true },
-    "BIT106": { "name": "Foundations of Software, Hardware & Cloud Computing", "core": true },
-    "BIT108": { "name": "Foundations of Business", "core": true },
-    "BIT111": { "name": "Programming Concepts", "core": true },
-    "BIT112": { "name": "Mathematics for Information Technology", "core": true },
-    "BIT121": { "name": "Network Communication Concepts", "core": true },
-    "BIT213": { "name": "Network & Cyber Security Essentials", "majorStreams": ["NS"], "corequisites": ["BIT121"] },
-    "BIT214": { "name": "Cloud and IoT Emerging Technologies", "majorStreams": ["NS"], "prerequisites": ["BIT106"] },
-    "BIT230": { "name": "System Analysis & Design", "core": true, "prerequisites": ["BIT106", "BIT111"] },
-    "BIT231": { "name": "Database Systems", "core": true, "prerequisites": ["BIT111"] },
-    "BIT233": { "name": "Network Design", "majorStreams": ["NS"], "prerequisites": ["BIT121"] },
-    "BIT235": { "name": "Object Oriented Programming", "majorStreams": ["SD"], "corequisites": ["BIT245"] },
-    "BIT236": { "name": "Enterprise Resources Planning", "majorStreams": ["BA"], "prerequisites": ["BIT106", "BIT231"] },
-    "BIT241": { "name": "Professional IT Practice & Ethics", "core": true, "prerequisites": ["BIT105", "BIT106"] },
-    "BIT242": { "name": "IT Project Management", "core": true, "prerequisites": ["BIT230"] },
-    "BIT245": { "name": "Web Development", "majorStreams": ["BA", "SD"], "prerequisites": ["BIT111"] },
-    "BIT246": { "name": "Object Oriented RAD", "majorStreams": ["SD"], "prerequisites": ["BIT235"] },
-    "BIT313": { "name": "Cyber Vulnerability & Hardening", "majorStreams": ["NS"], "prerequisites": ["BIT213"] },
-    "BIT314": { "name": "Cybersecurity Management & Governance", "core": true, "prerequisites": ["BIT241"] },
-    "BIT351": { "name": "Mobile Application Development", "majorStreams": ["SD"], "prerequisites": ["BIT231", "BIT235"] },
-    "BIT352": { "name": "System Implementation & Service Management", "core": true, "prerequisites": ["BIT242"] },
-    "BIT353": { "name": "Network Architecture & Protocols", "majorStreams": ["NS"], "prerequisites": ["BIT233"] },
-    "BIT355": { "name": "Business Intelligence", "majorStreams": ["BA"], "prerequisites": ["BIT230", "BIT236"] },
-    "BIT356": { "name": "Knowledge Management Systems", "majorStreams": ["BA"], "prerequisites": ["BIT230", "BIT236"] },
-    "BIT357": { "name": "Business Analysis", "majorStreams": ["BA"], "prerequisites": ["BIT230"] },
-    "BIT358": { "name": "Advanced Databases", "majorStreams": ["SD"], "prerequisites": ["BIT231"] },
-    "BIT362": { "name": "Digital Forensics", "majorStreams": ["NS"], "prerequisites": ["BIT213"] },
-    "BIT363": { "name": "E-Business Systems", "majorStreams": ["BA"], "prerequisites": ["BIT230", "BIT245"] },
-    "BIT364": { "name": "Non-Relational Database Management", "majorStreams": ["SD"], "prerequisites": ["BIT231"] },
-    "BIT371": { "name": "Capstone Experience 1", "core": true, "prerequisites": ["BIT242"], "majorSubjectRequirement": { "minimumCompletedMajorSubjects": 3, "minimumCompletedOrConcurrentMajorSubjects": 5 } },
-    "BIT372": { "name": "Capstone Experience 2", "core": true, "prerequisites": ["BIT371"] }
+    "BIT105": {
+      "name": "Business Enquiry and Communication",
+      "core": true
+    },
+    "BIT106": {
+      "name": "Foundations of Software, Hardware & Cloud Computing",
+      "core": true
+    },
+    "BIT108": {
+      "name": "Foundations of Business",
+      "core": true
+    },
+    "BIT111": {
+      "name": "Programming Concepts",
+      "core": true
+    },
+    "BIT112": {
+      "name": "Mathematics for Information Technology",
+      "core": true
+    },
+    "BIT121": {
+      "name": "Network Communication Concepts",
+      "core": true
+    },
+    "BIT213": {
+      "name": "Network & Cyber Security Essentials",
+      "majorStreams": [
+        "NS"
+      ],
+      "corequisites": [
+        "BIT121"
+      ]
+    },
+    "BIT214": {
+      "name": "Cloud and IoT Emerging Technologies",
+      "majorStreams": [
+        "NS"
+      ],
+      "prerequisites": [
+        "BIT106"
+      ]
+    },
+    "BIT230": {
+      "name": "System Analysis & Design",
+      "core": true,
+      "prerequisites": [
+        "BIT106",
+        "BIT111"
+      ]
+    },
+    "BIT231": {
+      "name": "Database Systems",
+      "core": true,
+      "prerequisites": [
+        "BIT111"
+      ]
+    },
+    "BIT233": {
+      "name": "Network Design",
+      "majorStreams": [
+        "NS"
+      ],
+      "prerequisites": [
+        "BIT121"
+      ]
+    },
+    "BIT235": {
+      "name": "Object Oriented Programming",
+      "majorStreams": [
+        "SD"
+      ],
+      "corequisites": [
+        "BIT216"
+      ]
+    },
+    "BIT215": {
+      "name": "AI-enabled Enterprise Big Data Visualisation",
+      "majorStreams": [
+        "BA"
+      ],
+      "prerequisites": [
+        "BIT106",
+        "BIT231"
+      ]
+    },
+    "BIT241": {
+      "name": "Professional IT Practice & Ethics",
+      "core": true,
+      "prerequisites": [
+        "BIT105",
+        "BIT106"
+      ]
+    },
+    "BIT242": {
+      "name": "IT Project Management",
+      "core": true,
+      "prerequisites": [
+        "BIT230"
+      ]
+    },
+    "BIT216": {
+      "name": "Web Application Development",
+      "majorStreams": [
+        "BA",
+        "SD"
+      ],
+      "prerequisites": [
+        "BIT111"
+      ]
+    },
+    "BIT217": {
+      "name": "Applied AI for Software Solutions",
+      "majorStreams": [
+        "SD"
+      ],
+      "prerequisites": [
+        "BIT235"
+      ]
+    },
+    "BIT313": {
+      "name": "Cyber Vulnerability & Hardening",
+      "majorStreams": [
+        "NS"
+      ],
+      "prerequisites": [
+        "BIT213"
+      ]
+    },
+    "BIT314": {
+      "name": "Cybersecurity Management & Governance",
+      "core": true,
+      "prerequisites": [
+        "BIT241"
+      ]
+    },
+    "BIT317": {
+      "name": "Mobile and Intelligent Application Development",
+      "majorStreams": [
+        "SD"
+      ],
+      "prerequisites": [
+        "BIT231",
+        "BIT235"
+      ]
+    },
+    "BIT352": {
+      "name": "System Implementation & Service Management",
+      "core": true,
+      "prerequisites": [
+        "BIT242"
+      ]
+    },
+    "BIT353": {
+      "name": "Network Architecture & Protocols",
+      "majorStreams": [
+        "NS"
+      ],
+      "prerequisites": [
+        "BIT233"
+      ]
+    },
+    "BIT355": {
+      "name": "Business Intelligence",
+      "majorStreams": [
+        "BA"
+      ],
+      "prerequisites": [
+        "BIT230",
+        "BIT215"
+      ]
+    },
+    "BIT356": {
+      "name": "Knowledge Management Systems",
+      "majorStreams": [
+        "BA"
+      ],
+      "prerequisites": [
+        "BIT230",
+        "BIT215"
+      ]
+    },
+    "BIT315": {
+      "name": "Business Process Automation",
+      "majorStreams": [
+        "BA"
+      ],
+      "prerequisites": [
+        "BIT230"
+      ]
+    },
+    "BIT318": {
+      "name": "Advanced Databases and Data Intelligence",
+      "majorStreams": [
+        "SD"
+      ],
+      "prerequisites": [
+        "BIT231"
+      ]
+    },
+    "BIT362": {
+      "name": "Digital Forensics",
+      "majorStreams": [
+        "NS"
+      ],
+      "prerequisites": [
+        "BIT213"
+      ]
+    },
+    "BIT316": {
+      "name": "AI-powered e-Business",
+      "majorStreams": [
+        "BA"
+      ],
+      "prerequisites": [
+        "BIT230",
+        "BIT216"
+      ]
+    },
+    "BIT319": {
+      "name": "Software Delivery Automation",
+      "majorStreams": [
+        "SD"
+      ],
+      "prerequisites": [
+        "BIT231"
+      ]
+    },
+    "BIT371": {
+      "name": "Capstone Experience 1",
+      "core": true,
+      "prerequisites": [
+        "BIT242"
+      ],
+      "majorSubjectRequirement": {
+        "minimumCompletedMajorSubjects": 3,
+        "minimumCompletedOrConcurrentMajorSubjects": 5
+      }
+    },
+    "BIT372": {
+      "name": "Capstone Experience 2",
+      "core": true,
+      "prerequisites": [
+        "BIT371"
+      ]
+    }
   },
   "capstone": {
     "_instructions": [
@@ -108,9 +410,15 @@
       "List the Capstone subjects in study order.",
       "projectGroupOtherStudents counts the other students working with the current student."
     ],
-    "subjects": ["BIT371", "BIT372"],
+    "subjects": [
+      "BIT371",
+      "BIT372"
+    ],
     "durationSemesters": 2,
-    "projectGroupOtherStudents": { "minimum": 1, "maximum": 3 }
+    "projectGroupOtherStudents": {
+      "minimum": 1,
+      "maximum": 3
+    }
   },
   "sasSpecialisations": {
     "_instructions": [
@@ -132,26 +440,34 @@
           "BIT355",
           "BIT356"
         ],
-        "additionalSubjectGroupLabel": "Business Analytics stream"
+        "additionalSubjectGroupLabel": "AI Data Analytics stream"
       },
       "softwareDevelopmentAnalytics": {
         "name": "Academic Certificate in Software Development Analytics",
         "url": "https://www.credly.com/org/sas/badge/sas-melbourne-polytechnic-academic-specialisation-i.1",
         "minimumCompleted": 1,
         "additionalSubjects": [
-          "BIT358"
+          "BIT318"
         ],
-        "additionalSubjectGroupLabel": "Software Development stream"
+        "additionalSubjectGroupLabel": "Intelligent Software Development stream"
       }
     }
   },
   "oldCodes": {
+    "BIT236": "BIT215",
+    "BIT245": "BIT216",
+    "BIT246": "BIT217",
+    "BIT351": "BIT317",
+    "BIT357": "BIT315",
+    "BIT358": "BIT318",
+    "BIT363": "BIT316",
+    "BIT364": "BIT319",
     "BIT100": "BIT105",
     "BIT101": "BIT106",
-    "BIT234": "BIT236",
+    "BIT234": "BIT215",
     "BIT243": "BIT213",
     "BIT244": "BIT214",
-    "BIT306": "BIT363",
+    "BIT306": "BIT316",
     "BIT354": "BIT313",
     "BIT361": "BIT314",
     "BIT102": "BIT121",
@@ -162,17 +478,17 @@
     "BIT201": "BIT231",
     "BIT202": "USE201",
     "BIT203": "BIT241",
-    "BIT204": "BIT236",
-    "BIT205": "BIT245",
+    "BIT204": "BIT215",
+    "BIT205": "BIT216",
     "BIT206": "BIT233",
     "BIT207": "BIT313",
     "BIT208": "BIT214",
     "BIT209": "BIT235",
-    "BIT210": "BIT246",
+    "BIT210": "BIT217",
     "BIT211": "BIT231",
-    "BIT212": "BIT357",
+    "BIT212": "BIT315",
     "BIT232": "BIT230",
-    "BIT247": "BIT357",
+    "BIT247": "BIT315",
     "BIT301": "BIT230",
     "BIT302": "BIT242",
     "BIT303": "USE301",
@@ -181,8 +497,8 @@
     "BIT307": "BIT313",
     "BIT308": "BIT213",
     "BIT309": "BIT314",
-    "BIT310": "BIT358",
-    "BIT311": "BIT245",
+    "BIT310": "BIT318",
+    "BIT311": "BIT216",
     "BIT312": "BIT352"
   },
   "acceptedSubjectCodeAliases": {
@@ -190,25 +506,51 @@
       "These are common typing or OCR mistakes accepted during manual entry.",
       "They are not former subject codes and must not appear in the Old Codes display."
     ],
-    "BIT2I0": "BIT246",
+    "BIT2I0": "BIT217",
     "BITIOO": "BIT105",
     "BIT1OO": "BIT105"
   },
   "oldCodeDisplay": {
     "_instructions": [
       "Code conversion is defined only in oldCodes; this section controls presentation.",
-      "showFirst lists the important old codes that appear first in the Old Codes display.",
+      "pre2027 lists the 2026 subjects displayed first, under Pre 2027. showFirst lists the earlier codes displayed under Pre 2026; remaining codes are Very old codes.",
       "previousSubjectNames is keyed by old code. The current code and current name come from oldCodes and subjects."
     ],
-    "showFirst": ["BIT100", "BIT101", "BIT234", "BIT243", "BIT244", "BIT306", "BIT354", "BIT361"],
+    "showFirst": [
+      "BIT100",
+      "BIT101",
+      "BIT234",
+      "BIT243",
+      "BIT244",
+      "BIT306",
+      "BIT354",
+      "BIT361"
+    ],
     "previousSubjectNames": {
+      "BIT236": "Enterprise Resources Planning",
+      "BIT245": "Web Development",
+      "BIT246": "Object Oriented RAD",
+      "BIT351": "Mobile Application Development",
+      "BIT357": "Business Analysis",
+      "BIT358": "Advanced Databases",
+      "BIT363": "E-Business Systems",
+      "BIT364": "Non-Relational Database Management",
       "BIT243": "Network Security",
       "BIT244": "IT and Business Crime",
       "BIT354": "Network Vulnerability and Penetration Testing",
       "BIT361": "Security Management and Governance"
-    }
+    },
+    "pre2027": [
+      "BIT236",
+      "BIT245",
+      "BIT246",
+      "BIT351",
+      "BIT357",
+      "BIT358",
+      "BIT363",
+      "BIT364"
+    ]
   },
-
   "creditAndArticulation": {
     "_instructions": [
       "These lists fill the four shortcut buttons in the Enter subject codes dialog.",
@@ -217,19 +559,72 @@
       "hebsitadRequirements describes the minimum Associate Degree exit-award structure used by the FMP timing message."
     ],
     "codeEntryPresets": {
-      "fmpAssociateDegree": ["BIT105", "BIT106", "BIT108", "BIT111", "BIT112", "BIT121", "BIT213", "BIT230", "BIT231", "BIT233", "BIT235", "BIT241", "BIT242", "BIT214", "BIT245", "BIT358"],
-      "fmpDiploma": ["BIT106", "BIT111", "BIT121", "BIT230", "BIT231", "BIT233", "BIT242", "BIT245"],
-      "melbournePolytechnicDiploma2027": ["BIT105", "BIT106", "BIT108", "BIT111", "BIT121", "BIT233", "BIT213", "USE101"],
-      "melbournePolytechnicDiplomaPrevious": ["BIT106", "BIT111", "BIT121", "BIT230", "BIT233", "BIT242", "BIT245", "USE101"]
+      "fmpAssociateDegree": [
+        "BIT105",
+        "BIT106",
+        "BIT108",
+        "BIT111",
+        "BIT112",
+        "BIT121",
+        "BIT213",
+        "BIT230",
+        "BIT231",
+        "BIT233",
+        "BIT235",
+        "BIT241",
+        "BIT242",
+        "BIT214",
+        "BIT216",
+        "BIT318"
+      ],
+      "fmpDiploma": [
+        "BIT106",
+        "BIT111",
+        "BIT121",
+        "BIT230",
+        "BIT231",
+        "BIT233",
+        "BIT242",
+        "BIT216"
+      ],
+      "melbournePolytechnicDiploma2027": [
+        "BIT105",
+        "BIT106",
+        "BIT108",
+        "BIT111",
+        "BIT121",
+        "BIT233",
+        "BIT213",
+        "USE101"
+      ],
+      "melbournePolytechnicDiplomaPrevious": [
+        "BIT106",
+        "BIT111",
+        "BIT121",
+        "BIT230",
+        "BIT233",
+        "BIT242",
+        "BIT216",
+        "USE101"
+      ]
     },
     "normallyNotAllowedCredit": {
       "_instructions": [
         "The site shows its normal credit-transfer restriction for every subject in these year levels and for the individually listed subjects."
       ],
-      "yearLevels": [3],
-      "subjects": ["BIT241"]
+      "yearLevels": [
+        3
+      ],
+      "subjects": [
+        "BIT241"
+      ]
     },
-    "hebsitadRequirements": { "total": 16, "core": 10, "major": 3, "elective": 3 }
+    "hebsitadRequirements": {
+      "total": 16,
+      "core": 10,
+      "major": 3,
+      "elective": 3
+    }
   },
   "summerSchool": {
     "_instructions": [
@@ -237,13 +632,25 @@
       "This does not promise that a subject will run; it controls only the Summer School planning message.",
       "The remaining values supply factual numbers and subject/stream lists used in the explanatory help text."
     ],
-    "likelySubjects": ["BIT314", "BIT108", "BIT352"],
+    "likelySubjects": [
+      "BIT314",
+      "BIT108",
+      "BIT352"
+    ],
     "durationWeeks": 7,
     "maximumSubjects": 2,
-    "typicalSubjectCount": { "minimum": 1, "maximum": 2 },
+    "typicalSubjectCount": {
+      "minimum": 1,
+      "maximum": 2
+    },
     "minimumStudentDemand": 5,
-    "notOfferedMajorStreams": ["SD"],
-    "notOfferedSubjects": ["BIT371", "BIT372"]
+    "notOfferedMajorStreams": [
+      "SD"
+    ],
+    "notOfferedSubjects": [
+      "BIT371",
+      "BIT372"
+    ]
   },
   "planningGuidance": {
     "_instructions": [
@@ -252,9 +659,16 @@
       "Early-completion counts and grade values must agree with the planner rules."
     ],
     "firstSemesterRecommendations": {
-      "networkSecurityOptionSubjects": ["BIT121"],
-      "generalSubjects": ["BIT105", "BIT111"],
-      "softwareDevelopmentOptionSubjects": ["BIT111"]
+      "networkSecurityOptionSubjects": [
+        "BIT121"
+      ],
+      "generalSubjects": [
+        "BIT105",
+        "BIT111"
+      ],
+      "softwareDevelopmentOptionSubjects": [
+        "BIT111"
+      ]
     },
     "majorDecision": {
       "completedSubjectsThreshold": 8,
@@ -262,69 +676,115 @@
       "preferredMajorSubjectsByEndOfSecondYear": 5
     },
     "earlyCompletion": {
-      "semesterOneRemainingCounts": [9, 10],
-      "semesterTwoRemainingCounts": [5, 6, 9, 10],
-      "noticeRemainingCounts": [9, 5],
+      "semesterOneRemainingCounts": [
+        9,
+        10
+      ],
+      "semesterTwoRemainingCounts": [
+        5,
+        6,
+        9,
+        10
+      ],
+      "noticeRemainingCounts": [
+        9,
+        5
+      ],
       "capstoneRestrictedNoticeCount": 5,
       "standardSemesterLoad": 4,
       "overloadSubjectCount": 5,
-      "minimumGrade": { "label": "CR", "minimumPercent": 70, "maximumPercent": 79 }
+      "minimumGrade": {
+        "label": "CR",
+        "minimumPercent": 70,
+        "maximumPercent": 79
+      }
     }
   },
-  "courseMapAlternativeNames": {
-    "_instructions": [
-      "These are the optional proposed names shown by the Course Map alternative-names switch.",
-      "Stream keys must be NS, BA, and SD.",
-      "Subject keys must exist in subjects. code is the proposed replacement code shown with the proposed name."
-    ],
-    "streams": {
-      "NS": "Cyber Security",
-      "BA": "AI Data Analytics",
-      "SD": "Intelligent Software Development"
-    },
-    "subjects": {
-      "BIT245": { "code": "BIT2XX", "name": "Web Application Development" },
-      "BIT246": { "code": "BIT2XX", "name": "Applied AI for Software Solutions" },
-      "BIT351": { "code": "BIT3XX", "name": "Mobile and Intelligent Application Development" },
-      "BIT358": { "code": "BIT3XX", "name": "Advanced Databases and Data Intelligence" },
-      "BIT364": { "code": "BIT3XX", "name": "Software Delivery Automation" },
-      "BIT236": { "code": "BIT2XX", "name": "AI-enabled Enterprise Big Data Visualisation" },
-      "BIT357": { "code": "BIT3XX", "name": "Business Process Automation" },
-      "BIT363": { "code": "BIT3XX", "name": "AI-powered e-Business" }
-    }
-  },
-
-  "_guiLayoutSection": ["--------------------------------------------------------------",
-  "Everything below this point is purely about how the website GUI should be laid out.",
-  "------------------------------------------------------------------------------------"],
+  "_guiLayoutSection": [
+    "--------------------------------------------------------------",
+    "Everything below this point is purely about how the website GUI should be laid out.",
+    "------------------------------------------------------------------------------------"
+  ],
   "courseMapLayout": {
     "_instructions": [
       "Each nested array is one visible row; entries are displayed from left to right.",
       "Use subject codes exactly as listed in subjects. Keep topRows at 2 rows of 7 subjects.",
       "Keep majorPlaceholders at 2 rows of 5 labels, and each major stream at 2 rows of 3 subjects.",
       "In majorPlaceholders, keep Major 1/2, 3/4 and 5/6 in the first three paired columns, then Elective 1/2 and 3/4.",
-      "Keep BIT245 once in Business Analytics and once in Software Development; the site turns those entries into one shared card.",
+      "Keep BIT216 once in AI Data Analytics and once in Intelligent Software Development; the site turns those entries into one shared card.",
       "Change the order of codes here only when the visual Course Map layout should change."
     ],
     "topRows": [
-      ["BIT106", "BIT111", "BIT112", "BIT231", "BIT241", "BIT314", "BIT352"],
-      ["BIT121", "BIT105", "BIT108", "BIT230", "BIT242", "BIT371", "BIT372"]
+      [
+        "BIT106",
+        "BIT111",
+        "BIT112",
+        "BIT231",
+        "BIT241",
+        "BIT314",
+        "BIT352"
+      ],
+      [
+        "BIT121",
+        "BIT105",
+        "BIT108",
+        "BIT230",
+        "BIT242",
+        "BIT371",
+        "BIT372"
+      ]
     ],
     "majorPlaceholders": [
-      ["Major 1", "Major 3", "Major 5", "Elective 1", "Elective 3"],
-      ["Major 2", "Major 4", "Major 6", "Elective 2", "Elective 4"]
+      [
+        "Major 1",
+        "Major 3",
+        "Major 5",
+        "Elective 1",
+        "Elective 3"
+      ],
+      [
+        "Major 2",
+        "Major 4",
+        "Major 6",
+        "Elective 2",
+        "Elective 4"
+      ]
     ],
     "networkSecurity": [
-      ["BIT233", "BIT214", "BIT313"],
-      ["BIT213", "BIT353", "BIT362"]
+      [
+        "BIT233",
+        "BIT214",
+        "BIT313"
+      ],
+      [
+        "BIT213",
+        "BIT353",
+        "BIT362"
+      ]
     ],
     "businessAnalytics": [
-      ["BIT236", "BIT357", "BIT356"],
-      ["BIT245", "BIT355", "BIT363"]
+      [
+        "BIT215",
+        "BIT315",
+        "BIT356"
+      ],
+      [
+        "BIT216",
+        "BIT355",
+        "BIT316"
+      ]
     ],
     "softwareDevelopment": [
-      ["BIT245", "BIT246", "BIT358"],
-      ["BIT235", "BIT351", "BIT364"]
+      [
+        "BIT216",
+        "BIT217",
+        "BIT318"
+      ],
+      [
+        "BIT235",
+        "BIT317",
+        "BIT319"
+      ]
     ]
   },
   "mainPage": {
@@ -338,35 +798,197 @@
       "electiveSequence controls the 3 by 5 Available Electives grid for each selected major. Use an empty string for a blank cell."
     ],
     "majorSubjectOrder": {
-      "NS": ["BIT213", "BIT233", "BIT353", "BIT214", "BIT362", "BIT313"],
-      "BA": ["BIT245", "BIT236", "BIT357", "BIT356", "BIT363", "BIT355"],
-      "SD": ["BIT245", "BIT235", "BIT246", "BIT358", "BIT364", "BIT351"]
+      "NS": [
+        "BIT213",
+        "BIT233",
+        "BIT353",
+        "BIT214",
+        "BIT362",
+        "BIT313"
+      ],
+      "BA": [
+        "BIT216",
+        "BIT215",
+        "BIT315",
+        "BIT356",
+        "BIT316",
+        "BIT355"
+      ],
+      "SD": [
+        "BIT216",
+        "BIT235",
+        "BIT217",
+        "BIT318",
+        "BIT319",
+        "BIT317"
+      ]
     },
     "mainGridLayout": [
-      ["Year 1", "Year 2", "Year 3", "Year 4", "Year 5"],
-      ["BIT121", "MAJOR", "MAJOR", "MAJOR", "INFO"],
-      ["BIT106", "BIT108", "MAJOR", "MAJOR", "BIT314"],
-      ["BIT112", "BIT231", "BIT241", "MAJOR", "BIT352"],
-      ["BIT111", "BIT230", "BIT242", "BIT371", "BIT372"],
-      ["BIT105", "ELECTIVE1", "ELECTIVE2", "ELECTIVE3", "ELECTIVE4"]
+      [
+        "Year 1",
+        "Year 2",
+        "Year 3",
+        "Year 4",
+        "Year 5"
+      ],
+      [
+        "BIT121",
+        "MAJOR",
+        "MAJOR",
+        "MAJOR",
+        "INFO"
+      ],
+      [
+        "BIT106",
+        "BIT108",
+        "MAJOR",
+        "MAJOR",
+        "BIT314"
+      ],
+      [
+        "BIT112",
+        "BIT231",
+        "BIT241",
+        "MAJOR",
+        "BIT352"
+      ],
+      [
+        "BIT111",
+        "BIT230",
+        "BIT242",
+        "BIT371",
+        "BIT372"
+      ],
+      [
+        "BIT105",
+        "ELECTIVE1",
+        "ELECTIVE2",
+        "ELECTIVE3",
+        "ELECTIVE4"
+      ]
     ],
     "electiveSequence": {
-      "headings": ["Elective 1", "Elective 2", "Elective 3", "Elective 4", "Elective 5"],
+      "headings": [
+        "Elective 1",
+        "Elective 2",
+        "Elective 3",
+        "Elective 4",
+        "Elective 5"
+      ],
       "networkSecurityAsMajor": [
-        ["BIT245", "", "", "", ""],
-        ["BIT236", "BIT355", "BIT356", "BIT357", "BIT363"],
-        ["BIT235", "BIT246", "BIT358", "BIT364", "BIT351"]
+        [
+          "BIT216",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "BIT215",
+          "BIT355",
+          "BIT356",
+          "BIT315",
+          "BIT316"
+        ],
+        [
+          "BIT235",
+          "BIT217",
+          "BIT318",
+          "BIT319",
+          "BIT317"
+        ]
       ],
       "businessAnalyticsAsMajor": [
-        ["BIT235", "BIT246", "BIT358", "BIT364", "BIT351"],
-        ["", "BIT213", "BIT233", "BIT353", ""],
-        ["", "BIT214", "BIT313", "BIT362", ""]
+        [
+          "BIT235",
+          "BIT217",
+          "BIT318",
+          "BIT319",
+          "BIT317"
+        ],
+        [
+          "",
+          "BIT213",
+          "BIT233",
+          "BIT353",
+          ""
+        ],
+        [
+          "",
+          "BIT214",
+          "BIT313",
+          "BIT362",
+          ""
+        ]
       ],
       "softwareDevelopmentAsMajor": [
-        ["BIT236", "BIT355", "BIT356", "BIT357", "BIT363"],
-        ["", "BIT213", "BIT233", "BIT353", ""],
-        ["", "BIT214", "BIT313", "BIT362", ""]
+        [
+          "BIT215",
+          "BIT355",
+          "BIT356",
+          "BIT315",
+          "BIT316"
+        ],
+        [
+          "",
+          "BIT213",
+          "BIT233",
+          "BIT353",
+          ""
+        ],
+        [
+          "",
+          "BIT214",
+          "BIT313",
+          "BIT362",
+          ""
+        ]
       ]
+    }
+  },
+  "courseMap2026Names": {
+    "_instructions": [
+      "Historical 2026 labels used only by the Course Map switch. Default subjects and major names are the confirmed 2027 curriculum.",
+      "Subject keys are current codes; code and name give the 2026 display labels."
+    ],
+    "streams": {
+      "NS": "Network Security",
+      "BA": "Business Analytics",
+      "SD": "Software Development"
+    },
+    "subjects": {
+      "BIT215": {
+        "code": "BIT236",
+        "name": "Enterprise Resources Planning"
+      },
+      "BIT216": {
+        "code": "BIT245",
+        "name": "Web Development"
+      },
+      "BIT217": {
+        "code": "BIT246",
+        "name": "Object Oriented RAD"
+      },
+      "BIT317": {
+        "code": "BIT351",
+        "name": "Mobile Application Development"
+      },
+      "BIT315": {
+        "code": "BIT357",
+        "name": "Business Analysis"
+      },
+      "BIT318": {
+        "code": "BIT358",
+        "name": "Advanced Databases"
+      },
+      "BIT316": {
+        "code": "BIT363",
+        "name": "E-Business Systems"
+      },
+      "BIT319": {
+        "code": "BIT364",
+        "name": "Non-Relational Database Management"
+      }
     }
   }
 }

@@ -84,7 +84,7 @@ const clean = value => JSON.parse(JSON.stringify(value, (key, item) => key.start
 
 export function describeSubject(code, includeOutline = false) {
   const meta = subjects[code];
-  const slot = config.timetable[code];
+  const slot = config.readingUnits?.[code] ? null : config.timetable[code];
   return {
     code, name: meta.name, core: !!meta.core, majorStreams: meta.majorStreams || [],
     subjectOutline: includeOutline ? outlines.sections.find(section => section.id === `outline-${code.toLowerCase()}`) || null
@@ -93,7 +93,7 @@ export function describeSubject(code, includeOutline = false) {
     prerequisites: meta.prerequisites || [], corequisites: meta.corequisites || [],
     majorSubjectRequirement: meta.majorSubjectRequirement || null,
     regularOffering: config.subjectsRunning.semester1Only.includes(code) ? 'S1' : config.subjectsRunning.semester2Only.includes(code) ? 'S2' : 'S1 and S2',
-    configuredSemesterTimetable: slot ? { ...slot, hours: config.semesterDetails.semester_S1_S2_SS === 'SS' ? { start: '9 am', end: '4 pm' } : config.timeSlots[slot.time] || null, staffName: config.staff[slot.staffId]?.displayName || null } : null,
+    configuredSemesterTimetable: slot ? { ...slot, room: slot.room || 'TBA', hours: config.semesterDetails.semester_S1_S2_SS === 'SS' ? { start: '9 am', end: '4 pm' } : config.timeSlots[slot.time] || null, staffName: ['BIT371','BIT372'].includes(code) ? 'Tony Wang and Sita Venkat' : config.staff[slot.staffId]?.displayName || 'TBA' } : null,
     timetableAppliesTo: { year: config.semesterDetails.year, semester: config.semesterDetails.semester_S1_S2_SS },
     descriptionReference: rules.sections.filter(section => section.heading.startsWith(`${code} — `))
       .map(publicSection)

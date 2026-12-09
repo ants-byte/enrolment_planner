@@ -1,0 +1,45 @@
+﻿{
+    "studentId":  "1582148",
+    "count":  1,
+    "updatedAt":  "2026-12-08T21:17:10.7684788+11:00",
+    "locations":  [
+                      {
+                          "path":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1582148 SILWAN Abdullah Al - CT",
+                          "label":  "Credit folder is in \u0027general Credit Transfer folder\u0027",
+                          "area":  "credit",
+                          "teacher":  "",
+                          "inCurrentTeacher":  false,
+                          "files":  [
+                                        "1582148 SILWAN Abdullah Al - Credit (HE) SIGNED3.docx",
+                                        "1582148 SILWAN Abdullah Al SIGNED3.pdf",
+                                        "1582148-IT Enrolment Strategy--.docx",
+                                        "Academic Transcript (8) (1).pdf",
+                                        "Academic Transcript (8).pdf",
+                                        "Academic Transcript-proposed one.pdf",
+                                        "Application Form.pdf",
+                                        "Bachelor of Computer Science Transcript - Swinburne.pdf",
+                                        "CoEs.pdf",
+                                        "Confirmation of wanting 9 credits only.msg",
+                                        "COS10004_UnitOutline_Sem1_2024.pdf",
+                                        "COS10025+Technology+Indigenous+Project+Sem+2+2023.pdf",
+                                        "COS10026+Unit+Outline+2023+S1.pdf",
+                                        "COS20007_Unit_Outline_Sem_2_2023.pdf",
+                                        "COS20019+-+Unit+Outline+2023+Sem+2_UG.pdf",
+                                        "COS20031_Unit_Outline_Sem1_2024.pdf",
+                                        "COS30008_Unit_Outline_Sem+1+2024.pdf",
+                                        "COS30017_Unit+Outline_Sem+2+2024+v2.pdf",
+                                        "COS30043-Unit+Outline+2024+S1.pdf",
+                                        "Passport.pdf",
+                                        "Student Visa.pdf",
+                                        "SWE30009_Unit_Outline_Sem_2_2024.pdf",
+                                        "TNE10006_Unit_Outline.pdf",
+                                        "TNE60006_Unit_Outline.pdf",
+                                        "Unit+Outline+ITP+Sem+1+2023.pdf",
+                                        "Year 12.pdf"
+                                    ],
+                          "creditDocument":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1582148 SILWAN Abdullah Al - CT\\1582148 SILWAN Abdullah Al - Credit (HE) SIGNED3.docx",
+                          "strategyDocument":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1582148 SILWAN Abdullah Al - CT\\1582148-IT Enrolment Strategy--.docx"
+                      }
+                  ],
+    "error":  ""
+}

@@ -1,0 +1,28 @@
+﻿{
+    "studentId":  "1568618",
+    "count":  1,
+    "updatedAt":  "2026-12-08T18:33:12.6230915+11:00",
+    "locations":  [
+                      {
+                          "path":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1568618 WEERASOORIYA ARACHCHIGE Chatur Samya - CT",
+                          "label":  "Credit folder is in \u0027general Credit Transfer folder\u0027",
+                          "area":  "credit",
+                          "teacher":  "",
+                          "inCurrentTeacher":  false,
+                          "files":  [
+                                        "1568618 WEERASOORIYA ARACHCHIGE - Credit.pdf",
+                                        "1568618 WEERASOORIYA ARACHCHIGE - Credits.docx",
+                                        "1568618 WEERASOORIYA ARACHCHIGE IT Enrolment Strategy .docx",
+                                        "All documents copy.pdf",
+                                        "All documents.pdf",
+                                        "Course outlines.pdf",
+                                        "Credits.msg",
+                                        "Melbourne Polytechnic Application.pdf",
+                                        "VEVO Visa Details Check - CHATUR SAMYA WEERASOORIYA ARACHCHIGE.pdf"
+                                    ],
+                          "creditDocument":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1568618 WEERASOORIYA ARACHCHIGE Chatur Samya - CT\\1568618 WEERASOORIYA ARACHCHIGE - Credits.docx",
+                          "strategyDocument":  "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\credit transfers\\1568618 WEERASOORIYA ARACHCHIGE Chatur Samya - CT\\1568618 WEERASOORIYA ARACHCHIGE IT Enrolment Strategy .docx"
+                      }
+                  ],
+    "error":  ""
+}

@@ -1,1 +1,6 @@
 /private-staff/
+/semester-update/
+/semester-update__/
+/tmp/semester-*/
+/tmp/timetable-format-check/
+/tools/__pycache__/update-semester-dates.*.pyc

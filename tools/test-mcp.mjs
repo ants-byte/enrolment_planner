@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import worker, { planSubjects } from '../mcp-worker.mjs';
 import { getCourseInformation, searchEmailScripts, searchEnrolmentRules } from '../mcp-information.mjs';
 import rules from '../enrolment-rules-reference.json' with { type: 'json' };
+import config from '../semester-config.json' with { type: 'json' };
+import { normalizeCompleted } from '../planner-history.mjs';
 
 const call = async (method, params) => {
   const response = await worker.fetch(new Request('https://example.com/mcp', {
@@ -15,6 +17,36 @@ const call = async (method, params) => {
 assert.equal((await call('initialize', { protocolVersion: '2025-03-26' })).result.serverInfo.version, '1.2.0');
 assert.deepEqual((await call('tools/list')).result.tools.map(tool => tool.name),
   ['plan_subjects', 'get_course_information', 'search_enrolment_rules', 'search_email_scripts']);
+
+// Existing students keep their completions when 2026 subjects become 2027 subjects.
+const curriculumChanges = {
+  BIT236: ['BIT215', 'AI-enabled Enterprise Big Data Visualisation'],
+  BIT245: ['BIT216', 'Web Application Development'],
+  BIT246: ['BIT217', 'Applied AI for Software Solutions'],
+  BIT351: ['BIT317', 'Mobile and Intelligent Application Development'],
+  BIT357: ['BIT315', 'Business Process Automation'],
+  BIT358: ['BIT318', 'Advanced Databases and Data Intelligence'],
+  BIT363: ['BIT316', 'AI-powered e-Business'],
+  BIT364: ['BIT319', 'Software Delivery Automation'],
+};
+for (const [previous, [current, name]] of Object.entries(curriculumChanges)) {
+  assert(!config.subjects[previous]);
+  assert.equal(config.subjects[current].name, name);
+  assert.equal(getCourseInformation({ codes: [previous] }).subjects[0].code, current);
+  assert.deepEqual(normalizeCompleted([previous, current]).completed, [current], 'old/new results must not count twice');
+  assert.equal(config.courseMap2026Names.subjects[current].code, previous);
+  assert(config.oldCodeDisplay.pre2027.includes(previous));
+}
+const renamedInfo = getCourseInformation({ codes: ['BIT215', 'BIT216', 'BIT217', 'BIT318'] });
+assert.equal(renamedInfo.majors.NS, 'Cyber Security');
+assert.equal(renamedInfo.majors.BA, 'AI Data Analytics');
+assert.equal(renamedInfo.majors.SD, 'Intelligent Software Development');
+assert(renamedInfo.subjects.every(subject => subject.subjectOutline === null && subject.outlineNote.includes('not confirmed')));
+assert.deepEqual(normalizeCompleted(['BIT234', 'BIT236', 'BIT215']).completed, ['BIT215'], 'older aliases converge on one current subject');
+const renamedPlan = planSubjects({ completed: ['BIT111', 'BIT231', 'BIT245', 'BIT235'], major: 'SD', semester: 'S2' });
+assert(renamedPlan.eligibleOptions.some(subject => subject.code === 'BIT217'));
+assert.deepEqual(renamedPlan.blockedOptions.find(subject => subject.code === 'BIT318').missingPrerequisites, []);
+assert(planSubjects({ completed: ['BIT231'], major: 'SD', semester: 'S1' }).eligibleOptions.some(subject => subject.code === 'BIT318'));
 
 // User's summer scenario: a credit for BIT242 does not grant its prerequisites.
 const plan = planSubjects({ completed: ['BIT242'], major: 'NS', semester: 'SS' });
@@ -40,7 +72,7 @@ assert(extraElective.majorComparisons.some(item => item.major === 'NS' && item.p
 assert(searchEnrolmentRules({ query: 'Moodle Student Portal Nandini' }).results.some(section => section.text.includes('NandiniBiskunda@')));
 assert(searchEnrolmentRules({ query: 'SFIA' }).results.some(section => section.id.startsWith('guidance-')));
 const alternating = planSubjects({ completed: ['BIT230', 'BIT236'], major: 'BA', semester: 'S1' });
-assert.deepEqual(alternating.planningWarnings.find(warning => warning.code === 'alternating-major-subjects').subjects.sort(), ['BIT355', 'BIT357']);
+assert.deepEqual(alternating.planningWarnings.find(warning => warning.code === 'alternating-major-subjects').subjects.sort(), ['BIT315', 'BIT355']);
 assert(!plan.planningWarnings.some(warning => warning.code === 'alternating-major-subjects'));
 assert.deepEqual(plan.eligibleOptions.find(subject => subject.code === 'BIT352').prerequisites, ['BIT242']);
 assert.deepEqual(plan.eligibleOptions.find(subject => subject.code === 'BIT108').prerequisites, []);
