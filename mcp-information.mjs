@@ -1,10 +1,11 @@
 import config from './semester-config.json' with { type: 'json' };
+import './associate-degree.js';
 import reference from './email-scripts-reference.json' with { type: 'json' };
 import rules from './enrolment-rules-reference.json' with { type: 'json' };
 import guidance from './course-guidance-reference.json' with { type: 'json' };
 import outlines from './subject-outlines-reference.json' with { type: 'json' };
 
-const publicRuleDocuments = ['Rules for Enrolment officers and Students.docx', 'Rules for Students only.docx'];
+const publicRuleDocuments = ['Rules for Enrolment officers and Students.docx', 'Rules for Students only.docx', 'Re-Enrol process.pdf', 'HE Academic Records email: Important update about your 2027 re-enrolment (9 December 2026)'];
 const ownerCorrections = rules.decisions.filter(decision => decision.status === 'owner-confirmed');
 const feePolicy = 'Do not provide dollar amounts, including historical examples. Fees may change each semester. Refer to Enrolments or the applicable fee schedule for a current quote.';
 const publicSection = section => {
@@ -54,6 +55,15 @@ const subjects = Object.fromEntries(Object.entries(config.subjects).filter(([cod
 const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 export const informationTools = [
   {
+    name: 'check_associate_degree_exit',
+    description: 'Check the optional HEBSITAD exit award: 10 first- and second-year core subjects plus 6 further core or major-stream subjects, with no single-major quota. BIT352 and BIT314 count only toward the six further subjects, not the ten cores. Return completed counts and compatible subject combinations that could satisfy the award this configured semester. No chosen major is required. Checks prerequisites, corequisites, capstone entry, offerings, timetable clashes and load. A missing completion combination does not make every individual subject ineligible. Does not confer an award or enrol anyone.',
+    inputSchema: {type:'object',additionalProperties:false,required:['completed'],properties:{
+      completed:{type:'array',maxItems:100,items:{type:'string'},description:'Only passed subjects and approved subject credits. Exclude failed, ungraded, current and merely selected subjects.'},
+      selected:{type:'array',maxItems:8,items:{type:'string'},description:'Current or desired subjects, separate from completed history. The result explains any replacements needed.'},
+      maxLoad:{type:'integer',minimum:1,maximum:5,description:'Defaults to 4 in regular semesters or 2 in Summer. Five subjects require approval; this check cannot establish grade/load approval.'}
+    }}, annotations,
+  },
+  {
     name: 'get_course_information',
     description: 'Look up full subject prerequisites, corequisites, major rules, current timetable and dates, summer limits, course structure, credits, SAS awards, subject descriptions, learning outcomes and assessments (full outlines for up to four named codes; otherwise retrieve outline section IDs with search_enrolment_rules). No student history or chosen major is needed. Use for follow-up questions such as prerequisites for BIT352. Codes omitted returns the complete subject catalogue. This is configured course data, not live institutional approval.',
     inputSchema: { type: 'object', additionalProperties: false, properties: {
@@ -81,6 +91,19 @@ export const informationTools = [
 ];
 
 const clean = value => JSON.parse(JSON.stringify(value, (key, item) => key.startsWith('_') ? undefined : item));
+
+export function checkAssociateDegreeExit(args = {}) {
+  if(!args || !Array.isArray(args.completed) || args.selected !== undefined && (!Array.isArray(args.selected) || args.selected.length>8))throw new Error('Provide passed/approved completed subjects and optional selected subjects.');
+  const result=globalThis.SubjectPlannerAssociateDegree.check(config,args);
+  const details=code=>({code,name:config.subjects[code].name});
+  return {...result,recommendedSubjects:result.recommended.map(details),alternativeSubjects:result.alternatives.map(codes=>codes.map(details)),notes:[
+    'Any ten core subjects count. Additional core subjects above ten count toward the further six. Each distinct subject counts once; the six may mix all three major streams.',
+    'Unspecified USE credits are not assumed to be core or major subjects. Confirm their approved mapping before counting them for this exit.',
+    'Current enrolments and selected subjects count only conditionally on passing. Actual award eligibility and any overload approval require administrative confirmation.',
+    'When qualifiesNow is true, no extra subjects are needed for this exit; this does not verify enrolment eligibility for unrelated further subjects.',
+    'These combinations use the configured semester timetable. A missing combination is not a forecast of future offerings.'
+  ]};
+}
 
 export function describeSubject(code, includeOutline = false) {
   const meta = subjects[code];

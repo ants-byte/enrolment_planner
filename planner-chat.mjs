@@ -54,9 +54,7 @@ async function handleBrowserChat(request, env, definitions, handlers, browserId,
   if (!request.headers.get('Content-Type')?.includes('application/json')) return reply({ error: 'Use JSON.' }, 415);
   if (!env.OPENAI_API_KEY || !env.CHAT_USAGE || !env.CHAT_LIMITER || !env.CHAT_WORK_LIMITER || !env.CHAT_TOTAL_WORK_LIMITER) return reply({ error: 'Chat is not configured yet. Please check the Worker OPENAI_API_KEY secret, usage storage and rate-limit bindings.' }, 503);
   const globalRestriction = status => ({ error: 'AI pilot unavailable.', code: 'PILOT-STOPPED',
-    userMessage: status.notConfigured ? 'The AI pilot end date has not been configured. The main timetable planner is still available.'
-      : status.busy ? 'Other AI replies are using the remaining pilot allowance. Please wait a minute and try again.'
-      : status.reason === 'semester-ended' ? 'The Subject Planner AI pilot has ended at the Summer census date. AI questions are now disabled. The main timetable planner is still available.'
+    userMessage: status.busy ? 'Other AI replies are using the remaining pilot allowance. Please wait a minute and try again.'
       : 'The Subject Planner AI pilot has reached its total token budget. AI questions are now permanently disabled. The main timetable planner is still available.' });
   const globalStatus = await usageRequest(env, 'site-budget', 'global-status');
   if (!globalStatus.allowed) return reply(globalRestriction(globalStatus), 403);
@@ -184,9 +182,13 @@ async function handleBrowserChat(request, env, definitions, handlers, browserId,
   };
   let stage = 'AI-ROUND-1';
   const latestText = history.at(-1).content.replace(/^Main planner context \(student-entered\):\n[^\n]*\n\n/, '');
+  const associateTopic = /\b(?:HEBSITAD|associate(?:\s+degree)?)\b/i;
+  const explicitGoal = [...history].reverse().filter(item=>item.role==='user').map(item=>item.content.replace(/^Main planner context \(student-entered\):\n[^\n]*\n\n/, '')).find(text=>associateTopic.test(text)||/\b(?:bachelor|HEBSIT)\b/i.test(text))||'';
+  const associateRequest = associateTopic.test(explicitGoal);
   const requestedCodes = [...new Set([...latestText.matchAll(/\b(?:BIT)?(\d{3})\b/gi)].map(match => resolveSubjectCode(`BIT${match[1]}`)).filter(code => config.subjects[code]))];
   const needsPlan = !/^(?:what (?:is|are)\b|explain\b|tell me about\b)/i.test(latestText.trim()) && /timetable|can i (?:take|study|enrol)|(?:want|like|intend|plan)\s+to\s+(?:take|study|enrol)|choose|suggest|recommend|eligible|eligibility|what (?:can|should) i study/i.test(latestText);
   const checkedPlans = [];
+  const checkedAssociateExits = [];
   try {
     stage = 'SCOPE-CHECK';
     const scope = await runAI({
@@ -210,14 +212,14 @@ async function handleBrowserChat(request, env, definitions, handlers, browserId,
       const result = await runAI({ messages, ...(round < 5 ? { tools } : {}), max_tokens: 1600 });
       if (!result.tool_calls?.length) {
         if (!result.response?.trim()) throw new Error('Empty answer');
-        if (needsPlan && !checkedPlans.length) {
+        if (needsPlan && !checkedPlans.length && !(associateRequest && checkedAssociateExits.length)) {
           if (round < 5) {
-            messages.push({ role: 'system', content: 'Before answering, call plan_subjects now with only explicitly reported passed/approved credits from the conversation. Wanting a subject does not satisfy its prerequisites. If no completed history is known, check introductory options with completed=[] and clearly state that assumption.' });
+            messages.push({ role: 'system', content: associateRequest?'Before answering this Associate Degree planning question, call check_associate_degree_exit with only explicitly reported passed/approved completed subjects and separate current/selected subjects. No major is required. If no completed history is known, use completed=[] and explain the assumption; do not invent eligibility.':'Before answering, call plan_subjects now with only explicitly reported passed/approved credits from the conversation. Wanting a subject does not satisfy its prerequisites. If no completed history is known, check introductory options with completed=[] and clearly state that assumption.' });
             continue;
           }
           return reply({ answer: "Sorry, AI is not accessible at the moment.  You could try again later\n\nIf you just want to enter your history and choose a timetable, you can do it the good old manual way by closing this chat window and using the website.\n\nIf you are unsure how to do this manually, close this dialog and look at the top of the page for the Instructions", plannerState: syncState('') });
         }
-        const blockedRequests = requestedCodes.filter(code => checkedPlans.length && checkedPlans.every(plan => plan.blockedOptions.some(subject => subject.code === code)));
+        const blockedRequests = associateRequest && checkedAssociateExits.length ? [] : requestedCodes.filter(code => checkedPlans.length && checkedPlans.every(plan => plan.blockedOptions.some(subject => subject.code === code)));
         if (blockedRequests.length) {
           const label = code => `${code} ${config.subjects[code]?.name || 'unknown subject'}`;
           const explanations = blockedRequests.map(code => {
@@ -246,6 +248,7 @@ async function handleBrowserChat(request, env, definitions, handlers, browserId,
           if (!Object.hasOwn(handlers, name)) throw new Error('Unknown tool');
           if (name === 'plan_subjects') parsedArgs.semester = config.semesterDetails.semester_S1_S2_SS;
           let value = handlers[name](parsedArgs);
+          if(name==='check_associate_degree_exit')checkedAssociateExits.push(value);
           if (name === 'plan_subjects') {
             checkedPlans.push(value);
             // Full subject records repeat across remaining, eligible and blocked lists.

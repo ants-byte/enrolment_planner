@@ -34,11 +34,31 @@ def document_text(path):
         with zipfile.ZipFile(path) as archive:
             root = ET.fromstring(archive.read('word/document.xml'))
             # Word formatting runs may split a code (e.g. BIT10 + 6); do not add spaces.
+            # Credit tables have eight cells. Ignore merged comment rows that
+            # mention codes without proposing those subjects for credit.
+            for table in root.findall('.//{*}tbl'):
+                if any(len(row.findall('./{*}tc')) == 8 for row in table.findall('./{*}tr')):
+                    for row in list(table.findall('./{*}tr')):
+                        if len(row.findall('./{*}tc')) != 8:
+                            table.remove(row)
             return '\n'.join(''.join(text.text or '' for text in node.findall('.//{*}t')) for node in root.findall('.//{*}p'))
     if path.suffix.lower() == '.pdf':
         from pypdf import PdfReader
         reader = PdfReader(path)
-        text = '\n'.join(page.extract_text() or '' for page in reader.pages)
+        import pdfplumber
+        pages = []
+        with pdfplumber.open(path) as pdf:
+            for page in pdf.pages:
+                ignored = []
+                for table in page.find_tables():
+                    if any(len([cell for cell in row.cells if cell]) == 8 for row in table.rows):
+                        ignored.extend(row.bbox for row in table.rows if len([cell for cell in row.cells if cell]) != 8)
+                filtered = page.filter(lambda obj: not any(
+                    box[0] <= (obj.get('x0', -1) + obj.get('x1', -1)) / 2 <= box[2]
+                    and box[1] <= (obj.get('top', -1) + obj.get('bottom', -1)) / 2 <= box[3]
+                    for box in ignored))
+                pages.append(filtered.extract_text() or '')
+        text = '\n'.join(pages)
         # Some forms keep entered values in fields rather than page text.
         return text + '\n' + '\n'.join(str(field.get('/V', '')) for field in (reader.get_fields() or {}).values())
     return path.read_text(encoding='utf-8-sig', errors='replace')
@@ -57,7 +77,7 @@ def scan(roots):
                 continue
             name = path.stem.lower()
             amendment = bool(re.search(r'amend\s+or\s+reverse\s+credit', name))
-            rank = 0 if 'credit' in name and 'signed' in name else 1 if re.search(r'credit\s*\(he\)', name) else 2 if 'enrolment strategy' in name else None
+            rank = 0 if 'credit' in name and re.search(r'(?<![a-z])signed(?![a-z])', name) else 1 if 'credit' in name and re.match(r'^s?\d{7}(?:\D|$)', name) else 2 if 'enrolment strategy' in name else 3 if 'credit' in name else None
             if not amendment and rank is None:
                 continue
             identity = next((re.match(r'^([sS]?\d{7})(?:\D|$)', part) for part in reversed(path.parts) if re.match(r'^([sS]?\d{7})(?:\D|$)', part)), None)

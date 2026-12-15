@@ -221,7 +221,7 @@ def semester_email_settings(config):
     folder, groups = settings.get('attachmentsFolder'), settings.get('attachmentsByGroup')
     if not isinstance(folder, str) or not folder.strip() or not isinstance(groups, dict):
         raise ValueError('Configure semesterStartEmails.attachmentsFolder and attachmentsByGroup in semester-config.json.')
-    for group in ('diploma', 'fmp', 'new'):
+    for group in ('diploma', 'fmp', 'new') + (('certIV',) if 'certIV' in groups else ()):
         files = groups.get(group)
         if not isinstance(files, list) or not files or any(not isinstance(name, str) or not name.strip() or Path(name).name != name or '\\' in name or '/' in name or Path(name).suffix.lower() not in ('.docx', '.pdf') for name in files):
             raise ValueError('Configure document/PDF filenames in semesterStartEmails.attachmentsByGroup.' + group)
@@ -260,7 +260,7 @@ def semester_inventory(site, base, semester):
     required += scripts or [base/'Email Scripts.htm']
     if pack:
         groups = semester_email_settings(config)['attachmentsByGroup']
-        names = [Path(name).stem for group in ('diploma', 'fmp', 'new') for name in groups[group]]
+        names = [Path(name).stem for group in ('diploma', 'fmp', 'new') + (('certIV',) if 'certIV' in groups else ()) for name in groups[group]]
         names += [path.stem for path in pack.glob('*.docx') if semester['semester'] == 'SS' or ' - Summer' not in path.stem]
         names = list(dict.fromkeys(names))
         required += [pack/(name + '.docx') for name in names]

@@ -1,4 +1,4 @@
-const CACHE_NAME = "subject-planner-v91";
+const CACHE_NAME = "subject-planner-v129";
 const STUDENT_VERSION_URL = "https://timetableplanner.adiserio.workers.dev/";
 const IS_LOCAL_INSTALLATION = ["localhost", "127.0.0.1", "[::1]"].includes(self.location.hostname);
 const ASSETS = [
@@ -6,6 +6,7 @@ const ASSETS = [
   "index.html",
   "styles.css",
   "script.js",
+  "associate-degree.js",
   "manifest.webmanifest",
   "favicon.svg",
   "icons/icon-192.png",

@@ -101,10 +101,12 @@ export class ChatUsage {
     const action = new URL(request.url).pathname;
     const record = await this.state.storage.get('global') || { input: 0, output: 0, total: 0, stopped: false, reservations: {} };
     const cap = Math.max(1, Number(this.env.CHAT_TOTAL_TOKEN_CAP) || 3000000);
-    const end = Date.parse(this.env.CHAT_EXPERIMENT_END || '');
-    // An unset date fails closed, without permanently stopping a not-yet-configured pilot.
-    if (!Number.isFinite(end)) return json({ allowed: false, notConfigured: true });
-    if (now >= end) { record.stopped = true; record.reason = 'semester-ended'; }
+    // Retire the former date cutoff without resetting usage or a token-budget stop.
+    if (record.reason === 'semester-ended') {
+      record.stopped = record.total >= cap;
+      if (record.stopped) record.reason = 'token-cap';
+      else delete record.reason;
+    }
     for (const [id, reservation] of Object.entries(record.reservations)) {
       if (reservation.expiresAt <= now) {
         // No completion record: retain its full conservative reservation as usage.

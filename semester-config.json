@@ -1,18 +1,27 @@
 {
   "semesterDetails": {
-    "year": "2026",
-    "semester_S1_S2_SS": "SS",
-    "semester_Start_Date": "23/11/2026",
-    "end_of_2nd_week_Date": "04/12/2026",
-    "census_Date": "11/12/2026",
-    "enrolment_Open_Date": "13/11/2026",
-    "semester_End_Date": "22/01/2027",
+    "year": "2027",
+    "semester_S1_S2_SS": "S1",
+    "semester_Start_Date": "22/02/2027",
+    "end_of_2nd_week_Date": "05/03/2027",
+    "census_Date": "19/03/2027",
+    "enrolment_Open_Date": "",
+    "semester_End_Date": "28/05/2027",
     "price_per_Unit": "$2,360.00",
-    "price_per_CSP_Unit": "$1,192.00"
+    "price_per_CSP_Unit": "$1,192.00",
+    "orientation_Room": "",
+    "orientation_Date": "",
+    "orientation_Time": ""
   },
   "semesterStartEmails": {
     "attachmentsFolder": "Enrolment System/Welcome_Enrol email PDF attachments",
     "attachmentsByGroup": {
+      "certIV": [
+        "1 Enrolment and Orientation Guide - MP Cert IV Cyber Security.pdf",
+        "2 Selecting your Subjects. MP Cert IV Cyber Security.pdf",
+        "3 Frequently Asked Questions (FAQ).pdf",
+        "4 Hold onto me (FYI).pdf"
+      ],
       "diploma": [
         "1 Enrolment and Orientation Guide - MP Dip graduates.pdf",
         "2 Selecting your Subjects. MP students.pdf",
@@ -21,7 +30,7 @@
       ],
       "fmp": [
         "1 Enrolment and Orientation Guide - FMP graduates.pdf",
-        "2 Selecting your Subjects. FMP students.docx",
+        "2 Selecting your Subjects. FMP students.pdf",
         "3 Frequently Asked Questions (FAQ).pdf",
         "4 Hold onto me (FYI).pdf"
       ],
@@ -31,7 +40,8 @@
         "3 Frequently Asked Questions (FAQ).pdf",
         "4 Hold onto me (FYI).pdf"
       ]
-    }
+    },
+    "templatesFile": "welcome-2027-S1.json"
   },
   "fileNaming": {
     "_instructions": [
@@ -84,32 +94,183 @@
     },
     "YW": {
       "displayName": "Ye Wei (Silva)"
+    },
+    "TBA": {
+      "displayName": "TBA"
+    },
+    "CAPSTONE": {
+      "displayName": "Tony Wang and Sita Venkat",
+      "isTeam": true
+    },
+    "YZ": {
+      "displayName": "Yaona Zhao"
+    },
+    "UE": {
+      "displayName": "Uchenna Enwereonye"
     }
   },
   "timetable": {
-    "BIT314": {
-      "day": "Tuesday",
+    "BIT372": {
+      "day": "Monday",
       "time": "AM",
-      "room": "TBA",
-      "staffId": "PE"
+      "room": "PE302",
+      "staffId": "CAPSTONE"
     },
-    "BIT108": {
-      "day": "Wednesday",
+    "BIT121": {
+      "day": "Monday",
+      "time": "PM",
+      "room": "PE226",
+      "staffId": "RA"
+    },
+    "BIT371": {
+      "day": "Monday",
+      "time": "PM",
+      "room": "PE302",
+      "staffId": "CAPSTONE"
+    },
+    "BIT105": {
+      "day": "Tuesday",
       "time": "AM",
       "room": "TBA",
       "staffId": "SN"
     },
-    "BIT352": {
+    "BIT233": {
+      "day": "Tuesday",
+      "time": "AM",
+      "room": "TBA",
+      "staffId": "YZ"
+    },
+    "BIT216": {
+      "day": "Tuesday",
+      "time": "AM",
+      "room": "TBA",
+      "staffId": "AD"
+    },
+    "BIT313": {
+      "day": "Tuesday",
+      "time": "AM",
+      "room": "PE226",
+      "staffId": "AO"
+    },
+    "BIT317": {
+      "day": "Tuesday",
+      "time": "AM",
+      "room": "TBA",
+      "staffId": "UE"
+    },
+    "BIT111": {
+      "day": "Tuesday",
+      "time": "PM",
+      "room": "PA114",
+      "staffId": "UE"
+    },
+    "BIT230": {
+      "day": "Tuesday",
+      "time": "PM",
+      "room": "PE226",
+      "staffId": "SH"
+    },
+    "BIT353": {
+      "day": "Tuesday",
+      "time": "PM",
+      "room": "PF340",
+      "staffId": "AO"
+    },
+    "BIT112": {
+      "day": "Wednesday",
+      "time": "AM",
+      "room": "PA114",
+      "staffId": "DM"
+    },
+    "BIT214": {
+      "day": "Wednesday",
+      "time": "AM",
+      "room": "PE226",
+      "staffId": "RA"
+    },
+    "BIT235": {
+      "day": "Wednesday",
+      "time": "PM",
+      "room": "PE226",
+      "staffId": "AD"
+    },
+    "BIT241": {
+      "day": "Wednesday",
+      "time": "PM",
+      "room": "PF306",
+      "staffId": "DM"
+    },
+    "BIT362": {
+      "day": "Wednesday",
+      "time": "PM",
+      "room": "PE327",
+      "staffId": "NW"
+    },
+    "BIT108": {
       "day": "Thursday",
       "time": "AM",
+      "room": "PA114",
+      "staffId": "SN"
+    },
+    "BIT231": {
+      "day": "Thursday",
+      "time": "AM",
+      "room": "PA113",
+      "staffId": "NQ"
+    },
+    "BIT315": {
+      "day": "Thursday",
+      "time": "AM",
+      "room": "PE226",
+      "staffId": "YW"
+    },
+    "BIT213": {
+      "day": "Thursday",
+      "time": "PM",
       "room": "TBA",
-      "staffId": "PE"
+      "staffId": "XW"
     },
     "BIT355": {
+      "day": "Thursday",
+      "time": "PM",
+      "room": "PE303",
+      "staffId": "YW"
+    },
+    "BIT318": {
+      "day": "Thursday",
+      "time": "PM",
+      "room": "PA113",
+      "staffId": "NQ"
+    },
+    "BIT106": {
+      "day": "Thursday",
+      "time": "PM",
+      "room": "TBA",
+      "staffId": "SH"
+    },
+    "BIT242": {
       "day": "Friday",
       "time": "AM",
-      "room": "TBA",
+      "room": "PA114",
       "staffId": "YW"
+    },
+    "BIT352": {
+      "day": "Friday",
+      "time": "AM",
+      "room": "PE226",
+      "staffId": "DR"
+    },
+    "BIT215": {
+      "day": "Friday",
+      "time": "PM",
+      "room": "PA114",
+      "staffId": "YW"
+    },
+    "BIT314": {
+      "day": "Friday",
+      "time": "PM",
+      "room": "PA113",
+      "staffId": "DR"
     }
   },
   "subjectsRunning": {
@@ -128,12 +289,12 @@
   },
   "timeSlots": {
     "AM": {
-      "start": "9:00 am",
-      "end": "12:00 pm"
+      "start": "8:30 am",
+      "end": "12:30 pm"
     },
     "PM": {
       "start": "1:00 pm",
-      "end": "4:00 pm"
+      "end": "5:00 pm"
     }
   },
   "programRequirements": {
@@ -229,8 +390,8 @@
       "majorStreams": [
         "SD"
       ],
-      "corequisites": [
-        "BIT216"
+      "prerequisites": [
+        "BIT111"
       ]
     },
     "BIT215": {
@@ -239,7 +400,9 @@
         "BA"
       ],
       "prerequisites": [
-        "BIT106",
+        "BIT106"
+      ],
+      "corequisites": [
         "BIT231"
       ]
     },
@@ -274,7 +437,8 @@
         "SD"
       ],
       "prerequisites": [
-        "BIT235"
+        "BIT235",
+        "BIT231"
       ]
     },
     "BIT313": {
@@ -382,7 +546,8 @@
         "SD"
       ],
       "prerequisites": [
-        "BIT231"
+        "BIT217",
+        "BIT230"
       ]
     },
     "BIT371": {
@@ -556,9 +721,13 @@
       "These lists fill the four shortcut buttons in the Enter subject codes dialog.",
       "The FMP Diploma and FMP Associate Degree lists are also used to recognise those credit-entry patterns.",
       "Use current subject codes from subjects, or a supported USE elective code.",
-      "hebsitadRequirements describes the minimum Associate Degree exit-award structure used by the FMP timing message."
+      "hebsitadRequirements describes the optional Associate Degree exit award: any ten core subjects plus six further core or major-stream subjects, counted once each."
     ],
     "codeEntryPresets": {
+      "melbournePolytechnicCertificateIVCyberSecurity": [
+        "BIT121",
+        "BIT106"
+      ],
       "fmpAssociateDegree": [
         "BIT105",
         "BIT106",
@@ -622,8 +791,7 @@
     "hebsitadRequirements": {
       "total": 16,
       "core": 10,
-      "major": 3,
-      "elective": 3
+      "additional": 6
     }
   },
   "summerSchool": {
@@ -990,5 +1158,29 @@
         "name": "Non-Relational Database Management"
       }
     }
+  },
+  "readingUnits": {},
+  "semesterPreparation": {
+    "provisionalTimetable": true,
+    "timetableSource": "Timetable - 2026 01 29.docx",
+    "timetableSourceSemester": "2026 S1",
+    "unscheduledSubjects": [],
+    "roomConflicts": [
+      [
+        "BIT105",
+        "BIT216"
+      ],
+      [
+        "BIT233",
+        "BIT317"
+      ],
+      [
+        "BIT213",
+        "BIT106"
+      ]
+    ],
+    "feesProvisional": true,
+    "calendarSource": "https://www.melbournepolytechnic.edu.au/students/academic-calendars/higher-education-calendar/",
+    "notice": "2027 S1 provisional timetable: using the 29 January 2026 S1 timetable with current subject codes. Conflicting rooms are TBA. Enrolment opening and BIT orientation are to be confirmed. Displayed fees are provisional."
   }
 }

@@ -14,7 +14,7 @@ const input = {
   subjects: Object.fromEntries(Object.entries(config.subjects).filter(([code]) => /^BIT\d{3}$/.test(code)).map(([code, subject]) => [code, {
     prerequisites: subject.prerequisites || [], corequisites: subject.corequisites || [],
     availability: config.subjectsRunning.semester1Only.includes(code) ? 'S1' : config.subjectsRunning.semester2Only.includes(code) ? 'S2' : 'Any',
-    currentSummer: !!config.timetable[code], slot: config.timetable[code]?.day,
+    currentSummer: !!config.timetable[code], slot: config.timetable[code] ? `${config.timetable[code].day}:${config.timetable[code].time}` : '',
     futureSummer: !config.summerSchool.notOfferedSubjects.includes(code) &&
       !(subject.majorStreams || []).some(stream => config.summerSchool.notOfferedMajorStreams.includes(stream)),
   }])),

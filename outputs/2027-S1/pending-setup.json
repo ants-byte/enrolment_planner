@@ -1,0 +1,85 @@
+{
+  "status": "Installed with backups; current site configured for 2027 S1",
+  "activeSiteSemester": "2027 Semester 1; provisional timetable from 29 January 2026 S1",
+  "calendarSource": "https://www.melbournepolytechnic.edu.au/students/academic-calendars/higher-education-calendar/",
+  "verifiedCalendarDates": {
+    "semester": "2027 S1",
+    "start": "2027-02-22",
+    "endOfWeek2": "2027-03-05",
+    "census": "2027-03-19",
+    "midSemesterBreak": [
+      "2027-03-29",
+      "2027-04-02"
+    ],
+    "teachingEnd": "2027-05-28",
+    "exams": [
+      "2027-05-31",
+      "2027-06-11"
+    ],
+    "results": "2027-06-25"
+  },
+  "localCreditScannerRequirement": "Python with lxml, pypdf and pdfplumber; reinstall/update the Windows helper to use the revised scanner",
+  "checks": [
+    "Focused 2027 planning/credit/funding tests passed",
+    "Existing early-graduation checks passed",
+    "Semester-update boundary checks passed",
+    "DOCX/PDF merged comment-row and newest signed-credit checks passed",
+    "Excel opened and rendered the staged workbook",
+    "Workbook raw-data and unrelated-cell preservation checks passed",
+    "Welcome PDFs rendered and visually reviewed",
+    "All 27 S1 subjects mapped to current codes; no room double-bookings in configured timetable",
+    "All six invitation templates connected and dated for 2027 S1",
+    "Revised CIV wording preserved and configured attachments exist"
+  ],
+  "limitations": [
+    "Browser review unavailable because the browser access host is unavailable.",
+    "Historical portal screenshots remain illustrative."
+  ],
+  "installation": {
+    "installedTo": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 27_S1\\Enrolment System",
+    "backup": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 27_S1\\Enrolment System\\_2027-site-backup-20261211-000410",
+    "files": [
+      "Email Scripts.htm",
+      "Certificate IV welcome.html",
+      "Enrolment Data and Tracking.xlsx",
+      "Welcome_Enrol email PDF attachments\\1 Enrolment and Orientation Guide - FMP graduates.docx",
+      "Welcome_Enrol email PDF attachments\\1 Enrolment and Orientation Guide - FMP graduates.pdf",
+      "Welcome_Enrol email PDF attachments\\1 Enrolment and Orientation Guide - MP Cert IV Cyber Security.docx",
+      "Welcome_Enrol email PDF attachments\\1 Enrolment and Orientation Guide - MP Cert IV Cyber Security.pdf",
+      "Welcome_Enrol email PDF attachments\\1 Enrolment and Orientation Guide - MP Dip graduates.docx",
+      "Welcome_Enrol email PDF attachments\\1 Enrolment and Orientation Guide - MP Dip graduates.pdf",
+      "Welcome_Enrol email PDF attachments\\1 Enrolment and Orientation Guide.docx",
+      "Welcome_Enrol email PDF attachments\\1 Enrolment and Orientation Guide.pdf",
+      "Welcome_Enrol email PDF attachments\\2 Selecting your Subjects. FMP students.docx",
+      "Welcome_Enrol email PDF attachments\\2 Selecting your Subjects. FMP students.pdf",
+      "Welcome_Enrol email PDF attachments\\2 Selecting your Subjects. MP Cert IV Cyber Security.docx",
+      "Welcome_Enrol email PDF attachments\\2 Selecting your Subjects. MP Cert IV Cyber Security.pdf",
+      "Welcome_Enrol email PDF attachments\\2 Selecting your Subjects. MP students.docx",
+      "Welcome_Enrol email PDF attachments\\2 Selecting your Subjects. MP students.pdf",
+      "Welcome_Enrol email PDF attachments\\2 Selecting your Subjects.docx",
+      "Welcome_Enrol email PDF attachments\\2 Selecting your Subjects.pdf",
+      "Welcome_Enrol email PDF attachments\\3 Frequently Asked Questions (FAQ) - MP Dip.docx",
+      "Welcome_Enrol email PDF attachments\\3 Frequently Asked Questions (FAQ) - MP Dip.pdf",
+      "Welcome_Enrol email PDF attachments\\3 Frequently Asked Questions (FAQ).docx",
+      "Welcome_Enrol email PDF attachments\\3 Frequently Asked Questions (FAQ).pdf",
+      "Welcome_Enrol email PDF attachments\\4 Hold onto me (FYI).docx",
+      "Welcome_Enrol email PDF attachments\\4 Hold onto me (FYI).pdf",
+      "Email Scripts_files\\colorschememapping.xml",
+      "Email Scripts_files\\filelist.xml",
+      "Email Scripts_files\\themedata.thmx",
+      "Email Scripts 2_files\\colorschememapping.xml",
+      "Email Scripts 2_files\\themedata.thmx",
+      "Certificate IV welcome_files\\colorschememapping.xml",
+      "Certificate IV welcome_files\\filelist.xml",
+      "Certificate IV welcome_files\\themedata.thmx"
+    ],
+    "workbookRecalculation": "Native Excel full recalculation and save completed at the operational intake path; 46 conversion aliases verified."
+  },
+  "remainingConfirmations": [
+    "Confirmed 2027 timetable, including the six rooms marked TBA because the source double-books them",
+    "Enrolment opening date",
+    "BIT orientation date, time and room",
+    "2027 domestic/CSP and international fees",
+    "MP Certificate IV Cyber Security recipient list, reviewed before creating Outlook drafts"
+  ]
+}

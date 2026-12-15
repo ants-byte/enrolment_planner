@@ -767,7 +767,7 @@ function buildStaffWorkbookData(workbook) {
   const cellAt = (sheet, r, c) => Array.isArray(sheet) ? sheet[r]?.[c]
     : sheet?.['!data']?.[r]?.[c] || sheet?.[XLSX.utils.encode_cell({ r, c })];
   const findSheet = label => Object.keys(workbook.Sheets || {}).find(name => normalizeHeader(name) === normalizeHeader(label));
-  for (const label of ['Triage', 'EmailLists', 'Stats', 'EmailExclusions', 'EmailsAdd']) {
+  for (const label of ['Triage', 'EmailLists', 'Stats', 'EmailExclusions', 'EmailsAdd', 'Results']) {
     const name = findSheet(label), sheet = workbook.Sheets?.[name];
     if (!sheet?.['!ref']) continue;
     const raw = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: false, range: { s: { r: 0, c: 0 }, e: label === 'Stats' ? { r: 30, c: 8 } : XLSX.utils.decode_range(sheet['!ref']).e } });
@@ -777,6 +777,14 @@ function buildStaffWorkbookData(workbook) {
           const cell = cellAt(sheet, offset + 4, c + 1); return cell?.w ?? cell?.v ?? '';
         }),
       })) };
+    } else if (label === 'Results') {
+      const header = raw.slice(0,50).findIndex(row => row.some(value => normalizeHeader(value) === 'resultdate'));
+      if (header >= 0) {
+        const dateColumn = raw[header].findIndex(value => normalizeHeader(value) === 'resultdate');
+        result.resultDates = [...new Set(raw.slice(header+1).map(row => row[dateColumn]).filter(Boolean))];
+        const gradeColumn=raw[header].findIndex(value=>normalizeHeader(value)==='resultid');
+        result.gradedResultDates=[...new Set(raw.slice(header+1).filter(row=>{const grade=String(row[gradeColumn]||'').trim().toUpperCase().replace(/^X/,'');return /^(?:PA|CR|D|HD|PS|SP|UP|N|W|WNA|WE|SC|SAH|CNI|WN(?:\/.*)?)$/.test(grade);}).map(row=>row[dateColumn]).filter(Boolean))];
+      }
     } else if (label === 'EmailLists') {
       result.emailLists = raw.slice(0, 100).flatMap((row, r) => {
         const title = String(row[1] || '').trim();
@@ -1379,7 +1387,7 @@ self.onmessage = (event) => {
   const data = event?.data || {};
   if (data.type === 'readStaffData') {
     try {
-      const workbook = XLSX.read(data.buffer, { type: 'array', cellText: true, sheets: ['Triage','EmailLists','Email Lists','Stats','EmailExclusions','EmailsAdd','StrataEnrolments'] });
+      const workbook = XLSX.read(data.buffer, { type: 'array', cellText: true, sheets: ['Triage','EmailLists','Email Lists','Stats','EmailExclusions','EmailsAdd','StrataEnrolments','Results'] });
       self.postMessage({ type: 'staffDataRead', ok: true, staffData: buildStaffWorkbookData(workbook) });
     } catch (error) { self.postMessage({ type: 'staffDataRead', ok: false, error: error.message }); }
     return;

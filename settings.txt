@@ -9,7 +9,7 @@ PROFILE=addve
 # (If you ever create this folder, note that spaces are OK)
 # Do not add quote marks or slashes.
 # INTAKE selects the data folder; teaching dates and semester rules are in semester-config.json.
-INTAKE=Enrol 26_SS
+INTAKE=Enrol 27_S1
 
 # Usually do not change this path structure.
 # Keep {PROFILE} and {INTAKE}; the site replaces them with the values above.

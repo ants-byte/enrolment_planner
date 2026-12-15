@@ -3,7 +3,7 @@ import config from './semester-config.json' with { type: 'json' };
 export { ChatUsage } from './chat-usage.mjs';
 import { handleChat } from './planner-chat.mjs';
 import { normalizeCompleted, resolveSubjectCode } from './planner-history.mjs';
-import { informationTools, describeSubject, getCourseInformation, searchEmailScripts, searchEnrolmentRules, studentSemesterDetails } from './mcp-information.mjs';
+import { informationTools, describeSubject, getCourseInformation, checkAssociateDegreeExit, searchEmailScripts, searchEnrolmentRules, studentSemesterDetails } from './mcp-information.mjs';
 
 const subjects = Object.fromEntries(Object.entries(config.subjects).filter(([code]) => /^BIT\d+$/.test(code)));
 const tool = {
@@ -161,6 +161,7 @@ export default {
     }
     if (new URL(request.url).pathname === '/chat') return handleChat(request, env, [tool, ...informationTools], {
       plan_subjects: planSubjects, get_course_information: getCourseInformation,
+      check_associate_degree_exit: checkAssociateDegreeExit,
       search_enrolment_rules: searchEnrolmentRules, search_email_scripts: searchEmailScripts,
     }, context);
     if (new URL(request.url).pathname !== '/mcp') return env.ASSETS.fetch(request);
@@ -189,6 +190,7 @@ export default {
         try {
           const plan = params.name === tool.name ? planSubjects(params.arguments)
             : params.name === 'get_course_information' ? getCourseInformation(params.arguments)
+            : params.name === 'check_associate_degree_exit' ? checkAssociateDegreeExit(params.arguments)
             : params.name === 'search_enrolment_rules' ? searchEnrolmentRules(params.arguments)
             : searchEmailScripts(params.arguments);
           result = { content: [{ type: 'text', text: JSON.stringify(plan) }] };

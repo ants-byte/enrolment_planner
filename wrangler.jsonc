@@ -7,8 +7,7 @@
   "secrets": { "required": ["OPENAI_API_KEY"] },
   "vars": {
     "CHAT_TOKEN_ALLOWANCE": "62500",
-    "CHAT_TOTAL_TOKEN_CAP": "3000000",
-    "CHAT_EXPERIMENT_END": "2026-12-12T00:00:00+11:00"
+    "CHAT_TOTAL_TOKEN_CAP": "3000000"
   },
   "durable_objects": { "bindings": [{ "name": "CHAT_USAGE", "class_name": "ChatUsage" }] },
   "migrations": [{ "tag": "chat-usage-v1", "new_sqlite_classes": ["ChatUsage"] }],

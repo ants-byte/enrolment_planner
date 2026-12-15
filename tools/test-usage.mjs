@@ -79,11 +79,17 @@ try {
   assert(values.get('global').stopped);
   values.clear();
   config.CHAT_EXPERIMENT_END = new Date(now - 1).toISOString();
-  assert.equal((await call('global-status')).reason, 'semester-ended');
-  config.CHAT_EXPERIMENT_END = '2099-01-01T00:00:00Z';
-  assert((await call('global-reserve', { input: 1, output: 1 })).stopped);
+  assert((await call('global-status')).allowed, 'A legacy expired date no longer shuts down chat.');
+  const pending = await call('global-reserve', { input: 1, output: 1 });
+  assert(pending.allowed);
+  values.set('global', { ...values.get('global'), total: 700, input: 600, output: 100, stopped: true, reason: 'semester-ended' });
+  assert((await call('global-status')).allowed, 'Clear a previously saved date-only stop.');
+  assert.equal(values.get('global').total, 700, 'Preserve accumulated token use.');
+  assert(values.get('global').reservations[pending.id], 'Preserve outstanding reservations.');
+  values.set('global', { ...values.get('global'), total: 999999, stopped: true, reason: 'semester-ended' });
+  assert.equal((await call('global-status')).reason, 'token-cap', 'An exhausted budget remains blocked.');
   values.clear();
-  config.CHAT_EXPERIMENT_END = '';
-  assert((await call('global-status')).notConfigured);
-  console.log('Passed token accounting, single extra grant, expiry/block, IP limits, concurrent global reservations, permanent cutoff and census shutdown.');
+  delete config.CHAT_EXPERIMENT_END;
+  assert((await call('global-status')).allowed, 'An end date is no longer required.');
+  console.log('Passed token accounting, single extra grant, expiry/block, IP limits, concurrent global reservations, permanent token cutoff and removal of date shutdown.');
 } finally { Date.now = actualNow; }

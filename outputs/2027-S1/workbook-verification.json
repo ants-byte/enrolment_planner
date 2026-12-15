@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "changedParts": [
+    "xl/tables/table17.xml",
+    "xl/worksheets/sheet10.xml",
+    "xl/workbook.xml"
+  ],
+  "changedCells": 199,
+  "aliases": 46,
+  "rawStudentHistoryPartsUnchanged": true,
+  "nativeExcelOpen": "passed",
+  "nativeExcelConversionTableRender": "passed",
+  "fullRecalculation": "required after installation in the intake folder",
+  "sourceSHA256": "8d737fffc97abb7a269586126d76147075e9b8493bd91e6ff46f580e3b81adb9",
+  "outputSHA256": "c9ee3b13c376bb326d2e1f10f846751e5cd02b3417c634a967dd31e95d8c472c"
+}

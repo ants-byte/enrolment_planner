@@ -73,9 +73,9 @@ try {
   )
   $python = $pythonCandidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
   if (-not $python) { $python = (Get-Command python.exe -ErrorAction SilentlyContinue).Source }
-  if (-not $python) { throw 'Credit scanning needs Python with lxml and pypdf installed.' }
-  & $python -c 'import lxml.etree, pypdf' 2>$null
-  if ($LASTEXITCODE -ne 0) { throw 'Install lxml and pypdf in Python before refreshing credit documents.' }
+  if (-not $python) { throw 'Credit scanning needs Python with lxml, pypdf and pdfplumber installed.' }
+  & $python -c 'import lxml.etree, pypdf, pdfplumber' 2>$null
+  if ($LASTEXITCODE -ne 0) { throw 'Install lxml, pypdf and pdfplumber in Python before refreshing credit documents.' }
   if (-not $CreditRoot -or -not (Test-Path -LiteralPath $CreditRoot -PathType Container)) { throw 'The synced credit transfers folder is unavailable. Load the Operations folder first.' }
   Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class PlannerRefreshWindow { [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId); }'
   $excelLaunchStartedAt = [DateTime]::UtcNow
