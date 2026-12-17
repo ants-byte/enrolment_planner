@@ -16443,6 +16443,9 @@ body.student-mode #course-map-modal :is(#open-course-map-mode,#course-map-email-
 #impact-columns label { white-space: nowrap; }
 #impact-results td.is-cell-selected { background: #cfe5ff; color: #111; }
 #impact-results .delivery-impact-email { white-space: normal; overflow-wrap: anywhere; }
+#impact-results td.subject-options-shortfall { color: #8b0000; }
+#impact-results td[data-impact-cell="current"] { color: #b45309; font-weight: 700; }
+#staff-workbook-content:has(#impact-assume-pass:checked) #impact-results td[data-impact-cell="current"] { color: #15803d; font-weight: 400; }
 #impact-results .delivery-impact-table td[data-impact-cell="name"] { white-space: normal; overflow-wrap: normal; word-break: normal; }
 #impact-results .delivery-impact-table :is(th,td) { padding: 4px 6px; overflow-wrap: anywhere; font-size: .84rem; }
 #impact-results .delivery-impact-table th { padding-right: 12px; }
@@ -16453,8 +16456,8 @@ body.student-mode #course-map-modal :is(#open-course-map-mode,#course-map-email-
 #staff-workbook-content:has(#impact-results) > .modal-header { position: sticky; left: 0; padding-bottom: 6px; margin-bottom: 8px; }
 .impact-settings { position: sticky; left: 0; max-height: none; overflow: visible; }
 .impact-settings > p { margin: 10px 0; }
-#impact-summary { position: sticky; left: 0; max-height: none; overflow: visible; }
-#impact-summary p { margin: 10px 0; }
+#impact-summary { position: sticky; left: 0; max-height: none; overflow: visible; padding-bottom: 16px; }
+#impact-summary p { margin: 4px 0; }
 #impact-results { display: block; min-height: 100px; overflow: visible; }
 #impact-results > p { position: sticky; left: 0; margin: 10px 0; font-size: .8rem; }
 #impact-results > .staff-table-wrap { max-width: none; overflow: visible; position: static; }
@@ -16625,7 +16628,8 @@ body:has(#student-id-input:not(:placeholder-shown)) #toggle-optional-timetable[a
 .impact-old-schedule { font-size: .85em; line-height: 1.3; }
 :is(#staff-workbook-modal, #planning-modal) :is(select,input).timetable-changed { color: #b45309; font-weight: 700; }
 #impact-results .timetable-delayed td:is([data-impact-cell="id"],[data-impact-cell="name"]) { color: #b91c1c; font-weight: 700; }
-#impact-vetting { position: sticky; left: 0; max-width: 100%; }
+#impact-vetting { position: sticky; left: 0; max-width: 100%; padding-top: 16px; }
+#impact-vetting > h3 { margin: 0 0 4px; }
 #impact-vetting p { font-size: .85rem; }
 :is(#staff-workbook-modal, #planning-modal) #impact-vetting-rules { border: 0; padding: 0; background: transparent; color: inherit; text-align: left; font: inherit; }
 :is(#staff-workbook-modal, #planning-modal) #impact-clashes[aria-pressed="true"] { background: #2466a4; color: #fff; }
