@@ -15517,6 +15517,9 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       tbody.appendChild(tr);
     });
     table.appendChild(tbody);
+    table.querySelectorAll('tr').forEach(row => {
+      row.style.cssText += 'page-break-inside:avoid;break-inside:avoid;';
+    });
     const wrapper = document.createElement('div');
     wrapper.appendChild(table);
     if (notRunning.html) {
@@ -15606,6 +15609,9 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       tbody.appendChild(tr);
     });
     table.appendChild(tbody);
+    table.querySelectorAll('tr').forEach(row => {
+      row.style.cssText += 'page-break-inside:avoid;break-inside:avoid;';
+    });
     const wrapper = document.createElement('div');
     wrapper.appendChild(table);
     const html = wrapper.innerHTML;
@@ -15820,6 +15826,9 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       tbody.appendChild(row);
     });
     table.appendChild(tbody);
+    table.querySelectorAll('tr').forEach(row => {
+      row.style.cssText += 'page-break-inside:avoid;break-inside:avoid;';
+    });
 
     const wrapper = document.createElement('div');
     wrapper.appendChild(table);
@@ -15992,6 +16001,9 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       });
     });
     table.appendChild(tbody);
+    table.querySelectorAll('tr').forEach(row => {
+      row.style.cssText += 'page-break-inside:avoid;break-inside:avoid;';
+    });
 
     const notRunning = buildCourseTimetableNotRunningClipboardSection();
     const text = `${textRows.join('\n')}${notRunning.text}`;
@@ -36474,6 +36486,24 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       if (rule.kind === 'subject_count') {
         const count = active.filter(unit => subjects[unit.code].majorStreams?.includes(rule.stream)).length;
         add(`prompt-${index}`,rule.label,100000,count === rule.count ? [] : [`${rule.stream} has ${count} subjects; requested ${rule.count}`]);
+        continue;
+      }
+      if (rule.kind === 'shared_days') {
+        const group = codes(rule.codes), units = group.map(code => byCode[code]).filter(Boolean);
+        const extraDays = Math.max(0,new Set(units.map(unit => unit.day).filter(Boolean)).size - rule.maxDays);
+        const issues = [...missing(group),...units.filter(unit => !slot(unit)).map(unit => `${unit.code}: day/time missing`),...together(group)];
+        for (let day = 0; day < extraDays; day++) issues.push(`Group uses ${extraDays - day} too many days`);
+        add(`prompt-${index}`,rule.label,100000,issues);
+        continue;
+      }
+      if (rule.kind === 'stream_clashes') {
+        const precedes = (target,code,seen=new Set()) => {
+          if (seen.has(code)) return false;
+          seen.add(code);
+          return codes(subjects[code]?.prerequisites || []).some(pre => pre === target || precedes(target,pre,seen));
+        };
+        const clashes = pairs.filter(([a,b]) => (subjects[a.code].majorStreams || []).some(stream => (rule.stream === 'All' || rule.stream === stream) && (subjects[b.code].majorStreams || []).includes(stream)) && !(rule.allowPrerequisiteOverlap && (precedes(a.code,b.code) || precedes(b.code,a.code))));
+        add(`prompt-${index}`,rule.label,100000,clashes.map(pairText));
         continue;
       }
       const matches = active.filter(unit => rule.code ? unit.code === rule.code : people(unit).some(person => people({staffId:rule.staffId}).includes(person)));
