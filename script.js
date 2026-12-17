@@ -1109,6 +1109,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   const semester1OnlyIds = new Set();
   const semester2OnlyIds = new Set();
   let semesterConfig = null;
+  let optionalTimetable = null, optionalTimetableActive = false, originalTimetable = null;
   let semesterConfigDetails = null;
   let semesterConfigError = '';
   const ENROLMENT_WORKBOOK_NAME = 'Enrolment Data and Tracking - Updated.xlsx';
@@ -1143,6 +1144,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     return semesterSequence[(safeStartIndex + regularPlanningOffset + Math.max(0, offset)) % semesterSequence.length];
   };
   const getSemesterAvailability = (id) => {
+    if (optionalTimetableActive && optionalTimetable?.all[id]) return optionalTimetable.all[id].rotation;
     if (semester1OnlyIds.has(id)) return 'S1';
     if (semester2OnlyIds.has(id)) return 'S2';
     return 'Any';
@@ -1170,7 +1172,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     new Set(
       (currentSemesterKey === 'SS' && planningSemesterOffset === 0
         ? Object.keys(subjectMeta)
-        : [...semester1OnlyIds, ...semester2OnlyIds]).filter((id) => !isRunningThisSemester(id))
+        : optionalTimetableActive ? Object.keys(subjectMeta) : [...semester1OnlyIds, ...semester2OnlyIds]).filter((id) => !isRunningThisSemester(id))
     );
   const getSemesterLabel = (semesterKey) =>
     semesterKey === 'S1' ? 'Semester 1' : semesterKey === 'S2' ? 'Semester 2' : 'Summer Semester';
@@ -15122,7 +15124,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   const compareCourseTimetableEntries = (a, b) =>
     Number(!!a.data.original) - Number(!!b.data.original) || a.id.localeCompare(b.id);
 
-  const courseTimetableEntryText = (text, data) => data.original ? `(Originally ${text})` : text;
+  const courseTimetableEntryText = (text, data) => data.original ? `(Originally: ${text})` : text;
 
   const markCourseTimetableEntry = (element, data) => {
     if (!data.changed && !data.original) return;
@@ -15138,7 +15140,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       element.style.opacity = '0.7';
       const first = element.tagName === 'TR' ? element.firstElementChild : element;
       const last = element.tagName === 'TR' ? element.lastElementChild : element;
-      first.prepend(document.createTextNode('(Originally '));
+      first.prepend(document.createTextNode('(Originally: '));
       last.append(document.createTextNode(')'));
     }
   };
@@ -15713,14 +15715,15 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         const entries = grid.get(day)?.get(slot) || [];
         const cellText = entries.length
           ? entries
-            .map(({ id, data }) => {
+            .map(({ id, data }, index) => {
               const name = getSubjectName(id);
-              if (data.original) return courseTimetableEntryText(`${id} ${name}`,data);
+              const gap = index ? (data.original && entries[index - 1].data.original ? '\n' : '\n\n') : '';
+              if (data.original) return gap + courseTimetableEntryText(`${id} ${name}`,data);
               const room = data.room ? `Room: ${data.room}` : 'Room: TBA';
               const teacher = data.teacher ? `Lecturer: ${data.teacher}` : 'Lecturer: TBA';
-              return courseTimetableEntryText(`${id} ${name} (${room}; ${teacher})`, data);
+              return `${gap}${id} ${name}\n${room} \u00b7 ${teacher}`;
             })
-            .join('; ')
+            .join('')
           : 'No subjects running.';
         rowCells.push(cellText);
       });
@@ -15781,12 +15784,13 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         if (!entries.length) {
           td.textContent = 'No subjects running.';
         } else {
-          entries.forEach(({ id, data }) => {
+          entries.forEach(({ id, data }, index) => {
             const line = document.createElement('div');
             const code = document.createElement('strong');
             code.textContent = `${id} `;
             const name = document.createElement('span');
             name.textContent = getSubjectName(id);
+            line.style.fontWeight = '700';
             const meta = document.createElement('div');
             meta.style.color = '#444';
             const room = data.room ? `Room: ${data.room}` : 'Room: TBA';
@@ -15795,9 +15799,19 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
             line.appendChild(code);
             line.appendChild(name);
             const entry = document.createElement('div');
-            entry.append(line);
-            if (!data.original) entry.append(meta);
-            markCourseTimetableEntry(entry, data);
+            entry.style.margin = '0';
+            if (index && (!data.original || !entries[index - 1].data.original)) {
+              const gap = document.createElement('div');
+              gap.appendChild(document.createElement('br'));
+              td.appendChild(gap);
+            }
+            if (data.original) {
+              entry.textContent = courseTimetableEntryText(`${id} ${getSubjectName(id)}`, data);
+              entry.style.fontStyle = 'italic';
+              entry.style.color = '#777';
+            } else {
+              entry.append(line, meta);
+            }
             td.appendChild(entry);
           });
         }
@@ -19168,6 +19182,10 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   };
 
   async function loadSemesterConfigDetails() {
+    optionalTimetable = null;
+    optionalTimetableActive = false;
+    originalTimetable = null;
+    document.getElementById('toggle-optional-timetable').hidden = true;
     const parseConfig = (text) => {
       try {
         const parsed = JSON.parse(text);
@@ -36968,6 +36986,58 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       courseTimetablePreview = previous;
     }
   };
+  const syncOptionalTimetableButton = () => {
+    const button = document.getElementById('toggle-optional-timetable');
+    button.hidden = !staffFacing || !optionalTimetable;
+    button.textContent = optionalTimetableActive ? 'Return to original timetable' : 'Use optional timetable';
+    button.setAttribute('aria-pressed', String(optionalTimetableActive));
+  };
+  document.getElementById('toggle-optional-timetable').addEventListener('click', () => {
+    if (!staffFacing || !optionalTimetable) return;
+    stopDeliveryImpact();
+    if (!optionalTimetableActive) {
+      originalTimetable = { config: semesterConfig, entries: {...timetable}, s1: [...semester1OnlyIds], s2: [...semester2OnlyIds] };
+      const all = Object.values(optionalTimetable.all);
+      semesterConfig = {
+        ...semesterConfig,
+        timetable: Object.fromEntries(all.filter(unit => unit.day && unit.time).map(({code, ...unit}) => [code, unit])),
+        subjectsRunning: {
+          ...semesterConfig.subjectsRunning,
+          semester1Only: all.filter(unit => unit.rotation === 'S1').map(unit => unit.code),
+          semester2Only: all.filter(unit => unit.rotation === 'S2').map(unit => unit.code),
+        },
+      };
+      Object.keys(timetable).forEach(code => delete timetable[code]);
+      optionalTimetable.active.forEach(unit => {
+        timetable[unit.code] = {day: unit.day, slot: unit.time === 'AM' ? 'Morning' : unit.time === 'PM' ? 'Afternoon' : '', room: unit.room, teacher: getTimetableStaffName(unit.staffId)};
+      });
+      semester1OnlyIds.clear();
+      semesterConfig.subjectsRunning.semester1Only.forEach(code => semester1OnlyIds.add(code));
+      semester2OnlyIds.clear();
+      semesterConfig.subjectsRunning.semester2Only.forEach(code => semester2OnlyIds.add(code));
+    } else {
+      semesterConfig = originalTimetable.config;
+      Object.keys(timetable).forEach(code => delete timetable[code]);
+      Object.assign(timetable, originalTimetable.entries);
+      semester1OnlyIds.clear();
+      originalTimetable.s1.forEach(code => semester1OnlyIds.add(code));
+      semester2OnlyIds.clear();
+      originalTimetable.s2.forEach(code => semester2OnlyIds.add(code));
+      originalTimetable = null;
+    }
+    optionalTimetableActive = !optionalTimetableActive;
+    syncOptionalTimetableButton();
+    applySubjectStateToCells();
+    subjects.forEach(cell => attachTooltip(cell));
+    conditionalRecompute({force: true, usePlanned: completedMode ? false : null});
+    resetAvailableListSnapshot();
+    updateSelectedList();
+    updateSubjectCounts();
+    if (courseTimetableModal?.classList.contains('show')) renderCourseTimetableModal();
+    if (timetableModal?.classList.contains('show')) renderTimetableModalRowsForMode();
+    if (courseMapModal?.classList.contains('show')) renderCourseMapModal();
+    if (staffTool === 'impact' && staffToolsModal?.classList.contains('show')) renderStaffDeliveryImpact();
+  });
   const showValidatorTimetable=(altered=false)=>{
     if (altered) return showCourseTimetableModal(buildValidatorTimetablePreview());
     const start=Number(document.getElementById('impact-start').value),semester=start%2===0?'S1':'S2';
@@ -37141,6 +37211,22 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const identity=getConfiguredSemesterIdentity(),year=identity?.year||new Date().getFullYear();
     staffToolsContent.innerHTML=`<div class="impact-settings"><div class="staff-tool-controls"><button type="button" id="impact-show-timetable">Show timetable</button><button type="button" id="impact-reset">Reset</button><button type="button" id="impact-altered-timetable" hidden>New Timetable</button><button type="button" id="impact-copy-new-timetable" hidden>Copy new timetable</button><label>Effective from <select id="impact-start">${Array.from({length:6},(_,offset)=>{const index=year*2+(identity?.semester==='S2'?1:0)+offset;return `<option value="${index}">${deliveryImpactTerm(index)}</option>`;}).join('')}</select></label><label>Cohort <select id="impact-cohort"><option value="recent">Recent study or current enrolments</option><option value="all">All non-graduates</option></select></label><label>Major options <select id="impact-major"><option value="all">All majors</option><option value="NS">NS possible or locked</option><option value="BA">BA possible or locked</option><option value="SD">SD possible or locked</option><option value="unknown">No recorded major</option></select></label></div><details id="impact-change-settings"><summary>Alter timetable</summary><div class="impact-change-heading"><span>Change</span><span>Subject</span><span>Delivery in</span><span>Day</span><span>Time</span><span>Teacher</span><span>Room</span><span>Old delivery schedule</span></div><div id="impact-change-rows"></div><button type="button" id="impact-add-change" aria-label="Add another timetable change">+</button></details><div class="impact-assumptions"><label id="impact-assume-row"><input id="impact-assume-pass" type="checkbox"><span>Assume dated, ungraded subjects from before the effective semester will be passed</span></label><p id="impact-assumption-note" class="summer-assumption-assumed" hidden></p>${semesterConfig.semesterPreparation?.provisionalTimetable?`<p class="semester-preparation-notice">This validation uses a provisional timetable${semesterConfig.semesterPreparation.timetableSourceSemester?` based on ${escapeHtml(semesterConfig.semesterPreparation.timetableSourceSemester)}`:''}. Confirm current offerings, teachers and rooms before using it as the final schedule.</p>`:''}</div><div id="impact-view-controls" class="staff-tool-controls" role="group" aria-label="Timetable views and checks"><button type="button" id="impact-run">Reload/Clear</button><button type="button" id="impact-clashes" aria-pressed="false">Show those with clashes</button><button type="button" id="impact-show" value="all" aria-pressed="false">Show changed or delayed students</button><button type="button" id="impact-verify">Verify graduation estimates (10 or fewer remaining)</button><span class="staff-tool-separator" aria-hidden="true">|</span><label>Find student <input id="impact-find" type="search" placeholder="Student ID or name"></label></div><div class="staff-tool-controls"><button type="button" id="impact-solutions">Offer solutions</button><button type="button" id="impact-emails" disabled>Copy affected emails</button><details id="impact-columns"><summary>Columns</summary><div></div></details></div></div><div id="impact-vetting"></div><div id="impact-summary"></div><div id="impact-results"></div>`;
     renderTimetableChangeRows();
+    document.getElementById('impact-copy-new-timetable').insertAdjacentHTML('afterend', '<button type="button" id="impact-optional-timetable">Make optional timetable</button>');
+    document.getElementById('impact-optional-timetable').addEventListener('click', () => {
+      if (optionalTimetableActive) { staffToolStatus('Return to the original timetable before nominating another optional timetable.'); return; }
+      const identity = getConfiguredSemesterIdentity();
+      const start = Number(document.getElementById('impact-start').value);
+      if (start !== Number(identity.year) * 2 + (identity.semester === 'S2' ? 1 : 0) || identity.semester === 'SS') {
+        staffToolStatus('Choose the loaded semester as the effective semester to nominate an optional timetable.'); return;
+      }
+      try {
+        const {changes, changedCodes} = readTimetableChanges();
+        if (!changedCodes.length) { staffToolStatus('Alter the timetable before nominating it as optional.'); return; }
+        optionalTimetable = vetTimetablePlan(semesterConfig, changes, identity.semester);
+        syncOptionalTimetableButton();
+        staffToolStatus('Optional timetable nominated for this session. Use the button at the bottom of the staff sidebar to switch.');
+      } catch (error) { staffToolStatus(error.message); }
+    });
     staffToolsContent.querySelector('.impact-settings').insertAdjacentHTML('beforeend','<div class="impact-ai-controls"><label for="impact-ai-rules">AI timetable rules</label><textarea id="impact-ai-rules" rows="3" maxlength="6000" required placeholder="Enter your desired rules here e.g., Run one less Business Analytics subject this semester and shift it to next semester"></textarea><button type="button" id="impact-ai-solutions">AI - Find solution</button></div>');
     const rulesInput = document.getElementById('impact-ai-rules');
     rulesInput.value = timetablePromptText;
