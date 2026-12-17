@@ -140,9 +140,10 @@ Last Modified: 11/07/2026
       </div>
       <div id="staff-workbook-tools" class="staff-workbook-tools hidden-initial" aria-label="Tools">
         <button type="button" id="open-workbook-tools" class="clear-button secondary" data-staff-tool="chaser" aria-haspopup="dialog" aria-controls="staff-workbook-modal">Tools</button>
+        <button type="button" id="open-planning-tools" class="clear-button secondary" data-staff-tool="next" aria-haspopup="dialog" aria-controls="planning-modal">Planning</button>
         <button type="button" id="open-email-scripts" class="clear-button secondary" aria-haspopup="dialog" aria-controls="email-scripts-access-modal">Email Scripts</button>
       </div>
-      <button id="toggle-optional-timetable" class="clear-button secondary" type="button" aria-pressed="false" hidden>Use optional timetable</button>
+      <button id="toggle-optional-timetable" class="clear-button secondary" type="button" aria-pressed="false" hidden>Use alternate timetable</button>
     </aside>
     <aside class="sidebar">
       <div class="sidebar-section instructions-section">
@@ -820,6 +821,7 @@ Last Modified: 11/07/2026
       <div class="modal-actions"><button type="button" data-staff-action="copy-emails" class="clear-button secondary" title="Copy both institute and primary email addresses." hidden>Copy emails</button><button type="button" data-staff-action="copy-institute-emails" class="clear-button secondary" hidden>Copy institute emails</button><button type="button" data-staff-action="copy-personal-emails" class="clear-button secondary" hidden>Copy primary emails</button><button type="button" data-staff-action="copy-personal-secondary-emails" class="clear-button secondary" hidden>Copy primary &amp; secondary emails</button><button type="button" data-staff-action="copy-phones" class="clear-button secondary" hidden>Copy mobile numbers</button><button type="button" id="staff-workbook-copy-history" class="clear-button secondary" hidden>Copy, incl. study history</button><button type="button" id="staff-workbook-copy" class="clear-button secondary">Copy table</button><button type="button" id="staff-workbook-email" class="clear-button" hidden>Create email</button><button type="button" id="staff-workbook-email-sazia" class="clear-button" hidden title="Create email for Sazia Parvin; CC Uma Jagan and Nandini Biskunda">Create email for Sazia CC Uma &amp; Nandini</button><button type="button" id="staff-workbook-save" class="clear-button" hidden>Save to Triage sheet</button><button type="button" id="close-staff-workbook-cta" class="clear-button secondary">Close</button></div>
     </div>
   </div>
+  <div id="planning-modal" class="modal-overlay" aria-hidden="true"></div>
   <div id="full-student-details-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal full-student-details-modal" role="dialog" aria-modal="true" aria-labelledby="full-student-details-title">
       <div class="modal-header"><div class="modal-title" id="full-student-details-title">Full Student Details</div><button id="close-full-student-details" class="modal-close" type="button" aria-label="Close full student details">X</button></div>
