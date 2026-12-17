@@ -78,6 +78,8 @@ def scan(roots):
             name = path.stem.lower()
             amendment = bool(re.search(r'amend\s+or\s+reverse\s+credit', name))
             rank = 0 if 'credit' in name and re.search(r'(?<![a-z])signed(?![a-z])', name) else 1 if 'credit' in name and re.match(r'^s?\d{7}(?:\D|$)', name) else 2 if 'enrolment strategy' in name else 3 if 'credit' in name else None
+            if rank is None and path.suffix.lower() == '.docx' and re.match(r'^s?\d{7}(?:\D|$)', name):
+                rank = 4
             if not amendment and rank is None:
                 continue
             identity = next((re.match(r'^([sS]?\d{7})(?:\D|$)', part) for part in reversed(path.parts) if re.match(r'^([sS]?\d{7})(?:\D|$)', part)), None)
@@ -88,6 +90,8 @@ def scan(roots):
         path=candidate['file']
         try:
             text=document_text(path)
+            if candidate['rank'] == 4 and not re.search(r'credit\s+transfer|application\s+for\s+credit|recognition\s+of\s+prior\s+learning', text, re.I):
+                return None
             codes=sorted({re.sub(r'\s+', '', code.upper()) for code in CODE.findall(text)})
             if not codes:
                 warnings.append({'path':str(path),'reason':'No readable subject codes; may be a blank form or scanned PDF'})

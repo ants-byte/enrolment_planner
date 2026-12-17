@@ -16037,6 +16037,7 @@ button svg :is([stroke="#fff" i], [stroke="#ffffff" i], [stroke="white" i]) { st
 .impact-ai-controls label { font-weight: 700; }
 .impact-ai-controls textarea { width: 100%; box-sizing: border-box; resize: vertical; }
 .impact-ai-controls button { justify-self: start; }
+.impact-columns-options label { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
 .staff-workbook-modal { width: min(1680px,calc(100vw - 32px)); min-height: min(var(--staff-tools-min-height,780px),calc(100dvh - 32px)); max-height: calc(100dvh - 32px); }
 .staff-workbook-modal.is-maximized { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100dvh !important; min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important; margin: 0 !important; transform: none !important; border-radius: 0; box-sizing: border-box; }
 .staff-workbook-modal.is-maximized > .modal-resize-handle { display: none; }
