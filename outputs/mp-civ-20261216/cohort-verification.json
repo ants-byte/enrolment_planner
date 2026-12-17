@@ -1,0 +1,12 @@
+{
+  "sourceSha256": "2fff61309b9cd83fc3b7420f32f2351fa0b6f0b0ec8c52a271c382ccedb46cf7",
+  "selectedStudents": 15,
+  "semester": "S1",
+  "year": 2027,
+  "modifiedParts": [
+    "xl/worksheets/sheet42.xml",
+    "xl/worksheets/sheet43.xml",
+    "xl/worksheets/sheet44.xml"
+  ],
+  "sourceDataPreserved": true
+}

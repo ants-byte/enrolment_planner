@@ -1,0 +1,33 @@
+{
+  "sourceSha256": "d54e0e3139bd60e8496164c9fdf1c26ae861caa08f0f7c9f5674234ea36a2cfd",
+  "outputSha256": "7b58e5e3900321d73088525fa55f8e3ea04414a1df004982782bc6a1089d8084",
+  "headersExamined": 195,
+  "headersRecoloured": 169,
+  "siteAndWorkbookItalic": 98,
+  "classifications": {
+    "site": 117,
+    "working only": 35,
+    "no cross-sheet reference found": 26,
+    "other sheet": 17
+  },
+  "blueSheets": 15,
+  "modifiedParts": [
+    "xl/styles.xml",
+    "xl/worksheets/sheet7.xml",
+    "xl/worksheets/sheet8.xml",
+    "xl/worksheets/sheet12.xml",
+    "xl/worksheets/sheet13.xml",
+    "xl/worksheets/sheet14.xml",
+    "xl/worksheets/sheet15.xml",
+    "xl/worksheets/sheet16.xml",
+    "xl/worksheets/sheet17.xml",
+    "xl/worksheets/sheet18.xml",
+    "xl/worksheets/sheet19.xml",
+    "xl/worksheets/sheet20.xml",
+    "xl/worksheets/sheet21.xml",
+    "xl/worksheets/sheet22.xml",
+    "xl/worksheets/sheet23.xml",
+    "xl/worksheets/sheet24.xml"
+  ],
+  "allValuesFormulasAndNativePartsPreserved": true
+}

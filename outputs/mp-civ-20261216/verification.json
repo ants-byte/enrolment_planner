@@ -1,0 +1,10 @@
+{
+  "sourceSha256": "2d04a7adc8baa7b7b9269eac6c7872e224301613c91211c2ea498ac778cc6e2a",
+  "sourceSheet": "CIV",
+  "providedSheet": "CIVProvided",
+  "strataSheet": "CIVStrata",
+  "capacity": 2000,
+  "students": 15,
+  "nativeFeaturesPreserved": true,
+  "nativeExcelRecalculation": "Required on open"
+}

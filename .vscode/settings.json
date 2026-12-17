@@ -1,5 +1,10 @@
 {
     "liveServer.settings.port": 5501,
+    "liveServer.settings.proxy": {
+        "enable": true,
+        "baseUri": "/chat",
+        "proxyUri": "http://127.0.0.1:5502/chat"
+    },
     "liveServer.settings.ignoreFiles": [
         "**/.vscode/**",
         "**/.git/**",

@@ -1,0 +1,2254 @@
+{
+  "source": "C:\\Users\\addve\\OneDrive - Melbourne Polytechnic\\General - Bachelor of Information Technology Operations\\Enrol 27_S1\\Enrolment System\\Enrolment Data and Tracking.xlsx",
+  "backup": "C:\\_me\\workspaces\\site\\outputs\\workbook-column-audit-20261216\\tracking-before.xlsx",
+  "sheets": [
+    {
+      "name": "Triage",
+      "path": "xl/worksheets/sheet1.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FF00B050"
+      },
+      "tables": [
+        {
+          "name": "Day",
+          "ref": "A4:DN233",
+          "path": "xl/tables/table1.xml",
+          "columns": [
+            "original num",
+            "num",
+            "order",
+            "combo",
+            "empty",
+            "Student ID",
+            "Family Names",
+            "Given Names",
+            "Friendly name",
+            "Email",
+            "Primary Email",
+            "Institute Email",
+            "Suspended ?",
+            "Nationality",
+            "empty2",
+            "Subjects Passed Count",
+            "empty3",
+            "Int, Ongoing, FMP",
+            "Details - CRT, Ongoing, Domestic, etc.",
+            "Altered Status",
+            "Handled By",
+            "Comments",
+            "Full name",
+            "On SharePoint",
+            "SharePoint subject references",
+            "New Domestic on Strata",
+            "Allow Enrol?",
+            "In Strata (Enrolled) - subject list",
+            "Study Overload or RSL form",
+            "Date of most recent Comment",
+            "Domestic",
+            "Uma's & Nandini's comments",
+            "empty4",
+            "Subjects Passed (count)",
+            "Emailed to Enrolment Desk",
+            "Student contact in this sheet",
+            "Enrolled in other than 4",
+            "Comments - Other_x000a_",
+            "New Day",
+            "Student ID as String",
+            "Student Number as Number",
+            "Student Number with S",
+            "Student data entered",
+            "duplicate Primary Email",
+            "Duplicate Student ID",
+            "Already Exists",
+            "Offered",
+            "In strata Applications, no student ID",
+            "Domestic Appication",
+            "Domestic Student - new or ongoing",
+            "Funding ongoing & deferred",
+            "StudentID is Number (n if no)",
+            "Count of Student id",
+            "Not in strata or IO sheet and unknown",
+            "On SharePoint2",
+            "Suspened, not strata, on SharePoint",
+            "On SharePoint, not in Strata",
+            "Formula check",
+            "MP Diploma",
+            "MP Diploma in Strata",
+            "New FMP",
+            "FMP on SharePoint",
+            "New Student",
+            "New in Active discsussion",
+            "Deferred",
+            "deferred still in active discussion",
+            "Deferred on SharePoint",
+            "Deferred enrolled count",
+            "domestic app hasn't completed yet",
+            "Domestic app in Strata",
+            "No longer Enrolling or Enquiry Only",
+            "Not in Strata or IO sheet",
+            "Not in Strata or IO sheet but on SharePoint",
+            "New and forms complete (on SharePoint or Strata)",
+            "New and on Strata",
+            "Formulas in tact",
+            "No longer enrolling NEW",
+            "No longer enrolling IO sheet",
+            "From IO sheet",
+            "New International Strata Accepted, not others",
+            "from IO Sheet on SharePoint",
+            "From Strata Applications",
+            "From Strata Appl on SharePoint",
+            "From Strata Appl on Strata",
+            "From Strata Appl on SharePoint or Strata",
+            "Ongoing",
+            "Ongoing on SharePoint",
+            "Ongoing on Strata",
+            "Ongoing in active discussion",
+            "Diploma",
+            "Diploma on SharePoint",
+            "Deferred Long term",
+            "Deferred Long Term on SharePoint",
+            "Deferred Long term on Strata",
+            "Not in Strata or IO sheet2",
+            "Missing Status count",
+            "Ongoing with incorrect status",
+            "Has Credit Transfer form",
+            "Subjects Passed",
+            "In Strata but No longer  or enquiring only",
+            "Teacher provided incorrect status Details",
+            "Primary and Institute email",
+            "Email Lookup",
+            "On SharePoint, not Strata",
+            "Need more info",
+            "Path to SharePoint",
+            "In Strata - Enrolled",
+            "Count of new",
+            "New. Not on SharePoint or Strata",
+            "New Students on Sharepoint, not in Strata",
+            "Count of Ongoing",
+            "Order changes",
+            "Is day breaking row",
+            "Row contains a student",
+            "SharePoint Path",
+            "Subject List for Concat",
+            "Other than full load",
+            "End"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "StrataEnrolments",
+      "path": "xl/worksheets/sheet2.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FF92D050"
+      },
+      "tables": [
+        {
+          "name": "StrataEnrolments",
+          "ref": "AJ5:BH5005",
+          "path": "xl/tables/table2.xml",
+          "columns": [
+            "Student ID",
+            "Family Name",
+            "Given Name",
+            "Status (E599)",
+            "Allow Enrol?",
+            "CN",
+            "Module/UoC ID",
+            "Status",
+            "Final Mark",
+            "Result Code",
+            "Cmp",
+            "Institute Email Address",
+            "Primary Email",
+            "Secondary Email",
+            "FSrc",
+            "Suspension Flag",
+            "Suspension Names",
+            "Credit Points Enrolled",
+            "Credit Points Earned",
+            "Phone Number",
+            "USI",
+            "Visa Type",
+            "Birth Date",
+            "Academic Year",
+            "Course ID"
+          ]
+        },
+        {
+          "name": "StrataEnrolmentsSI",
+          "ref": "BJ5:BT1005",
+          "path": "xl/tables/table3.xml",
+          "columns": [
+            "Student ID Num",
+            "student ID String",
+            "Not in All days",
+            "Start",
+            "End",
+            "Subject List",
+            "Column1",
+            "StudentID without Duplicates",
+            "SHD",
+            "Invalid Class Code",
+            "Student ID order"
+          ]
+        },
+        {
+          "name": "SharePoint_Paste",
+          "ref": "A5:Y5005",
+          "path": "xl/tables/table4.xml",
+          "columns": [
+            "Student ID",
+            "Family Name",
+            "Given Name",
+            "Status (E599)",
+            "Allow Enrol?",
+            "CN",
+            "Module/UoC ID",
+            "Status",
+            "Final Mark",
+            "Result Code",
+            "Cmp",
+            "Institute Email Address",
+            "Primary Email",
+            "Secondary Email",
+            "FSrc",
+            "Suspension Flag",
+            "Suspension Names",
+            "Credit Points Enrolled",
+            "Credit Points Earned",
+            "Phone Number",
+            "USI",
+            "Visa Type",
+            "Birth Date",
+            "Academic Year",
+            "Course ID"
+          ]
+        },
+        {
+          "name": "SharePoint_W_working",
+          "ref": "AB5:AD5005",
+          "path": "xl/tables/table5.xml",
+          "columns": [
+            "Student ID without Ws",
+            "Module",
+            "ID and Module"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "StudentForms",
+      "path": "xl/worksheets/sheet3.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FF92D050"
+      },
+      "tables": [
+        {
+          "name": "SharePoint",
+          "ref": "A5:H31",
+          "path": "xl/tables/table6.xml",
+          "columns": [
+            "Name",
+            "FullPath",
+            "StudentNum Extracted as String",
+            "PathToFolder",
+            "Folder within student forms",
+            "duplicates",
+            "Duplicate Student IDs",
+            "Path too long"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Email&PhoneChaser",
+      "path": "xl/worksheets/sheet4.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FF92D050"
+      },
+      "tables": [
+        {
+          "name": "EmailChaser",
+          "ref": "AO175:CX737",
+          "path": "xl/tables/table7.xml",
+          "columns": [
+            "OriginalEmailList",
+            "Duplicates Removed",
+            "emails duplicate removed and staff removed",
+            "emails",
+            "matched in a sheet",
+            "email in All Days",
+            "Internationals has email",
+            "International not duplicated",
+            "International FamilyName",
+            "International GivenName",
+            "International mobile",
+            "International institute email",
+            "International Primary Email",
+            "Current Students has email",
+            "Current Students Not duplicated",
+            "CurrentStudent FamilyName",
+            "CurrentStudent GivenName",
+            "CurrentStudent mobile",
+            "CurrentStudent instituteEmail",
+            "Current Student Primary email",
+            "Strata Applications has Student number",
+            "In Current or International sheets",
+            "StrataApp NoDuplicates",
+            "StrataApp FamilyName",
+            "StrataApp GivenName",
+            "StrataApp Mobile",
+            "StrataApp Landline",
+            "Email not in Strata",
+            "Email in All days2",
+            "Strata Application email",
+            "Student Number in Sheets",
+            "Student Number in Sheets, not duplicated",
+            "Student Number or Primary, not duplicated",
+            "FamilyName",
+            "GivenName",
+            "Mobile",
+            "Student ID in Strata, not All Days",
+            "Student ID in Strata, not All Days with semi-colon",
+            "Email not in Strata, no Student ID, in All Day with semicolon",
+            "Email not in Strata, no Student ID,with semicolon",
+            "no student ID, not in Strata App, all emails",
+            "no student ID, all emails. No duplicates, semi colon",
+            "?",
+            "ID or email, not in All Days",
+            "Can Enrol?",
+            "Status",
+            "Notes",
+            "Student ID as String",
+            "All Days has ID",
+            "ID connected to email as String",
+            "emailNotInAllDays_MP",
+            "emailNotInAllDays_Personal",
+            "All Days Student IDs",
+            "Column4",
+            "Column2",
+            "Column1",
+            "Land Line",
+            "Land Line with semi",
+            "Column3",
+            "mobile with semi",
+            "Column5",
+            "Column6"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stats",
+      "path": "xl/worksheets/sheet5.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FF92D050"
+      },
+      "tables": [
+        {
+          "name": "StudentFormsReferences",
+          "ref": "FA1:FC13",
+          "path": "xl/tables/table8.xml",
+          "columns": [
+            "Student key",
+            "Folder",
+            "Subjects"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "EmailLists",
+      "path": "xl/worksheets/sheet6.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FF00B050"
+      },
+      "tables": []
+    },
+    {
+      "name": "EmailsAdd",
+      "path": "xl/worksheets/sheet7.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FF00B0F0"
+      },
+      "tables": [
+        {
+          "name": "EmailAdditions",
+          "ref": "A8:D58",
+          "path": "xl/tables/table9.xml",
+          "columns": [
+            "Email",
+            "Category",
+            "Notes",
+            "Effective category"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "EmailExclusions",
+      "path": "xl/worksheets/sheet8.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FF00B0F0"
+      },
+      "tables": [
+        {
+          "name": "emailsToExclude",
+          "ref": "B5:G165",
+          "path": "xl/tables/table10.xml",
+          "columns": [
+            "Enter email address here. ",
+            "Reason",
+            "Column1",
+            "Column2",
+            "Column3",
+            "Column4"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Go",
+      "path": "xl/worksheets/sheet9.xml",
+      "state": "visible",
+      "color": {
+        "theme": "1"
+      },
+      "tables": []
+    },
+    {
+      "name": "Info",
+      "path": "xl/worksheets/sheet10.xml",
+      "state": "visible",
+      "color": {
+        "theme": "1"
+      },
+      "tables": [
+        {
+          "name": "passCodes",
+          "ref": "D203:D219",
+          "path": "xl/tables/table11.xml",
+          "columns": [
+            "Pass Codes"
+          ]
+        },
+        {
+          "name": "ValidResultGrades",
+          "ref": "B203:B219",
+          "path": "xl/tables/table12.xml",
+          "columns": [
+            "Valid Result Grades"
+          ]
+        },
+        {
+          "name": "FailCodes",
+          "ref": "F203:F219",
+          "path": "xl/tables/table13.xml",
+          "columns": [
+            "Fail Codes"
+          ]
+        },
+        {
+          "name": "OtherMPBachelorAndMajorSubjects",
+          "ref": "N203:Q636",
+          "path": "xl/tables/table14.xml",
+          "columns": [
+            "Code Untrimmed",
+            "Code",
+            "Equivalent",
+            "Name"
+          ]
+        },
+        {
+          "name": "MPsCertAndDipSubjects",
+          "ref": "T203:U2831",
+          "path": "xl/tables/table15.xml",
+          "columns": [
+            "Code",
+            "Name"
+          ]
+        },
+        {
+          "name": "Credits_Not",
+          "ref": "AB203:AC226",
+          "path": "xl/tables/table16.xml",
+          "columns": [
+            "Code",
+            "Code_CRT_String"
+          ]
+        },
+        {
+          "name": "NewCodes",
+          "ref": "B117:C125",
+          "path": "xl/tables/table17.xml",
+          "columns": [
+            "OldCode",
+            "NewCode"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "StudentContradictions",
+      "path": "xl/worksheets/sheet11.xml",
+      "state": "visible",
+      "color": {
+        "theme": "1"
+      },
+      "tables": []
+    },
+    {
+      "name": "EmailNextSem",
+      "path": "xl/worksheets/sheet12.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FF4BD0FF"
+      },
+      "tables": [
+        {
+          "name": "emailsToExclude5",
+          "ref": "B6:F161",
+          "path": "xl/tables/table18.xml",
+          "columns": [
+            "Enter email address here. ",
+            "StudentID",
+            "Family Name",
+            "Given Name",
+            "Reason"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "StudentFlagsNextSem",
+      "path": "xl/worksheets/sheet13.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FF4BD0FF"
+      },
+      "tables": [
+        {
+          "name": "StudentFlagsNextSemester",
+          "ref": "A6:D106",
+          "path": "xl/tables/table19.xml",
+          "columns": [
+            "Student Number",
+            "First Name",
+            "Family Name",
+            "Notes"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "StudentFlags",
+      "path": "xl/worksheets/sheet14.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FF00B0F0"
+      },
+      "tables": [
+        {
+          "name": "NotesOnStudents",
+          "ref": "B3:J295",
+          "path": "xl/tables/table20.xml",
+          "columns": [
+            "Student ID",
+            "Family Name",
+            "Given Name",
+            "Institute Email Address",
+            "Primary Email",
+            "Note",
+            "Column2",
+            "Column1",
+            "Student ID as String"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CRT",
+      "path": "xl/worksheets/sheet15.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FF00B0F0"
+      },
+      "tables": [
+        {
+          "name": "CreditTransfers",
+          "ref": "A7:Q8345",
+          "path": "xl/tables/table21.xml",
+          "columns": [
+            "Modified",
+            "Name",
+            "SharePointUrl",
+            "StudentID as String",
+            "Modified By",
+            "StudentFolderName",
+            "Import Source",
+            "Imported Student ID",
+            "Saved Library Link",
+            "Source record",
+            "URL status",
+            "Working spacer",
+            "Working Student ID",
+            "Working SharePointUrl",
+            "Has usable link",
+            "Is student folder",
+            "Links for student"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "APP APR",
+      "path": "xl/worksheets/sheet16.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FF00B0F0"
+      },
+      "tables": [
+        {
+          "name": "APRAPP",
+          "ref": "A3:H33",
+          "path": "xl/tables/table22.xml",
+          "columns": [
+            "Year",
+            "Semester",
+            "APP or APR",
+            "Student ID",
+            "First name",
+            "Last Name",
+            "Excluded",
+            "Conditions Set"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "APP APR History",
+      "path": "xl/worksheets/sheet17.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FF00B0F0"
+      },
+      "tables": [
+        {
+          "name": "APP_History",
+          "ref": "A5:H35",
+          "path": "xl/tables/table23.xml",
+          "columns": [
+            "Year",
+            "Semester",
+            "APP or APR",
+            "Student ID",
+            "First name",
+            "Last Name",
+            "Excluded",
+            "Conditions Set"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Supps&Holds",
+      "path": "xl/worksheets/sheet18.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FF00B0F0"
+      },
+      "tables": [
+        {
+          "name": "SuppsAndHolds",
+          "ref": "C8:P108",
+          "path": "xl/tables/table24.xml",
+          "columns": [
+            "Student ID",
+            "Family Name",
+            "Given Name",
+            "Enrolment Unit",
+            "FS",
+            "Cp",
+            "CN",
+            "Previous Final Mark",
+            "Previous Result ID",
+            "Comments",
+            "Current Final Marks",
+            "Supplementary and Assignment Exam Marks",
+            "Grade",
+            "Student ID as String2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Results",
+      "path": "xl/worksheets/sheet19.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FF00B0F0"
+      },
+      "tables": [
+        {
+          "name": "Results",
+          "ref": "B4:Q30004",
+          "path": "xl/tables/table25.xml",
+          "columns": [
+            "Student ID",
+            "Family Name",
+            "Given Name",
+            "Enrolment Unit",
+            "Result ID",
+            "Final Mark",
+            "Result Date",
+            "Year",
+            "CN",
+            "Cp",
+            "Status",
+            "FS",
+            "Credit Points Earned",
+            "Credit Points Enrolled",
+            "Enrolled Class Hours",
+            "Latest Commencement Date"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Students",
+      "path": "xl/worksheets/sheet20.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FF00B0F0"
+      },
+      "tables": [
+        {
+          "name": "Student",
+          "ref": "B4:U1757",
+          "path": "xl/tables/table26.xml",
+          "columns": [
+            "Student ID",
+            "Family Name",
+            "Given Name(s)",
+            "Status (E599)",
+            "Allow Enrol?",
+            "Suspension Flag",
+            "Suspension Names",
+            "Primary Email",
+            "Institute Email Address",
+            "Secondary Email",
+            "Mobile",
+            "Date of Birth",
+            "Gender",
+            "Verified USI",
+            "Visa Type",
+            "Citizen/Residency Status (E358)",
+            "Country of Birth",
+            "Earliest MP course",
+            "Earliest MP enrolled date",
+            "Allow Statement Of Results?"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "InternationalOffice",
+      "path": "xl/worksheets/sheet21.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FF00B0F0"
+      },
+      "tables": [
+        {
+          "name": "InternationalsIO",
+          "ref": "A7:AF1308",
+          "path": "xl/tables/table27.xml",
+          "columns": [
+            "Directorate",
+            "Department",
+            "Accepted/Offered",
+            "Course Code",
+            "Course Description",
+            "External Code",
+            "Campus",
+            "New/Continuing",
+            "Start Date",
+            "End Date",
+            "Location as at 1-Jul",
+            "Student ID",
+            "Family + Given Name",
+            "Birth Date",
+            "Gender",
+            "Passport",
+            "Nationality",
+            "Primary Email",
+            "Institute Email",
+            "Mobile",
+            "Term Address",
+            "Term Suburb",
+            "Term Pcode",
+            "Term Council",
+            "Agent ",
+            "Agent Contact",
+            "Agent Email",
+            "Visa Type",
+            "Visa Expiry",
+            "Online Offshore?",
+            "USI",
+            "Notes"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Applications",
+      "path": "xl/worksheets/sheet22.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FF00B0F0"
+      },
+      "tables": [
+        {
+          "name": "StrataApplications",
+          "ref": "A5:U505",
+          "path": "xl/tables/table28.xml",
+          "columns": [
+            "Created",
+            "Earliest Intake Start Date",
+            "Earliest Mainstream Intake",
+            "Student ID",
+            "Given Name",
+            "Family Name",
+            "Status",
+            "Email Address",
+            "Enrolment Form",
+            "Verified USI",
+            "Basis",
+            "Type",
+            "Sex",
+            "Mobile",
+            "Name",
+            "Birth Date",
+            "Description",
+            "Family + Given Name",
+            "Column1",
+            "Column2",
+            "Column3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AcceptedInternational",
+      "path": "xl/worksheets/sheet23.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FF00B0F0"
+      },
+      "tables": [
+        {
+          "name": "InternationalsStrataAccepted",
+          "ref": "A6:M306",
+          "path": "xl/tables/table29.xml",
+          "columns": [
+            "Student ID",
+            "Given Name",
+            "Family Name",
+            "Code",
+            "Status",
+            "Visa Type",
+            "Institute Email Address",
+            "Primary Email",
+            "Secondary Email",
+            "Mobile",
+            "Family + Given Name2",
+            "Family + Given Name3",
+            "Family + Given Name4"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Diploma",
+      "path": "xl/worksheets/sheet24.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FF00B0F0"
+      },
+      "tables": [
+        {
+          "name": "MPDiplomaGraduates",
+          "ref": "B6:S1126",
+          "path": "xl/tables/table30.xml",
+          "columns": [
+            "Student ID",
+            "Family Name provided or from Strata",
+            "Given Name provided or from Strata",
+            "Full Name provided or from Strata",
+            "Primary email provided or from Strata",
+            "Status (ES99)",
+            "Suspension Flag",
+            "Suspension Name",
+            "Mobile",
+            "Do include in mail outs (YN)",
+            "Family Name",
+            "Given Name",
+            "Institute Email",
+            "Primary Email",
+            "Split family name",
+            "Split given name",
+            "Column4",
+            "Column5"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CIV",
+      "path": "xl/worksheets/sheet42.xml",
+      "state": "visible",
+      "color": {},
+      "tables": [
+        {
+          "name": "MPCIVGraduates",
+          "ref": "B6:H2006",
+          "path": "xl/tables/table53.xml",
+          "columns": [
+            "Student ID",
+            "Family Name",
+            "Given Name",
+            "Institute Email",
+            "Primary Email",
+            "Mobile",
+            "Do include in mail outs (YN)"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CIVProvided",
+      "path": "xl/worksheets/sheet43.xml",
+      "state": "visible",
+      "color": {},
+      "tables": [
+        {
+          "name": "MPCIVProvided",
+          "ref": "B6:H2006",
+          "path": "xl/tables/table54.xml",
+          "columns": [
+            "Student ID",
+            "Family Name",
+            "Given Name",
+            "Institute Email",
+            "Primary Email",
+            "Mobile",
+            "Do include in mail outs (YN)"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CIVStrata",
+      "path": "xl/worksheets/sheet44.xml",
+      "state": "visible",
+      "color": {},
+      "tables": [
+        {
+          "name": "CIVStrataData",
+          "ref": "B6:Q2006",
+          "path": "xl/tables/table55.xml",
+          "columns": [
+            "Student ID",
+            "Family Name",
+            "Given Name",
+            "Enrolment Unit",
+            "Result ID",
+            "Final Mark",
+            "Result Date",
+            "Year",
+            "CN",
+            "Cp",
+            "Status",
+            "FS",
+            "Credit Points Earned",
+            "Credit Points Enrolled",
+            "Enrolled Class Hours",
+            "Latest Commencement Date"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "StudentsWebWorkings",
+      "path": "xl/worksheets/sheet25.xml",
+      "state": "visible",
+      "color": {
+        "theme": "0",
+        "tint": "-0.249977111117893"
+      },
+      "tables": []
+    },
+    {
+      "name": "chaserWorkings",
+      "path": "xl/worksheets/sheet26.xml",
+      "state": "visible",
+      "color": {
+        "theme": "0",
+        "tint": "-0.249977111117893"
+      },
+      "tables": []
+    },
+    {
+      "name": "StudentFactsWorkings",
+      "path": "xl/worksheets/sheet27.xml",
+      "state": "visible",
+      "color": {
+        "theme": "0",
+        "tint": "-0.249977111117893"
+      },
+      "tables": []
+    },
+    {
+      "name": "ContactRegisterWorkings",
+      "path": "xl/worksheets/sheet28.xml",
+      "state": "visible",
+      "color": {
+        "theme": "0",
+        "tint": "-0.249977111117893"
+      },
+      "tables": []
+    },
+    {
+      "name": "MailEngineWorkings",
+      "path": "xl/worksheets/sheet29.xml",
+      "state": "visible",
+      "color": {
+        "theme": "0",
+        "tint": "-0.249977111117893"
+      },
+      "tables": []
+    },
+    {
+      "name": "StudentWorkings",
+      "path": "xl/worksheets/sheet30.xml",
+      "state": "visible",
+      "color": {},
+      "tables": [
+        {
+          "name": "CurrentStudents_emails",
+          "ref": "DB5:EI1758",
+          "path": "xl/tables/table31.xml",
+          "columns": [
+            "Duplicate",
+            "Exclude Institute",
+            "Exclude Personal",
+            "Exclude Email",
+            "Deferred",
+            "Exclude",
+            "Institute trimmed",
+            "Personal Trimmed",
+            "Personal",
+            "Both if Suspended",
+            "Institute Email to Use",
+            "Both Emails",
+            "Suspended. Personal email",
+            "Institute emails, not suspended",
+            "Mobile formatted 1",
+            "Mobile Formatted 2",
+            "Land line",
+            "Mobile",
+            "Column1",
+            "Student Number as String",
+            "StudentID List",
+            "For testing",
+            "International (not domestic)",
+            "Current and Domestic - both if Suspended",
+            "Current and International - both if Suspended",
+            "Student ID as String with leading zero",
+            "Less than 288",
+            "Not on Triage sheet",
+            "Family name if not in all day",
+            "Given Name if not in all day",
+            "Personal email if not in all day",
+            "mobile id not in all day",
+            "Recent and less 288",
+            "Emails, ongoing not on Triage"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "EmailsAddWorkings",
+      "path": "xl/worksheets/sheet31.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FFBFBFBF"
+      },
+      "tables": [
+        {
+          "name": "emailsInternattionalToAdd",
+          "ref": "DC9:DD509",
+          "path": "xl/tables/table32.xml",
+          "columns": [
+            "Enter email addresses here. ",
+            "Comment"
+          ]
+        },
+        {
+          "name": "emailsInternationalAdd",
+          "ref": "DH9:DN509",
+          "path": "xl/tables/table33.xml",
+          "columns": [
+            "Column1",
+            "tidied Up",
+            "Tidied again",
+            "Validated and cleaned up",
+            "Column2",
+            "Where in this workbook?",
+            "New International"
+          ]
+        },
+        {
+          "name": "emailsInternationalOngoingToAdd",
+          "ref": "EH9:EI509",
+          "path": "xl/tables/table34.xml",
+          "columns": [
+            "Enter email addresses here. ",
+            "Reason"
+          ]
+        },
+        {
+          "name": "emailsInternationalOngoingToAdd_Working",
+          "ref": "EM9:ES509",
+          "path": "xl/tables/table35.xml",
+          "columns": [
+            "Column1",
+            "tidied Up",
+            "Tidied again",
+            "Validated and cleaned up",
+            "Column2",
+            "hello, hello. ",
+            "Returning International"
+          ]
+        },
+        {
+          "name": "emailsDomesticToAdd",
+          "ref": "DR9:DS509",
+          "path": "xl/tables/table36.xml",
+          "columns": [
+            "Enter email addresses here. ",
+            "Comment"
+          ]
+        },
+        {
+          "name": "emailsDomesticToAdd_Working",
+          "ref": "DW9:ED509",
+          "path": "xl/tables/table37.xml",
+          "columns": [
+            "Column1",
+            "tidied Up",
+            "Tidied again",
+            "Validated and cleaned up",
+            "Column3",
+            "Where in this workbook?",
+            "Column2",
+            "New Domestic"
+          ]
+        },
+        {
+          "name": "emailsOngoingDomesticToAdd",
+          "ref": "EW9:EX509",
+          "path": "xl/tables/table38.xml",
+          "columns": [
+            "Enter email addresses here. ",
+            "Notes"
+          ]
+        },
+        {
+          "name": "emailsOngoingDomesticToAdd_Count",
+          "ref": "FB9:FE509",
+          "path": "xl/tables/table39.xml",
+          "columns": [
+            "Column1",
+            "tidied Up",
+            "Tidied again",
+            "Validated and cleaned up"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "EmailExclusionsWorkings",
+      "path": "xl/worksheets/sheet32.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FFBFBFBF"
+      },
+      "tables": [
+        {
+          "name": "emailsExclude",
+          "ref": "O5:AD165",
+          "path": "xl/tables/table40.xml",
+          "columns": [
+            "tidied Up",
+            "Validated and cleaned up",
+            "staff",
+            "Count of this email entered",
+            "studentID",
+            "Personal email belonging to student ID",
+            "Count all Personals - directly entered and from other sheets",
+            "Matching Personal Email",
+            "Matching Institute emails",
+            "Institute email has already been entered",
+            "Duplicates",
+            "Related personal or institute email",
+            "Validated and Cleaned up sans duplicates, with semicolon",
+            "matching personal sans duplicates with semi",
+            "matching Melbourne Polytechnic sans duplicates with semi",
+            "ID"
+          ]
+        },
+        {
+          "name": "ExcludeEmails_StudentDetails",
+          "ref": "I5:K165",
+          "path": "xl/tables/table41.xml",
+          "columns": [
+            "ID",
+            "Family Name",
+            "Given Name"
+          ]
+        },
+        {
+          "name": "T_emailsExclude",
+          "ref": "BB5:BL160",
+          "path": "xl/tables/table42.xml",
+          "columns": [
+            "Validated and cleaned up",
+            "Count of this email entered",
+            "studentID",
+            "Personal email belonging to student ID",
+            "Count all Personals - directly entered and from other sheets",
+            "Matching Personal Email",
+            "Matching Institute emails",
+            "Institute email has already been entered",
+            "Duplicates",
+            "Related personal or institute email",
+            "Related personal or institute email2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "EmailNextSemWorkings",
+      "path": "xl/worksheets/sheet33.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FFBFBFBF"
+      },
+      "tables": [
+        {
+          "name": "emailsExclude21",
+          "ref": "J6:T161",
+          "path": "xl/tables/table43.xml",
+          "columns": [
+            "tidied Up",
+            "Validated and cleaned up",
+            "Count of this email entered",
+            "studentID",
+            "Personal email belonging to student ID",
+            "Count all Personals - directly entered and from other sheets",
+            "Matching Personal Email",
+            "Matching Institute emails",
+            "Institute email has already been entered",
+            "Duplicates",
+            "Related personal or institute email"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "StudentFlagsNextSemWorkings",
+      "path": "xl/worksheets/sheet34.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FFBFBFBF"
+      },
+      "tables": [
+        {
+          "name": "StudentFlagsNextSemester_Working",
+          "ref": "K6:N106",
+          "path": "xl/tables/table44.xml",
+          "columns": [
+            "first name",
+            "Family Name",
+            "email",
+            "Duplicate entries"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "APPHistoryWorkings",
+      "path": "xl/worksheets/sheet35.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FFBFBFBF"
+      },
+      "tables": []
+    },
+    {
+      "name": "SuppsHoldsWorkings",
+      "path": "xl/worksheets/sheet36.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FFBFBFBF"
+      },
+      "tables": []
+    },
+    {
+      "name": "ResultsWorkings",
+      "path": "xl/worksheets/sheet37.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FFBFBFBF"
+      },
+      "tables": []
+    },
+    {
+      "name": "InternationalOfficeWorkings",
+      "path": "xl/worksheets/sheet38.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FFBFBFBF"
+      },
+      "tables": [
+        {
+          "name": "AllInternationals_Calculations",
+          "ref": "AR7:CX1308",
+          "path": "xl/tables/table45.xml",
+          "columns": [
+            "HEBSIT",
+            "Given Name",
+            "Family Name",
+            "Given Name Family Name",
+            "Family Name Given Name",
+            "Mobile Formatted 1",
+            "Mobile Formatted 2",
+            "Land Line",
+            "Mobile",
+            "New/Continuing",
+            "Accepted/Offered",
+            "Student ID",
+            "StudentID as String",
+            "Primary email All",
+            "Institute Email All",
+            "Is in Diploma List",
+            "Exclude from mailouts (1 means exclude)",
+            "Current student or graduated",
+            "Institute email count",
+            "In Strata Applications",
+            "New Accepted notCurrent, notExcluded, notDip",
+            "Institute Email",
+            "Primary Email Count",
+            "Primary Email, sans excluded emails",
+            "Institute Email sans excluded emails",
+            "Agent",
+            "Agent is FMP",
+            "Already a current student2",
+            "Already a current student3",
+            "Both Emails - Everyone (new, continuing, in Strata as ongoing)",
+            "Both Emails everyone  - new and continuing, except those in Strata Applications or Ongoing.",
+            "Both Emails - Continuing (not New), but not in Strata",
+            "Both Emails, New (not continuing)",
+            "New - Accepted and Offered",
+            "New - Accepted only - both emails",
+            "New - Offered only - both emails",
+            "Email To Offered",
+            "Emails to Offered as text",
+            "FMP New & Accepted - both emails",
+            "New & Accepted Sans FMP",
+            "Currently Enrolled - both emails",
+            "Student ID Accepted  List",
+            "Student ID Accepted FMP List",
+            "Student ID as String - pure Accepted",
+            "Already in Triage",
+            "Given Name (alternate)",
+            "Family Name (alternate)",
+            "Mobile Formatted 1 (alternate)",
+            "Mobile Formatted 2 (alternate)",
+            "Mobile (alternate)",
+            "ID as String",
+            "Accepted and New count",
+            "New and FMP",
+            "New and FMP and enrolled",
+            "Not in All Days sheet",
+            "Student number if not in all days",
+            "Name if not in all day",
+            "Email if not in all day",
+            "phone if not in All Day"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ApplicationsWorkings",
+      "path": "xl/worksheets/sheet39.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FFBFBFBF"
+      },
+      "tables": [
+        {
+          "name": "StrataApplications_Working",
+          "ref": "Z5:CE505",
+          "path": "xl/tables/table46.xml",
+          "columns": [
+            "MP Staff Member",
+            "Student ID as String",
+            "Created date",
+            "Mobile Formatted 1",
+            "Mobile Formatted 2",
+            "Land Line",
+            "Mobile",
+            "Email Trimmed",
+            "Email Unique",
+            "Email List",
+            "Student on IO sheet",
+            "is domestic",
+            "Not enrolling this semester",
+            "In do not email list",
+            "Email in currently enrolled",
+            "Student Number  in ongoing",
+            "Exlude this student cos asked or ongoing",
+            "Exclude email",
+            "Exclude this student (1 for yes, 0 for no)",
+            "MP Dip",
+            "FMP from IO sheet",
+            "ID of Students not excluded",
+            "International - Is not on IO sheet Or OngoingStudents",
+            "Domestic Enrolment",
+            "International - not ongoing or exclued",
+            "International - not ongoing or exclued, nor FMP",
+            "New, not ongoing FMP or MP Dip",
+            "Domestic - not ongoing or exclued",
+            "Domestic - not ongoing or exclued, nor MP Dip",
+            "Enrolled via Cash Reg.",
+            "Completed and submitted eForm",
+            "New Application international to Enrol (accounting for excluded)",
+            "Count of Primary Email",
+            "Count of Student ID",
+            "Email",
+            "Duplicate Student ID",
+            "Duplicate USI",
+            "Duplicate Enrolment ref number",
+            "Student ID as String (alternate)",
+            "Student ID not duplicate",
+            "Duplicate ID",
+            "Enrolling this semester",
+            "Mobile Formatted 1 (alternate)",
+            "Mobile Formatted 2 (alternate)",
+            "Mobile (alternate)",
+            "International Student",
+            "Email excluding dupliate ID",
+            "Email not duplicate",
+            "Email List (alternate)",
+            "Email in currently enrolled (alternate)",
+            "Student Number  in ongoing (alternate)",
+            "Exclude this student (1 for yes, 0 for no) (alternate)",
+            "Email. Not excluded",
+            "International email",
+            "Domestic email",
+            "Enrolled via Cash Reg. (alternate)",
+            "Completed and submitted eForm (alternate)",
+            "New Application to Enrol"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AcceptedInternationalWorkings",
+      "path": "xl/worksheets/sheet40.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FFBFBFBF"
+      },
+      "tables": [
+        {
+          "name": "InternationalsStrataAccepted_Working",
+          "ref": "W6:AM306",
+          "path": "xl/tables/table47.xml",
+          "columns": [
+            "MP Staff Member",
+            "ID as String",
+            "Mobile Formatted 1",
+            "Mobile Formatted 2",
+            "Land Line",
+            "Mobile",
+            "Already in ApplicationsStrata",
+            "Already in International Sheet",
+            "FMP Student in IO sheet",
+            "Extra email",
+            "ID as String (alternate)",
+            "Already in International Sheet (alternate)",
+            "Extra email (alternate)",
+            "Not in All days OR IO Sheet",
+            "Student ID if not in all days",
+            "Name if not in All days",
+            "Mobile if not on all days"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "DiplomaWorkings",
+      "path": "xl/worksheets/sheet41.xml",
+      "state": "visible",
+      "color": {
+        "rgb": "FFBFBFBF"
+      },
+      "tables": [
+        {
+          "name": "Diploma_working",
+          "ref": "X6:AI1130",
+          "path": "xl/tables/table48.xml",
+          "columns": [
+            "StudentID as String",
+            "Is current student",
+            "Is  Accepted New International",
+            "Accepted",
+            "Excluded",
+            "Column3",
+            "Institute Email",
+            "Primary email",
+            "Email both",
+            "StudentIDs",
+            "Column5",
+            "Column6"
+          ]
+        },
+        {
+          "name": "MP_Dip_Results",
+          "ref": "CL6:DB558",
+          "path": "xl/tables/table49.xml",
+          "columns": [
+            "Student ID",
+            "Code",
+            "Family Name",
+            "Given Name",
+            "Status (E599)",
+            "Suspension Flag",
+            "Suspension Names",
+            "Institute Email Address",
+            "Primary Email",
+            "Secondary Email",
+            "Mobile",
+            "Family + Given Name",
+            "Enrolled Date",
+            "Reenrolled Date",
+            "Column1",
+            "Column2",
+            "Column3"
+          ]
+        },
+        {
+          "name": "MP_DP_Results_Working",
+          "ref": "DH6:DJ558",
+          "path": "xl/tables/table50.xml",
+          "columns": [
+            "Excluded",
+            "Email List",
+            "StudentID as String"
+          ]
+        },
+        {
+          "name": "Diploma",
+          "ref": "AX3:BO1123",
+          "path": "xl/tables/table51.xml",
+          "columns": [
+            "Student ID",
+            "Family Name provided or from Strata",
+            "Given Name provided or from Strata",
+            "Full Name provided or from Strata",
+            "Primary email provided or from Strata",
+            "Status (ES99)",
+            "Suspension Flag",
+            "Suspension Name",
+            "Mobile",
+            "Do include in mail outs (YN)",
+            "Family Name",
+            "Given Name",
+            "Institute Email",
+            "Primary Email",
+            "Split family name",
+            "Split given name",
+            "Column4",
+            "Column5"
+          ]
+        },
+        {
+          "name": "T_diploma_working",
+          "ref": "BU3:BV1000",
+          "path": "xl/tables/table52.xml",
+          "columns": [
+            "Student ID as String",
+            "Institute email"
+          ]
+        }
+      ]
+    }
+  ],
+  "names": {
+    "_0004716": "StudentsWebWorkings!$K$3:$AO$3",
+    "_xlnm._FilterDatabase": "Triage!$F$214:$F$214",
+    "_MailAutoSig": "Triage!$K$25",
+    "_MailEndCompose": "Triage!$K$18",
+    "_MailOriginal": "Triage!#REF!",
+    "Accepted_Offered": "StudentsWebWorkings!$AC$3",
+    "AcceptedDuplicateRows": "SUMPRODUCT(--(((InternationalsStrataAccepted[Student ID]<>\"\")*(COUNTIF(InternationalsStrataAccepted[Student ID],InternationalsStrataAccepted[Student ID])>1)+(InternationalsStrataAccepted[Primary Email]<>\"\")*(COUNTIF(InternationalsStrataAccepted[Primary Email],InternationalsStrataAccepted[Primary Email])>1))>0))",
+    "AfternoonStartTime": "Info!$B$223",
+    "Allow_Enrol?": "StudentsWebWorkings!$AK$3",
+    "APP_Excluded_Count": "'APP APR'!$C$2",
+    "APP_History_Excluded_Count": "'APP APR History'!$C$3",
+    "APP_History_Excluded_IDs": "_xlfn.ANCHORARRAY(APPHistoryWorkings!$K$7)",
+    "APP_History_Last_Semester": "APPHistoryWorkings!$O$3",
+    "APP_History_Last_Semester_Year": "APPHistoryWorkings!$M$3",
+    "APP_History_Previous_Year": "APPHistoryWorkings!$M$3",
+    "Application_in_Strata_but_not_IO_s_sheet": "#REF!",
+    "Application_Status": "StudentsWebWorkings!$AE$3",
+    "Application_Type": "StudentsWebWorkings!$AF$3",
+    "appStrataNewDomestics": "Stats!$BA$8",
+    "appStrataNewInternationals": "Stats!$BA$10",
+    "APR_APP": "StudentsWebWorkings!$AQ$3",
+    "APR_APP_Attended": "StudentsWebWorkings!$AS$3",
+    "APR_APP_Condition": "StudentsWebWorkings!$AR$3",
+    "AR_NumericIDs": "IF(RB_ResultIDs=\"\",\"\",IFERROR(--RB_ResultIDs,\"\"))",
+    "AR_PrimaryEmails": "LOWER(TRIM(AUTO_AR_C12&\"\"))",
+    "AUTO_AP_C1": "INDEX(_xlfn.ANCHORARRAY(ApplicationsWorkings!$DK$6),0,1)",
+    "AUTO_AP_C10": "INDEX(_xlfn.ANCHORARRAY(ApplicationsWorkings!$DK$6),0,10)",
+    "AUTO_AP_C11": "INDEX(_xlfn.ANCHORARRAY(ApplicationsWorkings!$DK$6),0,11)",
+    "AUTO_AP_C12": "INDEX(_xlfn.ANCHORARRAY(ApplicationsWorkings!$DK$6),0,12)",
+    "AUTO_AP_C13": "INDEX(_xlfn.ANCHORARRAY(ApplicationsWorkings!$DK$6),0,13)",
+    "AUTO_AP_C14": "INDEX(_xlfn.ANCHORARRAY(ApplicationsWorkings!$DK$6),0,14)",
+    "AUTO_AP_C15": "INDEX(_xlfn.ANCHORARRAY(ApplicationsWorkings!$DK$6),0,15)",
+    "AUTO_AP_C16": "INDEX(_xlfn.ANCHORARRAY(ApplicationsWorkings!$DK$6),0,16)",
+    "AUTO_AP_C17": "INDEX(_xlfn.ANCHORARRAY(ApplicationsWorkings!$DK$6),0,17)",
+    "AUTO_AP_C18": "INDEX(_xlfn.ANCHORARRAY(ApplicationsWorkings!$DK$6),0,18)",
+    "AUTO_AP_C19": "INDEX(_xlfn.ANCHORARRAY(ApplicationsWorkings!$DK$6),0,19)",
+    "AUTO_AP_C2": "INDEX(_xlfn.ANCHORARRAY(ApplicationsWorkings!$DK$6),0,2)",
+    "AUTO_AP_C20": "INDEX(_xlfn.ANCHORARRAY(ApplicationsWorkings!$DK$6),0,20)",
+    "AUTO_AP_C21": "INDEX(_xlfn.ANCHORARRAY(ApplicationsWorkings!$DK$6),0,21)",
+    "AUTO_AP_C3": "INDEX(_xlfn.ANCHORARRAY(ApplicationsWorkings!$DK$6),0,3)",
+    "AUTO_AP_C4": "INDEX(_xlfn.ANCHORARRAY(ApplicationsWorkings!$DK$6),0,4)",
+    "AUTO_AP_C5": "INDEX(_xlfn.ANCHORARRAY(ApplicationsWorkings!$DK$6),0,5)",
+    "AUTO_AP_C6": "INDEX(_xlfn.ANCHORARRAY(ApplicationsWorkings!$DK$6),0,6)",
+    "AUTO_AP_C7": "INDEX(_xlfn.ANCHORARRAY(ApplicationsWorkings!$DK$6),0,7)",
+    "AUTO_AP_C8": "INDEX(_xlfn.ANCHORARRAY(ApplicationsWorkings!$DK$6),0,8)",
+    "AUTO_AP_C9": "INDEX(_xlfn.ANCHORARRAY(ApplicationsWorkings!$DK$6),0,9)",
+    "AUTO_AR_C1": "INDEX(_xlfn.ANCHORARRAY(StudentFactsWorkings!$BA$5),0,1)",
+    "AUTO_AR_C10": "INDEX(_xlfn.ANCHORARRAY(StudentFactsWorkings!$BA$5),0,10)",
+    "AUTO_AR_C11": "INDEX(_xlfn.ANCHORARRAY(StudentFactsWorkings!$BA$5),0,11)",
+    "AUTO_AR_C12": "INDEX(_xlfn.ANCHORARRAY(StudentFactsWorkings!$BA$5),0,12)",
+    "AUTO_AR_C13": "INDEX(_xlfn.ANCHORARRAY(StudentFactsWorkings!$BA$5),0,13)",
+    "AUTO_AR_C14": "INDEX(_xlfn.ANCHORARRAY(StudentFactsWorkings!$BA$5),0,14)",
+    "AUTO_AR_C15": "INDEX(_xlfn.ANCHORARRAY(StudentFactsWorkings!$BA$5),0,15)",
+    "AUTO_AR_C16": "INDEX(_xlfn.ANCHORARRAY(StudentFactsWorkings!$BA$5),0,16)",
+    "AUTO_AR_C17": "INDEX(_xlfn.ANCHORARRAY(StudentFactsWorkings!$BA$5),0,17)",
+    "AUTO_AR_C18": "INDEX(_xlfn.ANCHORARRAY(StudentFactsWorkings!$BA$5),0,18)",
+    "AUTO_AR_C2": "INDEX(_xlfn.ANCHORARRAY(StudentFactsWorkings!$BA$5),0,2)",
+    "AUTO_AR_C3": "INDEX(_xlfn.ANCHORARRAY(StudentFactsWorkings!$BA$5),0,3)",
+    "AUTO_AR_C4": "INDEX(_xlfn.ANCHORARRAY(StudentFactsWorkings!$BA$5),0,4)",
+    "AUTO_AR_C5": "INDEX(_xlfn.ANCHORARRAY(StudentFactsWorkings!$BA$5),0,5)",
+    "AUTO_AR_C6": "INDEX(_xlfn.ANCHORARRAY(StudentFactsWorkings!$BA$5),0,6)",
+    "AUTO_AR_C7": "INDEX(_xlfn.ANCHORARRAY(StudentFactsWorkings!$BA$5),0,7)",
+    "AUTO_AR_C8": "INDEX(_xlfn.ANCHORARRAY(StudentFactsWorkings!$BA$5),0,8)",
+    "AUTO_AR_C9": "INDEX(_xlfn.ANCHORARRAY(StudentFactsWorkings!$BA$5),0,9)",
+    "AUTO_CE_C1": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,1)",
+    "AUTO_CE_C10": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,10)",
+    "AUTO_CE_C11": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,11)",
+    "AUTO_CE_C12": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,12)",
+    "AUTO_CE_C13": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,13)",
+    "AUTO_CE_C14": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,14)",
+    "AUTO_CE_C15": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,15)",
+    "AUTO_CE_C16": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,16)",
+    "AUTO_CE_C17": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,17)",
+    "AUTO_CE_C18": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,18)",
+    "AUTO_CE_C19": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,19)",
+    "AUTO_CE_C2": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,2)",
+    "AUTO_CE_C20": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,20)",
+    "AUTO_CE_C21": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,21)",
+    "AUTO_CE_C22": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,22)",
+    "AUTO_CE_C23": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,23)",
+    "AUTO_CE_C24": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,24)",
+    "AUTO_CE_C25": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,25)",
+    "AUTO_CE_C26": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,26)",
+    "AUTO_CE_C27": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,27)",
+    "AUTO_CE_C3": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,3)",
+    "AUTO_CE_C4": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,4)",
+    "AUTO_CE_C5": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,5)",
+    "AUTO_CE_C6": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,6)",
+    "AUTO_CE_C7": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,7)",
+    "AUTO_CE_C8": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,8)",
+    "AUTO_CE_C9": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$AA$6),0,9)",
+    "AUTO_IA_C1": "INDEX(_xlfn.ANCHORARRAY(AcceptedInternationalWorkings!$AR$7),0,1)",
+    "AUTO_IA_C10": "INDEX(_xlfn.ANCHORARRAY(AcceptedInternationalWorkings!$AR$7),0,10)",
+    "AUTO_IA_C11": "INDEX(_xlfn.ANCHORARRAY(AcceptedInternationalWorkings!$AR$7),0,11)",
+    "AUTO_IA_C12": "INDEX(_xlfn.ANCHORARRAY(AcceptedInternationalWorkings!$AR$7),0,12)",
+    "AUTO_IA_C13": "INDEX(_xlfn.ANCHORARRAY(AcceptedInternationalWorkings!$AR$7),0,13)",
+    "AUTO_IA_C2": "INDEX(_xlfn.ANCHORARRAY(AcceptedInternationalWorkings!$AR$7),0,2)",
+    "AUTO_IA_C3": "INDEX(_xlfn.ANCHORARRAY(AcceptedInternationalWorkings!$AR$7),0,3)",
+    "AUTO_IA_C4": "INDEX(_xlfn.ANCHORARRAY(AcceptedInternationalWorkings!$AR$7),0,4)",
+    "AUTO_IA_C5": "INDEX(_xlfn.ANCHORARRAY(AcceptedInternationalWorkings!$AR$7),0,5)",
+    "AUTO_IA_C6": "INDEX(_xlfn.ANCHORARRAY(AcceptedInternationalWorkings!$AR$7),0,6)",
+    "AUTO_IA_C7": "INDEX(_xlfn.ANCHORARRAY(AcceptedInternationalWorkings!$AR$7),0,7)",
+    "AUTO_IA_C8": "INDEX(_xlfn.ANCHORARRAY(AcceptedInternationalWorkings!$AR$7),0,8)",
+    "AUTO_IA_C9": "INDEX(_xlfn.ANCHORARRAY(AcceptedInternationalWorkings!$AR$7),0,9)",
+    "Business_Information_Systems": "Info!$B$2995",
+    "buttonColour": "Info!$A$1092",
+    "CE_Semester": "MOD(ST_LatestSemester-1,3)+1",
+    "CE_Year": "INT((ST_LatestSemester-1)/3)",
+    "CensusDate": "Info!$C$36",
+    "ChaserBatchLabels": "EmailLists!$AA$4:$AA$58",
+    "ChaserBatchRows": "EmailLists!$AB$4:$AB$58",
+    "classFullTriggerLevel_forStrataCSVPaste": "Info!$B$17",
+    "Core": "Info!$B$2998",
+    "Count": "StudentWorkings!$DN$3",
+    "count_new_accepted_international": "InternationalOfficeWorkings!$EF$2",
+    "Count_of_Currently_Enrolled": "StudentWorkings!$FK$3",
+    "countDeferredStudents": "SUM(ST_Returning)",
+    "countNewFMP": "InternationalOfficeWorkings!$EF$4",
+    "countNewFMPEnrolled": "InternationalOfficeWorkings!$EF$6",
+    "Countries_facing_troubles": "Info!$B$11",
+    "Create_10_New_Sheets": "Info!$B$2977",
+    "Created_order": "ApplicationsWorkings!$BI$4",
+    "Credit_Points_Earned": "StudentsWebWorkings!$AV$3",
+    "Credit_Transfers_folder": "Info!$C$42",
+    "CRT_Location": "StudentsWebWorkings!$AN$3",
+    "Current_Semester": "Info!$C$30",
+    "Current_Student_Campus": "Info!$B$3010",
+    "Current_Student_Major": "Info!$B$3009",
+    "Current_Student_Name": "Info!$B$3008",
+    "Current_Student_New_or_Returning": "Info!$B$3011",
+    "Current_Student_Number": "Info!$B$3007",
+    "currentlyEnrolled_StudentIDs": "StudentWorkings!$DT$4",
+    "CurrentlyEnrolledOngoing_BothEmails": "StudentWorkings!$DJ$1",
+    "CurrentlyEnrolledOngoing_BothEmails_Count": "StudentWorkings!$DG$1",
+    "CurrentlyEnrolledOngoing_BothEmailsIfSuspended": "StudentWorkings!$DJ$3",
+    "CurrentlyEnrolledOngoing_BothEmailsIfSuspended_Count": "StudentWorkings!$DG$3",
+    "CurrentStudent_Domestic_EmailList_BothIfSusp": "StudentWorkings!$DY$4",
+    "CurrentStudent_Domestic_EmailList_BothIfSusp_count": "StudentWorkings!$DY$3",
+    "CurrentStudent_International_EmailList_BothIfSusp": "StudentWorkings!$DZ$4",
+    "CurrentStudent_International_EmailList_BothIfSusp_Count": "StudentWorkings!$DZ$3",
+    "deferred_count": "Triage!$BM$3",
+    "deferred_longTerm_count": "Triage!$CN$3",
+    "deferred_onSharePoint_count": "Triage!$BO$3",
+    "deferred_onStrata_count": "Triage!$BP$3",
+    "deferredLongTermFormsOnSharePoint_count": "Triage!$CO$3",
+    "deferredLongTermOnStrata_count": "Triage!$CP$3",
+    "deferredStillInActiveDiscussion_count": "Triage!$BN$3",
+    "deferredStudents_BothEmails": "_xlfn.TEXTJOIN(\"\",TRUE,RT_Institute,RT_Personal)",
+    "deferredStudents_BothEmails_Count": "SUM(ST_Returning)",
+    "deferredStudents_Count": "SUM(ST_Returning)",
+    "deferredStudents_PersonalEmails": "_xlfn.TEXTJOIN(\"\",TRUE,RT_Personal)",
+    "deferredStudents_PersonalEmails_Count": "SUM(ST_Returning)",
+    "deferredStudents_StudentIDs": "_xlfn.TEXTJOIN(\";\",TRUE,RT_C1)",
+    "developmentMode": "Info!$B$2980",
+    "diploma_count": "Triage!$CL$3",
+    "diplomaGraduating_studentIDs": "DiplomaWorkings!$AG$5",
+    "diplomaMP_Count": "DiplomaWorkings!$BU$2",
+    "diplomaMPFormsOnSharePoint_count": "Triage!$CM$3",
+    "DOB": "StudentsWebWorkings!$Y$3",
+    "dometicInStrataApplications": "ApplicationsWorkings!$CC$3",
+    "duplicateStudentsInSharePoint": "SUMPRODUCT(--(SharePoint[StudentNum Extracted as String]<>\"\"),--(COUNTIF(SharePoint[StudentNum Extracted as String],SharePoint[StudentNum Extracted as String])>1))",
+    "e_Navigation_CodesAndTimes": "Info!$B$200",
+    "e_Navigation_EmailLists": "Info!#REF!",
+    "e_Navigation_Prerequisites": "Info!$B$130",
+    "e_Navigation_StudentFlags": "StudentFlagsNextSem!$A$1",
+    "e_Navigation_ValidationAndTools": "Info!$B$2973",
+    "Elective": "Info!$B$2999",
+    "emailLists_AllPossibleEmails": "Info!#REF!",
+    "emailsAdd_Domestic": "EmailsAddWorkings!$ED$8",
+    "emailsAdd_Domestic_Count": "EmailsAddWorkings!$ED$6",
+    "emailsAdd_International": "EmailsAddWorkings!$DN$8",
+    "emailsAdd_International_Count": "EmailsAddWorkings!$DN$6",
+    "emailsAdd_ReturningDomestic": "EmailsAddWorkings!$FE$8",
+    "emailsAdd_ReturningDomestic_Count": "EmailsAddWorkings!$FE$6",
+    "emailsAdd_ReturningInternational": "EmailsAddWorkings!$ES$8",
+    "emailsAdd_ReturningInternational_Count": "EmailsAddWorkings!$ES$6",
+    "Empty": "StudentsWebWorkings!$R$3",
+    "EndOfWeekTwoDate": "Info!$C$35",
+    "EnquiryOnlyOrNoLongerEnrolling": "Stats!$BZ$149",
+    "Enrol_folder_on_C_Drive": "Info!$C$40",
+    "enrolled_SharePointOrStrata_count": "Stats!$BA$55",
+    "enrolled_SharePointOrStrataNew_count": "Stats!$BC$56",
+    "enrolled_SharePointOrStrataOngoing_count": "Stats!$BB$57",
+    "enrolledSubjectsList": "Triage!$DL$2",
+    "entriesInAllDays_count": "Triage!$AJ$3",
+    "EveningStartTime": "Info!$B$224",
+    "excludedEmails": "EmailExclusionsWorkings!$AH$166:$AH$206",
+    "ExternalData_1": "CRT!$A$7:$K$8345",
+    "ExternalData_2": "StudentForms!$A$5:$H$31",
+    "Failed_count": "StudentsWebWorkings!$AU$3",
+    "Family_Name": "StudentsWebWorkings!$S$3",
+    "filterTriage": "'Email&PhoneChaser'!$V$11",
+    "firstRow": "EmailLists!$B$35",
+    "FMP": "StudentsWebWorkings!$AH$3",
+    "fmpComing": "Stats!$BA$16",
+    "fmpOnSharePoint_count": "Triage!$BJ$3",
+    "fromIOSheet_OnSharePoint_count": "Triage!$CC$3",
+    "fromStrataApp_OnSharePoint_count": "Triage!$CE$3",
+    "fromStrataApp_OnSharePointOrStrata_count": "Triage!$CG$3",
+    "fromStrataApp_OnStrata_count": "Triage!$CF$3",
+    "full_name": "StudentsWebWorkings!$R$2",
+    "Funding_source": "StudentsWebWorkings!$AB$3",
+    "Given_Name": "StudentsWebWorkings!$T$3",
+    "guestimateOfEnrolmentNumbersThisSemster": "Stats!$BG$16",
+    "IdentityComparisonRows": "_xlfn.ANCHORARRAY(StudentContradictions!$AE$7)",
+    "IdentityStudentGroups": "_xlfn.ANCHORARRAY(StudentContradictions!$AS$7)",
+    "In_AllInternationals": "StudentsWebWorkings!$P$3",
+    "In_AllResults": "StudentsWebWorkings!$K$3",
+    "In_CurrentStudents": "StudentsWebWorkings!$L$3",
+    "In_Deferred": "StudentsWebWorkings!$M$3",
+    "In_Diploma": "StudentsWebWorkings!$Q$3",
+    "In_InternationalsAccepted": "StudentsWebWorkings!$O$3",
+    "In_strata_Applications__no_student_ID": "Triage!$AV$3:$AV$4",
+    "In_StrataApplications": "StudentsWebWorkings!$N$3",
+    "inDiscussion_stillActive_AllTypes_Count": "Stats!$BA$77",
+    "Institute_Email": "StudentsWebWorkings!$V$3",
+    "InstituteEmailsOngoingNotSuspended_": "StudentWorkings!$DO$4",
+    "InstituteEmailsOngoingNotSuspended_Count": "StudentWorkings!$DO$3",
+    "inStrataButIDNotInAllDays_count": "StrataEnrolments!$BI$8",
+    "inStrataButIDNotInAllDays_idList": "StrataEnrolments!$BI$9",
+    "Intake_Start_Date": "StudentsWebWorkings!$AD$3",
+    "International_Office_Notes": "StudentsWebWorkings!$AG$3",
+    "internationals_StudentIDs": "InternationalOfficeWorkings!$CG$6",
+    "internationalsFMP_StudentIDs": "InternationalOfficeWorkings!$CH$6",
+    "internationalSheet_Continuing_EmailsBoth": "InternationalOfficeWorkings!$CF$6",
+    "internationalSheet_Continuing_EmailsBoth_Count": "InternationalOfficeWorkings!$CF$5",
+    "internationalSheet_ContinuingButNotInStrataAsOngoing": "InternationalOfficeWorkings!$BW$6",
+    "internationalSheet_ContinuingButNotInStrataAsOngoing_Count": "InternationalOfficeWorkings!$BW$5",
+    "internationalSheet_CountOfExcludedEmail": "InternationalOfficeWorkings!$BM$6",
+    "internationalSheet_FMP_AccedptedAndNew_bothEmails": "InternationalOfficeWorkings!$CD$6",
+    "internationalSheet_FMP_AccedptedAndNew_bothEmails_Count": "InternationalOfficeWorkings!$CD$5",
+    "internationalSheet_New_PrimaryEmail": "#REF!",
+    "internationalSheet_New_PrimaryEmailinternationalSheet_Continuing_EmailsBoth_Count": "#REF!",
+    "internationalSheet_NewAccepted_EmailsBoth": "InternationalOfficeWorkings!$BZ$6",
+    "internationalSheet_NewAccepted_EmailsBoth_Count": "InternationalOfficeWorkings!$BZ$5",
+    "internationalSheet_NewAcceptedAndOffered_EmailsBoth": "InternationalOfficeWorkings!$BY$6",
+    "internationalSheet_NewAcceptedAndOffered_EmailsBoth_Count": "InternationalOfficeWorkings!$BY$5",
+    "internationalSheet_NewOffered_EmailsBoth": "InternationalOfficeWorkings!$CA$6",
+    "internationalSheet_NewOffered_EmailsBoth_Count": "InternationalOfficeWorkings!$CA$5",
+    "internationalSheet_SansFMP_AcceptedAndNew_bothEmails": "InternationalOfficeWorkings!$CE$6",
+    "internationalSheet_SansFMP_AcceptedAndNew_bothEmails_Count": "InternationalOfficeWorkings!$CE$5",
+    "internationalsInStrataApplOnly": "ApplicationsWorkings!$CB$3",
+    "InternationalsStrataAccepted_AllEmails": "AcceptedInternationalWorkings!$AF$5",
+    "InternationalsStrataAccepted_AllEmails_Count": "AcceptedInternationalWorkings!$AF$4",
+    "intOffice_count": "Triage!$CA$3",
+    "intOfficeWorkbookAccepted": "Stats!$BA$9",
+    "IO_Future_Emails": "_xlfn.ANCHORARRAY(MailEngineWorkings!$CE$5)",
+    "IO_Future_IDs": "_xlfn.ANCHORARRAY(MailEngineWorkings!$CD$5)",
+    "IO_Intake_Cutoff": "MailEngineWorkings!$CA$5",
+    "Land_Line_with_semi": "'Email&PhoneChaser'!$CR$174",
+    "LatestStudentCredits": "_xlfn.ANCHORARRAY(MailEngineWorkings!$EX$5)",
+    "listToUse": "'Email&PhoneChaser'!$BZ$172",
+    "listToUse_noStudID": "'Email&PhoneChaser'!$CA$172",
+    "MailCreditsBefore": "_xlfn.ANCHORARRAY(MailEngineWorkings!$EJ$5)",
+    "MailCurrent": "_xlfn.ANCHORARRAY(MailEngineWorkings!$EO$5)",
+    "MailFinalSemester": "_xlfn.ANCHORARRAY(MailEngineWorkings!$EM$5)",
+    "MailFirstPasses": "_xlfn.ANCHORARRAY(MailEngineWorkings!$EB$5)",
+    "MailingSemester": "MailEngineWorkings!$EB$2",
+    "MailLastSemester": "_xlfn.ANCHORARRAY(MailEngineWorkings!$EI$5)",
+    "MailOngoing": "_xlfn.ANCHORARRAY(MailEngineWorkings!$EL$5)",
+    "MailPlannedCredits": "_xlfn.ANCHORARRAY(MailEngineWorkings!$EK$5)",
+    "MailRecentPassCounts": "_xlfn.ANCHORARRAY(MailEngineWorkings!$ES$5)",
+    "MailRecentPassIDs": "_xlfn.ANCHORARRAY(MailEngineWorkings!$ER$5)",
+    "MailReturning": "_xlfn.ANCHORARRAY(MailEngineWorkings!$EN$5)",
+    "MailTermPresent": "_xlfn.ANCHORARRAY(MailEngineWorkings!$EP$5)",
+    "MailTermSubjects": "_xlfn.ANCHORARRAY(MailEngineWorkings!$EF$5)",
+    "Major": "Info!$B$3000",
+    "majorMustBe": "Triage!$XE$1419",
+    "Mobile": "StudentsWebWorkings!$X$3",
+    "mobile_with_semi": "'Email&PhoneChaser'!$CT$174",
+    "MorningStartTime": "Info!$B$222",
+    "Most_common_earliest_Intake_start_date": "ApplicationsWorkings!$CF$2",
+    "mpDiploma_count": "Triage!$BG$3",
+    "mpDiplomaGraduatesEmailList": "DiplomaWorkings!$AF$5",
+    "mpDiplomaGraduatesEmailList_Count": "DiplomaWorkings!$AF$4",
+    "myDiploma_Strata_count": "Triage!$BH$3",
+    "Nationality": "StudentsWebWorkings!$Z$3",
+    "needMoreInfo_count": "Triage!$DA$3",
+    "Network_Security": "Info!$B$2994",
+    "newDomestic_count": "Triage!$AW$3",
+    "newDomesticEnrolled_Count": "Triage!$Z$3",
+    "newDomesticInStrata_count": "Triage!$BR$3",
+    "newDomesticNotInStrata_count": "Triage!$BQ$3",
+    "newEnrolledOnStrata_count": "Triage!$BW$3",
+    "newFMP_Count": "Triage!$BI$3",
+    "newFormsOnSharePoint_count": "Triage!$BV$3",
+    "newStillInActiveDiscussion_count": "Triage!$BL$3",
+    "newStudent": "Triage!$M$45",
+    "newStudents_Count": "Triage!$BK$3",
+    "newStudentsTotal": "Stats!$BA$15",
+    "noLongerEnrolling_IntOffSheet_count": "Triage!$BZ$3",
+    "noLongerEnrolling_NewStudent_count": "Triage!$BY$3",
+    "noLongerEnrolling_ongoingStudent_count": "Stats!$BB$104",
+    "noLongerEnrolling_StrataApp_count": "Stats!#REF!",
+    "noLongerEnrollingOrEnquiryOnly_count": "Triage!$BS$3",
+    "Not_in_Strata_or_IO_sheet": "Triage!$BT$3",
+    "notInStrataOrIOBookAndUnknown": "Triage!$BB$3",
+    "notInStrataOrIOSheet_butEnrolled_count": "Triage!$BU$3",
+    "offered": "Triage!$AU$3",
+    "On_SharePoint__not_in_Strata": "Triage!$BE$3",
+    "OneDrive_Folder_on_C_Drive": "Info!$C$38",
+    "ongoing_count": "Triage!$CH$3",
+    "ongoingEnrolledOnStrata_count": "Triage!$CJ$3",
+    "ongoingFormsOnSharePoint_count": "Triage!$CI$3",
+    "ongoingStillInActiveDiscussion_count": "Triage!$CK$3",
+    "ongoingStudentIncludingDeferred_count": "Stats!$BA$4",
+    "ongoingStudentsExcludingDeferred_count": "Stats!$BA$7",
+    "onSharePointNotInStrata_count": "Triage!$CZ$3",
+    "Passed_subjects": "StudentsWebWorkings!$AL$3",
+    "Path_on_C_Drive": "Info!$C$41",
+    "Path_to_Enrolment_Folder_for_this_semester": "Info!$B$3344",
+    "Path_to_Student_Forms": "Info!$C$29",
+    "PathHelper": "Info!$C$44",
+    "pathToSharePoint": "Info!$C$37",
+    "poolOfNewAndOngoingStudents": "Stats!$BA$35",
+    "poolOfNewStudents": "Stats!$BA$31",
+    "poolOfOngoingStudents": "Stats!$BA$34",
+    "preEnrolledInStrata_count": "StrataEnrolments!$AZ$4",
+    "Prevent_Create_New_Student_Sheet_popup": "Info!$B$2983",
+    "Price_per_CSP_Unit": "Info!$B$16",
+    "Price_per_Unit": "Info!$B$15",
+    "PricePerUnit": "#REF!",
+    "Primary_Email": "StudentsWebWorkings!$U$3",
+    "_xlnm.Print_Area": "Stats!$B$1:$G$84",
+    "RB_Cache_Current": "StudentFactsWorkings!$Q$5:$Q$60000",
+    "RB_Cache_FirstRow": "StudentFactsWorkings!$B$5:$B$60000",
+    "RB_Cache_Funding": "StudentFactsWorkings!$G$5:$G$60000",
+    "RB_Cache_LastRow": "StudentFactsWorkings!$M$5:$M$60000",
+    "RB_Cache_Passed": "StudentFactsWorkings!$D$5:$D$60000",
+    "RB_Cache_Results": "StudentFactsWorkings!$E$5:$E$60000",
+    "RB_CleanRecipientPairs": "_xlfn.LAMBDA(_xlpm.studentIDs,_xlpm.emailValues,\n _xlfn.LET(\n  _xlpm.seed,_xlfn.HSTACK(\"\",\"\"),\n  _xlpm.exploded,_xlfn.DROP(_xlfn.REDUCE(_xlpm.seed,_xlfn.SEQUENCE(ROWS(_xlpm.studentIDs)),\n   _xlfn.LAMBDA(_xlpm.acc,_xlpm.position,\n    _xlfn.LET(\n     _xlpm.raw,INDEX(_xlpm.emailValues,_xlpm.position)&\"\",\n     _xlpm.parts,_xlfn.TOCOL(_xlfn.TEXTSPLIT(IF(_xlpm.raw=\"\",\" \",SUBSTITUTE(SUBSTITUTE(_xlpm.raw,CHAR(10),\";\"),CHAR(13),\";\")),\";\"),0),\n     _xlfn.VSTACK(_xlpm.acc,_xlfn.HSTACK(IF(_xlfn.SEQUENCE(ROWS(_xlpm.parts))>0,INDEX(_xlpm.studentIDs,_xlpm.position),\"\"),_xlpm.parts))\n    ))),1),\n  _xlpm.candidate,LOWER(TRIM(SUBSTITUTE(_xlfn.CHOOSECOLS(_xlpm.exploded,2),CHAR(160),\" \"))),\n  _xlpm.clean,IFERROR(_xlfn.TEXTBEFORE(_xlfn.TEXTAFTER(_xlpm.candidate,\"<\"),\">\"),_xlpm.candidate),\n  _xlpm.ids,_xlfn.CHOOSECOLS(_xlpm.exploded,1),\n  _xlpm.valid,(_xlpm.clean<>\"\")*(LEN(_xlpm.clean)-LEN(SUBSTITUTE(_xlpm.clean,\"@\",\"\"))=1)*ISNUMBER(SEARCH(\".\",IFERROR(_xlfn.TEXTAFTER(_xlpm.clean,\"@\"),\"\")))*ISERROR(SEARCH(\" \",_xlpm.clean))*ISNA(_xlfn.XMATCH(_xlpm.clean,RB_ExcludedEmails)),\n  _xlfn.UNIQUE(_xlfn._xlws.FILTER(_xlfn.HSTACK(_xlpm.ids,_xlpm.clean),_xlpm.valid,_xlfn.HSTACK(\"\",\"\")))\n ))",
+    "RB_ContactData": "_xlfn.ANCHORARRAY(ContactRegisterWorkings!$A$5)",
+    "RB_ContactEmails": "_xlfn.ANCHORARRAY(ContactRegisterWorkings!$F$5)",
+    "RB_ContactIDs": "_xlfn.ANCHORARRAY(ContactRegisterWorkings!$D$5)",
+    "RB_ContradictionCount": "StudentContradictions!$D$4",
+    "RB_ContradictionIDs": "_xlfn.ANCHORARRAY(StudentContradictions!$P$7)",
+    "RB_CreditPoints": "_xlfn.ANCHORARRAY(StudentFactsWorkings!$H$5)",
+    "RB_CurrentPosition": "_xlfn.ANCHORARRAY(StudentFactsWorkings!$Q$5)",
+    "RB_ExcludedEmails": "_xlfn.ANCHORARRAY(ContactRegisterWorkings!$L$5)",
+    "RB_ExcludedIDs": "_xlfn.ANCHORARRAY(ContactRegisterWorkings!$J$5)",
+    "RB_ExplicitExclusions": "_xlfn.ANCHORARRAY(ContactRegisterWorkings!$H$5)",
+    "RB_FailedAttempts": "_xlfn.ANCHORARRAY(StudentFactsWorkings!$F$5)",
+    "RB_FirstResult": "_xlfn.ANCHORARRAY(StudentFactsWorkings!$B$5)",
+    "RB_FSVariants": "_xlfn.ANCHORARRAY(StudentFactsWorkings!$J$5)",
+    "RB_IdentityRecords": "_xlfn.ANCHORARRAY(ContactRegisterWorkings!$R$5)",
+    "RB_KnownAddressCount": "_xlfn.ANCHORARRAY(StudentFactsWorkings!$L$5)",
+    "RB_LastResult": "_xlfn.ANCHORARRAY(StudentFactsWorkings!$M$5)",
+    "RB_LatestFS": "_xlfn.ANCHORARRAY(StudentFactsWorkings!$G$5)",
+    "RB_LatestResult": "_xlfn.ANCHORARRAY(StudentFactsWorkings!$C$5)",
+    "RB_Mail_001": "_xlfn.ANCHORARRAY(MailEngineWorkings!$A$5)",
+    "RB_Mail_002": "_xlfn.ANCHORARRAY(MailEngineWorkings!$B$5)",
+    "RB_Mail_003": "_xlfn.ANCHORARRAY(MailEngineWorkings!$C$5)",
+    "RB_Mail_004": "_xlfn.ANCHORARRAY(MailEngineWorkings!$D$5)",
+    "RB_Mail_005": "_xlfn.ANCHORARRAY(MailEngineWorkings!$E$5)",
+    "RB_Mail_006": "_xlfn.ANCHORARRAY(MailEngineWorkings!$F$5)",
+    "RB_Mail_007": "_xlfn.ANCHORARRAY(MailEngineWorkings!$G$5)",
+    "RB_Mail_008": "_xlfn.ANCHORARRAY(MailEngineWorkings!$H$5)",
+    "RB_Mail_009": "_xlfn.ANCHORARRAY(MailEngineWorkings!$I$5)",
+    "RB_Mail_010": "_xlfn.ANCHORARRAY(MailEngineWorkings!$J$5)",
+    "RB_Mail_011": "_xlfn.ANCHORARRAY(MailEngineWorkings!$K$5)",
+    "RB_Mail_012": "_xlfn.ANCHORARRAY(MailEngineWorkings!$L$5)",
+    "RB_Mail_013": "_xlfn.ANCHORARRAY(MailEngineWorkings!$M$5)",
+    "RB_Mail_014": "_xlfn.ANCHORARRAY(MailEngineWorkings!$N$5)",
+    "RB_Mail_015": "_xlfn.ANCHORARRAY(MailEngineWorkings!$O$5)",
+    "RB_Mail_016": "_xlfn.ANCHORARRAY(MailEngineWorkings!$P$5)",
+    "RB_Mail_017": "_xlfn.ANCHORARRAY(MailEngineWorkings!$Q$5)",
+    "RB_Mail_018": "_xlfn.ANCHORARRAY(MailEngineWorkings!$R$5)",
+    "RB_Mail_019": "_xlfn.ANCHORARRAY(MailEngineWorkings!$S$5)",
+    "RB_Mail_020": "_xlfn.ANCHORARRAY(MailEngineWorkings!$T$5)",
+    "RB_Mail_021": "_xlfn.ANCHORARRAY(MailEngineWorkings!$U$5)",
+    "RB_Mail_022": "_xlfn.ANCHORARRAY(MailEngineWorkings!$V$5)",
+    "RB_Mail_023": "_xlfn.ANCHORARRAY(MailEngineWorkings!$W$5)",
+    "RB_Mail_024": "_xlfn.ANCHORARRAY(MailEngineWorkings!$X$5)",
+    "RB_Mail_025": "_xlfn.ANCHORARRAY(MailEngineWorkings!$Y$5)",
+    "RB_Mail_026": "_xlfn.ANCHORARRAY(MailEngineWorkings!$Z$5)",
+    "RB_Mail_027": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AA$5)",
+    "RB_Mail_028": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AB$5)",
+    "RB_Mail_029": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AC$5)",
+    "RB_Mail_030": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AD$5)",
+    "RB_Mail_031": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AE$5)",
+    "RB_Mail_032": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AF$5)",
+    "RB_Mail_033": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AG$5)",
+    "RB_Mail_034": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AH$5)",
+    "RB_Mail_035": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AI$5)",
+    "RB_Mail_036": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AJ$5)",
+    "RB_Mail_037": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AK$5)",
+    "RB_Mail_038": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AL$5)",
+    "RB_Mail_039": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AM$5)",
+    "RB_Mail_040": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AN$5)",
+    "RB_Mail_041": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AO$5)",
+    "RB_Mail_042": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AP$5)",
+    "RB_Mail_043": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AQ$5)",
+    "RB_Mail_044": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AR$5)",
+    "RB_Mail_045": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AS$5)",
+    "RB_Mail_046": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AT$5)",
+    "RB_Mail_047": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AU$5)",
+    "RB_Mail_048": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AV$5)",
+    "RB_Mail_049": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AW$5)",
+    "RB_Mail_050": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AX$5)",
+    "RB_Mail_051": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AY$5)",
+    "RB_Mail_052": "_xlfn.ANCHORARRAY(MailEngineWorkings!$AZ$5)",
+    "RB_Mail_053": "_xlfn.ANCHORARRAY(MailEngineWorkings!$BA$5)",
+    "RB_Mail_054": "_xlfn.ANCHORARRAY(MailEngineWorkings!$BB$5)",
+    "RB_Mail_055": "_xlfn.ANCHORARRAY(MailEngineWorkings!$BC$5)",
+    "RB_Mail_056": "_xlfn.ANCHORARRAY(MailEngineWorkings!$BD$5)",
+    "RB_Mail_057": "_xlfn.ANCHORARRAY(MailEngineWorkings!$BE$5)",
+    "RB_Mail_058": "_xlfn.ANCHORARRAY(MailEngineWorkings!$BF$5)",
+    "RB_Mail_059": "_xlfn.ANCHORARRAY(MailEngineWorkings!$BG$5)",
+    "RB_Mail_060": "_xlfn.ANCHORARRAY(MailEngineWorkings!$BH$5)",
+    "RB_Mail_061": "_xlfn.ANCHORARRAY(MailEngineWorkings!$BI$5)",
+    "RB_Mail_062": "_xlfn.ANCHORARRAY(MailEngineWorkings!$BJ$5)",
+    "RB_Mail_063": "_xlfn.ANCHORARRAY(MailEngineWorkings!$BK$5)",
+    "RB_Mail_064": "_xlfn.ANCHORARRAY(MailEngineWorkings!$BL$5)",
+    "RB_Mail_065": "_xlfn.ANCHORARRAY(MailEngineWorkings!$BM$5)",
+    "RB_Mail_AllIncludingFuture": "_xlfn.ANCHORARRAY(MailEngineWorkings!$CF$5)",
+    "RB_Mail_AllOngoingBoth": "_xlfn.ANCHORARRAY(MailEngineWorkings!$BQ$5)",
+    "RB_Mail_AllOngoingInstitute": "_xlfn.ANCHORARRAY(MailEngineWorkings!$BP$5)",
+    "RB_Mail_AllStudyingBoth": "_xlfn.ANCHORARRAY(MailEngineWorkings!$BO$5)",
+    "RB_Mail_AllStudyingInstitute": "_xlfn.ANCHORARRAY(MailEngineWorkings!$BN$5)",
+    "RB_Mail_FinalSemesterInstitute": "_xlfn.ANCHORARRAY(MailEngineWorkings!$BR$5)",
+    "RB_Mail_FutureAccepted": "_xlfn.ANCHORARRAY(MailEngineWorkings!$CQ$5)",
+    "RB_Mail_GraduatedLastSemester": "_xlfn.ANCHORARRAY(EmailLists!$AD$34)",
+    "RB_MailExcluded": "_xlfn.ANCHORARRAY(StudentFactsWorkings!$K$5)",
+    "RB_PassCodes": "passCodes[Pass Codes]",
+    "RB_PassedSubjects": "_xlfn.ANCHORARRAY(StudentFactsWorkings!$D$5)",
+    "RB_ResultCodes": "_xlfn.ANCHORARRAY(StudentFactsWorkings!$AD$5)",
+    "RB_ResultCount": "_xlfn.ANCHORARRAY(StudentFactsWorkings!$I$5)",
+    "RB_ResultIDs": "_xlfn.ANCHORARRAY(StudentFactsWorkings!$AC$5)",
+    "RB_ResultsList": "_xlfn.ANCHORARRAY(StudentFactsWorkings!$E$5)",
+    "RB_StudentIDs": "_xlfn.ANCHORARRAY(StudentFactsWorkings!$A$5)",
+    "reactToSelectEvent": "Info!$B$2981",
+    "reEnrolledInStrata_count": "StrataEnrolments!$BA$4",
+    "Results_List": "StudentsWebWorkings!$AM$3",
+    "RT_C1": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,1)",
+    "RT_C10": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,10)",
+    "RT_C11": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,11)",
+    "RT_C12": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,12)",
+    "RT_C13": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,13)",
+    "RT_C14": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,14)",
+    "RT_C15": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,15)",
+    "RT_C16": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,16)",
+    "RT_C17": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,17)",
+    "RT_C18": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,18)",
+    "RT_C19": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,19)",
+    "RT_C2": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,2)",
+    "RT_C20": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,20)",
+    "RT_C21": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,21)",
+    "RT_C22": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,22)",
+    "RT_C23": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,23)",
+    "RT_C24": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,24)",
+    "RT_C25": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,25)",
+    "RT_C26": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,26)",
+    "RT_C27": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,27)",
+    "RT_C28": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,28)",
+    "RT_C3": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,3)",
+    "RT_C4": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,4)",
+    "RT_C5": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,5)",
+    "RT_C6": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,6)",
+    "RT_C7": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,7)",
+    "RT_C8": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,8)",
+    "RT_C9": "INDEX(_xlfn.ANCHORARRAY(StudentWorkings!$BI$6),0,9)",
+    "RT_Institute": "IF(RT_C11=\"\",\"\",LOWER(TRIM(RT_C11))&\";\")",
+    "RT_Personal": "IF(RT_C12=\"\",\"\",LOWER(TRIM(RT_C12))&\";\")",
+    "SE_EnrolledStudentIDs": "_xlfn.ANCHORARRAY(StrataEnrolments!$CE$6)",
+    "SE_Semester": "StrataEnrolments!$CG$3",
+    "SE_Year": "StrataEnrolments!$CG$2",
+    "Secondary_Email": "StudentsWebWorkings!$W$3",
+    "secondaryEmail": "EmailsAddWorkings!$DI$56",
+    "Semester_Start_Date": "Info!$B$12",
+    "SharePoint_StudentForms": "StudentsWebWorkings!$AO$3",
+    "sharePointEnrolments_Count": "Triage!$X$3",
+    "SharePointURLBIT": "#REF!",
+    "SHD_or_CSP_FundingInStrata": "Triage!$M$47",
+    "sheetName1": "Triage!$EJ$1",
+    "sheetName10": "#REF!",
+    "sheetName11": "#REF!",
+    "sheetName12": "#REF!",
+    "sheetName13": "#REF!",
+    "sheetName14": "#REF!",
+    "sheetName15": "#REF!",
+    "sheetName16": "#REF!",
+    "sheetName2": "#REF!",
+    "sheetName3": "#REF!",
+    "sheetName4": "#REF!",
+    "sheetName5": "#REF!",
+    "sheetName6": "#REF!",
+    "sheetName7": "#REF!",
+    "sheetName8": "#REF!",
+    "sheetName9": "#REF!",
+    "showInnerBorders": "Info!$B$2982",
+    "Software_Development": "Info!$B$2996",
+    "Software_Development___Business_Analysis": "Triage!$DQ$23",
+    "Software_Development___Business_Information_Systems": "Info!$B$2997",
+    "ST_AllOngoing": "_xlfn.ANCHORARRAY(StudentWorkings!$JH$5)",
+    "ST_Class": "_xlfn.ANCHORARRAY(StudentWorkings!$T$5)",
+    "ST_CPEarned": "_xlfn.ANCHORARRAY(StudentWorkings!$P$5)",
+    "ST_CPEnrolled": "_xlfn.ANCHORARRAY(StudentWorkings!$O$5)",
+    "ST_Current": "_xlfn.ANCHORARRAY(StudentWorkings!$V$5)",
+    "ST_Funding": "_xlfn.ANCHORARRAY(StudentWorkings!$S$5)",
+    "ST_ID": "_xlfn.ANCHORARRAY(StudentWorkings!$A$5)",
+    "ST_LastSemester": "_xlfn.ANCHORARRAY(StudentWorkings!$U$5)",
+    "ST_LatestSemester": "ResultsWorkings!$Z$1",
+    "ST_Returning": "_xlfn.ANCHORARRAY(StudentWorkings!$W$5)",
+    "strataApp_count": "Triage!$CD$3",
+    "StrataApplication_All_NotOnIOSheet_NotOngoing": "ApplicationsWorkings!$CA$4",
+    "StrataApplication_All_NotOnIOSheet_NotOngoing_Count": "ApplicationsWorkings!$CA$3",
+    "StrataApplication_AllDomestic_NotOngoingExcluded": "#REF!",
+    "StrataApplication_AllDomestic_NotOngoingExcluded_Count": "ApplicationsWorkings!$BA$3",
+    "StrataApplication_AllDomestic_NotOngoingExcluded_List": "ApplicationsWorkings!$BA$4",
+    "StrataApplication_AllDomestic_NotOngoingExcludedorMPDip_Count": "ApplicationsWorkings!$BB$3",
+    "StrataApplication_AllDomestic_NotOngoingExcludedorMPDip_List": "ApplicationsWorkings!$BB$4",
+    "StrataApplication_AllInternational_NotExcludedNotFMP_Count": "ApplicationsWorkings!$AY$3",
+    "StrataApplication_AllInternational_NotExcludedNotFMP_List": "ApplicationsWorkings!$AY$4",
+    "StrataApplication_AllInternational_NotExcludedNotOngoing_Count": "ApplicationsWorkings!$AX$3",
+    "StrataApplication_AllInternational_NotExcludedNotOngoing_List": "ApplicationsWorkings!$AX$4",
+    "StrataApplication_AllInternational_NotOnIOSheet_NotOngoing": "#REF!",
+    "StrataApplication_AllInternational_NotOnIOSheet_NotOngoing_Count": "#REF!",
+    "StrataApplication_CompletedAndSubmittedEForm": "ApplicationsWorkings!$BD$4",
+    "StrataApplication_CompletedAndSubmittedEForm_Count": "ApplicationsWorkings!$BD$3",
+    "StrataApplication_EnrolledViaCashReg": "ApplicationsWorkings!$BC$4",
+    "StrataApplication_EnrolledViaCashReg_Count": "ApplicationsWorkings!$BC$3",
+    "StrataApplication_New_notOngoingOrFMPorMpDip_Count": "ApplicationsWorkings!$AZ$3",
+    "StrataApplication_New_notOngoingOrFMPorMpDip_List": "ApplicationsWorkings!$AZ$4",
+    "StrataApplication_NewApplicationToEnrol": "ApplicationsWorkings!$CF$4",
+    "StrataApplication_NewApplicationToEnrol_Count": "ApplicationsWorkings!$CF$3",
+    "StrataApplication_NewInternationalApplicationToEnrol": "ApplicationsWorkings!$BE$4",
+    "StrataApplication_NewInternationalApplicationToEnrol_Count": "ApplicationsWorkings!$BE$3",
+    "strataEnrolments_Count": "Triage!$DC$3",
+    "strataEnrolmentsFromDifferentCourse_count": "StrataEnrolments!$BI$11",
+    "strataEnrolmentsSHD_Count": "StrataEnrolments!$BU$4",
+    "strataEnrolmentsUniqueStudentID_count": "StrataEnrolments!$BX$4",
+    "strataStudentCountFromStrataPaste": "StrataEnrolments!$AJ$3",
+    "Student_Flag": "StudentsWebWorkings!$AT$3",
+    "Student_IDs_Unique": "StudentsWebWorkings!$J$3",
+    "studentName_StudentInformation": "EmailsAddWorkings!$DH$17",
+    "studentNumber_AsNumber": "EmailsAdd!$BZ$32",
+    "studentNumber_StudentInformation": "EmailsAddWorkings!$DH$18",
+    "studentPool": "EmailLists!$B$7",
+    "studentsInAllDays_Count": "Triage!$F$3",
+    "studentsInInternationalApplications_notIOorStrataApp": "Triage!$CB$3",
+    "SuppsAndHolds": "StudentsWebWorkings!$AP$3",
+    "Suspended": "StudentsWebWorkings!$AI$3",
+    "Suspended_Names": "StudentsWebWorkings!$AJ$3",
+    "suspendedOnSharePointNotStrata_count": "Triage!$BD$3",
+    "SuspendedPersonalemails": "StudentWorkings!$DN$4",
+    "SuspendedPersonalemails_Count": "StudentWorkings!$DN$3",
+    "T_censusDate": "#REF!",
+    "T_classFullTriggerLevel_forStrataCSVPaste": "#REF!",
+    "T_Created_order": "ApplicationsWorkings!$CG$4",
+    "T_currentlyEnrolled_StudentIDs": "#REF!",
+    "T_CurrentlyEnrolledOngoing_BothEmails": "#REF!",
+    "T_CurrentlyEnrolledOngoing_BothEmails_Count": "#REF!",
+    "T_CurrentlyEnrolledOngoing_BothEmailsIfSuspended": "#REF!",
+    "T_CurrentlyEnrolledOngoing_BothEmailsIfSuspended_Count": "#REF!",
+    "T_deferredStudents_BothEmails": "#REF!",
+    "T_deferredStudents_BothEmails_Count": "SUM(ST_Returning)",
+    "T_deferredStudents_Count": "#REF!",
+    "T_deferredStudents_PersonalEmails": "#REF!",
+    "T_deferredStudents_PersonalEmails_Count": "#REF!",
+    "T_deferredStudents_StudentIDs": "#REF!",
+    "T_diplomaGraduating_studentIDs": "#REF!",
+    "T_emailsAdd_Domestic": "#REF!",
+    "T_emailsAdd_Domestic_Count": "#REF!",
+    "T_emailsAdd_International": "#REF!",
+    "T_emailsAdd_International_Count": "#REF!",
+    "T_emailsAdd_ReturningDomestic": "#REF!",
+    "T_emailsAdd_ReturningDomestic_Count": "#REF!",
+    "T_emailsAdd_ReturningInternational": "#REF!",
+    "T_emailsAdd_ReturningInternational_Count": "#REF!",
+    "T_InstituteEmailsOngoingNotSuspended_": "#REF!",
+    "T_InstituteEmailsOngoingNotSuspended_Count": "#REF!",
+    "T_internationals_StudentIDs": "#REF!",
+    "T_internationalsFMP_StudentIDs": "#REF!",
+    "T_internationalSheet_Continuing_EmailsBoth": "#REF!",
+    "T_internationalSheet_Continuing_EmailsBoth_Count": "#REF!",
+    "T_internationalSheet_ContinuingButNotInStrataAsOngoing": "#REF!",
+    "T_internationalSheet_ContinuingButNotInStrataAsOngoing_Count": "#REF!",
+    "T_internationalSheet_FMP_AccedptedAndNew_bothEmails": "#REF!",
+    "T_internationalSheet_FMP_AccedptedAndNew_bothEmails_Count": "#REF!",
+    "T_internationalSheet_NewAccepted_EmailsBoth": "#REF!",
+    "T_internationalSheet_NewAccepted_EmailsBoth_Count": "#REF!",
+    "T_internationalSheet_NewAcceptedAndOffered_EmailsBoth": "#REF!",
+    "T_internationalSheet_NewAcceptedAndOffered_EmailsBoth_Count": "#REF!",
+    "T_internationalSheet_NewOffered_EmailsBoth": "#REF!",
+    "T_internationalSheet_NewOffered_EmailsBoth_Count": "#REF!",
+    "T_internationalSheet_SansFMP_AcceptedAndNew_bothEmails": "#REF!",
+    "T_internationalSheet_SansFMP_AcceptedAndNew_bothEmails_Count": "#REF!",
+    "T_InternationalsStrataAccepted_AllEmails": "AcceptedInternationalWorkings!$AI$5",
+    "T_InternationalsStrataAccepted_AllEmails_Count": "AcceptedInternationalWorkings!$AI$4",
+    "T_mpDiplomaGraduates": "Stats!$BA$12",
+    "T_mpDiplomaGraduatesEmailList": "#REF!",
+    "T_mpDiplomaGraduatesEmailList_Count": "#REF!",
+    "T_Network_Security": "Triage!$DQ$20",
+    "T_Path_on_C_Drive": "Info!$C$28",
+    "T_pathToSharePoint": "Info!$C$27",
+    "T_StrataApplication_AllDomestic_NotOngoingExcluded_Count": "#REF!",
+    "T_StrataApplication_CompletedAndSubmittedEForm": "ApplicationsWorkings!$CE$4",
+    "T_StrataApplication_CompletedAndSubmittedEForm_Count": "ApplicationsWorkings!$CE$3",
+    "T_StrataApplication_EnrolledViaCashReg": "ApplicationsWorkings!$CD$4",
+    "T_StrataApplication_EnrolledViaCashReg_Count": "ApplicationsWorkings!$CD$3",
+    "T_SuspendedPersonalemails": "#REF!",
+    "T_SuspendedPersonalemails_Count": "#REF!",
+    "This_semester_folder_name": "Info!$C$39",
+    "ThisWorkbookPath": "Info!$C$43",
+    "TriageCategoryOptions": "Info!$P$3314:$P$3334",
+    "TriageHandledByOptions": "Stats!$BF$26:$BF$38",
+    "TriageProgressOptions": "Stats!$BW$149:$BW$153",
+    "TS_Closed": "_xlfn.ANCHORARRAY(Stats!$DT$7)",
+    "TS_Cohort": "_xlfn.ANCHORARRAY(Stats!$DI$7)",
+    "TS_Contact": "_xlfn.ANCHORARRAY(Stats!$DC$7)",
+    "TS_ContactRows": "_xlfn.ANCHORARRAY(Stats!$DS$7)",
+    "TS_FMP": "_xlfn.ANCHORARRAY(Stats!$EO$7)",
+    "TS_Forms": "_xlfn.ANCHORARRAY(Stats!$DD$7)",
+    "TS_Funding": "_xlfn.ANCHORARRAY(Stats!$ET$7)",
+    "TS_Is_APP_Returning": "_xlfn.ANCHORARRAY(APPHistoryWorkings!$U$7)",
+    "TS_Is_Returning": "_xlfn.ANCHORARRAY(APPHistoryWorkings!$T$7)",
+    "TS_Keys": "_xlfn.ANCHORARRAY(Stats!$DA$7)",
+    "TS_MissingContact": "_xlfn.ANCHORARRAY(Stats!$DQ$7)",
+    "TS_OtherCourse": "_xlfn.ANCHORARRAY(Stats!$EQ$7)",
+    "TS_Returning": "_xlfn.ANCHORARRAY(Stats!$ER$7)",
+    "TS_Review": "_xlfn.ANCHORARRAY(Stats!$DR$7)",
+    "TS_SHD": "_xlfn.ANCHORARRAY(Stats!$EP$7)",
+    "TS_Stage": "_xlfn.ANCHORARRAY(Stats!$DF$7)",
+    "TS_Strata": "_xlfn.ANCHORARRAY(Stats!$DE$7)",
+    "TS_Type": "_xlfn.ANCHORARRAY(Stats!$DH$7)",
+    "TS_Unlisted": "_xlfn.ANCHORARRAY(MailEngineWorkings!$DR$5)",
+    "UN_DisplayKeys": "_xlfn.LAMBDA(_xlpm.keys,IF(LEFT(_xlpm.keys,2)=\"E:\",MID(_xlpm.keys,3,999)&\" (no Student ID)\",IF(LEFT(_xlpm.keys,2)=\"N:\",MID(_xlpm.keys,3,999)&\" (no Student ID/email)\",_xlpm.keys)))",
+    "UN_DomesticEmails": "_xlfn.ANCHORARRAY(MailEngineWorkings!$DJ$5)",
+    "UN_Emails": "_xlfn.ANCHORARRAY(MailEngineWorkings!$DI$5)",
+    "UN_FMPEmails": "_xlfn.ANCHORARRAY(MailEngineWorkings!$DL$5)",
+    "UN_InternationalEmails": "_xlfn.ANCHORARRAY(MailEngineWorkings!$DK$5)",
+    "UN_InternationalNonFMPEmails": "_xlfn.ANCHORARRAY(MailEngineWorkings!$DX$5)",
+    "UN_Keys": "_xlfn.ANCHORARRAY(MailEngineWorkings!$DS$5)",
+    "UN_KnownMail": "_xlfn.LAMBDA(_xlpm.addresses,_xlfn.MAP(_xlpm.addresses,_xlfn.LAMBDA(_xlpm.address,IF(_xlpm.address=\"\",FALSE,IF(ISNUMBER(_xlfn.XMATCH(_xlpm.address,_xlfn.ANCHORARRAY(MailEngineWorkings!DB5))),TRUE,SUM(--ISNUMBER(SEARCH(\";\"&_xlpm.address&\";\",\";\"&SUBSTITUTE(_xlfn.ANCHORARRAY(MailEngineWorkings!DB5),\" \",\"\")&\";\")))>0)))))",
+    "UN_NonFMPEmails": "_xlfn.ANCHORARRAY(MailEngineWorkings!$DW$5)",
+    "UN_NormalizeID": "_xlfn.LAMBDA(_xlpm.raw,_xlfn.LET(_xlpm.t,TRIM(_xlpm.raw&\"\"),_xlpm.n,IFERROR(--SUBSTITUTE(UPPER(_xlpm.t),\"S\",\"\"),0),IF((_xlpm.t<>\"\")*(_xlpm.n>0)*(_xlpm.n<10000000),TEXT(_xlpm.n,\"0000000\"),\"\")))",
+    "UN_NormalizeMail": "_xlfn.LAMBDA(_xlpm.raw,_xlfn.LET(_xlpm.t,LOWER(TRIM(SUBSTITUTE(IFERROR(_xlpm.raw&\"\",\"\"),CHAR(160),\" \"))),IFERROR(_xlfn.TEXTBEFORE(_xlfn.TEXTAFTER(_xlpm.t,\"<\"),\">\"),_xlpm.t)))",
+    "UN_Pairs": "_xlfn.ANCHORARRAY(MailEngineWorkings!$DG$5)",
+    "UN_RecipientKeys": "_xlfn.LAMBDA(_xlpm.raw,_xlfn.LET(_xlpm.mail,UN_NormalizeMail(_xlpm.raw),_xlpm.registered,_xlfn.XLOOKUP(_xlpm.mail,RB_ContactEmails,RB_ContactIDs,\"\",0),_xlpm.unlisted,_xlfn.XLOOKUP(_xlpm.mail,_xlfn.CHOOSECOLS(UN_Pairs,2),_xlfn.CHOOSECOLS(UN_Pairs,1),\"\",0),IF(_xlpm.mail=\"\",\"\",IF((_xlpm.registered<>\"\")*(_xlpm.registered<>0),_xlpm.registered,IF(_xlpm.unlisted<>\"\",_xlpm.unlisted,\"E:\"&_xlpm.mail)))))",
+    "uniquePrimaryEmailList_IOStrataDip": "chaserWorkings!#REF!",
+    "Visa_Type": "StudentsWebWorkings!$AA$3",
+    "mpCIVGraduatesEmailList": "'CIV'!$K$3",
+    "mpCIVGraduatesEmailList_Count": "'CIV'!$K$4"
+  }
+}

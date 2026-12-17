@@ -18,8 +18,8 @@
     "attachmentsByGroup": {
       "certIV": [
         "1 Enrolment and Orientation Guide - MP Cert IV Cyber Security.pdf",
-        "2 Selecting your Subjects. MP Cert IV Cyber Security.pdf",
-        "3 Frequently Asked Questions (FAQ).pdf",
+        "2 Selecting your Subjects. MP Cert IV Cyber Security.docx",
+        "3 Frequently Asked Questions (FAQ) - CIV Cyber Security.pdf",
         "4 Hold onto me (FYI).pdf"
       ],
       "diploma": [
@@ -40,8 +40,7 @@
         "3 Frequently Asked Questions (FAQ).pdf",
         "4 Hold onto me (FYI).pdf"
       ]
-    },
-    "templatesFile": "welcome-2027-S1.json"
+    }
   },
   "fileNaming": {
     "_instructions": [
@@ -99,7 +98,7 @@
       "displayName": "TBA"
     },
     "CAPSTONE": {
-      "displayName": "Tony Wang and Sita Venkat",
+      "displayName": "Sazia Parvin; Sitalakshmi Venkatraman; Xiaodong Wang",
       "isTeam": true
     },
     "YZ": {
@@ -112,147 +111,141 @@
   "timetable": {
     "BIT372": {
       "day": "Monday",
-      "time": "AM",
-      "room": "PE302",
+      "time": "PM",
+      "room": "PE110; PE302; PE308",
       "staffId": "CAPSTONE"
     },
     "BIT121": {
       "day": "Monday",
       "time": "PM",
       "room": "PE226",
-      "staffId": "RA"
+      "staffId": "DM"
     },
     "BIT371": {
       "day": "Monday",
-      "time": "PM",
-      "room": "PE302",
+      "time": "AM",
+      "room": "PE110; PE302; PE308",
       "staffId": "CAPSTONE"
     },
     "BIT105": {
       "day": "Tuesday",
       "time": "AM",
-      "room": "TBA",
+      "room": "PE226",
       "staffId": "SN"
     },
     "BIT233": {
-      "day": "Tuesday",
-      "time": "AM",
-      "room": "TBA",
-      "staffId": "YZ"
+      "day": "Wednesday",
+      "time": "PM",
+      "room": "PE226",
+      "staffId": "RA"
     },
     "BIT216": {
-      "day": "Tuesday",
+      "day": "Wednesday",
       "time": "AM",
-      "room": "TBA",
+      "room": "PE226",
       "staffId": "AD"
     },
     "BIT313": {
       "day": "Tuesday",
       "time": "AM",
-      "room": "PE226",
+      "room": "PE227",
       "staffId": "AO"
     },
     "BIT317": {
       "day": "Tuesday",
       "time": "AM",
-      "room": "TBA",
-      "staffId": "UE"
+      "room": "PA113",
+      "staffId": "AD"
     },
     "BIT111": {
-      "day": "Tuesday",
+      "day": "Wednesday",
       "time": "PM",
-      "room": "PA114",
-      "staffId": "UE"
+      "room": "PA113",
+      "staffId": "AD"
     },
     "BIT230": {
-      "day": "Tuesday",
+      "day": "Thursday",
       "time": "PM",
-      "room": "PE226",
+      "room": "PE227",
       "staffId": "SH"
     },
     "BIT353": {
       "day": "Tuesday",
       "time": "PM",
-      "room": "PF340",
+      "room": "PE227",
       "staffId": "AO"
     },
     "BIT112": {
-      "day": "Wednesday",
+      "day": "Monday",
       "time": "AM",
-      "room": "PA114",
+      "room": "PE226",
       "staffId": "DM"
     },
     "BIT214": {
       "day": "Wednesday",
       "time": "AM",
-      "room": "PE226",
+      "room": "PE227",
       "staffId": "RA"
     },
     "BIT235": {
       "day": "Wednesday",
       "time": "PM",
-      "room": "PE226",
-      "staffId": "AD"
+      "room": "PE227",
+      "staffId": "MK"
     },
     "BIT241": {
       "day": "Wednesday",
       "time": "PM",
-      "room": "PF306",
+      "room": "PF239; PE305",
       "staffId": "DM"
     },
     "BIT362": {
-      "day": "Wednesday",
-      "time": "PM",
-      "room": "PE327",
+      "day": "Friday",
+      "time": "AM",
+      "room": "PE227",
       "staffId": "NW"
     },
     "BIT108": {
-      "day": "Thursday",
-      "time": "AM",
-      "room": "PA114",
+      "day": "Tuesday",
+      "time": "PM",
+      "room": "PA113",
       "staffId": "SN"
     },
     "BIT231": {
       "day": "Thursday",
       "time": "AM",
-      "room": "PA113",
+      "room": "PE227",
       "staffId": "NQ"
     },
     "BIT315": {
       "day": "Thursday",
-      "time": "AM",
+      "time": "PM",
       "room": "PE226",
       "staffId": "YW"
     },
     "BIT213": {
-      "day": "Thursday",
-      "time": "PM",
-      "room": "TBA",
-      "staffId": "XW"
-    },
-    "BIT355": {
-      "day": "Thursday",
-      "time": "PM",
-      "room": "PE303",
-      "staffId": "YW"
-    },
-    "BIT318": {
-      "day": "Thursday",
+      "day": "Friday",
       "time": "PM",
       "room": "PA113",
+      "staffId": "NW"
+    },
+    "BIT318": {
+      "day": "Tuesday",
+      "time": "PM",
+      "room": "PE226",
       "staffId": "NQ"
     },
     "BIT106": {
       "day": "Thursday",
-      "time": "PM",
-      "room": "TBA",
+      "time": "AM",
+      "room": "PA113",
       "staffId": "SH"
     },
     "BIT242": {
-      "day": "Friday",
+      "day": "Thursday",
       "time": "AM",
-      "room": "PA114",
-      "staffId": "YW"
+      "room": "PE226",
+      "staffId": "DR"
     },
     "BIT352": {
       "day": "Friday",
@@ -262,21 +255,20 @@
     },
     "BIT215": {
       "day": "Friday",
-      "time": "PM",
-      "room": "PA114",
+      "time": "AM",
+      "room": "PA113",
       "staffId": "YW"
     },
     "BIT314": {
       "day": "Friday",
       "time": "PM",
-      "room": "PA113",
+      "room": "PE226",
       "staffId": "DR"
     }
   },
   "subjectsRunning": {
     "semester1Only": [
       "BIT317",
-      "BIT355",
       "BIT315",
       "BIT318"
     ],
@@ -284,17 +276,18 @@
       "BIT217",
       "BIT316",
       "BIT356",
-      "BIT319"
+      "BIT319",
+      "BIT355"
     ]
   },
   "timeSlots": {
     "AM": {
       "start": "8:30 am",
-      "end": "12:30 pm"
+      "end": "11:30 am"
     },
     "PM": {
       "start": "1:00 pm",
-      "end": "5:00 pm"
+      "end": "4:00 pm"
     }
   },
   "programRequirements": {
@@ -721,7 +714,7 @@
       "These lists fill the four shortcut buttons in the Enter subject codes dialog.",
       "The FMP Diploma and FMP Associate Degree lists are also used to recognise those credit-entry patterns.",
       "Use current subject codes from subjects, or a supported USE elective code.",
-      "hebsitadRequirements describes the optional Associate Degree exit award: any ten core subjects plus six further core or major-stream subjects, counted once each."
+      "hebsitadRequirements describes HEBSITAD Associate Degree of Information Technology: two years, 16 subjects (192 credit points), comprising ten first- and second-year core subjects plus six subjects from major streams and electives. BIT352 and BIT314 can count as electives, not cores. Promote this FMP agreement pathway to FMP Diploma graduates, not FMP Associate Degree graduates; other students may request the exit award, but it is not routinely promoted to them."
     ],
     "codeEntryPresets": {
       "melbournePolytechnicCertificateIVCyberSecurity": [
@@ -1161,26 +1154,13 @@
   },
   "readingUnits": {},
   "semesterPreparation": {
-    "provisionalTimetable": true,
-    "timetableSource": "Timetable - 2026 01 29.docx",
-    "timetableSourceSemester": "2026 S1",
+    "provisionalTimetable": false,
+    "timetableSource": "S1 2027- HEBSIT-v2 (1).pdf",
+    "timetableSourceSemester": "2027 S1",
     "unscheduledSubjects": [],
-    "roomConflicts": [
-      [
-        "BIT105",
-        "BIT216"
-      ],
-      [
-        "BIT233",
-        "BIT317"
-      ],
-      [
-        "BIT213",
-        "BIT106"
-      ]
-    ],
+    "roomConflicts": [],
     "feesProvisional": true,
     "calendarSource": "https://www.melbournepolytechnic.edu.au/students/academic-calendars/higher-education-calendar/",
-    "notice": "2027 S1 provisional timetable: using the 29 January 2026 S1 timetable with current subject codes. Conflicting rooms are TBA. Enrolment opening and BIT orientation are to be confirmed. Displayed fees are provisional."
+    "notice": "2027 S1 timetable updated from the 17 December 2026 CELCAT timetable. Enrolment opening and BIT orientation are to be confirmed. Displayed fees are provisional."
   }
 }

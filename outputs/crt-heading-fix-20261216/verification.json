@@ -1,0 +1,20 @@
+{
+  "sourceSha256": "5a070edc18f6cbff48c51d8e96df2217d738da667fe86dfec9eaf1f286d9d83e",
+  "outputSha256": "b1f819d786e190b4cf7add708135f78a42b7a659f343941efa0337dfadd38e01",
+  "headings": {
+    "W7": "Review Student ID",
+    "X7": "Proposed credit codes",
+    "Y7": "Credit document",
+    "Z7": "Amendment codes",
+    "AA7": "Amendment document"
+  },
+  "otherSheetConsumers": {
+    "W7": {},
+    "X7": {},
+    "Y7": {},
+    "Z7": {},
+    "AA7": {}
+  },
+  "onlyFiveHeaderStylesAndAppendedFontStylesChanged": true,
+  "namespaceDeclarationsPreserved": true
+}

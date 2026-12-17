@@ -1,0 +1,5076 @@
+{
+  "columns": [
+    {
+      "id": 0,
+      "sheet": "EmailsAdd",
+      "table": "EmailAdditions",
+      "column": "Email",
+      "address": "A8",
+      "number": 1,
+      "data_start": 9,
+      "data_end": 58,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header source-detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "DB5",
+            "DO5"
+          ]
+        },
+        "EmailsAddWorkings": {
+          "working": true,
+          "examples": [
+            "HA9",
+            "HD9"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 1,
+      "sheet": "EmailsAdd",
+      "table": "EmailAdditions",
+      "column": "Category",
+      "address": "B8",
+      "number": 2,
+      "data_start": 9,
+      "data_end": 58,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header source-detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "EmailsAddWorkings": {
+          "working": true,
+          "examples": [
+            "HA9",
+            "HD9"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 2,
+      "sheet": "EmailsAdd",
+      "table": "EmailAdditions",
+      "column": "Notes",
+      "address": "C8",
+      "number": 3,
+      "data_start": 9,
+      "data_end": 58,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header source-detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "EmailsAddWorkings": {
+          "working": true,
+          "examples": [
+            "HA9",
+            "HD9"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 3,
+      "sheet": "EmailsAdd",
+      "table": "EmailAdditions",
+      "column": "Effective category",
+      "address": "D8",
+      "number": 4,
+      "data_start": 9,
+      "data_end": 58,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header source-detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "DO5"
+          ]
+        },
+        "EmailsAddWorkings": {
+          "working": true,
+          "examples": [
+            "HA9",
+            "HD9"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 4,
+      "sheet": "EmailExclusions",
+      "table": "emailsToExclude",
+      "column": "Enter email address here. ",
+      "address": "B5",
+      "number": 2,
+      "data_start": 6,
+      "data_end": 165,
+      "site": true,
+      "siteEvidence": [
+        "buildStaffWorkbookData: scans every cell for excluded addresses; enrichStudentRecords imports source details (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "EmailExclusionsWorkings": {
+          "working": true,
+          "examples": [
+            "O6",
+            "Q6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 5,
+      "sheet": "EmailExclusions",
+      "table": "emailsToExclude",
+      "column": "Reason",
+      "address": "C5",
+      "number": 3,
+      "data_start": 6,
+      "data_end": 165,
+      "site": true,
+      "siteEvidence": [
+        "buildStaffWorkbookData: scans every cell for excluded addresses; enrichStudentRecords imports source details (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "EmailExclusionsWorkings": {
+          "working": true,
+          "examples": [
+            "O6",
+            "Q6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 6,
+      "sheet": "EmailExclusions",
+      "table": "emailsToExclude",
+      "column": "Column1",
+      "address": "D5",
+      "number": 4,
+      "data_start": 6,
+      "data_end": 165,
+      "site": true,
+      "siteEvidence": [
+        "buildStaffWorkbookData: scans every cell for excluded addresses; enrichStudentRecords imports source details (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {},
+      "italic": false,
+      "classification": "site"
+    },
+    {
+      "id": 7,
+      "sheet": "EmailExclusions",
+      "table": "emailsToExclude",
+      "column": "Column2",
+      "address": "E5",
+      "number": 5,
+      "data_start": 6,
+      "data_end": 165,
+      "site": true,
+      "siteEvidence": [
+        "buildStaffWorkbookData: scans every cell for excluded addresses; enrichStudentRecords imports source details (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {},
+      "italic": false,
+      "classification": "site"
+    },
+    {
+      "id": 8,
+      "sheet": "EmailExclusions",
+      "table": "emailsToExclude",
+      "column": "Column3",
+      "address": "F5",
+      "number": 6,
+      "data_start": 6,
+      "data_end": 165,
+      "site": true,
+      "siteEvidence": [
+        "buildStaffWorkbookData: scans every cell for excluded addresses; enrichStudentRecords imports source details (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {},
+      "italic": false,
+      "classification": "site"
+    },
+    {
+      "id": 9,
+      "sheet": "EmailExclusions",
+      "table": "emailsToExclude",
+      "column": "Column4",
+      "address": "G5",
+      "number": 7,
+      "data_start": 6,
+      "data_end": 165,
+      "site": true,
+      "siteEvidence": [
+        "buildStaffWorkbookData: scans every cell for excluded addresses; enrichStudentRecords imports source details (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {},
+      "italic": false,
+      "classification": "site"
+    },
+    {
+      "id": 10,
+      "sheet": "EmailNextSem",
+      "table": "emailsToExclude5",
+      "column": "Enter email address here. ",
+      "address": "B6",
+      "number": 2,
+      "data_start": 7,
+      "data_end": 161,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "EmailNextSemWorkings": {
+          "working": true,
+          "examples": [
+            "J7",
+            "L7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 11,
+      "sheet": "EmailNextSem",
+      "table": "emailsToExclude5",
+      "column": "StudentID",
+      "address": "C6",
+      "number": 3,
+      "data_start": 7,
+      "data_end": 161,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 12,
+      "sheet": "EmailNextSem",
+      "table": "emailsToExclude5",
+      "column": "Family Name",
+      "address": "D6",
+      "number": 4,
+      "data_start": 7,
+      "data_end": 161,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 13,
+      "sheet": "EmailNextSem",
+      "table": "emailsToExclude5",
+      "column": "Given Name",
+      "address": "E6",
+      "number": 5,
+      "data_start": 7,
+      "data_end": 161,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 14,
+      "sheet": "EmailNextSem",
+      "table": "emailsToExclude5",
+      "column": "Reason",
+      "address": "F6",
+      "number": 6,
+      "data_start": 7,
+      "data_end": 161,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 15,
+      "sheet": "StudentFlagsNextSem",
+      "table": "StudentFlagsNextSemester",
+      "column": "Student Number",
+      "address": "A6",
+      "number": 1,
+      "data_start": 7,
+      "data_end": 106,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "StudentFlagsNextSemWorkings": {
+          "working": true,
+          "examples": [
+            "K7",
+            "L7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 16,
+      "sheet": "StudentFlagsNextSem",
+      "table": "StudentFlagsNextSemester",
+      "column": "First Name",
+      "address": "B6",
+      "number": 2,
+      "data_start": 7,
+      "data_end": 106,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 17,
+      "sheet": "StudentFlagsNextSem",
+      "table": "StudentFlagsNextSemester",
+      "column": "Family Name",
+      "address": "C6",
+      "number": 3,
+      "data_start": 7,
+      "data_end": 106,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 18,
+      "sheet": "StudentFlagsNextSem",
+      "table": "StudentFlagsNextSemester",
+      "column": "Notes",
+      "address": "D6",
+      "number": 4,
+      "data_start": 7,
+      "data_end": 106,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 19,
+      "sheet": "StudentFlags",
+      "table": "NotesOnStudents",
+      "column": "Student ID",
+      "address": "B3",
+      "number": 2,
+      "data_start": 4,
+      "data_end": 295,
+      "site": true,
+      "siteEvidence": [
+        "buildStudentRecordsFromWorkbook: first matching student-ID and Note columns (workbook-parser-worker.js)"
+      ],
+      "consumers": {},
+      "italic": false,
+      "classification": "site"
+    },
+    {
+      "id": 20,
+      "sheet": "StudentFlags",
+      "table": "NotesOnStudents",
+      "column": "Family Name",
+      "address": "C3",
+      "number": 3,
+      "data_start": 4,
+      "data_end": 295,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 21,
+      "sheet": "StudentFlags",
+      "table": "NotesOnStudents",
+      "column": "Given Name",
+      "address": "D3",
+      "number": 4,
+      "data_start": 4,
+      "data_end": 295,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 22,
+      "sheet": "StudentFlags",
+      "table": "NotesOnStudents",
+      "column": "Institute Email Address",
+      "address": "E3",
+      "number": 5,
+      "data_start": 4,
+      "data_end": 295,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 23,
+      "sheet": "StudentFlags",
+      "table": "NotesOnStudents",
+      "column": "Primary Email",
+      "address": "F3",
+      "number": 6,
+      "data_start": 4,
+      "data_end": 295,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 24,
+      "sheet": "StudentFlags",
+      "table": "NotesOnStudents",
+      "column": "Note",
+      "address": "G3",
+      "number": 7,
+      "data_start": 4,
+      "data_end": 295,
+      "site": true,
+      "siteEvidence": [
+        "buildStudentRecordsFromWorkbook: first matching student-ID and Note columns (workbook-parser-worker.js)"
+      ],
+      "consumers": {
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "AT2"
+          ]
+        },
+        "chaserWorkings": {
+          "working": true,
+          "examples": [
+            "U5",
+            "U6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 25,
+      "sheet": "StudentFlags",
+      "table": "NotesOnStudents",
+      "column": "Column2",
+      "address": "H3",
+      "number": 8,
+      "data_start": 4,
+      "data_end": 295,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 26,
+      "sheet": "StudentFlags",
+      "table": "NotesOnStudents",
+      "column": "Column1",
+      "address": "I3",
+      "number": 9,
+      "data_start": 4,
+      "data_end": 295,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 27,
+      "sheet": "StudentFlags",
+      "table": "NotesOnStudents",
+      "column": "Student ID as String",
+      "address": "J3",
+      "number": 10,
+      "data_start": 4,
+      "data_end": 295,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "AT2"
+          ]
+        },
+        "chaserWorkings": {
+          "working": true,
+          "examples": [
+            "AC5"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 28,
+      "sheet": "CRT",
+      "table": "CreditTransfers",
+      "column": "Modified",
+      "address": "A7",
+      "number": 1,
+      "data_start": 8,
+      "data_end": 8345,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "other sheet"
+    },
+    {
+      "id": 29,
+      "sheet": "CRT",
+      "table": "CreditTransfers",
+      "column": "Name",
+      "address": "B7",
+      "number": 2,
+      "data_start": 8,
+      "data_end": 8345,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "other sheet"
+    },
+    {
+      "id": 30,
+      "sheet": "CRT",
+      "table": "CreditTransfers",
+      "column": "SharePointUrl",
+      "address": "C7",
+      "number": 3,
+      "data_start": 8,
+      "data_end": 8345,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "other sheet"
+    },
+    {
+      "id": 31,
+      "sheet": "CRT",
+      "table": "CreditTransfers",
+      "column": "StudentID as String",
+      "address": "D7",
+      "number": 4,
+      "data_start": 8,
+      "data_end": 8345,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "other sheet"
+    },
+    {
+      "id": 32,
+      "sheet": "CRT",
+      "table": "CreditTransfers",
+      "column": "Modified By",
+      "address": "E7",
+      "number": 5,
+      "data_start": 8,
+      "data_end": 8345,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "other sheet"
+    },
+    {
+      "id": 33,
+      "sheet": "CRT",
+      "table": "CreditTransfers",
+      "column": "StudentFolderName",
+      "address": "F7",
+      "number": 6,
+      "data_start": 8,
+      "data_end": 8345,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "other sheet"
+    },
+    {
+      "id": 34,
+      "sheet": "CRT",
+      "table": "CreditTransfers",
+      "column": "Import Source",
+      "address": "G7",
+      "number": 7,
+      "data_start": 8,
+      "data_end": 8345,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "other sheet"
+    },
+    {
+      "id": 35,
+      "sheet": "CRT",
+      "table": "CreditTransfers",
+      "column": "Imported Student ID",
+      "address": "H7",
+      "number": 8,
+      "data_start": 8,
+      "data_end": 8345,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "other sheet"
+    },
+    {
+      "id": 36,
+      "sheet": "CRT",
+      "table": "CreditTransfers",
+      "column": "Saved Library Link",
+      "address": "I7",
+      "number": 9,
+      "data_start": 8,
+      "data_end": 8345,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "other sheet"
+    },
+    {
+      "id": 37,
+      "sheet": "CRT",
+      "table": "CreditTransfers",
+      "column": "Source record",
+      "address": "J7",
+      "number": 10,
+      "data_start": 8,
+      "data_end": 8345,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "other sheet"
+    },
+    {
+      "id": 38,
+      "sheet": "CRT",
+      "table": "CreditTransfers",
+      "column": "URL status",
+      "address": "K7",
+      "number": 11,
+      "data_start": 8,
+      "data_end": 8345,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "other sheet"
+    },
+    {
+      "id": 39,
+      "sheet": "CRT",
+      "table": "CreditTransfers",
+      "column": "Working spacer",
+      "address": "L7",
+      "number": 12,
+      "data_start": 8,
+      "data_end": 8345,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "other sheet"
+    },
+    {
+      "id": 40,
+      "sheet": "CRT",
+      "table": "CreditTransfers",
+      "column": "Working Student ID",
+      "address": "M7",
+      "number": 13,
+      "data_start": 8,
+      "data_end": 8345,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "Triage": {
+          "working": false,
+          "examples": [
+            "CT5",
+            "CT6"
+          ]
+        },
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        },
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "AN2"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "other sheet"
+    },
+    {
+      "id": 41,
+      "sheet": "CRT",
+      "table": "CreditTransfers",
+      "column": "Working SharePointUrl",
+      "address": "N7",
+      "number": 14,
+      "data_start": 8,
+      "data_end": 8345,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "Triage": {
+          "working": false,
+          "examples": [
+            "P5",
+            "P6"
+          ]
+        },
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        },
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "AN2"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "other sheet"
+    },
+    {
+      "id": 42,
+      "sheet": "CRT",
+      "table": "CreditTransfers",
+      "column": "Has usable link",
+      "address": "O7",
+      "number": 15,
+      "data_start": 8,
+      "data_end": 8345,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "other sheet"
+    },
+    {
+      "id": 43,
+      "sheet": "CRT",
+      "table": "CreditTransfers",
+      "column": "Is student folder",
+      "address": "P7",
+      "number": 16,
+      "data_start": 8,
+      "data_end": 8345,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "other sheet"
+    },
+    {
+      "id": 44,
+      "sheet": "CRT",
+      "table": "CreditTransfers",
+      "column": "Links for student",
+      "address": "Q7",
+      "number": 17,
+      "data_start": 8,
+      "data_end": 8345,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "other sheet"
+    },
+    {
+      "id": 45,
+      "sheet": "APP APR",
+      "table": "APRAPP",
+      "column": "Year",
+      "address": "A3",
+      "number": 1,
+      "data_start": 4,
+      "data_end": 33,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header academic-progress detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {},
+      "italic": false,
+      "classification": "site"
+    },
+    {
+      "id": 46,
+      "sheet": "APP APR",
+      "table": "APRAPP",
+      "column": "Semester",
+      "address": "B3",
+      "number": 2,
+      "data_start": 4,
+      "data_end": 33,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header academic-progress detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {},
+      "italic": false,
+      "classification": "site"
+    },
+    {
+      "id": 47,
+      "sheet": "APP APR",
+      "table": "APRAPP",
+      "column": "APP or APR",
+      "address": "C3",
+      "number": 3,
+      "data_start": 4,
+      "data_end": 33,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header academic-progress detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "AQ2"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 48,
+      "sheet": "APP APR",
+      "table": "APRAPP",
+      "column": "Student ID",
+      "address": "D3",
+      "number": 4,
+      "data_start": 4,
+      "data_end": 33,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header academic-progress detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "DA5"
+          ]
+        },
+        "StudentWorkings": {
+          "working": true,
+          "examples": [
+            "JI5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 49,
+      "sheet": "APP APR",
+      "table": "APRAPP",
+      "column": "First name",
+      "address": "E3",
+      "number": 5,
+      "data_start": 4,
+      "data_end": 33,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header academic-progress detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {},
+      "italic": false,
+      "classification": "site"
+    },
+    {
+      "id": 50,
+      "sheet": "APP APR",
+      "table": "APRAPP",
+      "column": "Last Name",
+      "address": "F3",
+      "number": 6,
+      "data_start": 4,
+      "data_end": 33,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header academic-progress detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {},
+      "italic": false,
+      "classification": "site"
+    },
+    {
+      "id": 51,
+      "sheet": "APP APR",
+      "table": "APRAPP",
+      "column": "Excluded",
+      "address": "G3",
+      "number": 7,
+      "data_start": 4,
+      "data_end": 33,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header academic-progress detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {},
+      "italic": false,
+      "classification": "site"
+    },
+    {
+      "id": 52,
+      "sheet": "APP APR",
+      "table": "APRAPP",
+      "column": "Conditions Set",
+      "address": "H3",
+      "number": 8,
+      "data_start": 4,
+      "data_end": 33,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header academic-progress detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "AR2"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 53,
+      "sheet": "APP APR History",
+      "table": "APP_History",
+      "column": "Year",
+      "address": "A5",
+      "number": 1,
+      "data_start": 6,
+      "data_end": 35,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header academic-progress history values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "APPHistoryWorkings": {
+          "working": true,
+          "examples": [
+            "K7"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 54,
+      "sheet": "APP APR History",
+      "table": "APP_History",
+      "column": "Semester",
+      "address": "B5",
+      "number": 2,
+      "data_start": 6,
+      "data_end": 35,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header academic-progress history values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "APPHistoryWorkings": {
+          "working": true,
+          "examples": [
+            "K7"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 55,
+      "sheet": "APP APR History",
+      "table": "APP_History",
+      "column": "APP or APR",
+      "address": "C5",
+      "number": 3,
+      "data_start": 6,
+      "data_end": 35,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header academic-progress history values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {},
+      "italic": false,
+      "classification": "site"
+    },
+    {
+      "id": 56,
+      "sheet": "APP APR History",
+      "table": "APP_History",
+      "column": "Student ID",
+      "address": "D5",
+      "number": 4,
+      "data_start": 6,
+      "data_end": 35,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header academic-progress history values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "DA5"
+          ]
+        },
+        "StudentWorkings": {
+          "working": true,
+          "examples": [
+            "JJ5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 57,
+      "sheet": "APP APR History",
+      "table": "APP_History",
+      "column": "First name",
+      "address": "E5",
+      "number": 5,
+      "data_start": 6,
+      "data_end": 35,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header academic-progress history values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {},
+      "italic": false,
+      "classification": "site"
+    },
+    {
+      "id": 58,
+      "sheet": "APP APR History",
+      "table": "APP_History",
+      "column": "Last Name",
+      "address": "F5",
+      "number": 6,
+      "data_start": 6,
+      "data_end": 35,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header academic-progress history values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {},
+      "italic": false,
+      "classification": "site"
+    },
+    {
+      "id": 59,
+      "sheet": "APP APR History",
+      "table": "APP_History",
+      "column": "Excluded",
+      "address": "G5",
+      "number": 7,
+      "data_start": 6,
+      "data_end": 35,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header academic-progress history values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "APPHistoryWorkings": {
+          "working": true,
+          "examples": [
+            "K7"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 60,
+      "sheet": "APP APR History",
+      "table": "APP_History",
+      "column": "Conditions Set",
+      "address": "H5",
+      "number": 8,
+      "data_start": 6,
+      "data_end": 35,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header academic-progress history values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {},
+      "italic": false,
+      "classification": "site"
+    },
+    {
+      "id": 61,
+      "sheet": "Supps&Holds",
+      "table": "SuppsAndHolds",
+      "column": "Student ID",
+      "address": "C8",
+      "number": 3,
+      "data_start": 9,
+      "data_end": 108,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 62,
+      "sheet": "Supps&Holds",
+      "table": "SuppsAndHolds",
+      "column": "Family Name",
+      "address": "D8",
+      "number": 4,
+      "data_start": 9,
+      "data_end": 108,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 63,
+      "sheet": "Supps&Holds",
+      "table": "SuppsAndHolds",
+      "column": "Given Name",
+      "address": "E8",
+      "number": 5,
+      "data_start": 9,
+      "data_end": 108,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 64,
+      "sheet": "Supps&Holds",
+      "table": "SuppsAndHolds",
+      "column": "Enrolment Unit",
+      "address": "F8",
+      "number": 6,
+      "data_start": 9,
+      "data_end": 108,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 65,
+      "sheet": "Supps&Holds",
+      "table": "SuppsAndHolds",
+      "column": "FS",
+      "address": "G8",
+      "number": 7,
+      "data_start": 9,
+      "data_end": 108,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 66,
+      "sheet": "Supps&Holds",
+      "table": "SuppsAndHolds",
+      "column": "Cp",
+      "address": "H8",
+      "number": 8,
+      "data_start": 9,
+      "data_end": 108,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 67,
+      "sheet": "Supps&Holds",
+      "table": "SuppsAndHolds",
+      "column": "CN",
+      "address": "I8",
+      "number": 9,
+      "data_start": 9,
+      "data_end": 108,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 68,
+      "sheet": "Supps&Holds",
+      "table": "SuppsAndHolds",
+      "column": "Previous Final Mark",
+      "address": "J8",
+      "number": 10,
+      "data_start": 9,
+      "data_end": 108,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 69,
+      "sheet": "Supps&Holds",
+      "table": "SuppsAndHolds",
+      "column": "Previous Result ID",
+      "address": "K8",
+      "number": 11,
+      "data_start": 9,
+      "data_end": 108,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 70,
+      "sheet": "Supps&Holds",
+      "table": "SuppsAndHolds",
+      "column": "Comments",
+      "address": "L8",
+      "number": 12,
+      "data_start": 9,
+      "data_end": 108,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 71,
+      "sheet": "Supps&Holds",
+      "table": "SuppsAndHolds",
+      "column": "Current Final Marks",
+      "address": "M8",
+      "number": 13,
+      "data_start": 9,
+      "data_end": 108,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 72,
+      "sheet": "Supps&Holds",
+      "table": "SuppsAndHolds",
+      "column": "Supplementary and Assignment Exam Marks",
+      "address": "N8",
+      "number": 14,
+      "data_start": 9,
+      "data_end": 108,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 73,
+      "sheet": "Supps&Holds",
+      "table": "SuppsAndHolds",
+      "column": "Grade",
+      "address": "O8",
+      "number": 15,
+      "data_start": 9,
+      "data_end": 108,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {},
+      "italic": false,
+      "classification": "no cross-sheet reference found"
+    },
+    {
+      "id": 74,
+      "sheet": "Supps&Holds",
+      "table": "SuppsAndHolds",
+      "column": "Student ID as String2",
+      "address": "P8",
+      "number": 16,
+      "data_start": 9,
+      "data_end": 108,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "SuppsHoldsWorkings": {
+          "working": true,
+          "examples": [
+            "R9"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 75,
+      "sheet": "Results",
+      "table": "Results",
+      "column": "Student ID",
+      "address": "B4",
+      "number": 2,
+      "data_start": 5,
+      "data_end": 30004,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header Raw_History values; buildRawResultsHistory and graduate/planning tools (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentFactsWorkings": {
+          "working": true,
+          "examples": [
+            "BA5"
+          ]
+        },
+        "ResultsWorkings": {
+          "working": true,
+          "examples": [
+            "T6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 76,
+      "sheet": "Results",
+      "table": "Results",
+      "column": "Family Name",
+      "address": "C4",
+      "number": 3,
+      "data_start": 5,
+      "data_end": 30004,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header Raw_History values; buildRawResultsHistory and graduate/planning tools (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentFactsWorkings": {
+          "working": true,
+          "examples": [
+            "BA5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 77,
+      "sheet": "Results",
+      "table": "Results",
+      "column": "Given Name",
+      "address": "D4",
+      "number": 4,
+      "data_start": 5,
+      "data_end": 30004,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header Raw_History values; buildRawResultsHistory and graduate/planning tools (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentFactsWorkings": {
+          "working": true,
+          "examples": [
+            "BA5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 78,
+      "sheet": "Results",
+      "table": "Results",
+      "column": "Enrolment Unit",
+      "address": "E4",
+      "number": 5,
+      "data_start": 5,
+      "data_end": 30004,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header Raw_History values; buildRawResultsHistory and graduate/planning tools (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentFactsWorkings": {
+          "working": true,
+          "examples": [
+            "BA5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 79,
+      "sheet": "Results",
+      "table": "Results",
+      "column": "Result ID",
+      "address": "F4",
+      "number": 6,
+      "data_start": 5,
+      "data_end": 30004,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header Raw_History values; buildRawResultsHistory and graduate/planning tools (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentFactsWorkings": {
+          "working": true,
+          "examples": [
+            "BA5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 80,
+      "sheet": "Results",
+      "table": "Results",
+      "column": "Final Mark",
+      "address": "G4",
+      "number": 7,
+      "data_start": 5,
+      "data_end": 30004,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header Raw_History values; buildRawResultsHistory and graduate/planning tools (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentFactsWorkings": {
+          "working": true,
+          "examples": [
+            "BA5"
+          ]
+        },
+        "ResultsWorkings": {
+          "working": true,
+          "examples": [
+            "W6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 81,
+      "sheet": "Results",
+      "table": "Results",
+      "column": "Result Date",
+      "address": "H4",
+      "number": 8,
+      "data_start": 5,
+      "data_end": 30004,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header Raw_History values; buildRawResultsHistory and graduate/planning tools (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentFactsWorkings": {
+          "working": true,
+          "examples": [
+            "BA5"
+          ]
+        },
+        "ResultsWorkings": {
+          "working": true,
+          "examples": [
+            "T1",
+            "U1"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 82,
+      "sheet": "Results",
+      "table": "Results",
+      "column": "Year",
+      "address": "I4",
+      "number": 9,
+      "data_start": 5,
+      "data_end": 30004,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header Raw_History values; buildRawResultsHistory and graduate/planning tools (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentFactsWorkings": {
+          "working": true,
+          "examples": [
+            "BA5"
+          ]
+        },
+        "ResultsWorkings": {
+          "working": true,
+          "examples": [
+            "V1",
+            "V6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 83,
+      "sheet": "Results",
+      "table": "Results",
+      "column": "CN",
+      "address": "J4",
+      "number": 10,
+      "data_start": 5,
+      "data_end": 30004,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header Raw_History values; buildRawResultsHistory and graduate/planning tools (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentFactsWorkings": {
+          "working": true,
+          "examples": [
+            "BA5"
+          ]
+        },
+        "ResultsWorkings": {
+          "working": true,
+          "examples": [
+            "U6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 84,
+      "sheet": "Results",
+      "table": "Results",
+      "column": "Cp",
+      "address": "K4",
+      "number": 11,
+      "data_start": 5,
+      "data_end": 30004,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header Raw_History values; buildRawResultsHistory and graduate/planning tools (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentFactsWorkings": {
+          "working": true,
+          "examples": [
+            "BA5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 85,
+      "sheet": "Results",
+      "table": "Results",
+      "column": "Status",
+      "address": "L4",
+      "number": 12,
+      "data_start": 5,
+      "data_end": 30004,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header Raw_History values; buildRawResultsHistory and graduate/planning tools (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentFactsWorkings": {
+          "working": true,
+          "examples": [
+            "BA5"
+          ]
+        },
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "EF5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 86,
+      "sheet": "Results",
+      "table": "Results",
+      "column": "FS",
+      "address": "M4",
+      "number": 13,
+      "data_start": 5,
+      "data_end": 30004,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header Raw_History values; buildRawResultsHistory and graduate/planning tools (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentFactsWorkings": {
+          "working": true,
+          "examples": [
+            "BA5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 87,
+      "sheet": "Results",
+      "table": "Results",
+      "column": "Credit Points Earned",
+      "address": "N4",
+      "number": 14,
+      "data_start": 5,
+      "data_end": 30004,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header Raw_History values; buildRawResultsHistory and graduate/planning tools (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentFactsWorkings": {
+          "working": true,
+          "examples": [
+            "BA5"
+          ]
+        },
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "EX5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 88,
+      "sheet": "Results",
+      "table": "Results",
+      "column": "Credit Points Enrolled",
+      "address": "O4",
+      "number": 15,
+      "data_start": 5,
+      "data_end": 30004,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header Raw_History values; buildRawResultsHistory and graduate/planning tools (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "EX5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 89,
+      "sheet": "Results",
+      "table": "Results",
+      "column": "Enrolled Class Hours",
+      "address": "P4",
+      "number": 16,
+      "data_start": 5,
+      "data_end": 30004,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header Raw_History values; buildRawResultsHistory and graduate/planning tools (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {},
+      "italic": false,
+      "classification": "site"
+    },
+    {
+      "id": 90,
+      "sheet": "Results",
+      "table": "Results",
+      "column": "Latest Commencement Date",
+      "address": "Q4",
+      "number": 17,
+      "data_start": 5,
+      "data_end": 30004,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header Raw_History values; buildRawResultsHistory and graduate/planning tools (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentFactsWorkings": {
+          "working": true,
+          "examples": [
+            "BA5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 91,
+      "sheet": "Students",
+      "table": "Student",
+      "column": "Student ID",
+      "address": "B4",
+      "number": 2,
+      "data_start": 5,
+      "data_end": 1757,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header student detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentWorkings": {
+          "working": true,
+          "examples": [
+            "A5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 92,
+      "sheet": "Students",
+      "table": "Student",
+      "column": "Family Name",
+      "address": "C4",
+      "number": 3,
+      "data_start": 5,
+      "data_end": 1757,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header student detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentFlagsNextSem": {
+          "working": false,
+          "examples": [
+            "C7",
+            "C8"
+          ]
+        },
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "S2"
+          ]
+        },
+        "StudentWorkings": {
+          "working": true,
+          "examples": [
+            "B5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 93,
+      "sheet": "Students",
+      "table": "Student",
+      "column": "Given Name(s)",
+      "address": "D4",
+      "number": 4,
+      "data_start": 5,
+      "data_end": 1757,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header student detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentFlagsNextSem": {
+          "working": false,
+          "examples": [
+            "B7",
+            "B8"
+          ]
+        },
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "T2"
+          ]
+        },
+        "StudentWorkings": {
+          "working": true,
+          "examples": [
+            "C5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 94,
+      "sheet": "Students",
+      "table": "Student",
+      "column": "Status (E599)",
+      "address": "E4",
+      "number": 5,
+      "data_start": 5,
+      "data_end": 1757,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header student detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentWorkings": {
+          "working": true,
+          "examples": [
+            "D5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 95,
+      "sheet": "Students",
+      "table": "Student",
+      "column": "Allow Enrol?",
+      "address": "F4",
+      "number": 6,
+      "data_start": 5,
+      "data_end": 1757,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header student detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "AK2"
+          ]
+        },
+        "StudentWorkings": {
+          "working": true,
+          "examples": [
+            "E5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 96,
+      "sheet": "Students",
+      "table": "Student",
+      "column": "Suspension Flag",
+      "address": "G4",
+      "number": 7,
+      "data_start": 5,
+      "data_end": 1757,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header student detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "AI2"
+          ]
+        },
+        "StudentFactsWorkings": {
+          "working": true,
+          "examples": [
+            "BA5"
+          ]
+        },
+        "StudentWorkings": {
+          "working": true,
+          "examples": [
+            "F5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 97,
+      "sheet": "Students",
+      "table": "Student",
+      "column": "Suspension Names",
+      "address": "H4",
+      "number": 8,
+      "data_start": 5,
+      "data_end": 1757,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header student detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "AJ2"
+          ]
+        },
+        "StudentWorkings": {
+          "working": true,
+          "examples": [
+            "G5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 98,
+      "sheet": "Students",
+      "table": "Student",
+      "column": "Primary Email",
+      "address": "I4",
+      "number": 9,
+      "data_start": 5,
+      "data_end": 1757,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header student detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "U2"
+          ]
+        },
+        "StudentFactsWorkings": {
+          "working": true,
+          "examples": [
+            "BA5"
+          ]
+        },
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "DB5"
+          ]
+        },
+        "StudentWorkings": {
+          "working": true,
+          "examples": [
+            "J5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 99,
+      "sheet": "Students",
+      "table": "Student",
+      "column": "Institute Email Address",
+      "address": "J4",
+      "number": 10,
+      "data_start": 5,
+      "data_end": 1757,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header student detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "V2"
+          ]
+        },
+        "StudentFactsWorkings": {
+          "working": true,
+          "examples": [
+            "BA5"
+          ]
+        },
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "DB5"
+          ]
+        },
+        "StudentWorkings": {
+          "working": true,
+          "examples": [
+            "K5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 100,
+      "sheet": "Students",
+      "table": "Student",
+      "column": "Secondary Email",
+      "address": "K4",
+      "number": 11,
+      "data_start": 5,
+      "data_end": 1757,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header student detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "W2"
+          ]
+        },
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "CR5",
+            "DB5"
+          ]
+        },
+        "StudentWorkings": {
+          "working": true,
+          "examples": [
+            "L5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 101,
+      "sheet": "Students",
+      "table": "Student",
+      "column": "Mobile",
+      "address": "L4",
+      "number": 12,
+      "data_start": 5,
+      "data_end": 1757,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header student detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "X2"
+          ]
+        },
+        "StudentWorkings": {
+          "working": true,
+          "examples": [
+            "M5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 102,
+      "sheet": "Students",
+      "table": "Student",
+      "column": "Date of Birth",
+      "address": "M4",
+      "number": 13,
+      "data_start": 5,
+      "data_end": 1757,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header student detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentWorkings": {
+          "working": true,
+          "examples": [
+            "Q5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 103,
+      "sheet": "Students",
+      "table": "Student",
+      "column": "Gender",
+      "address": "N4",
+      "number": 14,
+      "data_start": 5,
+      "data_end": 1757,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header student detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentWorkings": {
+          "working": true,
+          "examples": [
+            "N5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 104,
+      "sheet": "Students",
+      "table": "Student",
+      "column": "Verified USI",
+      "address": "O4",
+      "number": 15,
+      "data_start": 5,
+      "data_end": 1757,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header student detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentWorkings": {
+          "working": true,
+          "examples": [
+            "H5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 105,
+      "sheet": "Students",
+      "table": "Student",
+      "column": "Visa Type",
+      "address": "P4",
+      "number": 16,
+      "data_start": 5,
+      "data_end": 1757,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header student detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "AA2"
+          ]
+        },
+        "StudentWorkings": {
+          "working": true,
+          "examples": [
+            "I5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 106,
+      "sheet": "Students",
+      "table": "Student",
+      "column": "Citizen/Residency Status (E358)",
+      "address": "Q4",
+      "number": 17,
+      "data_start": 5,
+      "data_end": 1757,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header student detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "Z2"
+          ]
+        },
+        "StudentWorkings": {
+          "working": true,
+          "examples": [
+            "R5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 107,
+      "sheet": "Students",
+      "table": "Student",
+      "column": "Country of Birth",
+      "address": "R4",
+      "number": 18,
+      "data_start": 5,
+      "data_end": 1757,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header student detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {},
+      "italic": false,
+      "classification": "site"
+    },
+    {
+      "id": 108,
+      "sheet": "Students",
+      "table": "Student",
+      "column": "Earliest MP course",
+      "address": "S4",
+      "number": 19,
+      "data_start": 5,
+      "data_end": 1757,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header student detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {},
+      "italic": false,
+      "classification": "site"
+    },
+    {
+      "id": 109,
+      "sheet": "Students",
+      "table": "Student",
+      "column": "Earliest MP enrolled date",
+      "address": "T4",
+      "number": 20,
+      "data_start": 5,
+      "data_end": 1757,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header student detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {},
+      "italic": false,
+      "classification": "site"
+    },
+    {
+      "id": 110,
+      "sheet": "Students",
+      "table": "Student",
+      "column": "Allow Statement Of Results?",
+      "address": "U4",
+      "number": 21,
+      "data_start": 5,
+      "data_end": 1757,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header student detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {},
+      "italic": false,
+      "classification": "site"
+    },
+    {
+      "id": 111,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Directorate",
+      "address": "A7",
+      "number": 1,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        },
+        "InternationalOfficeWorkings": {
+          "working": true,
+          "examples": [
+            "AR8",
+            "AS8"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 112,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Department",
+      "address": "B7",
+      "number": 2,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 113,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Accepted/Offered",
+      "address": "C7",
+      "number": 3,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        },
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "AC2"
+          ]
+        },
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "CB5",
+            "CK5"
+          ]
+        },
+        "InternationalOfficeWorkings": {
+          "working": true,
+          "examples": [
+            "BB8",
+            "CQ8"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 114,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Course Code",
+      "address": "D7",
+      "number": 4,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        },
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "J2"
+          ]
+        },
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "CB5",
+            "CL5"
+          ]
+        },
+        "InternationalOfficeWorkings": {
+          "working": true,
+          "examples": [
+            "AR8",
+            "AT8"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 115,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Course Description",
+      "address": "E7",
+      "number": 5,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 116,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "External Code",
+      "address": "F7",
+      "number": 6,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        },
+        "InternationalOfficeWorkings": {
+          "working": true,
+          "examples": [
+            "CQ8",
+            "CQ9"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 117,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Campus",
+      "address": "G7",
+      "number": 7,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 118,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "New/Continuing",
+      "address": "H7",
+      "number": 8,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "DL7",
+            "EL7"
+          ]
+        },
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "CB5",
+            "CK5"
+          ]
+        },
+        "InternationalOfficeWorkings": {
+          "working": true,
+          "examples": [
+            "BA8",
+            "CQ8"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 119,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Start Date",
+      "address": "I7",
+      "number": 9,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        },
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "AD2"
+          ]
+        },
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "CB5",
+            "CG5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 120,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "End Date",
+      "address": "J7",
+      "number": 10,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 121,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Location as at 1-Jul",
+      "address": "K7",
+      "number": 11,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 122,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Student ID",
+      "address": "L7",
+      "number": 12,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Triage": {
+          "working": false,
+          "examples": [
+            "I5",
+            "K5"
+          ]
+        },
+        "Email&PhoneChaser": {
+          "working": false,
+          "examples": [
+            "AW176",
+            "AX176"
+          ]
+        },
+        "Stats": {
+          "working": false,
+          "examples": [
+            "ED7",
+            "EL7"
+          ]
+        },
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "J2"
+          ]
+        },
+        "chaserWorkings": {
+          "working": true,
+          "examples": [
+            "N5",
+            "O5"
+          ]
+        },
+        "ContactRegisterWorkings": {
+          "working": true,
+          "examples": [
+            "A5",
+            "R5"
+          ]
+        },
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "CC5",
+            "DA5"
+          ]
+        },
+        "EmailExclusionsWorkings": {
+          "working": true,
+          "examples": [
+            "AD6",
+            "AD7"
+          ]
+        },
+        "StudentFlagsNextSemWorkings": {
+          "working": true,
+          "examples": [
+            "K7",
+            "L7"
+          ]
+        },
+        "InternationalOfficeWorkings": {
+          "working": true,
+          "examples": [
+            "AR8",
+            "AS8"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 123,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Family + Given Name",
+      "address": "M7",
+      "number": 13,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Email&PhoneChaser": {
+          "working": false,
+          "examples": [
+            "AW176",
+            "AX176"
+          ]
+        },
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        },
+        "chaserWorkings": {
+          "working": true,
+          "examples": [
+            "N5",
+            "O5"
+          ]
+        },
+        "InternationalOfficeWorkings": {
+          "working": true,
+          "examples": [
+            "AS8",
+            "AT8"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 124,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Birth Date",
+      "address": "N7",
+      "number": 14,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        },
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "Y2"
+          ]
+        },
+        "ContactRegisterWorkings": {
+          "working": true,
+          "examples": [
+            "R5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 125,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Gender",
+      "address": "O7",
+      "number": 15,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 126,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Passport",
+      "address": "P7",
+      "number": 16,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 127,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Nationality",
+      "address": "Q7",
+      "number": 17,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Triage": {
+          "working": false,
+          "examples": [
+            "N5",
+            "N6"
+          ]
+        },
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        },
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "Z2"
+          ]
+        },
+        "ContactRegisterWorkings": {
+          "working": true,
+          "examples": [
+            "R5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 128,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Primary Email",
+      "address": "R7",
+      "number": 18,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Triage": {
+          "working": false,
+          "examples": [
+            "I5",
+            "K5"
+          ]
+        },
+        "Email&PhoneChaser": {
+          "working": false,
+          "examples": [
+            "BA176",
+            "BA177"
+          ]
+        },
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EK7",
+            "EL7"
+          ]
+        },
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "U2"
+          ]
+        },
+        "chaserWorkings": {
+          "working": true,
+          "examples": [
+            "F5",
+            "R5"
+          ]
+        },
+        "ContactRegisterWorkings": {
+          "working": true,
+          "examples": [
+            "A5",
+            "R5"
+          ]
+        },
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "CG5",
+            "CM5"
+          ]
+        },
+        "EmailsAddWorkings": {
+          "working": true,
+          "examples": [
+            "DM10",
+            "EB10"
+          ]
+        },
+        "EmailExclusionsWorkings": {
+          "working": true,
+          "examples": [
+            "AD6",
+            "AD7"
+          ]
+        },
+        "InternationalOfficeWorkings": {
+          "working": true,
+          "examples": [
+            "EY2",
+            "BE8"
+          ]
+        },
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "AJ6",
+            "AJ7"
+          ]
+        },
+        "AcceptedInternationalWorkings": {
+          "working": true,
+          "examples": [
+            "AD7",
+            "AH7"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 129,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Institute Email",
+      "address": "S7",
+      "number": 19,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Triage": {
+          "working": false,
+          "examples": [
+            "L5",
+            "L6"
+          ]
+        },
+        "Email&PhoneChaser": {
+          "working": false,
+          "examples": [
+            "AZ176",
+            "AZ177"
+          ]
+        },
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        },
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "V2"
+          ]
+        },
+        "chaserWorkings": {
+          "working": true,
+          "examples": [
+            "F5",
+            "Q5"
+          ]
+        },
+        "ContactRegisterWorkings": {
+          "working": true,
+          "examples": [
+            "A5",
+            "R5"
+          ]
+        },
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "CG5",
+            "CM5"
+          ]
+        },
+        "EmailsAddWorkings": {
+          "working": true,
+          "examples": [
+            "DM10",
+            "EB10"
+          ]
+        },
+        "EmailExclusionsWorkings": {
+          "working": true,
+          "examples": [
+            "AD6",
+            "AD7"
+          ]
+        },
+        "InternationalOfficeWorkings": {
+          "working": true,
+          "examples": [
+            "BF8",
+            "BF9"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 130,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Mobile",
+      "address": "T7",
+      "number": 20,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Email&PhoneChaser": {
+          "working": false,
+          "examples": [
+            "AY176",
+            "AY177"
+          ]
+        },
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        },
+        "chaserWorkings": {
+          "working": true,
+          "examples": [
+            "P5",
+            "P6"
+          ]
+        },
+        "ContactRegisterWorkings": {
+          "working": true,
+          "examples": [
+            "R5"
+          ]
+        },
+        "InternationalOfficeWorkings": {
+          "working": true,
+          "examples": [
+            "AW8",
+            "CM8"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 131,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Term Address",
+      "address": "U7",
+      "number": 21,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 132,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Term Suburb",
+      "address": "V7",
+      "number": 22,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 133,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Term Pcode",
+      "address": "W7",
+      "number": 23,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 134,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Term Council",
+      "address": "X7",
+      "number": 24,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 135,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Agent ",
+      "address": "Y7",
+      "number": 25,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Triage": {
+          "working": false,
+          "examples": [
+            "R5",
+            "R6"
+          ]
+        },
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        },
+        "InternationalOfficeWorkings": {
+          "working": true,
+          "examples": [
+            "BQ8",
+            "CR8"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 136,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Agent Contact",
+      "address": "Z7",
+      "number": 26,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 137,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Agent Email",
+      "address": "AA7",
+      "number": 27,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 138,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Visa Type",
+      "address": "AB7",
+      "number": 28,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        },
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "AA2"
+          ]
+        },
+        "ContactRegisterWorkings": {
+          "working": true,
+          "examples": [
+            "R5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 139,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Visa Expiry",
+      "address": "AC7",
+      "number": 29,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 140,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Online Offshore?",
+      "address": "AD7",
+      "number": 30,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 141,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "USI",
+      "address": "AE7",
+      "number": 31,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        },
+        "ContactRegisterWorkings": {
+          "working": true,
+          "examples": [
+            "R5"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 142,
+      "sheet": "InternationalOffice",
+      "table": "InternationalsIO",
+      "column": "Notes",
+      "address": "AF7",
+      "number": 32,
+      "data_start": 8,
+      "data_end": 1308,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header international detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "Stats": {
+          "working": false,
+          "examples": [
+            "EL7"
+          ]
+        },
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "AG2"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 143,
+      "sheet": "Applications",
+      "table": "StrataApplications",
+      "column": "Created",
+      "address": "A5",
+      "number": 1,
+      "data_start": 6,
+      "data_end": 505,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header application detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "Z6",
+            "AA6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 144,
+      "sheet": "Applications",
+      "table": "StrataApplications",
+      "column": "Earliest Intake Start Date",
+      "address": "B5",
+      "number": 2,
+      "data_start": 6,
+      "data_end": 505,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header application detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "AL6",
+            "DK6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 145,
+      "sheet": "Applications",
+      "table": "StrataApplications",
+      "column": "Earliest Mainstream Intake",
+      "address": "C5",
+      "number": 3,
+      "data_start": 6,
+      "data_end": 505,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header application detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "DK6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 146,
+      "sheet": "Applications",
+      "table": "StrataApplications",
+      "column": "Student ID",
+      "address": "D5",
+      "number": 4,
+      "data_start": 6,
+      "data_end": 505,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header application detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "AA6",
+            "AO6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 147,
+      "sheet": "Applications",
+      "table": "StrataApplications",
+      "column": "Given Name",
+      "address": "E5",
+      "number": 5,
+      "data_start": 6,
+      "data_end": 505,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header application detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "DK6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 148,
+      "sheet": "Applications",
+      "table": "StrataApplications",
+      "column": "Family Name",
+      "address": "F5",
+      "number": 6,
+      "data_start": 6,
+      "data_end": 505,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header application detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "DK6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 149,
+      "sheet": "Applications",
+      "table": "StrataApplications",
+      "column": "Status",
+      "address": "G5",
+      "number": 7,
+      "data_start": 6,
+      "data_end": 505,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header application detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "BC6",
+            "BD6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 150,
+      "sheet": "Applications",
+      "table": "StrataApplications",
+      "column": "Email Address",
+      "address": "H5",
+      "number": 8,
+      "data_start": 6,
+      "data_end": 505,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header application detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "DB5"
+          ]
+        },
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "Z6",
+            "AG6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 151,
+      "sheet": "Applications",
+      "table": "StrataApplications",
+      "column": "Enrolment Form",
+      "address": "I5",
+      "number": 9,
+      "data_start": 6,
+      "data_end": 505,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header application detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "BK6",
+            "DK6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 152,
+      "sheet": "Applications",
+      "table": "StrataApplications",
+      "column": "Verified USI",
+      "address": "J5",
+      "number": 10,
+      "data_start": 6,
+      "data_end": 505,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header application detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "BJ6",
+            "DK6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 153,
+      "sheet": "Applications",
+      "table": "StrataApplications",
+      "column": "Basis",
+      "address": "K5",
+      "number": 11,
+      "data_start": 6,
+      "data_end": 505,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header application detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "DK6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 154,
+      "sheet": "Applications",
+      "table": "StrataApplications",
+      "column": "Type",
+      "address": "L5",
+      "number": 12,
+      "data_start": 6,
+      "data_end": 505,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header application detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "AK6",
+            "CB6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 155,
+      "sheet": "Applications",
+      "table": "StrataApplications",
+      "column": "Sex",
+      "address": "M5",
+      "number": 13,
+      "data_start": 6,
+      "data_end": 505,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header application detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "DK6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 156,
+      "sheet": "Applications",
+      "table": "StrataApplications",
+      "column": "Mobile",
+      "address": "N5",
+      "number": 14,
+      "data_start": 6,
+      "data_end": 505,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header application detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "AC6",
+            "BP6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 157,
+      "sheet": "Applications",
+      "table": "StrataApplications",
+      "column": "Name",
+      "address": "O5",
+      "number": 15,
+      "data_start": 6,
+      "data_end": 505,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header application detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "DK6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 158,
+      "sheet": "Applications",
+      "table": "StrataApplications",
+      "column": "Birth Date",
+      "address": "P5",
+      "number": 16,
+      "data_start": 6,
+      "data_end": 505,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header application detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "DK6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 159,
+      "sheet": "Applications",
+      "table": "StrataApplications",
+      "column": "Description",
+      "address": "Q5",
+      "number": 17,
+      "data_start": 6,
+      "data_end": 505,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header application detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "DK6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 160,
+      "sheet": "Applications",
+      "table": "StrataApplications",
+      "column": "Family + Given Name",
+      "address": "R5",
+      "number": 18,
+      "data_start": 6,
+      "data_end": 505,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header application detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "DK6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 161,
+      "sheet": "Applications",
+      "table": "StrataApplications",
+      "column": "Column1",
+      "address": "S5",
+      "number": 19,
+      "data_start": 6,
+      "data_end": 505,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header application detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "DK6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 162,
+      "sheet": "Applications",
+      "table": "StrataApplications",
+      "column": "Column2",
+      "address": "T5",
+      "number": 20,
+      "data_start": 6,
+      "data_end": 505,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header application detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "DK6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 163,
+      "sheet": "Applications",
+      "table": "StrataApplications",
+      "column": "Column3",
+      "address": "U5",
+      "number": 21,
+      "data_start": 6,
+      "data_end": 505,
+      "site": true,
+      "siteEvidence": [
+        "enrichStudentRecords: per-header application detail values (workbook-parser-worker.js and script.js fallback)"
+      ],
+      "consumers": {
+        "ApplicationsWorkings": {
+          "working": true,
+          "examples": [
+            "DK6"
+          ]
+        }
+      },
+      "italic": true,
+      "classification": "site"
+    },
+    {
+      "id": 164,
+      "sheet": "AcceptedInternational",
+      "table": "InternationalsStrataAccepted",
+      "column": "Student ID",
+      "address": "A6",
+      "number": 1,
+      "data_start": 7,
+      "data_end": 306,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "CK5"
+          ]
+        },
+        "AcceptedInternationalWorkings": {
+          "working": true,
+          "examples": [
+            "W7",
+            "X7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 165,
+      "sheet": "AcceptedInternational",
+      "table": "InternationalsStrataAccepted",
+      "column": "Given Name",
+      "address": "B6",
+      "number": 2,
+      "data_start": 7,
+      "data_end": 306,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "AcceptedInternationalWorkings": {
+          "working": true,
+          "examples": [
+            "AR7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 166,
+      "sheet": "AcceptedInternational",
+      "table": "InternationalsStrataAccepted",
+      "column": "Family Name",
+      "address": "C6",
+      "number": 3,
+      "data_start": 7,
+      "data_end": 306,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "AcceptedInternationalWorkings": {
+          "working": true,
+          "examples": [
+            "AR7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 167,
+      "sheet": "AcceptedInternational",
+      "table": "InternationalsStrataAccepted",
+      "column": "Code",
+      "address": "D6",
+      "number": 4,
+      "data_start": 7,
+      "data_end": 306,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "AcceptedInternationalWorkings": {
+          "working": true,
+          "examples": [
+            "AR7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 168,
+      "sheet": "AcceptedInternational",
+      "table": "InternationalsStrataAccepted",
+      "column": "Status",
+      "address": "E6",
+      "number": 5,
+      "data_start": 7,
+      "data_end": 306,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "CK5"
+          ]
+        },
+        "AcceptedInternationalWorkings": {
+          "working": true,
+          "examples": [
+            "AR7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 169,
+      "sheet": "AcceptedInternational",
+      "table": "InternationalsStrataAccepted",
+      "column": "Visa Type",
+      "address": "F6",
+      "number": 6,
+      "data_start": 7,
+      "data_end": 306,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "AcceptedInternationalWorkings": {
+          "working": true,
+          "examples": [
+            "AR7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 170,
+      "sheet": "AcceptedInternational",
+      "table": "InternationalsStrataAccepted",
+      "column": "Institute Email Address",
+      "address": "G6",
+      "number": 7,
+      "data_start": 7,
+      "data_end": 306,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "DB5"
+          ]
+        },
+        "AcceptedInternationalWorkings": {
+          "working": true,
+          "examples": [
+            "W7",
+            "AR7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 171,
+      "sheet": "AcceptedInternational",
+      "table": "InternationalsStrataAccepted",
+      "column": "Primary Email",
+      "address": "H6",
+      "number": 8,
+      "data_start": 7,
+      "data_end": 306,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "DB5"
+          ]
+        },
+        "AcceptedInternationalWorkings": {
+          "working": true,
+          "examples": [
+            "W7",
+            "AC7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 172,
+      "sheet": "AcceptedInternational",
+      "table": "InternationalsStrataAccepted",
+      "column": "Secondary Email",
+      "address": "I6",
+      "number": 9,
+      "data_start": 7,
+      "data_end": 306,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "DB5"
+          ]
+        },
+        "AcceptedInternationalWorkings": {
+          "working": true,
+          "examples": [
+            "AR7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 173,
+      "sheet": "AcceptedInternational",
+      "table": "InternationalsStrataAccepted",
+      "column": "Mobile",
+      "address": "J6",
+      "number": 10,
+      "data_start": 7,
+      "data_end": 306,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "AcceptedInternationalWorkings": {
+          "working": true,
+          "examples": [
+            "Y7",
+            "AR7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 174,
+      "sheet": "AcceptedInternational",
+      "table": "InternationalsStrataAccepted",
+      "column": "Family + Given Name2",
+      "address": "K6",
+      "number": 11,
+      "data_start": 7,
+      "data_end": 306,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "AcceptedInternationalWorkings": {
+          "working": true,
+          "examples": [
+            "AR7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 175,
+      "sheet": "AcceptedInternational",
+      "table": "InternationalsStrataAccepted",
+      "column": "Family + Given Name3",
+      "address": "L6",
+      "number": 12,
+      "data_start": 7,
+      "data_end": 306,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "AcceptedInternationalWorkings": {
+          "working": true,
+          "examples": [
+            "AR7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 176,
+      "sheet": "AcceptedInternational",
+      "table": "InternationalsStrataAccepted",
+      "column": "Family + Given Name4",
+      "address": "M6",
+      "number": 13,
+      "data_start": 7,
+      "data_end": 306,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "AcceptedInternationalWorkings": {
+          "working": true,
+          "examples": [
+            "AR7"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 177,
+      "sheet": "Diploma",
+      "table": "MPDiplomaGraduates",
+      "column": "Student ID",
+      "address": "B6",
+      "number": 2,
+      "data_start": 7,
+      "data_end": 1126,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "J2"
+          ]
+        },
+        "ContactRegisterWorkings": {
+          "working": true,
+          "examples": [
+            "A5",
+            "R5"
+          ]
+        },
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "DA5"
+          ]
+        },
+        "EmailExclusionsWorkings": {
+          "working": true,
+          "examples": [
+            "AD6",
+            "AD7"
+          ]
+        },
+        "DiplomaWorkings": {
+          "working": true,
+          "examples": [
+            "AX4",
+            "AX5"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 178,
+      "sheet": "Diploma",
+      "table": "MPDiplomaGraduates",
+      "column": "Family Name provided or from Strata",
+      "address": "C6",
+      "number": 3,
+      "data_start": 7,
+      "data_end": 1126,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "DiplomaWorkings": {
+          "working": true,
+          "examples": [
+            "AY4",
+            "AY5"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 179,
+      "sheet": "Diploma",
+      "table": "MPDiplomaGraduates",
+      "column": "Given Name provided or from Strata",
+      "address": "D6",
+      "number": 4,
+      "data_start": 7,
+      "data_end": 1126,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "DiplomaWorkings": {
+          "working": true,
+          "examples": [
+            "AZ4",
+            "AZ5"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 180,
+      "sheet": "Diploma",
+      "table": "MPDiplomaGraduates",
+      "column": "Full Name provided or from Strata",
+      "address": "E6",
+      "number": 5,
+      "data_start": 7,
+      "data_end": 1126,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "DiplomaWorkings": {
+          "working": true,
+          "examples": [
+            "BA4",
+            "BA5"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 181,
+      "sheet": "Diploma",
+      "table": "MPDiplomaGraduates",
+      "column": "Primary email provided or from Strata",
+      "address": "F6",
+      "number": 6,
+      "data_start": 7,
+      "data_end": 1126,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "DB5"
+          ]
+        },
+        "DiplomaWorkings": {
+          "working": true,
+          "examples": [
+            "BB4",
+            "BB5"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 182,
+      "sheet": "Diploma",
+      "table": "MPDiplomaGraduates",
+      "column": "Status (ES99)",
+      "address": "G6",
+      "number": 7,
+      "data_start": 7,
+      "data_end": 1126,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "DiplomaWorkings": {
+          "working": true,
+          "examples": [
+            "BC4",
+            "BC5"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 183,
+      "sheet": "Diploma",
+      "table": "MPDiplomaGraduates",
+      "column": "Suspension Flag",
+      "address": "H6",
+      "number": 8,
+      "data_start": 7,
+      "data_end": 1126,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "DiplomaWorkings": {
+          "working": true,
+          "examples": [
+            "BD4",
+            "BD5"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 184,
+      "sheet": "Diploma",
+      "table": "MPDiplomaGraduates",
+      "column": "Suspension Name",
+      "address": "I6",
+      "number": 9,
+      "data_start": 7,
+      "data_end": 1126,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "DiplomaWorkings": {
+          "working": true,
+          "examples": [
+            "BE4",
+            "BE5"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 185,
+      "sheet": "Diploma",
+      "table": "MPDiplomaGraduates",
+      "column": "Mobile",
+      "address": "J6",
+      "number": 10,
+      "data_start": 7,
+      "data_end": 1126,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "ContactRegisterWorkings": {
+          "working": true,
+          "examples": [
+            "R5"
+          ]
+        },
+        "DiplomaWorkings": {
+          "working": true,
+          "examples": [
+            "BF4",
+            "BF5"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 186,
+      "sheet": "Diploma",
+      "table": "MPDiplomaGraduates",
+      "column": "Do include in mail outs (YN)",
+      "address": "K6",
+      "number": 11,
+      "data_start": 7,
+      "data_end": 1126,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "DiplomaWorkings": {
+          "working": true,
+          "examples": [
+            "BG4",
+            "BG5"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 187,
+      "sheet": "Diploma",
+      "table": "MPDiplomaGraduates",
+      "column": "Family Name",
+      "address": "L6",
+      "number": 12,
+      "data_start": 7,
+      "data_end": 1126,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "S2"
+          ]
+        },
+        "ContactRegisterWorkings": {
+          "working": true,
+          "examples": [
+            "R5"
+          ]
+        },
+        "DiplomaWorkings": {
+          "working": true,
+          "examples": [
+            "BH4",
+            "BH5"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 188,
+      "sheet": "Diploma",
+      "table": "MPDiplomaGraduates",
+      "column": "Given Name",
+      "address": "M6",
+      "number": 13,
+      "data_start": 7,
+      "data_end": 1126,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "T2"
+          ]
+        },
+        "ContactRegisterWorkings": {
+          "working": true,
+          "examples": [
+            "R5"
+          ]
+        },
+        "DiplomaWorkings": {
+          "working": true,
+          "examples": [
+            "BI4",
+            "BI5"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 189,
+      "sheet": "Diploma",
+      "table": "MPDiplomaGraduates",
+      "column": "Institute Email",
+      "address": "N6",
+      "number": 14,
+      "data_start": 7,
+      "data_end": 1126,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "V2"
+          ]
+        },
+        "ContactRegisterWorkings": {
+          "working": true,
+          "examples": [
+            "A5",
+            "R5"
+          ]
+        },
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "DB5"
+          ]
+        },
+        "EmailsAddWorkings": {
+          "working": true,
+          "examples": [
+            "DM10",
+            "EB10"
+          ]
+        },
+        "EmailExclusionsWorkings": {
+          "working": true,
+          "examples": [
+            "AD6",
+            "AD7"
+          ]
+        },
+        "DiplomaWorkings": {
+          "working": true,
+          "examples": [
+            "BJ4",
+            "BJ5"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 190,
+      "sheet": "Diploma",
+      "table": "MPDiplomaGraduates",
+      "column": "Primary Email",
+      "address": "O6",
+      "number": 15,
+      "data_start": 7,
+      "data_end": 1126,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "StudentsWebWorkings": {
+          "working": true,
+          "examples": [
+            "U2"
+          ]
+        },
+        "ContactRegisterWorkings": {
+          "working": true,
+          "examples": [
+            "A5",
+            "R5"
+          ]
+        },
+        "MailEngineWorkings": {
+          "working": true,
+          "examples": [
+            "DB5"
+          ]
+        },
+        "DiplomaWorkings": {
+          "working": true,
+          "examples": [
+            "BK4",
+            "BK5"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 191,
+      "sheet": "Diploma",
+      "table": "MPDiplomaGraduates",
+      "column": "Split family name",
+      "address": "P6",
+      "number": 16,
+      "data_start": 7,
+      "data_end": 1126,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "DiplomaWorkings": {
+          "working": true,
+          "examples": [
+            "BL4",
+            "BL5"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 192,
+      "sheet": "Diploma",
+      "table": "MPDiplomaGraduates",
+      "column": "Split given name",
+      "address": "Q6",
+      "number": 17,
+      "data_start": 7,
+      "data_end": 1126,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "DiplomaWorkings": {
+          "working": true,
+          "examples": [
+            "BM4",
+            "BM5"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 193,
+      "sheet": "Diploma",
+      "table": "MPDiplomaGraduates",
+      "column": "Column4",
+      "address": "R6",
+      "number": 18,
+      "data_start": 7,
+      "data_end": 1126,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "DiplomaWorkings": {
+          "working": true,
+          "examples": [
+            "BN4",
+            "BN5"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    },
+    {
+      "id": 194,
+      "sheet": "Diploma",
+      "table": "MPDiplomaGraduates",
+      "column": "Column5",
+      "address": "S6",
+      "number": 19,
+      "data_start": 7,
+      "data_end": 1126,
+      "site": false,
+      "siteEvidence": [],
+      "consumers": {
+        "DiplomaWorkings": {
+          "working": true,
+          "examples": [
+            "BO4",
+            "BO5"
+          ]
+        }
+      },
+      "italic": false,
+      "classification": "working only"
+    }
+  ],
+  "workingSheets": [
+    "APPHistoryWorkings",
+    "AcceptedInternationalWorkings",
+    "ApplicationsWorkings",
+    "ContactRegisterWorkings",
+    "DiplomaWorkings",
+    "EmailExclusionsWorkings",
+    "EmailNextSemWorkings",
+    "EmailsAddWorkings",
+    "InternationalOfficeWorkings",
+    "MailEngineWorkings",
+    "ResultsWorkings",
+    "StudentFactsWorkings",
+    "StudentFlagsNextSemWorkings",
+    "StudentWorkings",
+    "StudentsWebWorkings",
+    "SuppsHoldsWorkings",
+    "chaserWorkings"
+  ],
+  "dynamicFormulaSheets": [],
+  "excludedUncolouredSheets": [
+    "CIV",
+    "CIVProvided",
+    "CIVStrata"
+  ],
+  "definitions": {
+    "site": "Actual value imports in the site parser, including conditional fallback/source-detail reads and whole-sheet email exclusion scans. Loading a sheet name alone is not a direct read.",
+    "formula": "Cross-sheet cell/range, table/structured, defined-name or named-function references. Same-sheet-only formulas excluded. Whole-table/range references include all intersecting data columns.",
+    "priority": "Site green first; italic if also consumed by another sheet formula. Otherwise purple for any non-working consumer; blue only when all consumers are working sheets. Unreferenced headings retain their original formatting."
+  },
+  "crtReviewHeadingCorrection": {
+    "headings": {
+      "W7": "Review Student ID",
+      "X7": "Proposed credit codes",
+      "Y7": "Credit document",
+      "Z7": "Amendment codes",
+      "AA7": "Amendment document"
+    },
+    "site": true,
+    "italic": false,
+    "otherSheetConsumers": {
+      "W7": {},
+      "X7": {},
+      "Y7": {},
+      "Z7": {},
+      "AA7": {}
+    }
+  }
+}

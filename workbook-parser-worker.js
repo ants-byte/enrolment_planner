@@ -83,7 +83,7 @@ const SOURCE_SHEET_NAMES = [
   'Student Flags', 'STUDENT FLAGS', 'student flags',
   'Student_Flags', 'STUDENT_FLAGS', 'student_flags',
   'Student notes', 'Student notes ts',
-  'Applications', 'APP APR', 'APP APR History', 'EmailsAdd', 'EmailExclusions', 'InternationalOffice', 'CRT',
+  'Applications', 'APP APR', 'APP APR History', 'EmailsAdd', 'EmailExclusions', 'InternationalOffice', 'Supps&Holds', 'CRT',
   'EmailLists', 'Email&PhoneChaser', 'Stats', 'Triage',
 ];
 const TRIAGE_SHEET_NAMES = ['Triage', 'TRIAGE', 'triage'];
@@ -524,6 +524,37 @@ function enrichStudentRecords(workbook, records) {
         record.International_Office_Location = row[10] || '';
       }
     });
+  }
+  const suppSheet = workbook.Sheets?.['Supps&Holds'];
+  if (suppSheet) {
+    const rows = XLSX.utils.sheet_to_json(suppSheet, { header: 1, defval: '', raw: false });
+    const header = rows.findIndex(row => row.some(value => normalizeHeader(value) === 'studentid') && row.some(value => normalizeHeader(value) === 'enrolmentunit'));
+    if (header >= 0) {
+      const headers = rows[header].map(normalizeHeader), at = label => headers.indexOf(normalizeHeader(label));
+      const details = ['Previous Result ID','Grade','Supplementary and Assignment Exam Marks','Comments'];
+      const pending = new Map();
+      for (const row of rows.slice(header + 1)) {
+        const record = byId.get(normalizeStudentId(row[at('Student ID')]));
+        const code = String(row[at('Enrolment Unit')] || '').trim().toUpperCase();
+        if (!record || !code) continue;
+        const history = (record.Raw_History || []).filter(entry => String(entry['Enrolment Unit'] || '').trim().toUpperCase() === code);
+        const ungraded = history.some(entry => !String(entry['Result ID'] || '').trim() || /^(?:X?H)$/i.test(String(entry['Result ID']).trim()));
+        const enrolled = String(record.Strata_Enrolment_Subjects || '').split(/[,;\s]+/).includes(code) ||
+          (record.Raw_Enrolments || []).some(entry => String(entry['Enrolment Unit'] || entry['Module/UoC ID'] || '').trim().toUpperCase() === code && !/^W/i.test(String(entry.Status || '').trim()));
+        if (!ungraded && !(enrolled && !history.length)) continue;
+        const supplied = details.flatMap(label => {
+          const value = String(row[at(label)] ?? '').trim();
+          return value ? [`${label}: ${value}`] : [];
+        });
+        if (!supplied.length) continue;
+        if (!pending.has(record)) pending.set(record,new Set());
+        pending.get(record).add(`${code} — ${supplied.join('; ')}`);
+      }
+      for (const [record,entries] of pending) {
+        const existing = String(record.SuppsAndHolds || '').trim();
+        record.SuppsAndHolds = [...new Set([...(existing && existing !== '0' ? existing.split(/\r?\n/) : []),...entries])].join('\n');
+      }
+    }
   }
   return records;
 }

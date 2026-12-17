@@ -1,0 +1,1864 @@
+[
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Row #",
+    "status": "Internal only",
+    "site": "Workbook row/source helper or spare column; no corresponding site field is needed for the business output."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Student ID",
+    "status": "Available",
+    "site": "script.js:37670 / renderStaffCapstone and analyseBit371Candidate; planning/concurrent choices are available under Plan / major and are temporary site overrides."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Family Name",
+    "status": "Available",
+    "site": "script.js:37670 / renderStaffCapstone and analyseBit371Candidate; planning/concurrent choices are available under Plan / major and are temporary site overrides."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Given Name",
+    "status": "Available",
+    "site": "script.js:37670 / renderStaffCapstone and analyseBit371Candidate; planning/concurrent choices are available under Plan / major and are temporary site overrides."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Emails",
+    "status": "Available",
+    "site": "script.js:37670 / renderStaffCapstone and analyseBit371Candidate; planning/concurrent choices are available under Plan / major and are temporary site overrides."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Prerequisites",
+    "status": "Available",
+    "site": "script.js:37670 / renderStaffCapstone and analyseBit371Candidate; planning/concurrent choices are available under Plan / major and are temporary site overrides."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Stream",
+    "status": "Available",
+    "site": "script.js:37670 / renderStaffCapstone and analyseBit371Candidate; planning/concurrent choices are available under Plan / major and are temporary site overrides."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Past-year mean grade",
+    "status": "Available",
+    "site": "script.js:37670 / renderStaffCapstone and analyseBit371Candidate; planning/concurrent choices are available under Plan / major and are temporary site overrides."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Semesters Remaining (stream sensitive)",
+    "status": "Available",
+    "site": "script.js:37670 / renderStaffCapstone and analyseBit371Candidate; planning/concurrent choices are available under Plan / major and are temporary site overrides."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Count of passed",
+    "status": "Available",
+    "site": "script.js:37670 / renderStaffCapstone and analyseBit371Candidate; planning/concurrent choices are available under Plan / major and are temporary site overrides."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "NS",
+    "status": "Available",
+    "site": "script.js:37670 / renderStaffCapstone and analyseBit371Candidate; planning/concurrent choices are available under Plan / major and are temporary site overrides."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "BA",
+    "status": "Available",
+    "site": "script.js:37670 / renderStaffCapstone and analyseBit371Candidate; planning/concurrent choices are available under Plan / major and are temporary site overrides."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "SD",
+    "status": "Available",
+    "site": "script.js:37670 / renderStaffCapstone and analyseBit371Candidate; planning/concurrent choices are available under Plan / major and are temporary site overrides."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "BIT242 pass",
+    "status": "Available",
+    "site": "script.js:37670 / renderStaffCapstone and analyseBit371Candidate; planning/concurrent choices are available under Plan / major and are temporary site overrides."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Subjects passed - code and grade",
+    "status": "Available",
+    "site": "script.js:37670 / renderStaffCapstone and analyseBit371Candidate; planning/concurrent choices are available under Plan / major and are temporary site overrides."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Current enrolments",
+    "status": "Available",
+    "site": "script.js:37670 / renderStaffCapstone and analyseBit371Candidate; planning/concurrent choices are available under Plan / major and are temporary site overrides."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Major",
+    "status": "Partial / different",
+    "site": "The selected/inferred Stream and NS/BA/SD counts provide this information, without the two separate workbook columns. script.js:37670 / renderStaffCapstone and analyseBit371Candidate"
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Major count",
+    "status": "Partial / different",
+    "site": "The selected/inferred Stream and NS/BA/SD counts provide this information, without the two separate workbook columns. script.js:37670 / renderStaffCapstone and analyseBit371Candidate"
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Too many electives at graduation?",
+    "status": "Available",
+    "site": "script.js:37670 / renderStaffCapstone and analyseBit371Candidate; planning/concurrent choices are available under Plan / major and are temporary site overrides."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Concurrent majors needed",
+    "status": "Available",
+    "site": "script.js:37670 / renderStaffCapstone and analyseBit371Candidate; planning/concurrent choices are available under Plan / major and are temporary site overrides."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Eligible major choices",
+    "status": "Partial / different",
+    "site": "Viable major counts are bold and Plan / major can test a stream. The site does not display the same separate eligible-major list. script.js:37670 / renderStaffCapstone and analyseBit371Candidate"
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Subjects remaining",
+    "status": "Available",
+    "site": "script.js:37670 / renderStaffCapstone and analyseBit371Candidate; planning/concurrent choices are available under Plan / major and are temporary site overrides."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Requirements still needed",
+    "status": "Available",
+    "site": "script.js:37670 / renderStaffCapstone and analyseBit371Candidate; planning/concurrent choices are available under Plan / major and are temporary site overrides."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Planning enrolments",
+    "status": "Available",
+    "site": "script.js:37670 / renderStaffCapstone and analyseBit371Candidate; planning/concurrent choices are available under Plan / major and are temporary site overrides."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Planned concurrent subjects",
+    "status": "Available",
+    "site": "script.js:37670 / renderStaffCapstone and analyseBit371Candidate; planning/concurrent choices are available under Plan / major and are temporary site overrides."
+  },
+  {
+    "sheet": "BIT371",
+    "table": "BIT371Students",
+    "column": "Candidate",
+    "status": "Partial / different",
+    "site": "The site uses candidate/review/completed/current statuses and filters; it is not the same Yes/No workbook field or guaranteed identical cohort. script.js:37670 / renderStaffCapstone and analyseBit371Candidate"
+  },
+  {
+    "sheet": "graduates",
+    "table": "GraduatesStudents",
+    "column": "Student ID",
+    "status": "Available",
+    "site": "script.js:36897 / Graduate Results; score uses unrounded numeric marks for ranking; history includes code, grade, mark and date."
+  },
+  {
+    "sheet": "graduates",
+    "table": "GraduatesStudents",
+    "column": "Family name",
+    "status": "Available",
+    "site": "script.js:36897 / Graduate Results; score uses unrounded numeric marks for ranking; history includes code, grade, mark and date."
+  },
+  {
+    "sheet": "graduates",
+    "table": "GraduatesStudents",
+    "column": "Given name",
+    "status": "Available",
+    "site": "script.js:36897 / Graduate Results; score uses unrounded numeric marks for ranking; history includes code, grade, mark and date."
+  },
+  {
+    "sheet": "graduates",
+    "table": "GraduatesStudents",
+    "column": "Average score - all BIT study",
+    "status": "Available",
+    "site": "script.js:36897 / Graduate Results; score uses unrounded numeric marks for ranking; history includes code, grade, mark and date."
+  },
+  {
+    "sheet": "graduates",
+    "table": "GraduatesStudents",
+    "column": "Overall award rank",
+    "status": "Missing",
+    "site": "Graduate Results sorts by score and offers Best 3 views, but does not display an ordinal overall-rank column for every student."
+  },
+  {
+    "sheet": "graduates",
+    "table": "GraduatesStudents",
+    "column": "Major",
+    "status": "Available",
+    "site": "script.js:36897 / Graduate Results; score uses unrounded numeric marks for ranking; history includes code, grade, mark and date."
+  },
+  {
+    "sheet": "graduates",
+    "table": "GraduatesStudents",
+    "column": "Award highlight",
+    "status": "Partial / different",
+    "site": "Best 3 and Best 3 by major identify leaders/ties, but there is no equivalent combined gold/darker-gold award flag on the All students table. script.js:36897 / Graduate Results"
+  },
+  {
+    "sheet": "graduates",
+    "table": "GraduatesStudents",
+    "column": "Emails",
+    "status": "Available",
+    "site": "script.js:36897 / Graduate Results; score uses unrounded numeric marks for ranking; history includes code, grade, mark and date."
+  },
+  {
+    "sheet": "graduates",
+    "table": "GraduatesStudents",
+    "column": "Completion count (planning)",
+    "status": "Partial / different",
+    "site": "History/completed/current information is elsewhere in the site; Graduate Results does not reproduce the workbook provisional-completion count and confirmed-count columns. It selects confirmed graduates using passed subjects/earned credits. script.js:38339 / Full student details"
+  },
+  {
+    "sheet": "graduates",
+    "table": "GraduatesStudents",
+    "column": "Confirmed completed",
+    "status": "Partial / different",
+    "site": "History/completed/current information is elsewhere in the site; Graduate Results does not reproduce the workbook provisional-completion count and confirmed-count columns. It selects confirmed graduates using passed subjects/earned credits. script.js:38339 / Full student details"
+  },
+  {
+    "sheet": "graduates",
+    "table": "GraduatesStudents",
+    "column": "Suspension",
+    "status": "Available",
+    "site": "Available in Full student details > Status and Triage, rather than the graduate table. script.js:38339 / Full student details"
+  },
+  {
+    "sheet": "graduates",
+    "table": "GraduatesStudents",
+    "column": "First semester of enrolment",
+    "status": "Partial / different",
+    "site": "Site entry-cohort filtering uses the recorded intake date, while this workbook infers first study from non-credit result dates. First/last result dates are displayed, but the inferred semester field is not. script.js:36897 / Graduate Results"
+  },
+  {
+    "sheet": "graduates",
+    "table": "GraduatesStudents",
+    "column": "Passed results - code and score",
+    "status": "Available",
+    "site": "script.js:36897 / Graduate Results; score uses unrounded numeric marks for ranking; history includes code, grade, mark and date."
+  },
+  {
+    "sheet": "graduates",
+    "table": "GraduatesStudents",
+    "column": "Current enrolments",
+    "status": "Partial / different",
+    "site": "History/completed/current information is elsewhere in the site; Graduate Results does not reproduce the workbook provisional-completion count and confirmed-count columns. It selects confirmed graduates using passed subjects/earned credits. script.js:38339 / Full student details"
+  },
+  {
+    "sheet": "graduates",
+    "table": "GraduatesStudents",
+    "column": "\"\"",
+    "status": "Internal only",
+    "site": "Workbook row/source helper or spare column; no corresponding site field is needed for the business output."
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "Student ID",
+    "status": "Available",
+    "site": "script.js:37493 / Next Semester, Show all and See details; remaining requirement lists, current enrolments, failed count, major variants and compatible pathways are available. Remaining lists and prerequisite-ready recommendations are distinct."
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "Family name",
+    "status": "Available",
+    "site": "script.js:37493 / Next Semester, Show all and See details; remaining requirement lists, current enrolments, failed count, major variants and compatible pathways are available. Remaining lists and prerequisite-ready recommendations are distinct."
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "Given name",
+    "status": "Available",
+    "site": "script.js:37493 / Next Semester, Show all and See details; remaining requirement lists, current enrolments, failed count, major variants and compatible pathways are available. Remaining lists and prerequisite-ready recommendations are distinct."
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "Emails",
+    "status": "Available",
+    "site": "Available via Full student details / Email & Phone Chaser, rather than as Next Semester columns. script.js:38339 / Full student details"
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "Mobile",
+    "status": "Available",
+    "site": "Available via Full student details / Email & Phone Chaser, rather than as Next Semester columns. script.js:38339 / Full student details"
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "Status",
+    "status": "Available",
+    "site": "Available via Full student details / Email & Phone Chaser, rather than as Next Semester columns. script.js:38339 / Full student details"
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "Suspension flag",
+    "status": "Available",
+    "site": "Available via Full student details / Email & Phone Chaser, rather than as Next Semester columns. script.js:38339 / Full student details"
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "Selected",
+    "status": "Missing",
+    "site": "Next Semester has cohort/count/problem filters, but no per-student manual Selected override."
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "Subjects completed (in Strata)",
+    "status": "Partial / different",
+    "site": "Completed/remaining information and an explicit pending-pass assumption are available across planning/details views; the same count, assumed-completed list and stream-sensitive semester estimate are not separate Next Semester columns. script.js:37493 / Next Semester, Show all and See details"
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "Subjects remaining - assuming passes this semester",
+    "status": "Available",
+    "site": "script.js:37493 / Next Semester, Show all and See details; remaining requirement lists, current enrolments, failed count, major variants and compatible pathways are available. Remaining lists and prerequisite-ready recommendations are distinct."
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "Semesters Remaining (stream sensitive)",
+    "status": "Partial / different",
+    "site": "Completed/remaining information and an explicit pending-pass assumption are available across planning/details views; the same count, assumed-completed list and stream-sensitive semester estimate are not separate Next Semester columns. script.js:37493 / Next Semester, Show all and See details"
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "Core subjects not completed",
+    "status": "Available",
+    "site": "script.js:37493 / Next Semester, Show all and See details; remaining requirement lists, current enrolments, failed count, major variants and compatible pathways are available. Remaining lists and prerequisite-ready recommendations are distinct."
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "Major assumed to be",
+    "status": "Available",
+    "site": "script.js:37493 / Next Semester, Show all and See details; remaining requirement lists, current enrolments, failed count, major variants and compatible pathways are available. Remaining lists and prerequisite-ready recommendations are distinct."
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "Major subjects not completed",
+    "status": "Available",
+    "site": "script.js:37493 / Next Semester, Show all and See details; remaining requirement lists, current enrolments, failed count, major variants and compatible pathways are available. Remaining lists and prerequisite-ready recommendations are distinct."
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "Electives not completed",
+    "status": "Partial / different",
+    "site": "Next Semester shows elective places and compatible recommended subjects; it does not expose the same complete elective-option list in its table. script.js:37493 / Next Semester, Show all and See details"
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "Subjects not completed",
+    "status": "Partial / different",
+    "site": "Completed/remaining information and an explicit pending-pass assumption are available across planning/details views; the same count, assumed-completed list and stream-sensitive semester estimate are not separate Next Semester columns. script.js:37493 / Next Semester, Show all and See details"
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "Current enrolments (Holds are shown with 'H')",
+    "status": "Available",
+    "site": "script.js:37493 / Next Semester, Show all and See details; remaining requirement lists, current enrolments, failed count, major variants and compatible pathways are available. Remaining lists and prerequisite-ready recommendations are distinct."
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "Completed (assumed will pass this semester)",
+    "status": "Partial / different",
+    "site": "Completed/remaining information and an explicit pending-pass assumption are available across planning/details views; the same count, assumed-completed list and stream-sensitive semester estimate are not separate Next Semester columns. script.js:37493 / Next Semester, Show all and See details"
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "Failed subjects count",
+    "status": "Available",
+    "site": "script.js:37493 / Next Semester, Show all and See details; remaining requirement lists, current enrolments, failed count, major variants and compatible pathways are available. Remaining lists and prerequisite-ready recommendations are distinct."
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "Failed subjects (detail)",
+    "status": "Partial / different",
+    "site": "Failed count and full scored study history are available, but Next Semester does not show a separate failed-code/attempt-detail list. script.js:37493 / Next Semester, Show all and See details"
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "First semester of enrolment",
+    "status": "Partial / different",
+    "site": "The site exposes intake and first result dates; it does not reproduce the workbook inferred-first-study semester column. script.js:38339 / Full student details"
+  },
+  {
+    "sheet": "Next semester - Students",
+    "table": "NextSemesterStudents",
+    "column": "Student source index",
+    "status": "Internal only",
+    "site": "Workbook row/source helper or spare column; no corresponding site field is needed for the business output."
+  },
+  {
+    "sheet": "Next semester - Subjects",
+    "table": "NextCoreDemand",
+    "column": "Students",
+    "status": "Partial / different",
+    "site": "Next Semester > Show all supplies student counts for its proposed/problem subject lists, not the workbook full core/major/elective demand breakdown or combined potential-student total. script.js:37493 / Next Semester, Show all and See details"
+  },
+  {
+    "sheet": "Next semester - Subjects",
+    "table": "NextCoreDemand",
+    "column": "Code",
+    "status": "Available",
+    "site": "script.js:37493 / Next Semester, Show all and See details; subject codes/names in Show all."
+  },
+  {
+    "sheet": "Next semester - Subjects",
+    "table": "NextCoreDemand",
+    "column": "Subject name",
+    "status": "Available",
+    "site": "script.js:37493 / Next Semester, Show all and See details; subject codes/names in Show all."
+  },
+  {
+    "sheet": "Next semester - Subjects",
+    "table": "NextMajorDemand",
+    "column": "Students",
+    "status": "Partial / different",
+    "site": "Next Semester > Show all supplies student counts for its proposed/problem subject lists, not the workbook full core/major/elective demand breakdown or combined potential-student total. script.js:37493 / Next Semester, Show all and See details"
+  },
+  {
+    "sheet": "Next semester - Subjects",
+    "table": "NextMajorDemand",
+    "column": "Code",
+    "status": "Available",
+    "site": "script.js:37493 / Next Semester, Show all and See details; subject codes/names in Show all."
+  },
+  {
+    "sheet": "Next semester - Subjects",
+    "table": "NextMajorDemand",
+    "column": "Subject name",
+    "status": "Available",
+    "site": "script.js:37493 / Next Semester, Show all and See details; subject codes/names in Show all."
+  },
+  {
+    "sheet": "Next semester - Subjects",
+    "table": "NextElectiveDemand",
+    "column": "Students",
+    "status": "Missing",
+    "site": "No separate next-semester elective-demand table with these per-subject student counts. Summer demand is for a different planning period."
+  },
+  {
+    "sheet": "Next semester - Subjects",
+    "table": "NextElectiveDemand",
+    "column": "Code",
+    "status": "Missing",
+    "site": "No separate next-semester elective-demand table with these per-subject student counts. Summer demand is for a different planning period."
+  },
+  {
+    "sheet": "Next semester - Subjects",
+    "table": "NextElectiveDemand",
+    "column": "Subject name",
+    "status": "Missing",
+    "site": "No separate next-semester elective-demand table with these per-subject student counts. Summer demand is for a different planning period."
+  },
+  {
+    "sheet": "Next semester - Subjects",
+    "table": "NextDemand",
+    "column": "Subject",
+    "status": "Available",
+    "site": "script.js:37493 / Next Semester, Show all and See details; subject codes/names in Show all."
+  },
+  {
+    "sheet": "Next semester - Subjects",
+    "table": "NextDemand",
+    "column": "Subject name",
+    "status": "Available",
+    "site": "script.js:37493 / Next Semester, Show all and See details; subject codes/names in Show all."
+  },
+  {
+    "sheet": "Next semester - Subjects",
+    "table": "NextDemand",
+    "column": "Category",
+    "status": "Partial / different",
+    "site": "Next Semester > Show all supplies student counts for its proposed/problem subject lists, not the workbook full core/major/elective demand breakdown or combined potential-student total. script.js:37493 / Next Semester, Show all and See details"
+  },
+  {
+    "sheet": "Next semester - Subjects",
+    "table": "NextDemand",
+    "column": "Required core",
+    "status": "Partial / different",
+    "site": "Next Semester > Show all supplies student counts for its proposed/problem subject lists, not the workbook full core/major/elective demand breakdown or combined potential-student total. script.js:37493 / Next Semester, Show all and See details"
+  },
+  {
+    "sheet": "Next semester - Subjects",
+    "table": "NextDemand",
+    "column": "Major options",
+    "status": "Partial / different",
+    "site": "Next Semester > Show all supplies student counts for its proposed/problem subject lists, not the workbook full core/major/elective demand breakdown or combined potential-student total. script.js:37493 / Next Semester, Show all and See details"
+  },
+  {
+    "sheet": "Next semester - Subjects",
+    "table": "NextDemand",
+    "column": "Elective options",
+    "status": "Partial / different",
+    "site": "Next Semester > Show all supplies student counts for its proposed/problem subject lists, not the workbook full core/major/elective demand breakdown or combined potential-student total. script.js:37493 / Next Semester, Show all and See details"
+  },
+  {
+    "sheet": "Next semester - Subjects",
+    "table": "NextDemand",
+    "column": "Total potential students",
+    "status": "Partial / different",
+    "site": "Next Semester > Show all supplies student counts for its proposed/problem subject lists, not the workbook full core/major/elective demand breakdown or combined potential-student total. script.js:37493 / Next Semester, Show all and See details"
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Student ID",
+    "status": "Partial / different",
+    "site": "Underlying identity/requirements/history information is available in Summer planner, BIT371 candidates or Full student details. There is no independent Summer timetable view. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Family name",
+    "status": "Partial / different",
+    "site": "Underlying identity/requirements/history information is available in Summer planner, BIT371 candidates or Full student details. There is no independent Summer timetable view. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Given name",
+    "status": "Partial / different",
+    "site": "Underlying identity/requirements/history information is available in Summer planner, BIT371 candidates or Full student details. There is no independent Summer timetable view. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Emails",
+    "status": "Partial / different",
+    "site": "Underlying identity/requirements/history information is available in Summer planner, BIT371 candidates or Full student details. There is no independent Summer timetable view. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Subjects left",
+    "status": "Partial / different",
+    "site": "Underlying identity/requirements/history information is available in Summer planner, BIT371 candidates or Full student details. There is no independent Summer timetable view. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Major / planning stream",
+    "status": "Partial / different",
+    "site": "Underlying identity/requirements/history information is available in Summer planner, BIT371 candidates or Full student details. There is no independent Summer timetable view. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Core left",
+    "status": "Partial / different",
+    "site": "Underlying identity/requirements/history information is available in Summer planner, BIT371 candidates or Full student details. There is no independent Summer timetable view. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Major left",
+    "status": "Partial / different",
+    "site": "Underlying identity/requirements/history information is available in Summer planner, BIT371 candidates or Full student details. There is no independent Summer timetable view. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Electives left",
+    "status": "Partial / different",
+    "site": "Underlying identity/requirements/history information is available in Summer planner, BIT371 candidates or Full student details. There is no independent Summer timetable view. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Core not completed",
+    "status": "Partial / different",
+    "site": "Underlying identity/requirements/history information is available in Summer planner, BIT371 candidates or Full student details. There is no independent Summer timetable view. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Major not completed",
+    "status": "Partial / different",
+    "site": "Underlying identity/requirements/history information is available in Summer planner, BIT371 candidates or Full student details. There is no independent Summer timetable view. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Electives not completed",
+    "status": "Partial / different",
+    "site": "Underlying identity/requirements/history information is available in Summer planner, BIT371 candidates or Full student details. There is no independent Summer timetable view. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Current enrolments",
+    "status": "Partial / different",
+    "site": "Underlying identity/requirements/history information is available in Summer planner, BIT371 candidates or Full student details. There is no independent Summer timetable view. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Failed attempts",
+    "status": "Partial / different",
+    "site": "Underlying identity/requirements/history information is available in Summer planner, BIT371 candidates or Full student details. There is no independent Summer timetable view. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Past 1 Year's grade average",
+    "status": "Partial / different",
+    "site": "Underlying identity/requirements/history information is available in Summer planner, BIT371 candidates or Full student details. There is no independent Summer timetable view. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Needs BIT372",
+    "status": "Partial / different",
+    "site": "Underlying identity/requirements/history information is available in Summer planner, BIT371 candidates or Full student details. There is no independent Summer timetable view. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Needs BIT371",
+    "status": "Partial / different",
+    "site": "Underlying identity/requirements/history information is available in Summer planner, BIT371 candidates or Full student details. There is no independent Summer timetable view. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Matching summer offers",
+    "status": "Missing",
+    "site": "No independent Summer day/time offering grid, per-student clash-free Summer load or these 1/2/5/6/7-remaining timetable issue flags. Summer planner selects subject codes and checks course pathways, not Summer meeting times."
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Maximum clash-free summer load",
+    "status": "Missing",
+    "site": "No independent Summer day/time offering grid, per-student clash-free Summer load or these 1/2/5/6/7-remaining timetable issue flags. Summer planner selects subject codes and checks course pathways, not Summer meeting times."
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Suggested subjects and times",
+    "status": "Missing",
+    "site": "No independent Summer day/time offering grid, per-student clash-free Summer load or these 1/2/5/6/7-remaining timetable issue flags. Summer planner selects subject codes and checks course pathways, not Summer meeting times."
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Issue to explore",
+    "status": "Missing",
+    "site": "No independent Summer day/time offering grid, per-student clash-free Summer load or these 1/2/5/6/7-remaining timetable issue flags. Summer planner selects subject codes and checks course pathways, not Summer meeting times."
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "1 left: unavailable",
+    "status": "Missing",
+    "site": "No independent Summer day/time offering grid, per-student clash-free Summer load or these 1/2/5/6/7-remaining timetable issue flags. Summer planner selects subject codes and checks course pathways, not Summer meeting times."
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "2 left: cannot take both",
+    "status": "Missing",
+    "site": "No independent Summer day/time offering grid, per-student clash-free Summer load or these 1/2/5/6/7-remaining timetable issue flags. Summer planner selects subject codes and checks course pathways, not Summer meeting times."
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "5 left: cannot take one",
+    "status": "Missing",
+    "site": "No independent Summer day/time offering grid, per-student clash-free Summer load or these 1/2/5/6/7-remaining timetable issue flags. Summer planner selects subject codes and checks course pathways, not Summer meeting times."
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "6 left: cannot take one",
+    "status": "Missing",
+    "site": "No independent Summer day/time offering grid, per-student clash-free Summer load or these 1/2/5/6/7-remaining timetable issue flags. Summer planner selects subject codes and checks course pathways, not Summer meeting times."
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "7 left: cannot take two",
+    "status": "Missing",
+    "site": "No independent Summer day/time offering grid, per-student clash-free Summer load or these 1/2/5/6/7-remaining timetable issue flags. Summer planner selects subject codes and checks course pathways, not Summer meeting times."
+  },
+  {
+    "sheet": "Summer Timetable",
+    "table": "SummerTimetableStudents",
+    "column": "Assessment",
+    "status": "Missing",
+    "site": "No independent Summer day/time offering grid, per-student clash-free Summer load or these 1/2/5/6/7-remaining timetable issue flags. Summer planner selects subject codes and checks course pathways, not Summer meeting times."
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Student ID",
+    "status": "Available",
+    "site": "script.js:37313 / Summer planner and remaining-subject popups; subject requirements/eligible choices, current enrolments, capstone need and remaining count are displayed or opened from subject popups; email contacts are elsewhere."
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Family name",
+    "status": "Available",
+    "site": "script.js:37313 / Summer planner and remaining-subject popups; subject requirements/eligible choices, current enrolments, capstone need and remaining count are displayed or opened from subject popups; email contacts are elsewhere."
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Given name",
+    "status": "Available",
+    "site": "script.js:37313 / Summer planner and remaining-subject popups; subject requirements/eligible choices, current enrolments, capstone need and remaining count are displayed or opened from subject popups; email contacts are elsewhere."
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Emails",
+    "status": "Available",
+    "site": "script.js:37313 / Summer planner and remaining-subject popups; subject requirements/eligible choices, current enrolments, capstone need and remaining count are displayed or opened from subject popups; email contacts are elsewhere."
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Selected",
+    "status": "Missing",
+    "site": "Summer planner has group filters but no per-student forced inclusion comparable to the workbook Yes override."
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Assumed subject count needed after this semester",
+    "status": "Available",
+    "site": "script.js:37313 / Summer planner and remaining-subject popups; subject requirements/eligible choices, current enrolments, capstone need and remaining count are displayed or opened from subject popups; email contacts are elsewhere."
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Semesters Remaining (stream sensitive)",
+    "status": "Partial / different",
+    "site": "Remaining requirements and full completion pathways are available, but the workbook count/ceil-by-four summaries are not all separate Summer columns. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Fails History",
+    "status": "Partial / different",
+    "site": "Summer displays failed-attempt count; full results are in student details, without the same Summer fail-history cell. script.js:38339 / Full student details"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Median grade - past year",
+    "status": "Missing",
+    "site": "The displayed past-year Summer average is numeric mean. Favourable overload assessment can calculate letter median/mode, but their numeric/letter values are not shown as this column."
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Not completed in Strata",
+    "status": "Available",
+    "site": "script.js:37313 / Summer planner and remaining-subject popups; subject requirements/eligible choices, current enrolments, capstone need and remaining count are displayed or opened from subject popups; email contacts are elsewhere."
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Current Enrolments in Strata",
+    "status": "Available",
+    "site": "script.js:37313 / Summer planner and remaining-subject popups; subject requirements/eligible choices, current enrolments, capstone need and remaining count are displayed or opened from subject popups; email contacts are elsewhere."
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Core needed",
+    "status": "Partial / different",
+    "site": "Remaining requirements and full completion pathways are available, but the workbook count/ceil-by-four summaries are not all separate Summer columns. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Assumed major",
+    "status": "Partial / different",
+    "site": "The site distinguishes unsure/assumed majors and can compare feasible pathways, but does not reproduce all workbook tie/override/automatic-major fields. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Major status",
+    "status": "Partial / different",
+    "site": "The site distinguishes unsure/assumed majors and can compare feasible pathways, but does not reproduce all workbook tie/override/automatic-major fields. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Majors needed",
+    "status": "Partial / different",
+    "site": "Remaining requirements and full completion pathways are available, but the workbook count/ceil-by-four summaries are not all separate Summer columns. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Electives needed",
+    "status": "Partial / different",
+    "site": "Remaining requirements and full completion pathways are available, but the workbook count/ceil-by-four summaries are not all separate Summer columns. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Needs BIT371",
+    "status": "Available",
+    "site": "script.js:37313 / Summer planner and remaining-subject popups; subject requirements/eligible choices, current enrolments, capstone need and remaining count are displayed or opened from subject popups; email contacts are elsewhere."
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Needs BIT372",
+    "status": "Available",
+    "site": "script.js:37313 / Summer planner and remaining-subject popups; subject requirements/eligible choices, current enrolments, capstone need and remaining count are displayed or opened from subject popups; email contacts are elsewhere."
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Core subjects needed",
+    "status": "Available",
+    "site": "script.js:37313 / Summer planner and remaining-subject popups; subject requirements/eligible choices, current enrolments, capstone need and remaining count are displayed or opened from subject popups; email contacts are elsewhere."
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Major subjects needed",
+    "status": "Available",
+    "site": "script.js:37313 / Summer planner and remaining-subject popups; subject requirements/eligible choices, current enrolments, capstone need and remaining count are displayed or opened from subject popups; email contacts are elsewhere."
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Elective subjects needed",
+    "status": "Available",
+    "site": "script.js:37313 / Summer planner and remaining-subject popups; subject requirements/eligible choices, current enrolments, capstone need and remaining count are displayed or opened from subject popups; email contacts are elsewhere."
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Current enrolments2",
+    "status": "Available",
+    "site": "script.js:37313 / Summer planner and remaining-subject popups; subject requirements/eligible choices, current enrolments, capstone need and remaining count are displayed or opened from subject popups; email contacts are elsewhere."
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Tie / planning notes",
+    "status": "Partial / different",
+    "site": "The site distinguishes unsure/assumed majors and can compare feasible pathways, but does not reproduce all workbook tie/override/automatic-major fields. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Major override",
+    "status": "Missing",
+    "site": "No per-student Summer major override. Plan / major overrides belong to BIT371 candidates and are not shared with Summer planner."
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Automatic major",
+    "status": "Partial / different",
+    "site": "The site distinguishes unsure/assumed majors and can compare feasible pathways, but does not reproduce all workbook tie/override/automatic-major fields. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "Major tie",
+    "status": "Partial / different",
+    "site": "The site distinguishes unsure/assumed majors and can compare feasible pathways, but does not reproduce all workbook tie/override/automatic-major fields. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "NS completed",
+    "status": "Available",
+    "site": "Counts are available in BIT371 candidates / student major details, rather than Summer planner. script.js:37670 / renderStaffCapstone and analyseBit371Candidate"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BA completed",
+    "status": "Available",
+    "site": "Counts are available in BIT371 candidates / student major details, rather than Summer planner. script.js:37670 / renderStaffCapstone and analyseBit371Candidate"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "SD completed",
+    "status": "Available",
+    "site": "Counts are available in BIT371 candidates / student major details, rather than Summer planner. script.js:37670 / renderStaffCapstone and analyseBit371Candidate"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT105",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT106",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT108",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT111",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT112",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT121",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT230",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT231",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT233",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT236",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT235",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT242",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT213",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT214",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT245",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT246",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT371",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT372",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT352",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT314",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT313",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT353",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT362",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT357",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT356",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT355",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT363",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT358",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT351",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT364",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Students",
+    "table": "SummerStudents",
+    "column": "BIT241",
+    "status": "Partial / different",
+    "site": "Remaining/eligible subject lists and demand popups expose subject information, but there is no matching student-by-subject matrix. script.js:37313 / Summer planner and remaining-subject popups"
+  },
+  {
+    "sheet": "Summer planning - Subjects",
+    "table": "SummerDemand",
+    "column": "Subject",
+    "status": "Available",
+    "site": "script.js:37418 / Summer planner > In demand subjects; separate core/major/elective tables give code, name, need count and prerequisite-ready count."
+  },
+  {
+    "sheet": "Summer planning - Subjects",
+    "table": "SummerDemand",
+    "column": "Subject name",
+    "status": "Available",
+    "site": "script.js:37418 / Summer planner > In demand subjects; separate core/major/elective tables give code, name, need count and prerequisite-ready count."
+  },
+  {
+    "sheet": "Summer planning - Subjects",
+    "table": "SummerDemand",
+    "column": "Category",
+    "status": "Partial / different",
+    "site": "Core, major and elective need counts are shown in three separate demand tables. There is no identical combined row or deduplicated total-potential-students column. script.js:37418 / Summer planner > In demand subjects"
+  },
+  {
+    "sheet": "Summer planning - Subjects",
+    "table": "SummerDemand",
+    "column": "Required core",
+    "status": "Partial / different",
+    "site": "Core, major and elective need counts are shown in three separate demand tables. There is no identical combined row or deduplicated total-potential-students column. script.js:37418 / Summer planner > In demand subjects"
+  },
+  {
+    "sheet": "Summer planning - Subjects",
+    "table": "SummerDemand",
+    "column": "Major options",
+    "status": "Partial / different",
+    "site": "Core, major and elective need counts are shown in three separate demand tables. There is no identical combined row or deduplicated total-potential-students column. script.js:37418 / Summer planner > In demand subjects"
+  },
+  {
+    "sheet": "Summer planning - Subjects",
+    "table": "SummerDemand",
+    "column": "Elective options",
+    "status": "Partial / different",
+    "site": "Core, major and elective need counts are shown in three separate demand tables. There is no identical combined row or deduplicated total-potential-students column. script.js:37418 / Summer planner > In demand subjects"
+  },
+  {
+    "sheet": "Summer planning - Subjects",
+    "table": "SummerDemand",
+    "column": "Total potential students",
+    "status": "Partial / different",
+    "site": "Core, major and elective need counts are shown in three separate demand tables. There is no identical combined row or deduplicated total-potential-students column. script.js:37418 / Summer planner > In demand subjects"
+  },
+  {
+    "sheet": "Summer planning - Subjects",
+    "table": "SummerCoreDemand",
+    "column": "Students",
+    "status": "Available",
+    "site": "script.js:37418 / Summer planner > In demand subjects; separate core/major/elective tables give code, name, need count and prerequisite-ready count."
+  },
+  {
+    "sheet": "Summer planning - Subjects",
+    "table": "SummerCoreDemand",
+    "column": "Code",
+    "status": "Available",
+    "site": "script.js:37418 / Summer planner > In demand subjects; separate core/major/elective tables give code, name, need count and prerequisite-ready count."
+  },
+  {
+    "sheet": "Summer planning - Subjects",
+    "table": "SummerCoreDemand",
+    "column": "Subject name",
+    "status": "Available",
+    "site": "script.js:37418 / Summer planner > In demand subjects; separate core/major/elective tables give code, name, need count and prerequisite-ready count."
+  },
+  {
+    "sheet": "Summer planning - Subjects",
+    "table": "SummerMajorDemand",
+    "column": "Students",
+    "status": "Available",
+    "site": "script.js:37418 / Summer planner > In demand subjects; separate core/major/elective tables give code, name, need count and prerequisite-ready count."
+  },
+  {
+    "sheet": "Summer planning - Subjects",
+    "table": "SummerMajorDemand",
+    "column": "Code",
+    "status": "Available",
+    "site": "script.js:37418 / Summer planner > In demand subjects; separate core/major/elective tables give code, name, need count and prerequisite-ready count."
+  },
+  {
+    "sheet": "Summer planning - Subjects",
+    "table": "SummerMajorDemand",
+    "column": "Subject name",
+    "status": "Available",
+    "site": "script.js:37418 / Summer planner > In demand subjects; separate core/major/elective tables give code, name, need count and prerequisite-ready count."
+  },
+  {
+    "sheet": "Summer planning - Subjects",
+    "table": "SummerElectiveDemand",
+    "column": "Students",
+    "status": "Available",
+    "site": "script.js:37418 / Summer planner > In demand subjects; separate core/major/elective tables give code, name, need count and prerequisite-ready count."
+  },
+  {
+    "sheet": "Summer planning - Subjects",
+    "table": "SummerElectiveDemand",
+    "column": "Code",
+    "status": "Available",
+    "site": "script.js:37418 / Summer planner > In demand subjects; separate core/major/elective tables give code, name, need count and prerequisite-ready count."
+  },
+  {
+    "sheet": "Summer planning - Subjects",
+    "table": "SummerElectiveDemand",
+    "column": "Subject name",
+    "status": "Available",
+    "site": "script.js:37418 / Summer planner > In demand subjects; separate core/major/elective tables give code, name, need count and prerequisite-ready count."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "ProposedTimetableChanges",
+    "column": "Change ID",
+    "status": "Partial / different",
+    "site": "Multiple proposals can be tested using selected/blank subject rows, but there is no named, saved change record or Active flag."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "ProposedTimetableChanges",
+    "column": "Subject",
+    "status": "Available",
+    "site": "script.js:36754 / timetable-change input fields"
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "ProposedTimetableChanges",
+    "column": "Change type",
+    "status": "Partial / different",
+    "site": "The validator reports invalid inputs, clashes and operational warnings, but not the workbook change-type/status record schema. script.js:36526 / Timetable validator"
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "ProposedTimetableChanges",
+    "column": "New day / time",
+    "status": "Available",
+    "site": "script.js:36754 / timetable-change input fields"
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "ProposedTimetableChanges",
+    "column": "New room",
+    "status": "Missing",
+    "site": "The site can inspect the saved room/teacher allocation but its proposal inputs only accept subject, rotation, day and time; it cannot propose these room/teacher changes."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "ProposedTimetableChanges",
+    "column": "New teacher(s)",
+    "status": "Missing",
+    "site": "The site can inspect the saved room/teacher allocation but its proposal inputs only accept subject, rotation, day and time; it cannot propose these room/teacher changes."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "ProposedTimetableChanges",
+    "column": "Active",
+    "status": "Partial / different",
+    "site": "Multiple proposals can be tested using selected/blank subject rows, but there is no named, saved change record or Active flag."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "ProposedTimetableChanges",
+    "column": "Input status",
+    "status": "Partial / different",
+    "site": "The validator reports invalid inputs, clashes and operational warnings, but not the workbook change-type/status record schema. script.js:36526 / Timetable validator"
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "ProposedTimetableChanges",
+    "column": "Operational status",
+    "status": "Partial / different",
+    "site": "The validator reports invalid inputs, clashes and operational warnings, but not the workbook change-type/status record schema. script.js:36526 / Timetable validator"
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Student ID",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; impacted/current subjects, eligible core/major/electives, options and review/problem status; contact details elsewhere."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Family name",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; impacted/current subjects, eligible core/major/electives, options and review/problem status; contact details elsewhere."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Given name",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; impacted/current subjects, eligible core/major/electives, options and review/problem status; contact details elsewhere."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Emails",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; impacted/current subjects, eligible core/major/electives, options and review/problem status; contact details elsewhere."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Mobile",
+    "status": "Available",
+    "site": "Available in Full student details / Chaser, not a validator column. script.js:38339 / Full student details"
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Suspension flag",
+    "status": "Available",
+    "site": "Available in Full student details / Chaser, not a validator column. script.js:38339 / Full student details"
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Major",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; impacted/current subjects, eligible core/major/electives, options and review/problem status; contact details elsewhere."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Enrolment count",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; impacted/current subjects, eligible core/major/electives, options and review/problem status; contact details elsewhere."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Affected subjects",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; impacted/current subjects, eligible core/major/electives, options and review/problem status; contact details elsewhere."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Impact",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; impacted/current subjects, eligible core/major/electives, options and review/problem status; contact details elsewhere."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Enrolment 1",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; impacted/current subjects, eligible core/major/electives, options and review/problem status; contact details elsewhere."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Enrolment 2",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; impacted/current subjects, eligible core/major/electives, options and review/problem status; contact details elsewhere."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Enrolment 3",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; impacted/current subjects, eligible core/major/electives, options and review/problem status; contact details elsewhere."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Enrolment 4",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; impacted/current subjects, eligible core/major/electives, options and review/problem status; contact details elsewhere."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Enrolment 5",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; impacted/current subjects, eligible core/major/electives, options and review/problem status; contact details elsewhere."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Enrolments beyond five",
+    "status": "Partial / different",
+    "site": "The validator provides compatible options/counts, suggested timetable solutions and full current-enrolment lists, not the same five replacement fields/overflow column. script.js:36526 / Timetable validator"
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Eligible Core",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; impacted/current subjects, eligible core/major/electives, options and review/problem status; contact details elsewhere."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Eligible Major",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; impacted/current subjects, eligible core/major/electives, options and review/problem status; contact details elsewhere."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Eligible Electives",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; impacted/current subjects, eligible core/major/electives, options and review/problem status; contact details elsewhere."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Eligible All",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; impacted/current subjects, eligible core/major/electives, options and review/problem status; contact details elsewhere."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Replacement option 1",
+    "status": "Partial / different",
+    "site": "The validator provides compatible options/counts, suggested timetable solutions and full current-enrolment lists, not the same five replacement fields/overflow column. script.js:36526 / Timetable validator"
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Replacement option 2",
+    "status": "Partial / different",
+    "site": "The validator provides compatible options/counts, suggested timetable solutions and full current-enrolment lists, not the same five replacement fields/overflow column. script.js:36526 / Timetable validator"
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Replacement option 3",
+    "status": "Partial / different",
+    "site": "The validator provides compatible options/counts, suggested timetable solutions and full current-enrolment lists, not the same five replacement fields/overflow column. script.js:36526 / Timetable validator"
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Replacement option 4",
+    "status": "Partial / different",
+    "site": "The validator provides compatible options/counts, suggested timetable solutions and full current-enrolment lists, not the same five replacement fields/overflow column. script.js:36526 / Timetable validator"
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Replacement option 5",
+    "status": "Partial / different",
+    "site": "The validator provides compatible options/counts, suggested timetable solutions and full current-enrolment lists, not the same five replacement fields/overflow column. script.js:36526 / Timetable validator"
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Suggested timetable / options to explore",
+    "status": "Partial / different",
+    "site": "The validator provides compatible options/counts, suggested timetable solutions and full current-enrolment lists, not the same five replacement fields/overflow column. script.js:36526 / Timetable validator"
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Plan status",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; impacted/current subjects, eligible core/major/electives, options and review/problem status; contact details elsewhere."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Eligible subjects count",
+    "status": "Partial / different",
+    "site": "The validator provides compatible options/counts, suggested timetable solutions and full current-enrolment lists, not the same five replacement fields/overflow column. script.js:36526 / Timetable validator"
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableChangeStudents",
+    "column": "Source index",
+    "status": "Internal only",
+    "site": "Workbook row/source helper or spare column; no corresponding site field is needed for the business output."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableResolutionLog",
+    "column": "Change ID",
+    "status": "Missing",
+    "site": "No timetable-change resolution log in the site: change/student/replacement keys, contacted/agreed/enrolment-updated ticks, status and notes are not persisted together. Credit-review resolutions are a different feature."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableResolutionLog",
+    "column": "Student ID",
+    "status": "Missing",
+    "site": "No timetable-change resolution log in the site: change/student/replacement keys, contacted/agreed/enrolment-updated ticks, status and notes are not persisted together. Credit-review resolutions are a different feature."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableResolutionLog",
+    "column": "Original subject",
+    "status": "Missing",
+    "site": "No timetable-change resolution log in the site: change/student/replacement keys, contacted/agreed/enrolment-updated ticks, status and notes are not persisted together. Credit-review resolutions are a different feature."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableResolutionLog",
+    "column": "Proposed replacement",
+    "status": "Missing",
+    "site": "No timetable-change resolution log in the site: change/student/replacement keys, contacted/agreed/enrolment-updated ticks, status and notes are not persisted together. Credit-review resolutions are a different feature."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableResolutionLog",
+    "column": "Contacted",
+    "status": "Missing",
+    "site": "No timetable-change resolution log in the site: change/student/replacement keys, contacted/agreed/enrolment-updated ticks, status and notes are not persisted together. Credit-review resolutions are a different feature."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableResolutionLog",
+    "column": "Agreed",
+    "status": "Missing",
+    "site": "No timetable-change resolution log in the site: change/student/replacement keys, contacted/agreed/enrolment-updated ticks, status and notes are not persisted together. Credit-review resolutions are a different feature."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableResolutionLog",
+    "column": "Enrolment updated",
+    "status": "Missing",
+    "site": "No timetable-change resolution log in the site: change/student/replacement keys, contacted/agreed/enrolment-updated ticks, status and notes are not persisted together. Credit-review resolutions are a different feature."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableResolutionLog",
+    "column": "Status",
+    "status": "Missing",
+    "site": "No timetable-change resolution log in the site: change/student/replacement keys, contacted/agreed/enrolment-updated ticks, status and notes are not persisted together. Credit-review resolutions are a different feature."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableResolutionLog",
+    "column": "Notes",
+    "status": "Missing",
+    "site": "No timetable-change resolution log in the site: change/student/replacement keys, contacted/agreed/enrolment-updated ticks, status and notes are not persisted together. Credit-review resolutions are a different feature."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableResolutionLog",
+    "column": "Record key",
+    "status": "Missing",
+    "site": "No timetable-change resolution log in the site: change/student/replacement keys, contacted/agreed/enrolment-updated ticks, status and notes are not persisted together. Credit-review resolutions are a different feature."
+  },
+  {
+    "sheet": "Timetable Changes",
+    "table": "TimetableResolutionLog",
+    "column": "Student",
+    "status": "Missing",
+    "site": "No timetable-change resolution log in the site: change/student/replacement keys, contacted/agreed/enrolment-updated ticks, status and notes are not persisted together. Credit-review resolutions are a different feature."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Student ID",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; eligibility/clash lists, major locked/possible, completion forecasts, prerequisite-chain lengths and review/verification status."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Family name",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; eligibility/clash lists, major locked/possible, completion forecasts, prerequisite-chain lengths and review/verification status."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Given name",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; eligibility/clash lists, major locked/possible, completion forecasts, prerequisite-chain lengths and review/verification status."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Emails",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; eligibility/clash lists, major locked/possible, completion forecasts, prerequisite-chain lengths and review/verification status."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Mobile",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; eligibility/clash lists, major locked/possible, completion forecasts, prerequisite-chain lengths and review/verification status."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Suspension flag",
+    "status": "Available",
+    "site": "Full student details > Status. script.js:38339 / Full student details"
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Subjects available count",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; eligibility/clash lists, major locked/possible, completion forecasts, prerequisite-chain lengths and review/verification status."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Core available count",
+    "status": "Partial / different",
+    "site": "Subject lists, completed count/history and major certainty are available; some counts/flags must be read from those fields rather than a matching dedicated column. script.js:36526 / Timetable validator"
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Core subjects available",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; eligibility/clash lists, major locked/possible, completion forecasts, prerequisite-chain lengths and review/verification status."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Core clashes",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; eligibility/clash lists, major locked/possible, completion forecasts, prerequisite-chain lengths and review/verification status."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Major locked in",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; eligibility/clash lists, major locked/possible, completion forecasts, prerequisite-chain lengths and review/verification status."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Major most likely",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; eligibility/clash lists, major locked/possible, completion forecasts, prerequisite-chain lengths and review/verification status."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Major available count",
+    "status": "Partial / different",
+    "site": "Subject lists, completed count/history and major certainty are available; some counts/flags must be read from those fields rather than a matching dedicated column. script.js:36526 / Timetable validator"
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Major subjects available",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; eligibility/clash lists, major locked/possible, completion forecasts, prerequisite-chain lengths and review/verification status."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Major clashes",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; eligibility/clash lists, major locked/possible, completion forecasts, prerequisite-chain lengths and review/verification status."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Major undecided",
+    "status": "Partial / different",
+    "site": "Subject lists, completed count/history and major certainty are available; some counts/flags must be read from those fields rather than a matching dedicated column. script.js:36526 / Timetable validator"
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Electives available count",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; eligibility/clash lists, major locked/possible, completion forecasts, prerequisite-chain lengths and review/verification status."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Electives available list",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; eligibility/clash lists, major locked/possible, completion forecasts, prerequisite-chain lengths and review/verification status."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Elective clashes",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; eligibility/clash lists, major locked/possible, completion forecasts, prerequisite-chain lengths and review/verification status."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Clash",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; eligibility/clash lists, major locked/possible, completion forecasts, prerequisite-chain lengths and review/verification status."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Subjects completed count",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; eligibility/clash lists, major locked/possible, completion forecasts, prerequisite-chain lengths and review/verification status."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Column1",
+    "status": "Internal only",
+    "site": "Workbook row/source helper or spare column; no corresponding site field is needed for the business output."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Semesters Remaining (stream sensitive)",
+    "status": "Partial / different",
+    "site": "The site shows load-only minimum semesters and bounded prerequisite/timetable completion estimates. These are differently defined measures and need not equal the workbook formulas. script.js:36526 / Timetable validator"
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Minimum semesters to Complete",
+    "status": "Partial / different",
+    "site": "The site shows load-only minimum semesters and bounded prerequisite/timetable completion estimates. These are differently defined measures and need not equal the workbook formulas. script.js:36526 / Timetable validator"
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Max core chain length",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; eligibility/clash lists, major locked/possible, completion forecasts, prerequisite-chain lengths and review/verification status."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Max major chain length",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; eligibility/clash lists, major locked/possible, completion forecasts, prerequisite-chain lengths and review/verification status."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Major/_x000a_Elective sem's",
+    "status": "Missing",
+    "site": "The validator does not expose this workbook reduced-load-history / major-elective semester-breakdown column."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Subjects completed",
+    "status": "Partial / different",
+    "site": "Subject lists, completed count/history and major certainty are available; some counts/flags must be read from those fields rather than a matching dedicated column. script.js:36526 / Timetable validator"
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Failed subject count",
+    "status": "Available",
+    "site": "Available in the other planning tools and full history, rather than a validator column. script.js:37493 / Next Semester, Show all and See details"
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Failed subject list",
+    "status": "Partial / different",
+    "site": "Full study history supplies failed attempts; there is no dedicated failed-code list in the validator table. script.js:38339 / Full student details"
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Reduced load sem's",
+    "status": "Missing",
+    "site": "The validator does not expose this workbook reduced-load-history / major-elective semester-breakdown column."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Forecast status",
+    "status": "Available",
+    "site": "script.js:36526 / Timetable validator; eligibility/clash lists, major locked/possible, completion forecasts, prerequisite-chain lengths and review/verification status."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableClashStudents",
+    "column": "Student source index",
+    "status": "Internal only",
+    "site": "Workbook row/source helper or spare column; no corresponding site field is needed for the business output."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableChangeInputs",
+    "column": "Subject",
+    "status": "Available",
+    "site": "script.js:36754 / timetable-change input fields; subject/day/time proposal rows."
+  },
+  {
+    "sheet": "Timetable clashes",
+    "table": "TimetableChangeInputs",
+    "column": "Day / time",
+    "status": "Available",
+    "site": "script.js:36754 / timetable-change input fields; subject/day/time proposal rows."
+  }
+]

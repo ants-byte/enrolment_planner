@@ -1,6 +1,21 @@
 // Shared by the website and the read-only AI tools.
 (() => {
   'use strict';
+  const shouldPromote = (config, record) => {
+    const fmp=String(record?.FMP||'').trim();
+    if(!fmp||/^(false|no|n|0)$/i.test(fmp)||/associate|advanced/i.test(fmp))return false;
+    if(/diploma/i.test(fmp))return true;
+    // For a generic FMP marker, distinguish the recorded articulation credit patterns.
+    const normalise=code=>{
+      const seen=new Set();code=String(code||'').trim().toUpperCase();
+      while(config.oldCodes?.[code]&&!seen.has(code)){seen.add(code);code=config.oldCodes[code];}
+      return code;
+    };
+    const credits=new Set((record.Raw_History||[]).filter(row=>/^(CRT|RPL)$/i.test(String(row['Result ID']||'').trim())).flatMap(row=>String(row['Enrolment Unit']||'').match(/\b(?:BIT|USE)\d{3}\b/gi)||[]).map(normalise));
+    const presets=config.creditAndArticulation.codeEntryPresets||{};
+    const matches=codes=>Array.isArray(codes)&&codes.length>0&&codes.every(code=>credits.has(normalise(code)));
+    return matches(presets.fmpDiploma)&&!matches(presets.fmpAssociateDegree);
+  };
   const check = (config, input = {}) => {
     if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).some(key => !['completed','selected','maxLoad'].includes(key))) throw new Error('Provide completed subjects, optional selected subjects and an optional study load.');
     const requirements = config.creditAndArticulation.hebsitadRequirements;
@@ -23,13 +38,13 @@
     const maxLoad = input.maxLoad === undefined ? (semester === 'SS' ? 2 : 4) : input.maxLoad;
     if (!Number.isInteger(maxLoad) || maxLoad < 1 || maxLoad > (semester === 'SS' ? 2 : 5)) throw new Error('Study load must be 1 to 4 subjects, or 5 with approval; Summer permits at most 2.');
     const counts = codes => {
-      const eligible = [...codes].filter(code => subjects[code]?.core || subjects[code]?.majorStreams?.length);
+      const eligible = [...codes].filter(code => subjects[code] || /^USE\d{3}$/.test(code));
       const core = eligible.filter(isExitCore).length;
       const additional = eligible.length - Math.min(core,requirements.core);
       return {core,additional,qualifyingSubjects:eligible.length,coreRemaining:Math.max(0,requirements.core-core),additionalRemaining:Math.max(0,requirements.additional-additional),qualifies:core>=requirements.core && eligible.length>=requirements.total};
     };
     const progress = counts(completed);
-    const result = {award:'HEBSITAD',requirements:{total:requirements.total,core:requirements.core,additional:requirements.additional},semester:{year:config.semesterDetails.year,semester},progress,subjectsNeeded:Math.max(progress.coreRemaining,requirements.total-progress.qualifyingSubjects,0),qualifiesNow:progress.qualifies,possibleThisSemester:false,selectedWouldQualify:false,recommended:[],alternatives:[],qualifyingOptions:[],selectionChanges:{add:[],remove:[]},maxLoad,approvalRequired:false,conditional:true,timetableProvisional:!!config.semesterPreparation?.provisionalTimetable,ignoredCompleted:[...completed].filter(code=>!subjects[code]?.core&&!subjects[code]?.majorStreams?.length)};
+    const result = {award:'HEBSITAD',requirements:{total:requirements.total,core:requirements.core,additional:requirements.additional},semester:{year:config.semesterDetails.year,semester},progress,subjectsNeeded:Math.max(progress.coreRemaining,requirements.total-progress.qualifyingSubjects,0),qualifiesNow:progress.qualifies,possibleThisSemester:false,selectedWouldQualify:false,recommended:[],alternatives:[],qualifyingOptions:[],selectionChanges:{add:[],remove:[]},maxLoad,approvalRequired:false,conditional:true,timetableProvisional:!!config.semesterPreparation?.provisionalTimetable,ignoredCompleted:[...completed].filter(code=>!subjects[code]&&!/^USE\d{3}$/.test(code))};
     if (progress.qualifies) return {...result,status:'requirements-met',selectedWouldQualify:true};
     if (result.subjectsNeeded > maxLoad) return {...result,status:'more-than-one-semester-needed'};
     const offered = code => {
@@ -38,7 +53,7 @@
       if (semester === 'SS') return !config.capstone.subjects.includes(code) && !(config.summerSchool?.notOfferedSubjects || []).includes(code);
       return !(config.subjectsRunning.semester1Only.includes(code) && semester !== 'S1' || config.subjectsRunning.semester2Only.includes(code) && semester !== 'S2');
     };
-    const candidates = Object.keys(subjects).filter(code => !completed.has(code) && (subjects[code].core || subjects[code].majorStreams?.length) && offered(code) && (subjects[code].prerequisites || []).every(pre => completed.has(pre))).sort((a,b) => Number(!!isExitCore(b))-Number(!!isExitCore(a)) || a.localeCompare(b));
+    const candidates = Object.keys(subjects).filter(code => !completed.has(code) && offered(code) && (subjects[code].prerequisites || []).every(pre => completed.has(pre))).sort((a,b) => Number(!!isExitCore(b))-Number(!!isExitCore(a)) || a.localeCompare(b));
     const valid = chosen => {
       if(chosen.length>maxLoad || chosen.some(code=>!candidates.includes(code)))return false;
       const after = new Set([...completed,...chosen]);
@@ -74,5 +89,5 @@
     result.approvalRequired = result.recommended.length>4;
     return result;
   };
-  globalThis.SubjectPlannerAssociateDegree = Object.freeze({check});
+  globalThis.SubjectPlannerAssociateDegree = Object.freeze({check,shouldPromote});
 })();

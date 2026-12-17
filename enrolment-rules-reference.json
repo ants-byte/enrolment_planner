@@ -179,7 +179,7 @@
       "preferredText": "Do not quote fee amounts to students as current charges. Fees may change each semester. Source amounts may be used only as explicitly labelled historical samples, with a clear warning that values can change. Refer students to the applicable fee schedule or Enrolments for a current quote."
     },
     {
-      "id": "hebsitad-structure-20261214",
+      "id": "hebsitad-structure-20261215",
       "topic": "HEBSITAD Associate Degree optional exit structure",
       "paragraphs": [
         230,
@@ -193,7 +193,7 @@
       ],
       "emailSectionIds": [],
       "status": "owner-confirmed",
-      "preferredText": "HEBSITAD is an optional Associate Degree exit award requiring 16 distinct subjects: 10 first- and second-year core subjects and 6 further subjects drawn from any mixture of the three major streams and/or additional core subjects. Third-year core subjects do not count toward the ten required cores. BIT352 and BIT314 may instead count as electives within the six further subjects. There is no single-major quota. Each subject counts once. Count passed subjects and approved subject credits. Unspecified USE credits are not automatically core or major subjects; confirm their approved mapping. Current and selected subjects count only conditionally on passing. The optional exit applies to eligible students generally, with administrative confirmation of the award. This course-owner clarification of 14 December 2026 supersedes the older three-subject single-major plus three-elective structure and FMP-only promotion restriction."
+      "preferredText": "HEBSITAD Associate Degree of Information Technology is a two-year qualification requiring 16 distinct subjects (192 credit points): 10 first- and second-year core subjects and 6 subjects from the major streams and electives. BIT352 and BIT314 cannot count toward the ten cores but may count as electives within the six further subjects. There is no single-major quota. Each subject counts once. Count passed subjects and approved credits, including approved USE elective credits within the six further subjects, never the ten cores. Current and selected subjects count only conditionally on passing. This pathway remains part of the FMP agreement and is promoted for FMP Diploma graduates, not FMP Associate Degree graduates. Any eligible student can request this exit award, but it is not promoted to non-FMP-Diploma students. Administrative confirmation of eligibility and award conferment is required. This course-owner clarification of 15 December 2026 supersedes the prior wording about additional core subjects, unspecified electives and general promotion."
     },
     {
       "id": "credit-arithmetic",
@@ -663,11 +663,11 @@
       "audience": "students",
       "paragraphStart": 230,
       "paragraphEnd": 237,
-      "text": "HEBSITAD is an optional Associate Degree exit award requiring 16 distinct subjects: 10 first- and second-year core subjects and 6 further subjects drawn from any mixture of the three major streams and/or additional core subjects. Third-year core subjects do not count toward the ten required cores. BIT352 and BIT314 may instead count as electives within the six further subjects. There is no single-major quota. Each subject counts once. Count passed subjects and approved subject credits. Unspecified USE credits are not automatically core or major subjects; confirm their approved mapping. Current and selected subjects count only conditionally on passing. The optional exit applies to eligible students generally, with administrative confirmation of the award. This course-owner clarification of 14 December 2026 supersedes the older three-subject single-major plus three-elective structure and FMP-only promotion restriction.",
+      "text": "HEBSITAD Associate Degree of Information Technology is a two-year qualification requiring 16 distinct subjects (192 credit points): 10 first- and second-year core subjects and 6 subjects from the major streams and electives. BIT352 and BIT314 cannot count toward the ten cores but may count as electives within the six further subjects. There is no single-major quota. Each subject counts once. Count passed subjects and approved credits, including approved USE elective credits within the six further subjects, never the ten cores. Current and selected subjects count only conditionally on passing. This pathway remains part of the FMP agreement and is promoted for FMP Diploma graduates, not FMP Associate Degree graduates. Any eligible student can request this exit award, but it is not promoted to non-FMP-Diploma students. Administrative confirmation of eligibility and award conferment is required. This course-owner clarification of 15 December 2026 supersedes the prior wording about additional core subjects, unspecified electives and general promotion.",
       "links": [],
-      "appliedDecisions": ["hebsitad-structure-20261214"],
+      "appliedDecisions": ["hebsitad-structure-20261215"],
       "reviewNotes": [
-        "Academic structure corrected by the course owner on 14 December 2026. Source paragraph metadata identifies the superseded snapshot; award conferment still requires administrative confirmation."
+        "Academic structure and promotion policy clarified by the course owner on 15 December 2026. Source paragraph metadata identifies the superseded snapshot; award conferment still requires administrative confirmation."
       ]
     },
     {

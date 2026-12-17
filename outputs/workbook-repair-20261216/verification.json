@@ -1,0 +1,28 @@
+{
+  "sourceSha256": "7b58e5e3900321d73088525fa55f8e3ea04414a1df004982782bc6a1089d8084",
+  "outputSha256": "5a070edc18f6cbff48c51d8e96df2217d738da667fe86dfec9eaf1f286d9d83e",
+  "repairs": [
+    {
+      "part": "xl/workbook.xml",
+      "restoredPrefixes": [
+        "x15",
+        "xr",
+        "xr10",
+        "xr2",
+        "xr6"
+      ]
+    },
+    {
+      "part": "xl/styles.xml",
+      "restoredPrefixes": [
+        "x14ac",
+        "x16r2",
+        "xr",
+        "xr9"
+      ]
+    }
+  ],
+  "onlyNamespaceDeclarationsChanged": true,
+  "compatibilityPrefixScopesValidated": true,
+  "allOtherPartsPreserved": true
+}

@@ -24,7 +24,14 @@ const nineCore=check(config,{completed:[...core.slice(0,9),...mixed,seventhMajor
 const distinct=check(config,{completed:[...core.slice(0,10),...mixed,'BIT101','bit106','BIT236']});
 assert.equal(distinct.progress.qualifyingSubjects,16,'Aliases and duplicate passed/credited subjects count once');
 const unnamed=check(config,{completed:[...core.slice(0,10),...mixed.slice(0,4),'USE101','USE201']});
-assert(!unnamed.qualifiesNow&&unnamed.ignoredCompleted.length===2,'Unmapped USE credits do not become core or major credits');
+assert(unnamed.qualifiesNow&&unnamed.progress.core===10&&unnamed.progress.additional===6,'Approved USE elective credits count in the six further subjects');
+assert(!check(config,{completed:[...core.slice(0,9),...mixed,'USE101']}).qualifiesNow,'Electives cannot replace a missing core');
+const promote=globalThis.SubjectPlannerAssociateDegree.shouldPromote;
+const credits=codes=>codes.map(code=>({'Enrolment Unit':code,'Result ID':'CRT'}));
+assert(promote(config,{FMP:'FMP Diploma'}));
+assert(promote(config,{FMP:'Y',Raw_History:credits(config.creditAndArticulation.codeEntryPresets.fmpDiploma)}));
+assert(!promote(config,{FMP:'Y',Raw_History:credits(config.creditAndArticulation.codeEntryPresets.fmpAssociateDegree)}));
+assert(!promote(config,{FMP:'FMP Associate Degree'})&&!promote(config,{FMP:'Advanced Diploma'})&&!promote(config,{FMP:'Y'})&&!promote(config,{}),'Only identified FMP Diploma students receive automatic promotion');
 assert(!check(config,{completed:[],selected:[...core.slice(0,10),...mixed]}).qualifiesNow,'Selections never become completions');
 assert.throws(()=>check(config,{completed:['BIT999']}),/Unknown/);
 assert.throws(()=>check(config,{completed:[],selected:null}),/array/);
@@ -62,11 +69,13 @@ const ui=vm.createContext({SubjectPlannerAssociateDegree:globalThis.SubjectPlann
   getSubjectName:code=>fixture.subjects[code].name,getSemesterLabel:()=> 'Semester 1',escapeHtml:value=>String(value).replaceAll('<','&lt;'),
 });
 vm.runInContext(source.slice(source.indexOf('  const HEBSITAD_REQUIREMENTS ='),source.indexOf('  const buildInfoMessages ='))+'\nObject.assign(HEBSITAD_REQUIREMENTS,semesterConfig.creditAndArticulation.hebsitadRequirements);this.info=getAssociateDegreeInfoAlert;this.context=getAssociateDegreePlannerContext;',ui);
-assert(ui.info({}).html.includes('any 10 first- and second-year core subjects plus 6 further subjects'));assert(ui.info({}).html.includes('BIT108'));
+assert.equal(ui.info({}),null,'Other students can request an exit check but do not receive automatic promotion');
+assert.equal(ui.info({FMP:'Associate Degree'}),null,'Do not promote this pathway to FMP Associate Degree graduates');
+assert(ui.info({FMP:'Diploma'}).html.includes('10 first- and second-year core subjects plus 6 subjects'));assert(ui.info({FMP:'Diploma'}).html.includes('BIT108'));
 ui.currentEnrolmentStudentRecord.add('BIT108');ui.passForEnrolmentsOverrides.add('BIT108');ui.subjectState.get('BIT108').completed=true;
 assert.equal(ui.context().progress.qualifyingSubjects,12,'A planning pass override is not evidence that the exit award is already completed');
 ui.currentEnrolmentStudentRecord.add('USE101');ui.fullLoadCap=6;assert.equal(ui.context().maxLoad,5,'Unexpected load and current-credit markers cannot break the Info panel');
-ui.currentSemesterKey='S2';assert.equal(ui.info({}),null,'A configured-semester timetable must not become a future-semester promise');ui.currentSemesterKey='S1';
+ui.currentSemesterKey='S2';assert.equal(ui.info({FMP:'Diploma'}),null,'A configured-semester timetable must not become a future-semester promise');ui.currentSemesterKey='S1';
 assert(source.includes('associateDegree: getAssociateDegreePlannerContext()'),'The same calculation is supplied to AI query context');
 assert.deepEqual(getCourseInformation({codes:[]}).creditAndArticulation.hebsitadRequirements,{total:16,core:10,additional:6});
 const rule=searchEnrolmentRules({sectionId:'rule-72d1af611f42'});assert(JSON.stringify(rule).includes('10 first- and second-year core subjects')&&!JSON.stringify(rule).includes('3 subjects from one'));

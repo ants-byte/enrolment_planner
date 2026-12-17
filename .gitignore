@@ -4,3 +4,4 @@
 /tmp/semester-*/
 /tmp/timetable-format-check/
 /tools/__pycache__/update-semester-dates.*.pyc
+node_modules
