@@ -15122,7 +15122,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   const compareCourseTimetableEntries = (a, b) =>
     Number(!!a.data.original) - Number(!!b.data.original) || a.id.localeCompare(b.id);
 
-  const courseTimetableEntryText = (text, data) => data.original ? `Originally: {${text}}` : text;
+  const courseTimetableEntryText = (text, data) => data.original ? `(Originally ${text})` : text;
 
   const markCourseTimetableEntry = (element, data) => {
     if (!data.changed && !data.original) return;
@@ -15138,8 +15138,8 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       element.style.opacity = '0.7';
       const first = element.tagName === 'TR' ? element.firstElementChild : element;
       const last = element.tagName === 'TR' ? element.lastElementChild : element;
-      first.prepend(document.createTextNode('Originally: {'));
-      last.append(document.createTextNode('}'));
+      first.prepend(document.createTextNode('(Originally '));
+      last.append(document.createTextNode(')'));
     }
   };
 
@@ -15210,6 +15210,13 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     entries.forEach(({ id, data }) => {
       const item = document.createElement('li');
       item.className = 'semester-timetable-item';
+      if (data.original) {
+        item.classList.add('semester-timetable-original');
+        item.textContent = `${id} ${getSubjectName(id)}`;
+        markCourseTimetableEntry(item, data);
+        list.appendChild(item);
+        return;
+      }
       applyDisplayTypeClass(item, id);
       item.appendChild(buildCourseTimetableTooltip(id));
       const row = document.createElement('div');
@@ -15285,6 +15292,63 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     }
   };
 
+  const buildCourseTimetableGridTable = ({dayNames,slotNames,grid}) => {
+    const table = document.createElement('table');
+    table.className = 'semester-timetable-table';
+    const thead = document.createElement('thead');
+    const headRow = document.createElement('tr');
+    const corner = document.createElement('th');
+    corner.className = 'semester-timetable-corner';
+    corner.textContent = '';
+    headRow.appendChild(corner);
+    slotNames.forEach((slot) => {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = isOptionalSummerSemester() ? 'All classes run 9 AM to 4 PM with a half hour lunch break.' : getSlotHeading(slot);
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+    const tbody = document.createElement('tbody');
+    dayNames.forEach((day) => {
+      const row = document.createElement('tr');
+      const dayCell = document.createElement('th');
+      dayCell.scope = 'row';
+      dayCell.className = 'semester-timetable-day';
+      dayCell.textContent = day;
+      row.appendChild(dayCell);
+      slotNames.forEach((slot) => {
+        const td = document.createElement('td');
+        const entries = grid.get(day)?.get(slot) || [];
+        const list = buildCourseTimetableItemList(entries);
+        if (!list) {
+          const empty = document.createElement('div');
+          empty.className = 'semester-timetable-empty';
+          empty.textContent = 'No subjects running.';
+          td.appendChild(empty);
+        } else {
+          td.appendChild(list);
+        }
+        row.appendChild(td);
+      });
+      tbody.appendChild(row);
+    });
+    table.appendChild(tbody);
+    requestAnimationFrame(() => {
+      if (!table.isConnected || !table.getClientRects().length) return;
+      const rows = Array.from(table.querySelectorAll('tbody tr'));
+      const height = Math.max(...rows.map(row => row.getBoundingClientRect().height));
+      rows.forEach(row => { row.style.height = `${height}px`; });
+      table.querySelectorAll('td').forEach(cell => {
+        const list = cell.querySelector('.semester-timetable-list');
+        if (!list?.querySelector('.semester-timetable-original')) return;
+        const style = getComputedStyle(cell);
+        list.style.minHeight = `${cell.clientHeight - (parseFloat(style.paddingTop) || 0) - (parseFloat(style.paddingBottom) || 0)}px`;
+      });
+    });
+    return table;
+  };
+
   const renderCourseTimetableModal = () => {
     if (!courseTimetableContent) return;
     courseTimetableContent.innerHTML = '';
@@ -15342,54 +15406,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         });
       });
     } else {
-      const table = document.createElement('table');
-      table.className = 'semester-timetable-table';
-      const thead = document.createElement('thead');
-      const headRow = document.createElement('tr');
-      const corner = document.createElement('th');
-      corner.className = 'semester-timetable-corner';
-      corner.textContent = '';
-      headRow.appendChild(corner);
-      slotNames.forEach((slot) => {
-        const th = document.createElement('th');
-        th.scope = 'col';
-        th.textContent = isOptionalSummerSemester() ? 'All classes run 9 AM to 4 PM with a half hour lunch break.' : getSlotHeading(slot);
-        headRow.appendChild(th);
-      });
-      thead.appendChild(headRow);
-      table.appendChild(thead);
-      const tbody = document.createElement('tbody');
-      dayNames.forEach((day) => {
-        const row = document.createElement('tr');
-        const dayCell = document.createElement('th');
-        dayCell.scope = 'row';
-        dayCell.className = 'semester-timetable-day';
-        dayCell.textContent = day;
-        row.appendChild(dayCell);
-        slotNames.forEach((slot) => {
-          const td = document.createElement('td');
-          const entries = grid.get(day)?.get(slot) || [];
-          const list = buildCourseTimetableItemList(entries);
-          if (!list) {
-            const empty = document.createElement('div');
-            empty.className = 'semester-timetable-empty';
-            empty.textContent = 'No subjects running.';
-            td.appendChild(empty);
-          } else {
-            td.appendChild(list);
-          }
-          row.appendChild(td);
-        });
-        tbody.appendChild(row);
-      });
-      table.appendChild(tbody);
-      courseTimetableContent.appendChild(table);
-      requestAnimationFrame(() => {
-        if (!table.isConnected || !table.getClientRects().length) return;
-        const rows = Array.from(table.querySelectorAll('tbody tr'));
-        const height = Math.max(...rows.map(row => row.getBoundingClientRect().height));
-        rows.forEach(row => { row.style.height = `${height}px`; });
-      });
+      courseTimetableContent.appendChild(buildCourseTimetableGridTable({dayNames,slotNames,grid}));
     }
     if (courseTimetableNotRunningList) {
       courseTimetableNotRunningList.innerHTML = '';
@@ -15698,6 +15715,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
           ? entries
             .map(({ id, data }) => {
               const name = getSubjectName(id);
+              if (data.original) return courseTimetableEntryText(`${id} ${name}`,data);
               const room = data.room ? `Room: ${data.room}` : 'Room: TBA';
               const teacher = data.teacher ? `Lecturer: ${data.teacher}` : 'Lecturer: TBA';
               return courseTimetableEntryText(`${id} ${name} (${room}; ${teacher})`, data);
@@ -15777,7 +15795,8 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
             line.appendChild(code);
             line.appendChild(name);
             const entry = document.createElement('div');
-            entry.append(line, meta);
+            entry.append(line);
+            if (!data.original) entry.append(meta);
             markCourseTimetableEntry(entry, data);
             td.appendChild(entry);
           });
@@ -15829,7 +15848,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
             const name = getSubjectName(id);
             const room = data.room ? `Room: ${data.room}` : 'Room: TBA';
             const teacher = data.teacher ? `Lecturer: ${data.teacher}` : 'Lecturer: TBA';
-            textRows.push(courseTimetableEntryText(`${id} ${name} - ${room} \u00b7 ${teacher}`, data));
+            textRows.push(courseTimetableEntryText(data.original ? `${id} ${name}` : `${id} ${name} - ${room} \u00b7 ${teacher}`, data));
           });
         }
         textRows.push('');
@@ -15859,7 +15878,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
           const name = getSubjectName(id);
           const room = data.room ? `Room: ${data.room}` : 'Room: TBA';
           const teacher = data.teacher ? `Lecturer: ${data.teacher}` : 'Lecturer: TBA';
-          line.textContent = `${id} ${name} - ${room} \u00b7 ${teacher}`;
+          line.textContent = data.original ? `${id} ${name}` : `${id} ${name} - ${room} \u00b7 ${teacher}`;
           markCourseTimetableEntry(line, data);
           block.appendChild(line);
         });
@@ -36911,10 +36930,10 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const unmet=timetableValidation.rules.filter(rule=>!rule.passed&&!rule.advisory);
     root.innerHTML=`<h3>Vetting timetable plan - ${unmet.length?`${unmet.length} rules unmet or unconfirmed`:'all rules followed'}</h3>${timetableTeacherClashAlert(timetableValidation)}${timetableRoomNotes(timetableValidation)}`;
   };
-  const buildValidatorTimetablePreview = () => {
+  const buildValidatorTimetablePreview = (changes = null) => {
     const start = Number(document.getElementById('impact-start').value);
     const semester = start % 2 === 0 ? 'S1' : 'S2';
-    const preview = readTimetableChanges();
+    const preview = changes ? {changes,changedCodes:Object.keys(changes)} : readTimetableChanges();
     const saved = vetTimetablePlan(semesterConfig,{},semester);
     const proposed = vetTimetablePlan(semesterConfig,preview.changes,semester);
     const changed = new Set(preview.changedCodes);
@@ -36939,11 +36958,11 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       semester,
     };
   };
-  const copyNewValidatorTimetable = () => {
+  const copyNewValidatorTimetable = (preview = buildValidatorTimetablePreview(), view = courseTimetableView) => {
     const previous = courseTimetablePreview;
-    courseTimetablePreview = buildValidatorTimetablePreview();
+    courseTimetablePreview = preview;
     try {
-      if (courseTimetableView === 'list') copyCourseTimetableListToClipboard();
+      if (view === 'list') copyCourseTimetableListToClipboard();
       else copyCourseTimetableToClipboard();
     } finally {
       courseTimetablePreview = previous;
@@ -37066,7 +37085,12 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   };
   const offerTimetableSolutions=async(promptRules=null,promptText=null)=>{
     if(!timetableValidation||deliveryImpactChecking||timetableSolutionsOpen)return;
-    const revision=deliveryImpactRevision,popup=summerPlannerPopup('Offer timetable solutions','<p role="status" class="update-in-progress">Searching for a timetable that best follows the supplied rules and reduces student clashes...</p>');
+    let solutionPreview = null;
+    const revision=deliveryImpactRevision,popup=summerPlannerPopup('Offer timetable solutions','<p role="status" class="update-in-progress">Searching for a timetable that best follows the supplied rules and reduces student clashes...</p>','',()=>{
+      if (!solutionPreview) return copyPlainText(popup.content.innerText);
+      copyNewValidatorTimetable(solutionPreview,'grid');
+      return true;
+    });
     timetableSolutionsOpen=true;syncTimetableActionButtons();
     let job=null,rejectJob=null;
     popup.dialog.addEventListener('close',()=>{timetableSolutionsOpen=false;syncTimetableActionButtons();if(!job)return;job.terminate();if(timetableSolutionWorker===job){timetableSolutionWorker=null;timetableSolutionReject=null;}rejectJob?.(new Error('Solution search closed.'));job=null;rejectJob=null;});
@@ -37083,13 +37107,17 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         timetableSolutionWorker.postMessage({config,changes:current,semester,students:timetableStudentPool});
       });
       if(revision!==deliveryImpactRevision||!popup.dialog.isConnected)return;
-      const entries=Object.entries(result.changes),unmet=result.audit.rules.filter(rule=>!rule.passed&&!rule.advisory),base=vetTimetablePlan(semesterConfig,{},semester);
-      const text = unit => {
-        const rotation = unit?.rotation || timetableRuleRotation(unit?.code || '');
-        if (rotation === 'None') return 'Not offered';
-        return `${rotation === 'Any' ? '' : rotation + ', '}${unit?.day || 'not scheduled'} ${unit?.time || ''}; ${getTimetableStaffName(unit?.staffId)}; Room ${unit?.room || 'TBA'}`.trim();
-      };
-      popup.content.innerHTML=`<p>${result.improved?'Suggested improvements found.':'No better timetable found yet; review the remaining issues.'} Best result found using individual moves, swaps and three-class cycles; global optimality is unverified. ${result.search.timedOut?'Search time limit reached.':''} Teacher constraints: ${result.teacherSafe?'verified clear of clashes':'clashes remain; last alternative'}. This is a proposed timetable, not a saved timetable.</p><h4>Vetting timetable plan - ${unmet.length?`${unmet.length} rules unmet or unconfirmed`:'all rules followed'}</h4><p>${unmet.length?unmet.map(rule=>escapeHtml(rule.label)).join('; '):'All supplied rules followed.'}</p>${timetableTeacherClashAlert(result.audit,true)}${timetableRoomNotes(result.audit)}<button type="button" data-solution-rules>All rules (double-click)</button><table><thead><tr><th>Subject</th><th>Current</th><th>Proposed</th></tr></thead><tbody>${entries.map(([code,unit])=>`<tr><td>${escapeHtml(code+' '+semesterConfig.subjects[code].name)}</td><td>${escapeHtml(text(base.all[code]))}</td><td>${escapeHtml(text(unit))}</td></tr>`).join('')}</tbody></table><p>${entries.length} change controls required.${entries.length>20?' This exceeds the 20-change limit; the proposal cannot be implemented.':''} New subjects without an existing teacher assignment remain unconfirmed. Review the proposed changes against the timetable rules.</p>${rules.length ? `<button type="button" data-implement-solution${result.implementable ? '' : ' disabled'}>Apply to preview</button>` : ''}`;
+      const entries=Object.entries(result.changes),unmet=result.audit.rules.filter(rule=>!rule.passed&&!rule.advisory);
+      solutionPreview = buildValidatorTimetablePreview(result.changes);
+      popup.content.innerHTML=`<p>${result.improved?'Suggested improvements found.':'No better timetable found yet; review the remaining issues.'} Best result found using individual moves, swaps and three-class cycles; global optimality is unverified. ${result.search.timedOut?'Search time limit reached.':''} Teacher constraints: ${result.teacherSafe?'verified clear of clashes':'clashes remain; last alternative'}. This is a proposed timetable, not a saved timetable.</p><h4>Vetting timetable plan - ${unmet.length?`${unmet.length} rules unmet or unconfirmed`:'all rules followed'}</h4>${unmet.length?`<ul>${unmet.map(rule=>`<li>${escapeHtml(rule.label)}</li>`).join('')}</ul>`:'<p>All supplied rules followed.</p>'}${timetableTeacherClashAlert(result.audit,true)}${timetableRoomNotes(result.audit)}<button type="button" data-solution-rules>All rules (double-click)</button><div class="semester-timetable-content" data-solution-timetable></div><p>${entries.length} change controls required.${entries.length>20?' This exceeds the 20-change limit; the proposal cannot be implemented.':''} New subjects without an existing teacher assignment remain unconfirmed. Review the proposed changes against the timetable rules.</p>${rules.length ? `<button type="button" data-implement-solution${result.implementable ? '' : ' disabled'}>Apply to preview</button>` : ''}`;
+      const previousPreview = courseTimetablePreview;
+      courseTimetablePreview = solutionPreview;
+      try {
+        popup.content.querySelector('[data-solution-timetable]').appendChild(buildCourseTimetableGridTable(buildCourseTimetableGridData()));
+      } finally {
+        courseTimetablePreview = previousPreview;
+      }
+      popup.dialog.classList.toggle('semester-timetable-colours-off',!courseTimetableColoursOn);
       popup.content.querySelector('[data-solution-rules]').addEventListener('dblclick',()=>showTimetableRules(result.audit));
       if (rules.length) {
         const summary = document.createElement('p');
@@ -37556,14 +37584,14 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     setSummerPlannerUpdating(true);
     const id=++summerPlannerRequest;summerPlannerPending.set(id,{resolve,reject});summerPlannerWorker.postMessage({id,type,...payload});
   });
-  const summerPlannerPopup=(title,html,text='')=>{
+  const summerPlannerPopup=(title,html,text='',copyAction=null)=>{
     const dialog=document.createElement('dialog');dialog.className='summer-planner-popup';
     const heading=document.createElement('h3');heading.textContent=title;dialog.append(heading);
     const content=document.createElement('div');content.className='summer-popup-content';content.innerHTML=html;dialog.append(content);
     const status=document.createElement('p');status.setAttribute('role','status');dialog.append(status);
     const actions=document.createElement('div');actions.className='staff-tool-controls modal-actions summer-popup-footer';
     const copy=document.createElement('button');copy.type='button';copy.textContent='Copy';
-    const copyContent=async()=>{if(await copyPlainText(text||content.innerText))status.textContent='Copied.';};copy.onclick=copyContent;
+    const copyContent=async()=>{if(copyAction ? await copyAction() : await copyPlainText(text||content.innerText))status.textContent='Copied.';};copy.onclick=copyContent;
     const close=document.createElement('button');close.type='button';close.textContent='Close';close.onclick=()=>dialog.close();actions.append(copy,close);dialog.append(actions);
     content.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault();});content.addEventListener('auxclick',e=>{if(e.button===1){e.preventDefault();void copyContent();}});
     dialog.querySelectorAll('button').forEach(setStaffButtonTooltip);

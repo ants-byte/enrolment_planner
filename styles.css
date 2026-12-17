@@ -13391,6 +13391,9 @@ body.completed-mode .completed:hover::after {
   background: #f2f2f2;
 }
 
+.semester-timetable-content .semester-timetable-table th { color: inherit; }
+.summer-planner-popup .semester-timetable-table tbody th { position: static; }
+
 .semester-timetable-content .semester-timetable-table thead th {
   background: #ececec;
   font-weight: 700;
@@ -13533,6 +13536,10 @@ body.completed-mode .completed:hover::after {
   gap: 4px;
 }
 
+.semester-timetable-item.semester-timetable-original { border: 0; background: transparent; padding-left: 0; }
+.semester-timetable-original:first-child,
+.semester-timetable-item:not(.semester-timetable-original) + .semester-timetable-original { margin-top: auto; }
+
 .semester-timetable-table .semester-timetable-item+.semester-timetable-item {
   border-top: 0;
 }
@@ -13582,8 +13589,9 @@ body.completed-mode .completed:hover::after {
   background: var(--elective-body);
 }
 
-#semester-timetable-modal.semester-timetable-colours-off .semester-timetable-item,
-#semester-timetable-modal.semester-timetable-colours-off .semester-timetable-not-running-item {
+#semester-timetable-modal.semester-timetable-colours-off .semester-timetable-item:not(.semester-timetable-original),
+#semester-timetable-modal.semester-timetable-colours-off .semester-timetable-not-running-item,
+.summer-planner-popup.semester-timetable-colours-off .semester-timetable-item:not(.semester-timetable-original) {
   background: #fff;
   border-left-color: #cfcfcf;
 }
