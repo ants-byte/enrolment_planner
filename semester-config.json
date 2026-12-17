@@ -259,6 +259,12 @@
       "room": "PA113",
       "staffId": "YW"
     },
+    "BIT355": {
+      "day": "Friday",
+      "time": "PM",
+      "room": "TBA",
+      "staffId": "YW"
+    },
     "BIT314": {
       "day": "Friday",
       "time": "PM",
@@ -270,14 +276,14 @@
     "semester1Only": [
       "BIT317",
       "BIT315",
-      "BIT318"
+      "BIT318",
+      "BIT355"
     ],
     "semester2Only": [
       "BIT217",
       "BIT316",
       "BIT356",
-      "BIT319",
-      "BIT355"
+      "BIT319"
     ]
   },
   "timeSlots": {

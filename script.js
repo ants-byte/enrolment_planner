@@ -36522,6 +36522,11 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const firstOptions=[first,...first.flatMap((_,i)=>first.slice(i+1).map((__,j)=>[...first.filter((c,k)=>k!==i&&k!==i+j+1),...alternatives]))];
     const twoDays=firstOptions.some(group=>group.every(code=>byCode[code]&&slot(byCode[code]))&&new Set(group.map(code=>byCode[code].day)).size<=2&&new Set(group.map(code=>slot(byCode[code]))).size===4);
     add('first-two-days','Give first-year students four suitable subjects over two days; prefer BIT106, BIT111, BIT121, BIT105',40,twoDays?[]:['No clash-free two-day combination of four first-year subjects found']);
+    const capstones=codes(['BIT371','BIT372']);
+    add('capstone-monday','Run capstone subjects BIT371 and BIT372 on Monday',100000,[...missing(capstones),...capstones.filter(code=>byCode[code]&&byCode[code].day!=='Monday').map(code=>`${code} must run on Monday`)]);
+    const mondayGroup=codes(['BIT112','BIT105','BIT108','BIT111']),mondayUnits=mondayGroup.map(code=>byCode[code]).filter(Boolean);
+    const mondayCount=mondayUnits.filter(unit=>unit.day==='Monday').length,otherDays=new Set(mondayUnits.filter(unit=>unit.day!=='Monday').map(unit=>unit.day));
+    add('first-monday-pair','Run two of BIT112, BIT105, BIT108 and BIT111 on Monday and the other two on one other day, without clashes',100000,[...missing(mondayGroup),...(mondayCount!==2?[`Monday has ${mondayCount} of the four subjects; exactly two are required`]:[]),...(otherDays.size!==1||![...otherDays].every(day=>days.includes(day))?['The other two subjects must share one other weekday']:[]),...together(mondayGroup)]);
     add('first-year','Prefer all six first-year core subjects each semester; prioritise BIT106, BIT111, BIT121, BIT105',50,[...missing(first),...missing(alternatives).map(text=>text+' (lower priority)')]);
     const gateways=codes(['BIT233','BIT213','BIT236','BIT245','BIT235']);
     add('major-gateways','Offer major prerequisite gateways every semester: NS BIT233/BIT213, BA BIT215/BIT216, SD BIT235/BIT216',60,gateways.flatMap(code=>[...(!byCode[code]?[`${code} missing this semester`]:[]),...(all[code]?.rotation!=='Any'?[`${code} not offered every semester`]:[])]));
@@ -36667,7 +36672,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       const audit=vetTimetablePlan(config,changesFor(next),semester);
       const clashes=[...studentPairs].reduce((sum,[pair,count])=>{const [a,b]=pair.split('|'),x=audit.all[a],y=audit.all[b];return sum+(x?.day&&x?.time&&audit.active.some(unit=>unit.code===a)&&audit.active.some(unit=>unit.code===b)&&x.day===y?.day&&x.time===y?.time?count:0);},0);
       evaluated++;
-      const required = audit.rules.filter(rule => rule.key === 'teachers' || (prompted && (['rooms','assignments'].includes(rule.key) || (rule.key.startsWith('prompt-') && config.timetableConstraints[Number(rule.key.slice(7))].kind !== 'prefer'))));
+      const required = audit.rules.filter(rule => ['teachers','capstone-monday','first-monday-pair'].includes(rule.key) || (prompted && (['rooms','assignments'].includes(rule.key) || (rule.key.startsWith('prompt-') && config.timetableConstraints[Number(rule.key.slice(7))].kind !== 'prefer'))));
       return {audit,hardIssues:required.reduce((sum,rule)=>sum+rule.issues.length,0),value:audit.score+clashes*20+Object.keys(changesFor(next)).length*(prompted?1:.01)};
     };
     const better=(a,b)=>a.hardIssues<b.hardIssues||a.hardIssues===b.hardIssues&&a.value<b.value;
