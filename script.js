@@ -15297,6 +15297,10 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     courseTimetableModal.classList.toggle('semester-timetable-summer', isOptionalSummerSemester());
     const notRunningPanel = document.getElementById('semester-timetable-not-running');
     if (notRunningPanel) notRunningPanel.hidden = isOptionalSummerSemester();
+    const notRunningTitle = notRunningPanel?.querySelector('.semester-timetable-subtitle');
+    if (notRunningTitle) notRunningTitle.innerHTML = courseTimetablePreview
+      ? 'Not running in this proposed semester'
+      : 'Not running this semester. <span class="semester-timetable-subtitle-note">These subjects will run next semester:</span>';
     const { dayNames, slotNames, grid } = buildCourseTimetableGridData();
     const isList = courseTimetableView === 'list';
     courseTimetableContent.classList.toggle('semester-timetable-list-mode', isList);
@@ -15624,7 +15628,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     // Fallback when the list isn't in the DOM for some reason.
     if (!items.length) items.push({ code: '', name: 'None' });
 
-    const headingText = 'These subjects are NOT running this semester.  They will run next semester:';
+    const headingText = courseTimetablePreview ? 'These subjects are NOT running in this proposed semester:' : 'These subjects are NOT running this semester.  They will run next semester:';
     const textLines = ['', headingText];
     items.forEach(({ code, name }) => {
       if (!code) {
@@ -36415,10 +36419,30 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const rooms=unit=>String(unit.room||'').split(/[;,]/).map(room=>room.trim().toUpperCase()).filter(room=>room&&room!=='TBA');
     add('rooms','Room clashes to attend to (advisory)',0,pairs.filter(([a,b])=>rooms(a).some(room=>rooms(b).includes(room))).map(pairText));
     for (const [index,rule] of (config.timetableConstraints || []).entries()) {
+      if (rule.kind === 'offering' || rule.kind === 'replace') {
+        const unit = all[rule.code];
+        const issues = [];
+        if (unit?.rotation !== rule.rotation) issues.push(`${rule.code} must use ${rule.rotation} offering`);
+        if (rule.staffId && unit?.staffId !== rule.staffId) issues.push(`${rule.code} teacher must be ${rule.staffId}`);
+        if (rule.room && unit?.room !== rule.room) issues.push(`${rule.code} room must be ${rule.room}`);
+        if (rule.kind === 'replace') {
+          const replaced = rule.candidates.filter(code => all[code]?.rotation === rule.removedRotation);
+          if (!byCode[rule.code]) issues.push(`${rule.code} must be offered this semester`);
+          if (!replaced.length) issues.push(`Replace one of ${rule.candidates.join(', ')}`);
+          if (!rule.staffId && !replaced.some(code => all[code].staffId === unit?.staffId)) issues.push(`${rule.code} must retain a replaced subject's teacher`);
+        }
+        add(`prompt-${index}`,rule.label,100000,issues);
+        continue;
+      }
+      if (rule.kind === 'subject_count') {
+        const count = active.filter(unit => subjects[unit.code].majorStreams?.includes(rule.stream)).length;
+        add(`prompt-${index}`,rule.label,100000,count === rule.count ? [] : [`${rule.stream} has ${count} subjects; requested ${rule.count}`]);
+        continue;
+      }
       const matches = active.filter(unit => rule.code ? unit.code === rule.code : people(unit).some(person => people({staffId:rule.staffId}).includes(person)));
       const inSlot = unit => rule.days.includes(unit.day) && rule.times.includes(unit.time);
       const issues = matches.filter(unit => rule.kind === 'unavailable' ? inSlot(unit) : !inSlot(unit)).map(unit => `${unit.code}: ${unit.day} ${unit.time}`);
-      if (rule.code && !matches.length) issues.push(`${rule.code} is not offered`);
+      if (rule.code && rule.kind !== 'unavailable' && !matches.length) issues.push(`${rule.code} is not offered`);
       add(`prompt-${index}`,rule.label,rule.kind === 'prefer' ? 25 : 100000,issues);
     }
     add('year','Avoid same-year subject clashes except subjects in distinct major streams',200,pairs.filter(([a,b])=>a.code[3]===b.code[3]&&!differentStreams(a,b)).map(pairText));
@@ -36520,6 +36544,43 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const resolve=code=>config.subjects[code]?code:config.oldCodes?.[code]||code;
     const ensure=(code,every=false)=>{code=resolve(code);if(!config.subjects[code])return;plan[code]={code,day:'Monday',time:'AM',staffId:'TBA',room:'TBA',rotation:every?'Any':semester,...plan[code]};if(every)plan[code].rotation='Any';else if(plan[code].rotation!==semester&&plan[code].rotation!=='Any')plan[code].rotation=semester;};
     const prompted = Array.isArray(config.timetableConstraints);
+    const promptRules = config.timetableConstraints || [];
+    const activeOffering = unit => unit && (unit.rotation === 'Any' || unit.rotation === semester);
+    const offeringRules = promptRules.filter(rule => rule.kind === 'offering');
+    const replacementRules = promptRules.filter(rule => rule.kind === 'replace');
+    const countRules = promptRules.filter(rule => rule.kind === 'subject_count');
+    const lockedOfferings = new Set([...offeringRules,...replacementRules].map(rule => rule.code));
+    const subject = (next,code) => next[code] ||= {code,rotation:'None',day:'Monday',time:'AM',staffId:'TBA',room:'TBA'};
+    const applyOfferingRules = next => offeringRules.forEach(rule => {
+      const unit = subject(next,rule.code);
+      unit.rotation = rule.rotation;
+      if (rule.staffId) unit.staffId = rule.staffId;
+      if (rule.room) unit.room = rule.room;
+    });
+    const replaceSubject = (next,rule,code) => {
+      const unit = subject(next,rule.code);
+      const previous = unit.replacementSource;
+      if (previous && previous !== code && !lockedOfferings.has(previous)) next[previous].rotation = initial.all[previous]?.rotation || semester;
+      const source = subject(next,code);
+      Object.assign(unit,{rotation:rule.rotation,day:source.day,time:source.time,staffId:rule.staffId || source.staffId,room:rule.room || source.room,replacementSource:code});
+      source.rotation = rule.removedRotation;
+      applyOfferingRules(next);
+    };
+    applyOfferingRules(plan);
+    replacementRules.forEach(rule => {
+      const code = rule.candidates.find(code => plan[code]?.staffId && plan[code].staffId !== 'TBA') || rule.candidates[0];
+      replaceSubject(plan,rule,code);
+    });
+    countRules.forEach(rule => {
+      let count = Object.values(plan).filter(unit => activeOffering(unit) && config.subjects[unit.code].majorStreams?.includes(rule.stream)).length;
+      for (const code of rule.candidates) {
+        if (count === rule.count) break;
+        if (lockedOfferings.has(code)) continue;
+        const unit = subject(plan,code);
+        if (count > rule.count && activeOffering(unit)) { unit.rotation = rule.rotation; count--; }
+        else if (count < rule.count && !activeOffering(unit)) { unit.rotation = initial.all[code]?.rotation === 'Any' ? 'Any' : semester; count++; }
+      }
+    });
     if (!prompted) {
       ['BIT106','BIT111','BIT230','BIT242','BIT371','BIT372','BIT233','BIT213','BIT236','BIT245','BIT235'].forEach(code=>ensure(code,true));
       ['BIT105','BIT108','BIT112','BIT121','BIT231','BIT241','BIT314','BIT352'].forEach(code=>ensure(code));
@@ -36528,7 +36589,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         group.map(resolve).filter(code=>!current.includes(code)).slice(0,Math.max(0,2-current.length)).forEach(code=>ensure(code));
       }
     }
-    const changesFor=next=>Object.fromEntries(Object.entries(next).filter(([code,unit])=>!base.all[code]||['rotation','day','time'].some(key=>unit[key]!==base.all[code][key])).map(([code,unit])=>[code,{rotation:unit.rotation,day:unit.day,time:unit.time}]));
+    const changesFor=next=>Object.fromEntries(Object.entries(next).filter(([code,unit])=>!base.all[code]||['rotation','day','time','staffId','room'].some(key=>unit[key]!==base.all[code][key])).map(([code,unit])=>[code,{rotation:unit.rotation,day:unit.day,time:unit.time,staffId:unit.staffId,room:unit.room}]));
     const slots=initial.days.flatMap(day=>['AM','PM'].map(time=>({day,time}))),studentPairs=new Map(),seed=vetTimetablePlan(config,changesFor(plan),semester);
     for(const student of students){
       const metrics=analyseTimetableStudent(student,config,seed,semester),pairs=new Set();
@@ -36549,6 +36610,28 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       let trial=structuredClone(winner.plan),current=score(trial);
       for(let pass=0;pass<5;pass++){
         let improved=false;
+        for (const rule of replacementRules) {
+          for (const code of rule.candidates) {
+            if (expired()) break;
+            const next = structuredClone(trial);
+            replaceSubject(next,rule,code);
+            const candidate = score(next);
+            if (better(candidate,current)) { trial=next; current=candidate; improved=true; }
+          }
+        }
+        for (const rule of countRules) {
+          const choices = rule.candidates.filter(code => !lockedOfferings.has(code));
+          for (const removed of choices.filter(code => activeOffering(trial[code]))) {
+            for (const added of choices.filter(code => !activeOffering(trial[code]))) {
+              if (expired()) break;
+              const next = structuredClone(trial);
+              subject(next,removed).rotation = rule.rotation;
+              subject(next,added).rotation = initial.all[added]?.rotation === 'Any' ? 'Any' : semester;
+              const candidate = score(next);
+              if (better(candidate,current)) { trial=next; current=candidate; improved=true; }
+            }
+          }
+        }
         const entries=Object.keys(trial).filter(code=>trial[code].rotation==='Any'||trial[code].rotation===semester);
         if(attempt%2)entries.reverse();
         for(const code of entries){
@@ -36811,6 +36894,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   };
   let timetableChangeRows=4,timetableValidation=null,timetableValidationConfig=null,timetableStudentPool=[],timetableSolutionWorker=null,timetableSolutionReject=null;
   const timetableRuleRotation=code=>semesterConfig.subjectsRunning.semester1Only.includes(code)?'S1':semesterConfig.subjectsRunning.semester2Only.includes(code)?'S2':'Any';
+  const getTimetableStaffName = id => semesterConfig.staff[id]?.displayName || ({SP:'Sazia Parvin',SITA:'Sitalakshmi Venkatraman'})[id] || id || 'TBA';
   const timetableRoomNotes=audit=>{
     const issues=audit.rules.filter(rule=>rule.advisory).flatMap(rule=>rule.issues);
     return issues.length?`<p class="timetable-room-note"><strong>Rooms to attend to:</strong> ${issues.map(escapeHtml).join('; ')}. Arrange alternative rooms; these are reminders, not timetable errors.</p>`:'';
@@ -36839,7 +36923,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       day: unit.day,
       slot: unit.time === 'AM' ? 'Morning' : unit.time === 'PM' ? 'Afternoon' : '',
       room: unit.room,
-      teacher: semesterConfig.staff[unit.staffId]?.displayName || unit.staffId || 'TBA',
+      teacher: getTimetableStaffName(unit.staffId),
       changed: changed.has(unit.code) && !original,
       original,
     }];
@@ -36877,16 +36961,18 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   };
   const renderTimetableChangeRows=(values=[])=>{
     const subjects=Object.entries(semesterConfig.subjects).filter(([code])=>/^BIT\d{3}$/.test(code)).sort(([a],[b])=>a.localeCompare(b));
+    const staff = [...new Set([...Object.keys(semesterConfig.staff),'SP','SITA'])];
     const option=(value,label,selected)=>`<option value="${escapeHtml(value)}"${value===selected?' selected':''}>${escapeHtml(label)}</option>`;
     const root=document.getElementById('impact-change-rows');
     root.innerHTML=Array.from({length:timetableChangeRows},(_,index)=>{
       const value=values[index]||{},code=value.code||'',base=semesterConfig.timetable[code]||{};
-      return `<div class="impact-change-row"><span>Change ${index+1}</span><select id="impact-subject-${index}" data-impact-subject data-impact-setting aria-label="Change ${index+1} subject">${option('','No change',code)}${subjects.map(([id,subject])=>option(id,`${id} ${subject.name}`,code)).join('')}</select><select id="impact-rotation-${index}" data-impact-setting aria-label="Change ${index+1} delivery semester">${[['Any','Every regular semester'],['S1','Semester 1 only'],['S2','Semester 2 only']].map(([id,label])=>option(id,label,value.rotation||timetableRuleRotation(code))).join('')}</select><select id="impact-day-${index}" data-impact-setting aria-label="Change ${index+1} day">${option('','Not scheduled',value.day??base.day??'')}${['Monday','Tuesday','Wednesday','Thursday','Friday'].map(day=>option(day,day,value.day??base.day??'')).join('')}</select><select id="impact-time-${index}" data-impact-setting aria-label="Change ${index+1} time">${option('','Not scheduled',value.time??base.time??'')}${['AM','PM'].map(time=>option(time,time,value.time??base.time??'')).join('')}</select><small class="impact-old-schedule" id="impact-old-${index}"></small></div>`;
+      return `<div class="impact-change-row"><span>Change ${index+1}</span><select id="impact-subject-${index}" data-impact-subject data-impact-setting aria-label="Change ${index+1} subject">${option('','No change',code)}${subjects.map(([id,subject])=>option(id,`${id} ${subject.name}`,code)).join('')}</select><select id="impact-rotation-${index}" data-impact-setting aria-label="Change ${index+1} delivery semester">${[['Any','Every regular semester'],['S1','Semester 1 only'],['S2','Semester 2 only'],['None','Not offered']].map(([id,label])=>option(id,label,value.rotation||timetableRuleRotation(code))).join('')}</select><select id="impact-day-${index}" data-impact-setting aria-label="Change ${index+1} day">${option('','Not scheduled',value.day??base.day??'')}${['Monday','Tuesday','Wednesday','Thursday','Friday'].map(day=>option(day,day,value.day??base.day??'')).join('')}</select><select id="impact-time-${index}" data-impact-setting aria-label="Change ${index+1} time">${option('','Not scheduled',value.time??base.time??'')}${['AM','PM'].map(time=>option(time,time,value.time??base.time??'')).join('')}</select><select id="impact-staffId-${index}" data-impact-setting aria-label="Change ${index+1} teacher">${staff.map(id=>option(id,getTimetableStaffName(id),value.staffId||base.staffId||'TBA')).join('')}</select><input id="impact-room-${index}" type="text" maxlength="200" data-impact-setting aria-label="Change ${index+1} room" value="${escapeHtml(value.room??base.room??'TBA')}"><small class="impact-old-schedule" id="impact-old-${index}"></small></div>`;
     }).join('');
     root.querySelectorAll('[data-impact-setting]').forEach(input=>input.addEventListener('change',()=>{
       if(input.hasAttribute('data-impact-subject')){
         const index=Number(input.id.split('-').at(-1)),base=semesterConfig.timetable[input.value]||{};
         document.getElementById(`impact-rotation-${index}`).value=timetableRuleRotation(input.value);document.getElementById(`impact-day-${index}`).value=base.day||'';document.getElementById(`impact-time-${index}`).value=base.time||'';
+        document.getElementById(`impact-staffId-${index}`).value=base.staffId||'TBA';document.getElementById(`impact-room-${index}`).value=base.room||'TBA';
       }
       runStaffDeliveryImpact();
     }));
@@ -36895,18 +36981,31 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   const readTimetableChanges=()=>{
     const changes={},proposed={},changedCodes=[];
     for(let index=0;index<timetableChangeRows;index++){
-      const code=document.getElementById(`impact-subject-${index}`).value,base=semesterConfig.timetable[code]||{};
-      const value={rotation:document.getElementById(`impact-rotation-${index}`).value,day:document.getElementById(`impact-day-${index}`).value,time:document.getElementById(`impact-time-${index}`).value};
-      for(const key of ['rotation','day','time']){
-        const field=document.getElementById(`impact-${key}-${index}`);field.disabled=!code;field.classList.toggle('timetable-changed',!!code&&value[key]!== (key==='rotation'?timetableRuleRotation(code):base[key]||''));
+      const code=document.getElementById(`impact-subject-${index}`).value;
+      const base=semesterConfig.timetable[code]||{};
+      const defaults={rotation:timetableRuleRotation(code),day:base.day||'',time:base.time||'',staffId:base.staffId||'TBA',room:base.room||'TBA'};
+      const value={
+        rotation:document.getElementById(`impact-rotation-${index}`).value,
+        day:document.getElementById(`impact-day-${index}`).value,
+        time:document.getElementById(`impact-time-${index}`).value,
+        staffId:document.getElementById(`impact-staffId-${index}`)?.value||defaults.staffId,
+        room:(document.getElementById(`impact-room-${index}`)?.value??defaults.room).trim()||'TBA',
+      };
+      for(const key of Object.keys(defaults)){
+        const field=document.getElementById(`impact-${key}-${index}`);
+        if (!field) continue;
+        field.disabled=!code;
+        field.classList.toggle('timetable-changed',!!code&&value[key]!==defaults[key]);
       }
-      const changed=!!code&&(!semesterConfig.timetable[code]||['rotation','day','time'].some(key=>value[key]!==(key==='rotation'?timetableRuleRotation(code):base[key]||'')));
+      const changed=!!code&&(!semesterConfig.timetable[code]||Object.keys(defaults).some(key=>value[key]!==defaults[key]));
       const previous=document.getElementById(`impact-old-${index}`);
-      previous.textContent=changed?`Old: ${timetableRuleRotation(code)==='Any'?'Semester 1 and Semester 2':timetableRuleRotation(code)==='S1'?'Semester 1 only':'Semester 2 only'}; ${base.day?`${base.day} ${base.time||''}`:'no saved day/time'}`:'';
-      if(!code)continue;if(changes[code])throw new Error(`Choose ${code} only once.`);
+      previous.textContent=changed?`Old: ${defaults.rotation==='Any'?'Semester 1 and Semester 2':defaults.rotation==='S1'?'Semester 1 only':'Semester 2 only'}; ${base.day?`${base.day} ${base.time||''}`:'no saved day/time'}; ${getTimetableStaffName(defaults.staffId)}; Room ${defaults.room}`:'';
+      if(!code)continue;
+      if(changes[code])throw new Error(`Choose ${code} only once.`);
       if(changed)changedCodes.push(code);
       changes[code]=value;proposed[code]=value.rotation;
-    }return {changes,proposed,changedCodes};
+    }
+    return {changes,proposed,changedCodes};
   };
   let timetablePromptText = '', timetablePromptRules = [];
   const interpretTimetableRules = async () => {
@@ -36929,8 +37028,8 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     try {
       const semester = Number(document.getElementById('impact-start').value) % 2 === 0 ? 'S1' : 'S2';
       const audit = vetTimetablePlan(semesterConfig,readTimetableChanges().changes,semester);
-      const timetable = Object.fromEntries(audit.active.filter(unit => unit.day && unit.time).map(unit => [unit.code,{day:unit.day,time:unit.time}]));
-      const response = await fetch('/chat', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'timetable-rules',prompt,timetable}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(90000)])});
+      const timetable = Object.fromEntries(Object.values(audit.all).map(unit => [unit.code,{day:unit.day,time:unit.time,rotation:unit.rotation,staffId:unit.staffId,room:unit.room}]));
+      const response = await fetch('/chat', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'timetable-rules',prompt,timetable,semester}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(90000)])});
       const responseText = await response.text();
       let result;
       try { result = JSON.parse(responseText); }
@@ -36985,8 +37084,12 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       });
       if(revision!==deliveryImpactRevision||!popup.dialog.isConnected)return;
       const entries=Object.entries(result.changes),unmet=result.audit.rules.filter(rule=>!rule.passed&&!rule.advisory),base=vetTimetablePlan(semesterConfig,{},semester);
-      const text=unit=>`${unit?.rotation||timetableRuleRotation(unit?.code||'')}, ${unit?.day||'not scheduled'} ${unit?.time||''}`;
-      popup.content.innerHTML=`<p>${result.improved?'Suggested improvements found.':'No better timetable found yet; review the remaining issues.'} Best result found using individual moves, swaps and three-class cycles; global optimality is unverified. ${result.search.timedOut?'Search time limit reached.':''} ${result.search.evaluated} candidate assignments checked. Teacher constraints: ${result.teacherSafe?'verified clear of clashes':'clashes remain; last alternative'}. This is a proposed timetable, not a saved timetable.</p><h4>Vetting timetable plan - ${unmet.length?`${unmet.length} rules unmet or unconfirmed`:'all rules followed'}</h4><p>${unmet.length?unmet.map(rule=>escapeHtml(rule.label)).join('; '):'All supplied rules followed.'}</p>${timetableTeacherClashAlert(result.audit,true)}${timetableRoomNotes(result.audit)}<button type="button" data-solution-rules>All rules (double-click)</button><table><thead><tr><th>Subject</th><th>Current</th><th>Proposed</th></tr></thead><tbody>${entries.map(([code,unit])=>`<tr><td>${escapeHtml(code+' '+semesterConfig.subjects[code].name)}</td><td>${escapeHtml(text(base.all[code]))}</td><td>${escapeHtml(text(unit))}</td></tr>`).join('')}</tbody></table><p>${entries.length} change controls required.${entries.length>20?' This exceeds the 20-change limit; the proposal cannot be implemented.':''} New subjects without an existing teacher assignment remain unconfirmed. Student graduation estimates will be recalculated after implementation.</p><button type="button" data-implement-solution${result.implementable?'':' disabled'}>${result.teacherSafe?'Implement':'Implement last alternative'}</button>`;
+      const text = unit => {
+        const rotation = unit?.rotation || timetableRuleRotation(unit?.code || '');
+        if (rotation === 'None') return 'Not offered';
+        return `${rotation === 'Any' ? '' : rotation + ', '}${unit?.day || 'not scheduled'} ${unit?.time || ''}; ${getTimetableStaffName(unit?.staffId)}; Room ${unit?.room || 'TBA'}`.trim();
+      };
+      popup.content.innerHTML=`<p>${result.improved?'Suggested improvements found.':'No better timetable found yet; review the remaining issues.'} Best result found using individual moves, swaps and three-class cycles; global optimality is unverified. ${result.search.timedOut?'Search time limit reached.':''} Teacher constraints: ${result.teacherSafe?'verified clear of clashes':'clashes remain; last alternative'}. This is a proposed timetable, not a saved timetable.</p><h4>Vetting timetable plan - ${unmet.length?`${unmet.length} rules unmet or unconfirmed`:'all rules followed'}</h4><p>${unmet.length?unmet.map(rule=>escapeHtml(rule.label)).join('; '):'All supplied rules followed.'}</p>${timetableTeacherClashAlert(result.audit,true)}${timetableRoomNotes(result.audit)}<button type="button" data-solution-rules>All rules (double-click)</button><table><thead><tr><th>Subject</th><th>Current</th><th>Proposed</th></tr></thead><tbody>${entries.map(([code,unit])=>`<tr><td>${escapeHtml(code+' '+semesterConfig.subjects[code].name)}</td><td>${escapeHtml(text(base.all[code]))}</td><td>${escapeHtml(text(unit))}</td></tr>`).join('')}</tbody></table><p>${entries.length} change controls required.${entries.length>20?' This exceeds the 20-change limit; the proposal cannot be implemented.':''} New subjects without an existing teacher assignment remain unconfirmed. Review the proposed changes against the timetable rules.</p>${rules.length ? `<button type="button" data-implement-solution${result.implementable ? '' : ' disabled'}>Apply to preview</button>` : ''}`;
       popup.content.querySelector('[data-solution-rules]').addEventListener('dblclick',()=>showTimetableRules(result.audit));
       if (rules.length) {
         const summary = document.createElement('p');
@@ -36996,7 +37099,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         button.textContent = 'Apply to preview';
         button.disabled = !result.implementable;
       }
-      popup.content.querySelector('[data-implement-solution]').addEventListener('click',()=>{
+      popup.content.querySelector('[data-implement-solution]')?.addEventListener('click',()=>{
         if (revision !== deliveryImpactRevision || (promptText !== null && document.getElementById('impact-ai-rules')?.value.trim() !== promptText)) { popup.content.textContent='The timetable or rules changed. Run the search again.';return; }
         if (result.implementable) timetablePromptRules = rules;
         if(!result.implementable)return;timetableChangeRows=Math.max(4,entries.length);renderTimetableChangeRows(entries.map(([code,value])=>({code,...value})));popup.dialog.close();runStaffDeliveryImpact();
@@ -37008,9 +37111,9 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     timetablePromptRules = [];
     if(!studentRecords.length){staffToolsContent.innerHTML='<p>Load Enrolment Data and Tracking.xlsx with student records before validating the timetable.</p>';return;}
     const identity=getConfiguredSemesterIdentity(),year=identity?.year||new Date().getFullYear();
-    staffToolsContent.innerHTML=`<div class="impact-settings"><div class="staff-tool-controls"><button type="button" id="impact-show-timetable">Show timetable</button><button type="button" id="impact-reset">Reset</button><button type="button" id="impact-altered-timetable" hidden>New Timetable</button><button type="button" id="impact-copy-new-timetable" hidden>Copy new timetable</button><label>Effective from <select id="impact-start">${Array.from({length:6},(_,offset)=>{const index=year*2+(identity?.semester==='S2'?1:0)+offset;return `<option value="${index}">${deliveryImpactTerm(index)}</option>`;}).join('')}</select></label><label>Cohort <select id="impact-cohort"><option value="recent">Recent study or current enrolments</option><option value="all">All non-graduates</option></select></label><label>Major options <select id="impact-major"><option value="all">All majors</option><option value="NS">NS possible or locked</option><option value="BA">BA possible or locked</option><option value="SD">SD possible or locked</option><option value="unknown">No recorded major</option></select></label></div><details id="impact-change-settings"><summary>Alter timetable</summary><div class="impact-change-heading"><span>Change</span><span>Subject</span><span>Delivery in</span><span>Day</span><span>Time</span><span>Old delivery schedule</span></div><div id="impact-change-rows"></div><button type="button" id="impact-add-change" aria-label="Add another timetable change">+</button></details><div class="impact-assumptions"><label id="impact-assume-row"><input id="impact-assume-pass" type="checkbox"><span>Assume dated, ungraded subjects from before the effective semester will be passed</span></label><p id="impact-assumption-note" class="summer-assumption-assumed" hidden></p>${semesterConfig.semesterPreparation?.provisionalTimetable?`<p class="semester-preparation-notice">This validation uses a provisional timetable${semesterConfig.semesterPreparation.timetableSourceSemester?` based on ${escapeHtml(semesterConfig.semesterPreparation.timetableSourceSemester)}`:''}. Confirm current offerings, teachers and rooms before using it as the final schedule.</p>`:''}</div><div id="impact-view-controls" class="staff-tool-controls" role="group" aria-label="Timetable views and checks"><button type="button" id="impact-run">Reload/Clear</button><button type="button" id="impact-clashes" aria-pressed="false">Show those with clashes</button><button type="button" id="impact-show" value="all" aria-pressed="false">Show changed or delayed students</button><button type="button" id="impact-verify">Verify graduation estimates (10 or fewer remaining)</button><span class="staff-tool-separator" aria-hidden="true">|</span><label>Find student <input id="impact-find" type="search" placeholder="Student ID or name"></label></div><div class="staff-tool-controls"><button type="button" id="impact-solutions">Offer solutions</button><button type="button" id="impact-emails" disabled>Copy affected emails</button><details id="impact-columns"><summary>Columns</summary><div></div></details></div></div><div id="impact-vetting"></div><div id="impact-summary"></div><div id="impact-results"></div>`;
+    staffToolsContent.innerHTML=`<div class="impact-settings"><div class="staff-tool-controls"><button type="button" id="impact-show-timetable">Show timetable</button><button type="button" id="impact-reset">Reset</button><button type="button" id="impact-altered-timetable" hidden>New Timetable</button><button type="button" id="impact-copy-new-timetable" hidden>Copy new timetable</button><label>Effective from <select id="impact-start">${Array.from({length:6},(_,offset)=>{const index=year*2+(identity?.semester==='S2'?1:0)+offset;return `<option value="${index}">${deliveryImpactTerm(index)}</option>`;}).join('')}</select></label><label>Cohort <select id="impact-cohort"><option value="recent">Recent study or current enrolments</option><option value="all">All non-graduates</option></select></label><label>Major options <select id="impact-major"><option value="all">All majors</option><option value="NS">NS possible or locked</option><option value="BA">BA possible or locked</option><option value="SD">SD possible or locked</option><option value="unknown">No recorded major</option></select></label></div><details id="impact-change-settings"><summary>Alter timetable</summary><div class="impact-change-heading"><span>Change</span><span>Subject</span><span>Delivery in</span><span>Day</span><span>Time</span><span>Teacher</span><span>Room</span><span>Old delivery schedule</span></div><div id="impact-change-rows"></div><button type="button" id="impact-add-change" aria-label="Add another timetable change">+</button></details><div class="impact-assumptions"><label id="impact-assume-row"><input id="impact-assume-pass" type="checkbox"><span>Assume dated, ungraded subjects from before the effective semester will be passed</span></label><p id="impact-assumption-note" class="summer-assumption-assumed" hidden></p>${semesterConfig.semesterPreparation?.provisionalTimetable?`<p class="semester-preparation-notice">This validation uses a provisional timetable${semesterConfig.semesterPreparation.timetableSourceSemester?` based on ${escapeHtml(semesterConfig.semesterPreparation.timetableSourceSemester)}`:''}. Confirm current offerings, teachers and rooms before using it as the final schedule.</p>`:''}</div><div id="impact-view-controls" class="staff-tool-controls" role="group" aria-label="Timetable views and checks"><button type="button" id="impact-run">Reload/Clear</button><button type="button" id="impact-clashes" aria-pressed="false">Show those with clashes</button><button type="button" id="impact-show" value="all" aria-pressed="false">Show changed or delayed students</button><button type="button" id="impact-verify">Verify graduation estimates (10 or fewer remaining)</button><span class="staff-tool-separator" aria-hidden="true">|</span><label>Find student <input id="impact-find" type="search" placeholder="Student ID or name"></label></div><div class="staff-tool-controls"><button type="button" id="impact-solutions">Offer solutions</button><button type="button" id="impact-emails" disabled>Copy affected emails</button><details id="impact-columns"><summary>Columns</summary><div></div></details></div></div><div id="impact-vetting"></div><div id="impact-summary"></div><div id="impact-results"></div>`;
     renderTimetableChangeRows();
-    staffToolsContent.querySelector('.impact-settings').insertAdjacentHTML('beforeend','<div class="impact-ai-controls"><label for="impact-ai-rules">AI timetable rules</label><textarea id="impact-ai-rules" rows="3" maxlength="6000" required placeholder="Antony cannot teach Wednesdays. Keep BIT112 on Monday morning. Prefer Nikki on Fridays."></textarea><button type="button" id="impact-ai-solutions">AI - Find solution</button></div>');
+    staffToolsContent.querySelector('.impact-settings').insertAdjacentHTML('beforeend','<div class="impact-ai-controls"><label for="impact-ai-rules">AI timetable rules</label><textarea id="impact-ai-rules" rows="3" maxlength="6000" required placeholder="Enter your desired rules here e.g., Run one less Business Analytics subject this semester and shift it to next semester"></textarea><button type="button" id="impact-ai-solutions">AI - Find solution</button></div>');
     const rulesInput = document.getElementById('impact-ai-rules');
     rulesInput.value = timetablePromptText;
     rulesInput.addEventListener('input', () => { timetablePromptText = rulesInput.value; });
@@ -37022,7 +37125,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       flashCopyButton(event.currentTarget);
     });
     document.getElementById('impact-reset').addEventListener('click',()=>{timetablePromptRules=[];timetableChangeRows=4;renderTimetableChangeRows();runStaffDeliveryImpact();});
-    document.getElementById('impact-add-change').addEventListener('click',()=>{if(timetableChangeRows>=20)return;const values=Array.from({length:timetableChangeRows},(_,i)=>({code:document.getElementById(`impact-subject-${i}`).value,rotation:document.getElementById(`impact-rotation-${i}`).value,day:document.getElementById(`impact-day-${i}`).value,time:document.getElementById(`impact-time-${i}`).value}));timetableChangeRows++;renderTimetableChangeRows(values);readTimetableChanges();});
+    document.getElementById('impact-add-change').addEventListener('click',()=>{if(timetableChangeRows>=20)return;const values=Array.from({length:timetableChangeRows},(_,i)=>({code:document.getElementById(`impact-subject-${i}`).value,rotation:document.getElementById(`impact-rotation-${i}`).value,day:document.getElementById(`impact-day-${i}`).value,time:document.getElementById(`impact-time-${i}`).value,staffId:document.getElementById(`impact-staffId-${i}`).value,room:document.getElementById(`impact-room-${i}`).value}));timetableChangeRows++;renderTimetableChangeRows(values);readTimetableChanges();});
     document.getElementById('impact-clashes').addEventListener('click',()=>{activateTimetableView('impact-clashes');if(!deliveryImpactChecking)renderDeliveryImpactRows();});
     document.getElementById('impact-solutions').addEventListener('click',()=>void offerTimetableSolutions());
     document.getElementById('impact-run').addEventListener('click',()=>{
