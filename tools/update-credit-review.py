@@ -7,6 +7,7 @@ to refresh the proposed-credit and amendment columns from the synced documents.
 import argparse
 from collections import defaultdict
 from copy import deepcopy
+from functools import lru_cache
 import hashlib
 import json
 import os
@@ -20,6 +21,7 @@ from lxml import etree as ET
 
 NS = {'m': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
 CODE = re.compile(r'\b(?:BIT|USE)\s*\d{3}\b', re.I)
+LEGACY_IMAGE_NOTES = {}
 
 
 def describe_amendment(text, codes):
@@ -54,6 +56,91 @@ def credit_document_priority(path):
     return 4 if path.suffix.lower() in {'.doc', '.docx'} else 5
 
 
+def prefer_newer_update(selected, candidates, read):
+    if not selected:
+        return selected
+    name = Path(selected['path']).stem.lower()
+    if not re.search(r'(?<![a-z])signed(?![a-z])', name) or re.search(r'not[\s_-]+signed|un[\s_-]*signed', name):
+        return selected
+    updates = sorted((candidate for candidate in candidates
+                      if re.search(r'(?<![a-z])updat(?:e|ed)(?![a-z])', candidate['file'].stem, re.I)
+                      and candidate['file'].stat().st_mtime > selected['modified']),
+                     key=lambda candidate: -candidate['file'].stat().st_mtime)
+    for candidate in updates:
+        newer = read(candidate)
+        if newer and newer['kind'] == selected['kind']:
+            newer['selectionReason'] = 'Newer update/updated version supersedes the signed document'
+            return newer
+    return selected
+
+
+@lru_cache(maxsize=1)
+def credit_code_aliases():
+    try:
+        return json.loads((Path(__file__).resolve().parent.parent / 'semester-config.json').read_text(encoding='utf-8'))['oldCodes']
+    except (OSError, KeyError, ValueError):
+        return {}
+
+
+def credit_signature(document):
+    aliases = credit_code_aliases()
+    codes = {aliases.get(code, code) for code in document.get('codes', [])}
+    for equivalent in ({'USE101', 'USE201', 'USE202'}, {'USE101', 'USE102', 'USE201'}):
+        if codes.intersection({'USE101', 'USE102', 'USE201', 'USE202', 'USE301'}) == equivalent:
+            codes.difference_update(equivalent)
+            codes.add('USE:three-equivalent-credits')
+            break
+    return codes
+
+
+def credit_uncertainty(selected, candidates, read, warnings):
+    verified = [document for candidate in candidates if (document := read(candidate))]
+    paths = {str(candidate['file']) for candidate in candidates}
+    failures = [warning for warning in warnings if warning['path'] in paths and (credit_document_priority(Path(warning['path'])) < 4 or 'image' in warning['reason'].lower())]
+    reasons = []
+    if selected and any(credit_signature(document) != credit_signature(selected) for document in verified):
+        reasons.append('Content-verified documents contain different credit subject lists. The preferred document was selected using filename priority and modification dates; confirm which version is approved.')
+    if selected and selected.get('selectionReason'):
+        reasons.append('A newer update/updated document was selected instead of a signed version. Confirm that the newer credit allocation is approved.')
+    if failures:
+        reasons.append('One or more candidate documents could not be read or confirmed as the expected form. Check them before relying on the selected alternative.')
+    if any(document.get('imageNote') for document in verified) or any('image' in failure['reason'].lower() for failure in failures):
+        reasons.append('Some document images or scanned pages could not be read as text. OCR was not performed; check the original images manually.')
+    if not reasons:
+        return None
+    documents = [{key: document.get(key) for key in ('path', 'codes', 'kind', 'modified', 'imageNote')} for document in verified]
+    seen = {document['path'] for document in documents}
+    for failure in failures:
+        if failure['path'] not in seen:
+            documents.append({'path': failure['path'], 'note': failure['reason']})
+            seen.add(failure['path'])
+    folder = Path(selected['path']).parent if selected else candidates[0]['file'].parent
+    return {'reasons': reasons, 'selected': selected['path'] if selected else '', 'folder': str(folder.resolve()), 'documents': documents}
+
+
+def document_image_note(path, text):
+    if path.suffix.lower() == '.doc':
+        return LEGACY_IMAGE_NOTES.get(str(path), '')
+    if path.suffix.lower() == '.docx':
+        with zipfile.ZipFile(path) as archive:
+            root = ET.fromstring(archive.read('word/document.xml'))
+            if root.findall('.//{*}blip') and not CODE.search(text):
+                return 'Embedded images are present but no subject codes could be read as text. Credit details may be in unreadable images; OCR was not performed.'
+    if path.suffix.lower() == '.pdf':
+        from pypdf import PdfReader
+        pages, image_pages = [], []
+        for number, page in enumerate(PdfReader(path).pages, 1):
+            if len(page.images):
+                image_pages.append(str(number))
+                if len(re.sub(r'\s+', '', page.extract_text() or '')) < 30:
+                    pages.append(str(number))
+        if pages:
+            return f'PDF pages {", ".join(pages)} contain images with little or no readable text. Their image content could not be read; OCR was not performed.'
+        if image_pages and not CODE.search(text):
+            return f'Images occur on PDF pages {", ".join(image_pages)}, but no subject codes could be read as text. Check credit details in the images; OCR was not performed.'
+    return ''
+
+
 def document_text(path, identify=False):
     if path.suffix.lower() == '.doc':
         # Convert a read-only legacy Word document to a disposable DOCX copy.
@@ -70,7 +157,10 @@ try {
                            env={**os.environ, 'CT_READ_SOURCE': str(path.resolve()), 'CT_READ_COPY': str(converted)},
                            check=True, capture_output=True, timeout=60,
                            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
-            return document_text(converted, identify=identify)
+            text = document_text(converted, identify=identify)
+            if identify:
+                LEGACY_IMAGE_NOTES[str(path)] = document_image_note(converted, text)
+            return text
     if path.suffix.lower() == '.docx':
         with zipfile.ZipFile(path) as archive:
             root = ET.fromstring(archive.read('word/document.xml'))
@@ -132,35 +222,48 @@ def scan(roots):
             if identity:
                 candidates[identity[1].lstrip('sS')].append({'file': path, 'rank': rank, 'amendment': amendment})
     review = {}
-    def read(candidate):
+    def read_uncached(candidate):
         path=candidate['file']
         try:
             kind = None
+            image_note = ''
             if not candidate['amendment']:
-                kind = credit_document_kind(document_text(path, identify=True))
+                identity_text = document_text(path, identify=True)
+                image_note = document_image_note(path, identity_text)
+                kind = credit_document_kind(identity_text)
                 expected = 'credit' if candidate['rank'] < 3 else 'strategy' if candidate['rank'] == 3 else None
                 if not kind or expected and kind != expected:
                     if candidate['rank'] < 4:
-                        warnings.append({'path':str(path),'reason':'Filename suggests a credit form or strategy, but its required content identifiers were not found; trying another document'})
+                        warnings.append({'path':str(path),'reason':'Filename suggests a credit form or strategy, but its required content identifiers were not found; trying another document. '+image_note})
+                    elif image_note:
+                        warnings.append({'path':str(path),'reason':image_note})
                     return None
             text=document_text(path)
             codes=sorted({re.sub(r'\s+', '', code.upper()) for code in CODE.findall(text)})
             if not codes:
-                warnings.append({'path':str(path),'reason':'No readable subject codes; may be a blank form or scanned PDF'})
+                warnings.append({'path':str(path),'reason':'No readable subject codes; may be a blank form or scanned document. '+image_note})
                 return None
             description=describe_amendment(text,codes) if candidate['amendment'] else ''
-            return {'path':str(path),'codes':codes,'amendment':candidate['amendment'],'description':description,'rank':candidate['rank'],'kind':kind,'modified':path.stat().st_mtime}
+            return {'path':str(path),'codes':codes,'amendment':candidate['amendment'],'description':description,'rank':candidate['rank'],'kind':kind,'modified':path.stat().st_mtime,'imageNote':image_note}
         except Exception as error:
             warnings.append({'path':str(path),'reason':str(error)})
             return None
+    read_cache = {}
+    def read(candidate):
+        key = str(candidate['file'])
+        if key not in read_cache:
+            read_cache[key] = read_uncached(candidate)
+        return read_cache[key]
     for student_id, documents in candidates.items():
         normal=sorted((doc for doc in documents if not doc['amendment']),key=lambda doc:(doc['rank'],-doc['file'].stat().st_mtime))
         proposed=None
         for candidate in normal:
             proposed=read(candidate)
             if proposed:break
+        proposed=prefer_newer_update(proposed, normal, read)
+        uncertainty=credit_uncertainty(proposed, normal, read, warnings)
         amendments=[result for candidate in sorted((doc for doc in documents if doc['amendment']),key=lambda doc:doc['file'].stat().st_mtime) if (result:=read(candidate))]
-        if proposed or amendments:review[student_id]={'proposed':proposed,'amendments':amendments}
+        if proposed or amendments or uncertainty:review[student_id]={'proposed':proposed,'amendments':amendments,'uncertainty':uncertainty}
     return review,warnings
 
 
@@ -171,19 +274,47 @@ def classify_folder(folder):
                         not path.name.startswith('~$') and path.suffix.lower() in {'.doc', '.docx', '.pdf'} and
                         not re.search(r'amend\s+or\s+reverse\s+credit', path.stem, re.I)),
                        key=lambda path: (credit_document_priority(path), -path.stat().st_mtime))
-    for path in documents:
+    candidates = [{'file': path, 'rank': credit_document_priority(path)} for path in documents]
+    selected = {'creditDocument': None, 'strategyDocument': None}
+    def read_uncached(candidate):
+        path = candidate['file']
         try:
-            rank = credit_document_priority(path)
-            kind = credit_document_kind(document_text(path, identify=True))
+            rank = candidate['rank']
+            identity_text = document_text(path, identify=True)
+            image_note = document_image_note(path, identity_text)
+            kind = credit_document_kind(identity_text)
             if not kind or rank < 3 and kind != 'credit' or rank == 3 and kind != 'strategy':
-                continue
-            key = 'creditDocument' if kind == 'credit' else 'strategyDocument'
-            if not result[key]:
-                result[key] = str(path.resolve())
-            if result['creditDocument'] and result['strategyDocument']:
-                break
+                if rank < 4:
+                    result['warnings'].append({'path':str(path),'reason':'Filename suggests a credit form or strategy, but its required content identifiers were not found; trying another document. '+image_note})
+                elif image_note:
+                    result['warnings'].append({'path':str(path),'reason':image_note})
+                return None
+            return {'path': str(path.resolve()), 'kind': kind, 'modified': path.stat().st_mtime, 'imageNote': image_note,
+                    'codes': sorted({re.sub(r'\s+', '', code.upper()) for code in CODE.findall(document_text(path))})}
         except Exception as error:
             result['warnings'].append({'path': str(path), 'reason': str(error)})
+            return None
+    cache = {}
+    def read(candidate):
+        key = str(candidate['file'])
+        if key not in cache:
+            cache[key] = read_uncached(candidate)
+        return cache[key]
+    for candidate in candidates:
+        verified = read(candidate)
+        if not verified:
+            continue
+        key = 'creditDocument' if verified['kind'] == 'credit' else 'strategyDocument'
+        if not selected[key]:
+            selected[key] = verified
+        if all(selected.values()):
+            break
+    for key, document in selected.items():
+        document = prefer_newer_update(document, candidates, read)
+        selected[key] = document
+        if document:
+            result[key] = document['path']
+    result['uncertainty'] = credit_uncertainty(selected['creditDocument'] or selected['strategyDocument'], candidates, read, result['warnings'])
     return result
 
 
@@ -219,22 +350,22 @@ def prepare(source, roots, output, apply=False, review_path=None, credits_only=F
         strings = [''.join(node.itertext()) for node in ET.fromstring(archive.read('xl/sharedStrings.xml'))]
         crt = ET.fromstring(archive.read(paths['CRT']))
         cells = {'CRT': {}, 'EmailLists': {}}
-        for column, label in zip('RSTU', ['Proposed credit codes', 'Credit document', 'Amendment codes', 'Amendment document']):
+        for column, label in zip('RSTUV', ['Proposed credit codes', 'Credit document', 'Amendment codes', 'Amendment document', 'Credits uncertainty']):
             cells['CRT'][column + '7'] = {'value': label}
         matched = set()
         # Store scan data by ID outside the Power Query table. Lookups stay aligned
         # if Refresh All reorders its rows; proposed credits are never approved here.
-        for column, label in zip(['W','X','Y','Z','AA'], ['Review Student ID','Proposed credit codes','Credit document','Amendment codes','Amendment document']):
+        for column, label in zip(['W','X','Y','Z','AA','AB'], ['Review Student ID','Proposed credit codes','Credit document','Amendment codes','Amendment document','Credits uncertainty']):
             cells['CRT'][column+'7']={'value':label}
         for number, (student_id, entry) in enumerate(sorted(review.items()), 8):
             proposed=entry['proposed'];amendments=entry['amendments']
-            for column, value in zip(['W','X','Y','Z','AA'], [student_id, ', '.join(proposed['codes']) if proposed else '', proposed['path'] if proposed else '', '\n'.join(doc['description'] for doc in amendments), '\n'.join(doc['path'] for doc in amendments)]):
+            for column, value in zip(['W','X','Y','Z','AA','AB'], [student_id, ', '.join(proposed['codes']) if proposed else '', proposed['path'] if proposed else '', '\n'.join(doc['description'] for doc in amendments), '\n'.join(doc['path'] for doc in amendments), json.dumps(entry['uncertainty']) if entry.get('uncertainty') else '']):
                 cells['CRT'][column+str(number)]={'value':value}
         lookup_end=max(8,len(review)+7)
         for row in crt.findall('m:sheetData/m:row', NS):
             number=int(row.get('r'))
             if number>lookup_end and row.find(f"m:c[@r='W{number}']",NS) is not None:
-                for column in ['W','X','Y','Z','AA']:
+                for column in ['W','X','Y','Z','AA','AB']:
                     cells['CRT'][column+str(number)]={'value':''}
         for row in crt.findall('m:sheetData/m:row', NS):
             number = int(row.get('r'))
@@ -247,7 +378,7 @@ def prepare(source, roots, output, apply=False, review_path=None, credits_only=F
             if data:
                 matched.add(student_id)
             if re.fullmatch(r'\d{7}',student_id) and student_id!='0000000':
-                for column, source_column in zip('RSTU',['X','Y','Z','AA']):
+                for column, source_column in zip('RSTUV',['X','Y','Z','AA','AB']):
                     cells['CRT'][column+str(number)]={'formula':f'=IF(D{number}="","",_xlfn.XLOOKUP(TEXT(IFERROR(--D{number},0),"0000000"),$W$8:$W${lookup_end},${source_column}$8:${source_column}${lookup_end},"",0))'}
         # Use the existing mailing semester: it already points to the previous regular term.
         graduate = 'RB_Mail_GraduatedLastSemester'
@@ -342,7 +473,7 @@ def prepare(source, roots, output, apply=False, review_path=None, credits_only=F
                 if name == 'EmailLists':
                     root.find('m:dimension', NS).set('ref', 'B1:AD663')
                 else:
-                    root.find('m:dimension', NS).set('ref', 'A1:AA'+str(max(max(rows,default=7),lookup_end)))
+                    root.find('m:dimension', NS).set('ref', 'A1:AB'+str(max(max(rows,default=7),lookup_end)))
                 changes[paths[name]] = ET.tostring(root, xml_declaration=True, encoding='UTF-8', standalone=True)
         names = workbook.find('m:definedNames', NS)
         for name, target in ([] if credits_only else [(graduate, '_xlfn.ANCHORARRAY(EmailLists!$AD$34)'), ('ChaserBatchLabels', 'EmailLists!$AA$4:$AA$58'), ('ChaserBatchRows', 'EmailLists!$AB$4:$AB$58')]):

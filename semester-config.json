@@ -776,6 +776,17 @@
         "USE101"
       ]
     },
+    "danfordOptions": {
+      "diploma": {
+        "qualification": "ICT50418 Diploma of Information Technology Networking",
+        "subjects": ["BIT106", "BIT105", "BIT121", "BIT230", "BIT233", "BIT242", "BIT213", "USE101"]
+      },
+      "advancedDiploma": {
+        "qualification": "ICT60215 Advanced Diploma of Network Security",
+        "subjects": ["BIT106", "BIT108", "BIT121", "BIT105", "BIT242", "BIT230", "BIT233", "BIT213", "USE101", "USE102", "USE201", "USE301"]
+      },
+      "_instructions": "Reference options supplied by the course owner. BIT243 Network Security is now BIT213 Network & Cyber Security Essentials. Resolve current subject names from subjects; USE codes are unspecified electives at their numbered year level. These sets must never be automatically granted or assumed: use each student's workbook credit entries and supporting credit-transfer documents."
+    },
     "normallyNotAllowedCredit": {
       "_instructions": [
         "The site shows its normal credit-transfer restriction for every subject in these year levels and for the individually listed subjects."

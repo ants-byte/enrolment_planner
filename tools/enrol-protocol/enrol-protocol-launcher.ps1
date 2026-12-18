@@ -647,6 +647,7 @@ function Write-CtStatus {
         files = @(Get-ChildItem -LiteralPath $_.Path -File -ErrorAction Stop | Sort-Object Name | ForEach-Object { $_.Name })
         creditDocument = Get-CtCreditDoc -FolderPath $_.Path -StudentId $StudentId
         strategyDocument = Get-CtStrategyDoc -FolderPath $_.Path
+        uncertainty = (Get-CtVerifiedDocuments -FolderPath $_.Path).uncertainty
       }
     })
     $payload = [pscustomobject]@{

@@ -13371,6 +13371,7 @@ body.completed-mode .completed:hover::after {
   display: block;
   min-width: 0;
 }
+.semester-timetable-content > .timetable-planning-note { grid-column: 1 / -1; margin: 4px 0; }
 
 .semester-timetable-content .semester-timetable-table {
   grid-column: 1 / -1;
@@ -16042,7 +16043,9 @@ button svg :is([stroke="#fff" i], [stroke="#ffffff" i], [stroke="white" i]) { st
 .staff-workbook-modal.is-maximized { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100dvh !important; min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important; margin: 0 !important; transform: none !important; border-radius: 0; box-sizing: border-box; }
 .staff-workbook-modal.is-maximized > .modal-resize-handle { display: none; }
 .staff-workbook-modal.is-maximized .modal-header { cursor: default; }
-#maximize-staff-workbook { position: absolute; top: 16px; right: 52px; }
+#maximize-staff-workbook { position: absolute; top: 16px; right: 48px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; padding: 0; margin: 0; background: #e8e8e8; color: #333; border: 1px solid #b5b5b5; border-radius: 6px; }
+#maximize-staff-workbook .dialog-restore-icon, #maximize-staff-workbook[aria-pressed="true"] .dialog-maximise-icon { display: none; }
+#maximize-staff-workbook[aria-pressed="true"] .dialog-restore-icon { display: inline; }
 .staff-workbook-tabs, .staff-tool-controls, .staff-tool-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .staff-workbook-tabs { padding-right: 140px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #aaa; }
 .staff-workbook-tab-divider { margin-inline: 8px; }
@@ -16066,7 +16069,7 @@ button svg :is([stroke="#fff" i], [stroke="#ffffff" i], [stroke="white" i]) { st
 #staff-graduate-results button[data-graduate-expand] { position: absolute; left: 3px; top: 3px; width: 20px; height: 18px; padding: 0; line-height: 1; }
 #staff-graduate-results td.is-cell-selected { background: #cfe5ff; color: #111; }
 
-.staff-workbook-modal > .modal-close { position: absolute; top: 16px; right: 16px; }
+.staff-workbook-modal > .modal-close { position: absolute; top: 16px; right: 16px; box-sizing: border-box; width: 24px; height: 24px; }
 .staff-workbook-modal > .modal-header { padding-bottom: 6px; margin-bottom: 8px; }
 .staff-workbook-modal button:not(.modal-close) { padding: 6px 10px; border: 1px solid #8292a6; border-radius: 5px; background: #f2f5f9; color: #183047; white-space: nowrap; cursor: pointer; }
 .staff-workbook-modal button:not(.modal-close):hover:not(:disabled) { background: #e1ebf5; border-color: #4d7196; }
