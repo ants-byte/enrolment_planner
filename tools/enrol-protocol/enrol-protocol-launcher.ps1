@@ -674,29 +674,31 @@ function Write-CtStatusForStudent {
   Write-CtStatus -StatusPath $StatusPath -StudentId $StudentId -CreditRoot $CreditRoot -Matches $matches
 }
 
+function Get-CtVerifiedDocuments {
+  param([string]$FolderPath)
+  if ([string]::IsNullOrWhiteSpace($FolderPath) -or -not (Test-Path -LiteralPath $FolderPath -PathType Container)) { return $null }
+  if (-not $script:CtDocumentChecks) { $script:CtDocumentChecks = @{} }
+  $stamp = (Get-ChildItem -LiteralPath $FolderPath -File | Sort-Object Name | ForEach-Object { $_.Name + ':' + $_.Length + ':' + $_.LastWriteTimeUtc.Ticks }) -join '|'
+  $key = $FolderPath + '|' + $stamp
+  if ($script:CtDocumentChecks.ContainsKey($key)) { return $script:CtDocumentChecks[$key] }
+  $scanner = Join-Path (Split-Path -Parent $PSScriptRoot) 'update-credit-review.py'
+  $python = Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe'
+  if (-not (Test-Path -LiteralPath $python)) { $python = (Get-Command python.exe -ErrorAction Stop).Source }
+  $output = & $python $scanner --classify-folder $FolderPath
+  if ($LASTEXITCODE -ne 0) { throw 'Credit documents could not be checked. Refresh the workbook and review the credit-document warnings.' }
+  $checked = ($output -join "`n") | ConvertFrom-Json
+  $script:CtDocumentChecks[$key] = $checked
+  return $checked
+}
+
 function Get-CtCreditDoc {
-  param(
-    [string]$FolderPath,
-    [string]$StudentId
-  )
-  if ([string]::IsNullOrWhiteSpace($FolderPath) -or -not (Test-Path -LiteralPath $FolderPath -PathType Container)) {
-    return ''
-  }
-  $doc = Get-ChildItem -LiteralPath $FolderPath -File -ErrorAction Stop |
-    Where-Object { $_.Name -match '(?i)credit' -and $_.Name -notmatch '(?i)enrol.*strat' -and $_.Extension -match '^\.(docx?|pdf|rtf)$' } |
-    Sort-Object @{Expression={$_.Extension -ne '.docx'}},Name |
-    Select-Object -First 1
-  if ($null -eq $doc) { return '' }
-  return [string]$doc.FullName
+  param([string]$FolderPath, [string]$StudentId)
+  return [string](Get-CtVerifiedDocuments -FolderPath $FolderPath).creditDocument
 }
 
 function Get-CtStrategyDoc {
   param([string]$FolderPath)
-  $doc = Get-ChildItem -LiteralPath $FolderPath -File -ErrorAction Stop |
-    Where-Object { $_.Name -match '(?i)enrol.*strat' -and $_.Extension -match '^\.(docx?|pdf|rtf)$' } |
-    Sort-Object Name | Select-Object -First 1
-  if ($doc) { return [string]$doc.FullName }
-  return ''
+  return [string](Get-CtVerifiedDocuments -FolderPath $FolderPath).strategyDocument
 }
 
 function Ensure-CtCreditDoc {

@@ -9,9 +9,11 @@ from collections import defaultdict
 from copy import deepcopy
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import zipfile
 from lxml import etree as ET
@@ -29,10 +31,53 @@ def describe_amendment(text, codes):
     return ', '.join(actions)
 
 
-def document_text(path):
+def credit_document_kind(text):
+    text = ' '.join(re.findall(r'[a-z0-9]+', text.lower()))
+    if ('academic credit he form' in text or
+            'section c credit transfer articulation block credit' in text):
+        return 'credit'
+    if ('enrolment strategy bachelor associate degree of information technology' in text or
+            'section d credit transfer individual subjects crt' in text):
+        return 'strategy'
+    return None
+
+
+def credit_document_priority(path):
+    name = path.stem.lower()
+    if re.search(r'credit[\s_-]*\(\s*he\s*\)', name):
+        signed = re.search(r'(?<![a-z])signed(?![a-z])', name) and not re.search(r'not[\s_-]+signed|un[\s_-]*signed', name)
+        return 0 if signed else 1
+    if 'credit' in name:
+        return 2
+    if re.search(r'enrolment[\s_-]+strategy', name):
+        return 3
+    return 4 if path.suffix.lower() in {'.doc', '.docx'} else 5
+
+
+def document_text(path, identify=False):
+    if path.suffix.lower() == '.doc':
+        # Convert a read-only legacy Word document to a disposable DOCX copy.
+        with tempfile.TemporaryDirectory() as directory:
+            converted = Path(directory) / 'credit.docx'
+            script = '''$ErrorActionPreference='Stop'; $word=$null; $doc=$null
+try {
+  $word=New-Object -ComObject Word.Application
+  $word.Visible=$false; $word.DisplayAlerts=0; $word.AutomationSecurity=3
+  $doc=$word.Documents.Open($env:CT_READ_SOURCE,$false,$true,$false)
+  $doc.SaveAs2($env:CT_READ_COPY,16)
+} finally { if($doc){$doc.Close(0)}; if($word){$word.Quit()} }'''
+            subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', script],
+                           env={**os.environ, 'CT_READ_SOURCE': str(path.resolve()), 'CT_READ_COPY': str(converted)},
+                           check=True, capture_output=True, timeout=60,
+                           creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+            return document_text(converted, identify=identify)
     if path.suffix.lower() == '.docx':
         with zipfile.ZipFile(path) as archive:
             root = ET.fromstring(archive.read('word/document.xml'))
+            if identify:
+                parts = [root] + [ET.fromstring(archive.read(name)) for name in archive.namelist()
+                                  if re.fullmatch(r'word/header\d+\.xml', name)]
+                return '\n'.join(''.join(node.itertext()) for part in parts for node in part.findall('.//{*}p'))
             # Word formatting runs may split a code (e.g. BIT10 + 6); do not add spaces.
             # Credit tables have eight cells. Ignore merged comment rows that
             # mention codes without proposing those subjects for credit.
@@ -45,6 +90,8 @@ def document_text(path):
     if path.suffix.lower() == '.pdf':
         from pypdf import PdfReader
         reader = PdfReader(path)
+        if identify:
+            return '\n'.join(page.extract_text() or '' for page in reader.pages)
         import pdfplumber
         pages = []
         with pdfplumber.open(path) as pdf:
@@ -73,31 +120,36 @@ def scan(roots):
             warnings.append({'path': str(root), 'reason': 'Folder not found'})
             continue
         for path in root.rglob('*'):
-            if not path.is_file() or path.name.startswith('~$') or path.suffix.lower() not in {'.docx', '.pdf', '.txt'}:
+            if not path.is_file() or path.name.startswith('~$') or path.suffix.lower() not in {'.doc', '.docx', '.pdf', '.txt'}:
                 continue
             name = path.stem.lower()
             amendment = bool(re.search(r'amend\s+or\s+reverse\s+credit', name))
-            rank = 0 if 'credit' in name and re.search(r'(?<![a-z])signed(?![a-z])', name) else 1 if 'credit' in name and re.match(r'^s?\d{7}(?:\D|$)', name) else 2 if 'enrolment strategy' in name else 3 if 'credit' in name else None
-            if rank is None and path.suffix.lower() == '.docx' and re.match(r'^s?\d{7}(?:\D|$)', name):
-                rank = 4
-            if not amendment and rank is None:
+            rank = credit_document_priority(path)
+            if not amendment and path.suffix.lower() == '.txt':
                 continue
-            identity = next((re.match(r'^([sS]?\d{7})(?:\D|$)', part) for part in reversed(path.parts) if re.match(r'^([sS]?\d{7})(?:\D|$)', part)), None)
+            parts = [*reversed(path.parent.parts), path.name]
+            identity = next((re.match(r'^([sS]?\d{7})(?:\D|$)', part) for part in parts if re.match(r'^([sS]?\d{7})(?:\D|$)', part)), None)
             if identity:
                 candidates[identity[1].lstrip('sS')].append({'file': path, 'rank': rank, 'amendment': amendment})
     review = {}
     def read(candidate):
         path=candidate['file']
         try:
+            kind = None
+            if not candidate['amendment']:
+                kind = credit_document_kind(document_text(path, identify=True))
+                expected = 'credit' if candidate['rank'] < 3 else 'strategy' if candidate['rank'] == 3 else None
+                if not kind or expected and kind != expected:
+                    if candidate['rank'] < 4:
+                        warnings.append({'path':str(path),'reason':'Filename suggests a credit form or strategy, but its required content identifiers were not found; trying another document'})
+                    return None
             text=document_text(path)
-            if candidate['rank'] == 4 and not re.search(r'credit\s+transfer|application\s+for\s+credit|recognition\s+of\s+prior\s+learning', text, re.I):
-                return None
             codes=sorted({re.sub(r'\s+', '', code.upper()) for code in CODE.findall(text)})
             if not codes:
                 warnings.append({'path':str(path),'reason':'No readable subject codes; may be a blank form or scanned PDF'})
                 return None
             description=describe_amendment(text,codes) if candidate['amendment'] else ''
-            return {'path':str(path),'codes':codes,'amendment':candidate['amendment'],'description':description,'rank':candidate['rank'],'modified':path.stat().st_mtime}
+            return {'path':str(path),'codes':codes,'amendment':candidate['amendment'],'description':description,'rank':candidate['rank'],'kind':kind,'modified':path.stat().st_mtime}
         except Exception as error:
             warnings.append({'path':str(path),'reason':str(error)})
             return None
@@ -110,6 +162,29 @@ def scan(roots):
         amendments=[result for candidate in sorted((doc for doc in documents if doc['amendment']),key=lambda doc:doc['file'].stat().st_mtime) if (result:=read(candidate))]
         if proposed or amendments:review[student_id]={'proposed':proposed,'amendments':amendments}
     return review,warnings
+
+
+def classify_folder(folder):
+    """Choose content-verified documents for the local Open/Move helper, including blank forms."""
+    result = {'creditDocument': '', 'strategyDocument': '', 'warnings': []}
+    documents = sorted((path for path in folder.iterdir() if path.is_file() and
+                        not path.name.startswith('~$') and path.suffix.lower() in {'.doc', '.docx', '.pdf'} and
+                        not re.search(r'amend\s+or\s+reverse\s+credit', path.stem, re.I)),
+                       key=lambda path: (credit_document_priority(path), -path.stat().st_mtime))
+    for path in documents:
+        try:
+            rank = credit_document_priority(path)
+            kind = credit_document_kind(document_text(path, identify=True))
+            if not kind or rank < 3 and kind != 'credit' or rank == 3 and kind != 'strategy':
+                continue
+            key = 'creditDocument' if kind == 'credit' else 'strategyDocument'
+            if not result[key]:
+                result[key] = str(path.resolve())
+            if result['creditDocument'] and result['strategyDocument']:
+                break
+        except Exception as error:
+            result['warnings'].append({'path': str(path), 'reason': str(error)})
+    return result
 
 
 def xml_value(cell, strings):
@@ -288,6 +363,9 @@ def prepare(source, roots, output, apply=False, review_path=None, credits_only=F
 
 
 if __name__ == '__main__':
+    if len(sys.argv) == 3 and sys.argv[1] == '--classify-folder':
+        print(json.dumps(classify_folder(Path(sys.argv[2]))))
+        sys.exit(0)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('workbook', type=Path)
     parser.add_argument('--root', type=Path, action='append', required=True)

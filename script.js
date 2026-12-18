@@ -36476,6 +36476,11 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const rooms=unit=>String(unit.room||'').split(/[;,]/).map(room=>room.trim().toUpperCase()).filter(room=>room&&room!=='TBA');
     add('rooms','Room clashes to attend to (advisory)',0,pairs.filter(([a,b])=>rooms(a).some(room=>rooms(b).includes(room))).map(pairText));
     for (const [index,rule] of (config.timetableConstraints || []).entries()) {
+      if (rule.kind === 'alternating') {
+        const rotations=rule.codes.map(code=>all[code]?.rotation);
+        add(`prompt-${index}`,rule.label,100000,rotations.includes('S1')&&rotations.includes('S2')?[]:[`${rule.codes.join(' / ')} must run in opposite semesters: one S1 only and one S2 only`]);
+        continue;
+      }
       if (rule.kind === 'offering' || rule.kind === 'replace') {
         const unit = all[rule.code];
         const issues = [];
@@ -36637,7 +36642,8 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const offeringRules = promptRules.filter(rule => rule.kind === 'offering');
     const replacementRules = promptRules.filter(rule => rule.kind === 'replace');
     const countRules = promptRules.filter(rule => rule.kind === 'subject_count');
-    const lockedOfferings = new Set([...offeringRules,...replacementRules].map(rule => rule.code));
+    const alternatingRules = promptRules.filter(rule => rule.kind === 'alternating');
+    const lockedOfferings = new Set([...offeringRules,...replacementRules].map(rule => rule.code).concat(alternatingRules.flatMap(rule=>rule.codes)));
     const subject = (next,code) => next[code] ||= {code,rotation:'None',day:'Monday',time:'AM',staffId:'TBA',room:'TBA'};
     const applyOfferingRules = next => offeringRules.forEach(rule => {
       const unit = subject(next,rule.code);
@@ -36645,6 +36651,12 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       if (rule.staffId) unit.staffId = rule.staffId;
       if (rule.room) unit.room = rule.room;
     });
+    const allocateAlternating = (next,allocation) => {
+      alternatingRules.forEach((rule,index)=>rule.codes.forEach((code,position)=>{
+        subject(next,code).rotation=((allocation>>index)&1)===position?'S1':'S2';
+      }));
+      applyOfferingRules(next);
+    };
     const replaceSubject = (next,rule,code) => {
       const unit = subject(next,rule.code);
       const previous = unit.replacementSource;
@@ -36655,6 +36667,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       applyOfferingRules(next);
     };
     applyOfferingRules(plan);
+    if(alternatingRules.length)allocateAlternating(plan,0);
     replacementRules.forEach(rule => {
       const code = rule.candidates.find(code => plan[code]?.staffId && plan[code].staffId !== 'TBA') || rule.candidates[0];
       replaceSubject(plan,rule,code);
@@ -36693,10 +36706,15 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       return {audit,unsatisfied,shortfall,hardIssues:required.reduce((sum,rule)=>sum+rule.issues.length,0),value:audit.score+Object.keys(changesFor(next)).length*(prompted?1:.01)};
     };
     const better=(a,b)=>a.hardIssues<b.hardIssues||a.hardIssues===b.hardIssues&&(a.unsatisfied<b.unsatisfied||a.unsatisfied===b.unsatisfied&&(a.shortfall<b.shortfall||a.shortfall===b.shortfall&&a.value<b.value));
-    const expired=()=>{if(Date.now()<deadline)return false;timedOut=true;return true;};
+    let allocationDeadline=deadline;
+    const expired=()=>{const now=Date.now();if(now>=deadline){timedOut=true;return true;}return now>=allocationDeadline;};
     let winner={plan:structuredClone(plan),...score(plan)};
-    for(let attempt=0;attempt<3;attempt++){
-      let trial=structuredClone(winner.plan),current=score(trial);
+    const attempts=Math.max(3,2**alternatingRules.length);
+    for(let attempt=0;attempt<attempts;attempt++){
+      allocationDeadline=alternatingRules.length?Math.min(deadline,Date.now()+Math.max(1,(deadline-Date.now())/(attempts-attempt))):deadline;
+      let trial=structuredClone(alternatingRules.length?plan:winner.plan);
+      if(alternatingRules.length)allocateAlternating(trial,attempt);
+      let current=score(trial);
       for(let pass=0;pass<5;pass++){
         let improved=false;
         for (const rule of replacementRules) {
@@ -36742,7 +36760,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
             group.forEach((code,n)=>Object.assign(trial[code],old[n]));
           }
         }
-        if(timedOut)break;
+        if(expired())break;
         if(!improved)break;
       }
       if(better(current,winner))winner={plan:structuredClone(trial),...current};
@@ -36778,7 +36796,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   function assessTimetableSolutionStudents(config,result,students,start) {
     const semester=start%2===0?'S1':'S2',opposite=semester==='S1'?'S2':'S1';
     const rotation=code=>config.subjectsRunning.semester1Only.includes(code)?'S1':config.subjectsRunning.semester2Only.includes(code)?'S2':'Any';
-    const shifted=Object.keys(result.changes).filter(code=>config.subjects[code]?.majorStreams?.length&&rotation(code)===semester&&result.audit.all[code]?.rotation===opposite);
+    const shifted=Object.keys(result.changes).filter(code=>config.subjects[code]?.majorStreams?.length&&['Any',semester].includes(rotation(code))&&result.audit.all[code]?.rotation===opposite);
     const rotations=Object.fromEntries(shifted.map(code=>[code,opposite]));
     const loadProblems=[],rotationProblems=[];
     for(const student of students){
@@ -37254,6 +37272,23 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     return {changes,proposed,changedCodes};
   };
   let timetablePromptText = '', timetablePromptRules = [];
+  const timetableAiSelectionsHtml=(manual,rules,semester,finalAudit=null)=>{
+    const initial=vetTimetablePlan({...semesterConfig,timetableConstraints:rules},manual,semester);
+    const rows=Object.entries(manual).map(([code,selection])=>{
+      const changed=finalAudit&&Object.keys(selection).some(key=>finalAudit.all[code]?.[key]!==selection[key]);
+      const conflicts=rules.filter((rule,index)=>{
+        const check=initial.rules.find(item=>item.key===`prompt-${index}`);
+        if(!check?.issues.length)return false;
+        const direct=check.issues.some(issue=>issue.includes(code));
+        const group=rule.codes?.includes(code)||rule.candidates?.includes(code)||rule.kind==='stream_clashes'&&(semesterConfig.subjects[code]?.majorStreams||[]).some(stream=>rule.stream==='All'||rule.stream===stream);
+        if(finalAudit)return changed&&(direct||group)&&finalAudit.rules.find(item=>item.key===`prompt-${index}`)?.passed;
+        return direct&&['fixed','prefer','unavailable','offering','replace'].includes(rule.kind);
+      });
+      const label=`${code}: ${selection.rotation}; ${selection.day||'not scheduled'} ${selection.time||''}; Room: ${selection.room||'TBA'}; Lecturer: ${getTimetableStaffName(selection.staffId)}`;
+      return `<li>${conflicts.length?`<s>${escapeHtml(label)}</s> (overruled by the below AI rules)`:escapeHtml(label)}${changed&&!conflicts.length?' (adjusted by the timetable search)':''}</li>`;
+    });
+    return `${rows.length?`<h4>Your manual 'Alter timetable' selections</h4><ul>${rows.join('')}</ul><p>AI rules take priority over these selections. Where a rule offers alternatives, the search decides which selection to adjust.</p>`:''}<h4>Your AI rules</h4>${rules.length?`<ul>${rules.map(rule=>`<li><strong>${rule.kind==='prefer'?'Preference':'Required'}</strong> ${escapeHtml(rule.label)}</li>`).join('')}</ul>`:'<p>Interpreting your AI rules...</p>'}`;
+  };
   const interpretTimetableRules = async () => {
     if (!timetableValidation || deliveryImpactChecking || timetableSolutionsOpen) return;
     const input = document.getElementById('impact-ai-rules');
@@ -37273,7 +37308,9 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     });
     try {
       const semester = Number(document.getElementById('impact-start').value) % 2 === 0 ? 'S1' : 'S2';
-      const audit = vetTimetablePlan(semesterConfig,readTimetableChanges().changes,semester);
+      const manual=readTimetableChanges().changes;
+      const audit = vetTimetablePlan(semesterConfig,manual,semester);
+      popup.content.innerHTML=timetableAiSelectionsHtml(manual,[],semester)+'<p role="status" class="update-in-progress">Interpreting your timetable rules...</p>';
       const timetable = Object.fromEntries(Object.values(audit.all).map(unit => [unit.code,{day:unit.day,time:unit.time,rotation:unit.rotation,staffId:unit.staffId,room:unit.room}]));
       const response = await fetch('/chat', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'timetable-rules',prompt,timetable,semester}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(90000)])});
       const responseText = await response.text();
@@ -37290,11 +37327,11 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       if (!response.ok) throw new Error(result.userMessage || result.error || 'AI could not interpret the rules.');
       if (revision !== deliveryImpactRevision || input.value.trim() !== prompt) throw new Error('The timetable or rules changed. Run AI again.');
       if (result.questions?.length) {
-        popup.content.innerHTML = `<p>Update your rules to clarify the following, then run AI again.</p><ul>${result.questions.map(question=>`<li>${escapeHtml(question)}</li>`).join('')}</ul>`;
+        popup.content.innerHTML = timetableAiSelectionsHtml(manual,result.rules||[],semester)+`<p>Update your rules to clarify the following, then run AI again.</p><ul>${result.questions.map(question=>`<li>${escapeHtml(question)}</li>`).join('')}</ul>`;
         return;
       }
       if (!Array.isArray(result.rules) || !result.rules.length) throw new Error('AI returned no usable rules. Please rephrase them.');
-      popup.content.innerHTML = `<p>Review the interpreted rules. Edit the text box and run AI again to correct them.</p><ul>${result.rules.map(rule=>`<li><strong>${rule.kind==='prefer'?'Preference':'Required'}</strong> ${escapeHtml(rule.label)}</li>`).join('')}</ul><button type="button" data-ai-search>Find solution with these rules</button>`;
+      popup.content.innerHTML = timetableAiSelectionsHtml(manual,result.rules,semester)+'<p>Review the interpreted rules. Edit the text box and run AI again to correct them.</p><button type="button" data-ai-search>Find solution with these rules</button>';
       popup.content.querySelector('[data-ai-search]').addEventListener('click', () => {
         if (revision !== deliveryImpactRevision || input.value.trim() !== prompt) {
           popup.content.textContent = 'The timetable or rules changed. Run AI again.';
@@ -37351,6 +37388,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       const entries=Object.entries(result.changes),unmet=result.audit.rules.filter(rule=>!rule.passed&&!rule.advisory);
       solutionPreview = buildValidatorTimetablePreview(result.changes);
       popup.content.innerHTML=`<p>${result.improved?'Suggested improvements found.':'No better timetable found yet; review the remaining issues.'} Best result found using individual moves, swaps and three-class cycles; global optimality is unverified. ${result.search.timedOut?'Search time limit reached.':''} Teacher constraints: ${result.teacherSafe?'verified clear of clashes':'clashes remain; last alternative'}. This is a proposed timetable, not a saved timetable.</p><h4>Vetting timetable plan - ${unmet.length?`${unmet.length} rules unmet or unconfirmed`:'all rules followed'}</h4>${unmet.length?`<ul>${unmet.map(rule=>`<li>${escapeHtml(rule.label)}</li>`).join('')}</ul>`:'<p>All supplied rules followed.</p>'}${timetableTeacherClashAlert(result.audit,true)}${timetableRoomNotes(result.audit)}<button type="button" data-solution-rules>Show rules and selections</button><div class="semester-timetable-content" data-solution-timetable></div><p>${entries.length} change controls required.${entries.length>20?' This exceeds the 20-change limit; the proposal cannot be implemented.':''} New subjects without an existing teacher assignment remain unconfirmed. Review the proposed changes against the timetable rules.</p>`;
+      if(rules.length)popup.content.insertAdjacentHTML('afterbegin',timetableAiSelectionsHtml(current,rules,semester,result.audit));
       const previousPreview = courseTimetablePreview;
       courseTimetablePreview = solutionPreview;
       try {
