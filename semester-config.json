@@ -95,11 +95,15 @@
       "displayName": "Ye Wei (Silva)"
     },
     "TBA": {
-      "displayName": "TBA"
+      "displayName": "Unallocated"
     },
     "CAPSTONE": {
-      "displayName": "Sazia Parvin; Sitalakshmi Venkatraman; Xiaodong Wang",
-      "isTeam": true
+      "displayName": "Tony Wang and Sita Venkat",
+      "isTeam": true,
+      "members": [
+        "XW",
+        "SITA"
+      ]
     },
     "YZ": {
       "displayName": "Yaona Zhao"
@@ -108,168 +112,593 @@
       "displayName": "Uchenna Enwereonye"
     }
   },
+  "timetablePlanningRequirements": {
+    "version": "replacement-1-any-two-CIV-days",
+    "title": "BIT Timetable Planning and Validation Requirements",
+    "priorities": [
+      "Mandatory",
+      "High priority",
+      "Preferred",
+      "Low priority"
+    ],
+    "interpretationNotes": [
+      "This set replaces all previous built-in timetable requirements. Later explicit AI/manual requests are shown separately and conflicting mandatory requirements must be reported.",
+      "The CIV amendment allows any two weekdays, without a Monday requirement.",
+      "The source repeats CR02 and ST03: each requirement is retained with a distinct internal ID.",
+      "CS is represented internally by NS. BIT243 resolves to current BIT213 and BIT244 to BIT214; duplicate aliases count as one subject.",
+      "Clash-avoidance requirements do not change academic prerequisites, credit approval rules or graduation requirements.",
+      "Nikki Wan is no longer teaching; her former subject allocations are Unallocated."
+    ],
+    "rules": [
+      {
+        "id": "SC01",
+        "key": "rooms",
+        "priority": "Mandatory",
+        "kind": "room_clashes",
+        "label": "No room is shared during overlapping teaching periods"
+      },
+      {
+        "id": "SC02",
+        "key": "teachers",
+        "priority": "Mandatory",
+        "kind": "teacher_clashes",
+        "label": "No teacher is double-booked; check every team teacher"
+      },
+      {
+        "id": "SC03",
+        "key": "year",
+        "priority": "High priority",
+        "kind": "year_clashes",
+        "label": "Avoid same-year clashes except subjects in distinct major streams; core and shared-major subjects retain their restrictions"
+      },
+      {
+        "id": "SC04",
+        "key": "capstone-monday",
+        "priority": "Mandatory",
+        "kind": "fixed_day",
+        "label": "Run BIT371 and BIT372 on Monday",
+        "codes": [
+          "BIT371",
+          "BIT372"
+        ],
+        "day": "Monday"
+      },
+      {
+        "id": "SO01",
+        "key": "chain-offerings",
+        "priority": "Mandatory",
+        "kind": "offerings",
+        "label": "Offer the five-semester core prerequisite chain every semester",
+        "codes": [
+          "BIT106",
+          "BIT111",
+          "BIT230",
+          "BIT242",
+          "BIT371",
+          "BIT372"
+        ],
+        "everySemester": true
+      },
+      {
+        "id": "SO02-priority",
+        "key": "first-year-priority",
+        "priority": "High priority",
+        "kind": "offerings",
+        "label": "Prioritise BIT105, BIT106, BIT111 and BIT121 every semester",
+        "sourceId": "SO02",
+        "codes": [
+          "BIT105",
+          "BIT106",
+          "BIT111",
+          "BIT121"
+        ],
+        "everySemester": true,
+        "priorityWeight": 2
+      },
+      {
+        "id": "SO02-other",
+        "key": "first-year",
+        "priority": "High priority",
+        "kind": "offerings",
+        "label": "Aim to offer BIT108 and BIT112 every semester; explain necessary alternation and consider Diploma entrants",
+        "sourceId": "SO02",
+        "codes": [
+          "BIT108",
+          "BIT112"
+        ],
+        "everySemester": true,
+        "note": "MP and FMP Diploma entrants generally need BIT105, BIT108 and BIT112. Danford Diploma entrants also need BIT112, at lower priority."
+      },
+      {
+        "id": "SO03",
+        "key": "major-gateways",
+        "priority": "High priority",
+        "kind": "offerings",
+        "label": "Offer major prerequisite subjects every semester: CS BIT213/BIT233, BA BIT215/BIT216, SD BIT216/BIT235",
+        "codes": [
+          "BIT213",
+          "BIT233",
+          "BIT215",
+          "BIT216",
+          "BIT235"
+        ],
+        "everySemester": true
+      },
+      {
+        "id": "CR01",
+        "key": "concurrent",
+        "priority": "Mandatory",
+        "kind": "avoid_pairs",
+        "label": "Separate the specified adjacent prerequisite pairs and BIT106/BIT111",
+        "pairs": [
+          [
+            "BIT106",
+            "BIT230"
+          ],
+          [
+            "BIT111",
+            "BIT230"
+          ],
+          [
+            "BIT230",
+            "BIT242"
+          ],
+          [
+            "BIT242",
+            "BIT371"
+          ],
+          [
+            "BIT371",
+            "BIT372"
+          ],
+          [
+            "BIT106",
+            "BIT111"
+          ]
+        ]
+      },
+      {
+        "id": "CR02-common",
+        "key": "common-pairs",
+        "priority": "High priority",
+        "kind": "avoid_pairs",
+        "label": "Separate BIT241/BIT314 and BIT352/BIT314",
+        "sourceId": "CR02",
+        "pairs": [
+          [
+            "BIT241",
+            "BIT314"
+          ],
+          [
+            "BIT352",
+            "BIT314"
+          ]
+        ]
+      },
+      {
+        "id": "CR02-corequisites",
+        "key": "corequisites",
+        "priority": "High priority",
+        "kind": "avoid_pairs",
+        "label": "Separate the BIT231/BIT215 and BIT121/BIT213 co-requisite pairings",
+        "sourceId": "CR02",
+        "pairs": [
+          [
+            "BIT231",
+            "BIT215"
+          ],
+          [
+            "BIT121",
+            "BIT213"
+          ]
+        ]
+      },
+      {
+        "id": "CO01-offerings",
+        "key": "associate",
+        "priority": "Mandatory",
+        "kind": "min_offerings",
+        "label": "Offer at least two SD and two CS advanced options for FMP Associate Degree entrants",
+        "sourceId": "CO01",
+        "groups": [
+          {
+            "stream": "SD",
+            "codes": [
+              "BIT217",
+              "BIT317",
+              "BIT319"
+            ],
+            "minimum": 2
+          },
+          {
+            "stream": "NS",
+            "codes": [
+              "BIT313",
+              "BIT353",
+              "BIT362"
+            ],
+            "minimum": 2
+          }
+        ],
+        "note": "These entrants normally have three major subjects completed and need BIT371 in their first semester; assess actual approved credits individually."
+      },
+      {
+        "id": "CO01-clashes",
+        "key": "associate-clashes",
+        "priority": "High priority",
+        "kind": "avoid_pairs",
+        "label": "Keep BIT352 and BIT314 separate from BIT371",
+        "sourceId": "CO01",
+        "pairs": [
+          [
+            "BIT352",
+            "BIT371"
+          ],
+          [
+            "BIT314",
+            "BIT371"
+          ]
+        ]
+      },
+      {
+        "id": "CO02",
+        "key": "fmp-diploma",
+        "priority": "Mandatory",
+        "kind": "offerings",
+        "label": "Offer the listed FMP Diploma subjects",
+        "codes": [
+          "BIT105",
+          "BIT106",
+          "BIT231",
+          "BIT216",
+          "BIT213",
+          "BIT243"
+        ]
+      },
+      {
+        "id": "CO03",
+        "key": "civ-two-days",
+        "priority": "Mandatory",
+        "kind": "two_days",
+        "label": "Schedule BIT105, BIT108, BIT111 and BIT112 without overlap across exactly two weekdays; Monday is not required",
+        "codes": [
+          "BIT105",
+          "BIT108",
+          "BIT111",
+          "BIT112"
+        ],
+        "days": 2
+      },
+      {
+        "id": "CO04",
+        "key": "mp-diploma",
+        "priority": "High priority",
+        "kind": "cohort_options",
+        "label": "Accommodate remaining MP Diploma core and Cybersecurity options through Semester 1 2027",
+        "codes": [
+          "BIT112",
+          "BIT231",
+          "BIT230",
+          "BIT241",
+          "BIT242",
+          "BIT216"
+        ],
+        "stream": "NS",
+        "minimum": 1,
+        "appliesThrough": {
+          "year": 2027,
+          "semester": "S1"
+        },
+        "note": "Exclude this cohort after Semester 1 2027 unless explicitly instructed otherwise; the Diploma is discontinued."
+      },
+      {
+        "id": "CO05",
+        "key": "danford",
+        "priority": "Low priority",
+        "kind": "cohort_options",
+        "label": "Consider Danford core options and at least one advanced CS option",
+        "codes": [
+          "BIT111",
+          "BIT112",
+          "BIT241",
+          "BIT242"
+        ],
+        "options": [
+          "BIT353",
+          "BIT313",
+          "BIT362"
+        ],
+        "minimum": 1,
+        "optionalCodes": [
+          "BIT244",
+          "BIT315"
+        ],
+        "note": "No recent Danford enrolments. Advanced options may wait until next semester. BIT244 is an option only for Diploma entrants; BIT315 may be an elective. Do not assume individual credit awards."
+      },
+      {
+        "id": "FS01",
+        "key": "friday",
+        "priority": "High priority",
+        "kind": "friday_avoid",
+        "label": "Avoid Friday afternoon classes for religious observance"
+      },
+      {
+        "id": "FS01-staff",
+        "key": "friday-staff",
+        "priority": "High priority",
+        "kind": "friday_avoid",
+        "label": "In particular avoid Friday afternoon for Kamal, Sazia, Nidha and Shzaa",
+        "sourceId": "FS01",
+        "staff": [
+          "MK",
+          "SP",
+          "NQ",
+          "SN"
+        ]
+      },
+      {
+        "id": "FS02",
+        "key": "friday-general",
+        "priority": "Preferred",
+        "kind": "friday_avoid",
+        "label": "Minimise Friday afternoon classes for student involvement and later timetable flexibility"
+      },
+      {
+        "id": "ST01",
+        "key": "sessionals",
+        "priority": "Preferred",
+        "kind": "staff_days",
+        "label": "Minimise sessional attendance days; prefer AM/PM pairs on one day",
+        "staff": [
+          "PROMISE",
+          "SH",
+          "SN",
+          "YW"
+        ]
+      },
+      {
+        "id": "ST02",
+        "key": "permanent",
+        "priority": "Low priority",
+        "kind": "staff_days",
+        "label": "Minimise permanent-staff teaching days subject to higher-priority individual preferences",
+        "staff": [
+          "DM",
+          "AO",
+          "RA",
+          "DR",
+          "XW",
+          "NQ",
+          "AD",
+          "MK"
+        ]
+      },
+      {
+        "id": "ST03-David",
+        "key": "david",
+        "priority": "Preferred",
+        "kind": "full_day_or_morning",
+        "label": "David: prefer full teaching days; otherwise prefer morning",
+        "sourceId": "ST03",
+        "staff": [
+          "DR"
+        ]
+      },
+      {
+        "id": "ST03-Dominic",
+        "key": "dominic",
+        "priority": "Preferred",
+        "kind": "half_days",
+        "label": "Dominic: prefer half-day teaching allocations",
+        "sourceId": "ST03",
+        "staff": [
+          "DM"
+        ]
+      },
+      {
+        "id": "ST03-Silva",
+        "key": "silva",
+        "priority": "High priority",
+        "kind": "preferred_days",
+        "label": "Ye Wei (Silva): prioritise Thursday and Friday",
+        "sourceId": "ST03",
+        "staff": [
+          "YW"
+        ],
+        "days": [
+          "Thursday",
+          "Friday"
+        ]
+      }
+    ],
+    "sourceText": "BIT Timetable Planning and Validation Requirements\n1. Objective and interpretation\nThe objective is to develop and validate a Bachelor of Information Technology (BIT) timetable that supports student progression, accommodates different entry pathways, avoids scheduling conflicts and considers staff availability and preferences.\nApply the following priority classifications when evaluating or developing a timetable:\n\u2022\tMandatory: Must be satisfied. Report any violation explicitly.\n\u2022\tHigh priority: Should be satisfied wherever possible. Explain any exceptions.\n\u2022\tPreferred: Optimise where possible without compromising higher-priority requirements.\n\u2022\tLow priority: Consider when choosing between otherwise suitable timetable arrangements.\nWhere requirements conflict, prioritise higher-priority requirements. Do not silently disregard a requirement or assume that an unresolved conflict is acceptable.\n2. Fundamental scheduling constraints\nSC01 \u2013 Room availability (Mandatory)\nNo two subjects may occupy the same room during overlapping teaching periods.\nSC02 \u2013 Teacher availability (Mandatory)\nNo teacher may be allocated to two subjects during overlapping teaching periods.\nWhere a subject has multiple allocated teachers, check each teacher individually.\nSC03 \u2013 Year-level clashes (High priority)\nAvoid scheduling subjects from the same year level concurrently.\nThe year level is indicated by the first digit of the numerical component of the subject code:\n\u2022\tBIT1xx: Year 1\n\u2022\tBIT2xx: Year 2\n\u2022\tBIT3xx: Year 3\nException: Subjects from the same year level may run concurrently if they belong to different major streams.\nCore subjects are not considered to belong exclusively to a major stream. Therefore, avoid clashes between a core subject and any other subject at the same year level.\nSubjects shared by multiple majors must be considered part of each applicable major.\nSC04 \u2013 Capstone scheduling (Mandatory)\nSchedule both BIT371 and BIT372 on Monday.\n3. Subject offering requirements\nSO01 \u2013 Core prerequisite chain (Mandatory)\nOffer all subjects in the following prerequisite chain every semester:\n(BIT106 and BIT111) \u2192 BIT230 \u2192 BIT242 \u2192 BIT371 \u2192 BIT372.\nThis sequence spans five semesters. Failure to offer any of these subjects may delay student progression and graduation.\nSO02 \u2013 First-year core subjects (High priority)\nWhere possible, offer all six first-year core subjects every semester:\n\u2022\tBIT105\n\u2022\tBIT106\n\u2022\tBIT108\n\u2022\tBIT111\n\u2022\tBIT112\n\u2022\tBIT121\nIf it is not possible to offer all six, prioritise BIT105, BIT106, BIT111 and BIT121.\nBIT108 and BIT112 may alternate between semesters if necessary because neither serves as a prerequisite for another subject.\nHowever, consider the following cohort requirements before excluding either subject:\n\u2022\tMP and FMP Diploma students generally require BIT105, BIT108 and BIT112 because they receive credits for the other first-year subjects.\n\u2022\tDanford Diploma students also require BIT112. However, this is a lower-priority consideration because no Danford students have enrolled for several years.\nSO03 \u2013 Major prerequisite subjects (High priority)\nAim to offer the following subjects every semester because they support progression within their respective majors:\nMajor\tPriority subjects\nCybersecurity (CS)\tBIT213, BIT233\nAI Data Analytics (BA)\tBIT215, BIT216\nIntelligent Software Development (SD)\tBIT216, BIT235\nBIT216 is shared by the BA and SD majors.\n4. Prerequisite and co-requisite clash avoidance\nStudents are sometimes permitted to undertake a prerequisite subject concurrently with its dependent subject. Avoid timetable clashes that would prevent these enrolment arrangements.\nCR01 \u2013 Core prerequisite chain (Mandatory)\nAvoid concurrent scheduling between each of the following subject pairs:\nSubject A\tSubject B\nBIT106\tBIT230\nBIT111\tBIT230\nBIT230\tBIT242\nBIT242\tBIT371\nBIT371\tBIT372\nAlso avoid scheduling BIT106 and BIT111 concurrently, as students may need to undertake both in the same semester.\nCR02 \u2013 Other common combinations to avoid (High priority)\nAvoid scheduling BIT241 at the same time as BIT314 concurrently even though BIT241 is a prerequisite, as students often need to study together these in the same semester to graduate on time.\nAvoid scheduling BIT352 at the same time as BIT314, as students often need to study together these in the same semester to graduate on time .\nCR02 \u2013 Other common co-requisite combinations (High priority)\nAvoid concurrent scheduling of subjects that are in co-requisite pairing:\nSubject A\tSubject B\nBIT231\tBIT215\nBIT121\tBIT213\n5. Student cohort and entry pathway requirements\nEvaluate the timetable against each applicable student cohort independently. Consider whether the subjects offered and their scheduled times allow students to construct a viable study plan.\nCO01 \u2013 FMP Associate Degree students\nThese students enter the BIT with three major subjects already completed and need to commence BIT371 in their first semester at Melbourne Polytechnic.\nSubject availability (Mandatory)\nOffer at least two subjects from each of the following groups:\nMajor\tSubject group\tMinimum offerings\nSD\tBIT217, BIT317, BIT319\t2\nCS\tBIT313, BIT353, BIT362\t2\nClash avoidance (High priority)\nBIT352 and BIT314 are the only outstanding core subjects for these students, excluding capstone.\nAvoid scheduling either BIT352 or BIT314 concurrently with BIT371.\nCO02 \u2013 FMP Diploma students\nSubject availability (Mandatory)\nOffer the following subjects:\n\u2022\tBIT105\n\u2022\tBIT106\n\u2022\tBIT231\n\u2022\tBIT216\n\u2022\tBIT213\n\u2022\tBIT243\nCO03 \u2013 Melbourne Polytechnic Certificate IV in Cybersecurity students\nThese students receive credits for BIT106 and BIT121.\nTheir remaining first-year subjects are:\n\u2022\tBIT105\n\u2022\tBIT108\n\u2022\tBIT111\n\u2022\tBIT112\nTwo-day timetable (Mandatory)\nSchedule these four subjects across exactly two teaching days, which may be any two weekdays.\nNone of the four subjects may overlap. Monday is not required.\nThe objective is to allow full-time Certificate IV pathway students to complete their first semester while attending campus on only two days per week.\nCO04 \u2013 Melbourne Polytechnic Diploma students\nApplicability\nThis requirement applies up to and including Semester 1, 2027. The Diploma course has been discontinued.\nSubject availability (High priority)\nAccommodate students requiring the following subjects:\n\u2022\tBIT112\n\u2022\tBIT231\n\u2022\tBIT230\n\u2022\tBIT241\n\u2022\tBIT242\n\u2022\tBIT216\n\u2022\tCybersecurity major subjects\nAfter Semester 1, 2027, exclude this cohort from timetable planning unless otherwise instructed.\nCO05 \u2013 Danford Diploma and Advanced Diploma students\nThis is a lower-priority cohort because there have been no Danford enrolments for several years.\nCore subject options\nThe only remaining core subject options are:\n\u2022\tBIT111\n\u2022\tBIT112\n\u2022\tBIT241\n\u2022\tBIT242\nMajor subject options\nThese students generally pursue the Cybersecurity major.\nWhere possible, offer one or more of the following subjects:\n\u2022\tBIT353\n\u2022\tBIT313\n\u2022\tBIT362\nThese subjects may be deferred until the following semester if necessary.\nDanford Diploma students, but not Advanced Diploma students, may also undertake BIT244.\nElective option\nBIT315 may be used as an elective to help students construct a full-time study load.\n6. Friday afternoon scheduling\nFS01 \u2013 Religious observance (High priority)\nAvoid scheduling classes on Friday afternoon where possible to accommodate Muslim students and teachers attending Friday prayers at approximately 1 pm.\nIn particular, avoid allocating Friday afternoon classes to the following teachers:\n\u2022\tMd Sarwar Kamal\n\u2022\tSazia Parvin\n\u2022\tNidha Qazi\n\u2022\tShzaa Niazi\nFS02 \u2013 General Friday afternoon availability (Preferred)\nMinimise the total number of Friday afternoon classes, even where FS01 is not directly affected.\nKeeping Friday afternoon free provides the following benefits:\n\u2022\tImproved opportunities for general student involvement.\n\u2022\tGreater flexibility to accommodate subsequent timetable changes.\n7. Staff scheduling optimisation\nST01 \u2013 Sessional staff scheduling (Preferred)\nWhere a sessional teacher is allocated multiple classes, minimise the number of days they are required to attend campus.\nPrefer allocating two classes on the same day, with one morning class and one afternoon class.\nApply this preference to:\n\u2022\tUchenna Enwereonye (Promise)\n\u2022\tSarang Hashemi\n\u2022\tShzaa Niazi\n\u2022\tYe Wei (Silva)\nST02 \u2013 Permanent staff scheduling (Low priority)\nWhere possible, minimise the number of teaching days allocated to each permanent staff member.\nApply this preference to:\n\u2022\tDominic Mammone\n\u2022\tAnthony Overmars\n\u2022\tRussul Al-Anni\n\u2022\tDavid Robinson\n\u2022\tXiaodong Wang (Tony)\n\u2022\tNidha Qazi\n\u2022\tAntony Di Serio\n\u2022\tMd Sarwar Kamal\nIndividual staff preferences may override this general preference.\nST03 \u2013 Individual staff preferences (Preferred)\nTeacher\tScheduling preference\nDavid Robinson\tPrefer a full teaching day. If this is not possible, prioritise morning classes over afternoon classes.\nDominic Mammone\tPrefer half-day teaching allocations rather than full teaching days.\nST03 \u2013 Individual staff preferences (High priority)\nTeacher\tScheduling preference\nYe Wei (Silva)\tPrioritise Thursday and Friday teaching allocations.\n"
+  },
   "timetable": {
-    "BIT372": {
-      "day": "Monday",
-      "time": "PM",
-      "room": "PE110; PE302; PE308",
-      "staffId": "CAPSTONE"
-    },
-    "BIT121": {
-      "day": "Monday",
-      "time": "PM",
-      "room": "PE226",
-      "staffId": "DM"
-    },
     "BIT371": {
       "day": "Monday",
       "time": "AM",
-      "room": "PE110; PE302; PE308",
+      "room": "TBA",
       "staffId": "CAPSTONE"
     },
-    "BIT105": {
+    "BIT230": {
+      "day": "Monday",
+      "time": "AM",
+      "room": "TBA",
+      "staffId": "SH"
+    },
+    "BIT121": {
+      "day": "Monday",
+      "time": "AM",
+      "room": "TBA",
+      "staffId": "DM"
+    },
+    "BIT372": {
+      "day": "Monday",
+      "time": "PM",
+      "room": "TBA",
+      "staffId": "CAPSTONE"
+    },
+    "BIT242": {
+      "day": "Monday",
+      "time": "PM",
+      "room": "TBA",
+      "staffId": "DR"
+    },
+    "BIT106": {
+      "day": "Monday",
+      "time": "PM",
+      "room": "TBA",
+      "staffId": "SH"
+    },
+    "BIT112": {
       "day": "Tuesday",
       "time": "AM",
-      "room": "PE226",
+      "room": "TBA",
+      "staffId": "DM"
+    },
+    "BIT235": {
+      "day": "Tuesday",
+      "time": "AM",
+      "room": "TBA",
+      "staffId": "MK"
+    },
+    "BIT214": {
+      "day": "Tuesday",
+      "time": "AM",
+      "room": "TBA",
+      "staffId": "RA"
+    },
+    "BIT353": {
+      "day": "Tuesday",
+      "time": "AM",
+      "room": "TBA",
+      "staffId": "AO"
+    },
+    "BIT111": {
+      "day": "Tuesday",
+      "time": "PM",
+      "room": "TBA",
+      "staffId": "AD"
+    },
+    "BIT213": {
+      "day": "Tuesday",
+      "time": "PM",
+      "room": "TBA",
+      "staffId": "TBA"
+    },
+    "BIT319": {
+      "day": "Tuesday",
+      "time": "PM",
+      "room": "TBA",
+      "staffId": "TBA"
+    },
+    "BIT316": {
+      "day": "Tuesday",
+      "time": "PM",
+      "room": "TBA",
+      "staffId": "TBA"
+    },
+    "BIT105": {
+      "day": "Wednesday",
+      "time": "AM",
+      "room": "TBA",
+      "staffId": "SN"
+    },
+    "BIT231": {
+      "day": "Wednesday",
+      "time": "AM",
+      "room": "TBA",
+      "staffId": "NQ"
+    },
+    "BIT356": {
+      "day": "Wednesday",
+      "time": "AM",
+      "room": "TBA",
+      "staffId": "TBA"
+    },
+    "BIT108": {
+      "day": "Wednesday",
+      "time": "PM",
+      "room": "TBA",
       "staffId": "SN"
     },
     "BIT233": {
       "day": "Wednesday",
       "time": "PM",
-      "room": "PE226",
+      "room": "TBA",
       "staffId": "RA"
     },
-    "BIT216": {
-      "day": "Wednesday",
-      "time": "AM",
-      "room": "PE226",
-      "staffId": "AD"
-    },
-    "BIT313": {
-      "day": "Tuesday",
-      "time": "AM",
-      "room": "PE227",
-      "staffId": "AO"
-    },
-    "BIT317": {
-      "day": "Tuesday",
-      "time": "AM",
-      "room": "PA113",
-      "staffId": "AD"
-    },
-    "BIT111": {
+    "BIT314": {
       "day": "Wednesday",
       "time": "PM",
-      "room": "PA113",
-      "staffId": "AD"
+      "room": "TBA",
+      "staffId": "DR"
     },
-    "BIT230": {
+    "BIT352": {
       "day": "Thursday",
-      "time": "PM",
-      "room": "PE227",
-      "staffId": "SH"
-    },
-    "BIT353": {
-      "day": "Tuesday",
-      "time": "PM",
-      "room": "PE227",
-      "staffId": "AO"
-    },
-    "BIT112": {
-      "day": "Monday",
       "time": "AM",
-      "room": "PE226",
-      "staffId": "DM"
-    },
-    "BIT214": {
-      "day": "Wednesday",
-      "time": "AM",
-      "room": "PE227",
-      "staffId": "RA"
-    },
-    "BIT235": {
-      "day": "Wednesday",
-      "time": "PM",
-      "room": "PE227",
-      "staffId": "MK"
+      "room": "TBA",
+      "staffId": "DR"
     },
     "BIT241": {
-      "day": "Wednesday",
-      "time": "PM",
-      "room": "PF239; PE305",
-      "staffId": "DM"
-    },
-    "BIT362": {
-      "day": "Friday",
-      "time": "AM",
-      "room": "PE227",
-      "staffId": "NW"
-    },
-    "BIT108": {
-      "day": "Tuesday",
-      "time": "PM",
-      "room": "PA113",
-      "staffId": "SN"
-    },
-    "BIT231": {
       "day": "Thursday",
       "time": "AM",
-      "room": "PE227",
-      "staffId": "NQ"
+      "room": "TBA",
+      "staffId": "DM"
+    },
+    "BIT215": {
+      "day": "Thursday",
+      "time": "AM",
+      "room": "TBA",
+      "staffId": "YW"
+    },
+    "BIT317": {
+      "day": "Thursday",
+      "time": "AM",
+      "room": "TBA",
+      "staffId": "AD"
+    },
+    "BIT216": {
+      "day": "Thursday",
+      "time": "PM",
+      "room": "TBA",
+      "staffId": "AD"
     },
     "BIT315": {
       "day": "Thursday",
       "time": "PM",
-      "room": "PE226",
-      "staffId": "YW"
-    },
-    "BIT213": {
-      "day": "Friday",
-      "time": "PM",
-      "room": "PA113",
-      "staffId": "NW"
-    },
-    "BIT318": {
-      "day": "Tuesday",
-      "time": "PM",
-      "room": "PE226",
-      "staffId": "NQ"
-    },
-    "BIT106": {
-      "day": "Thursday",
-      "time": "AM",
-      "room": "PA113",
-      "staffId": "SH"
-    },
-    "BIT242": {
-      "day": "Thursday",
-      "time": "AM",
-      "room": "PE226",
-      "staffId": "DR"
-    },
-    "BIT352": {
-      "day": "Friday",
-      "time": "AM",
-      "room": "PE226",
-      "staffId": "DR"
-    },
-    "BIT215": {
-      "day": "Friday",
-      "time": "AM",
-      "room": "PA113",
-      "staffId": "YW"
-    },
-    "BIT355": {
-      "day": "Friday",
-      "time": "PM",
       "room": "TBA",
       "staffId": "YW"
     },
-    "BIT314": {
-      "day": "Friday",
+    "BIT362": {
+      "day": "Thursday",
       "time": "PM",
-      "room": "PE226",
-      "staffId": "DR"
+      "room": "TBA",
+      "staffId": "TBA"
+    },
+    "BIT313": {
+      "day": "Friday",
+      "time": "AM",
+      "room": "TBA",
+      "staffId": "AO"
+    },
+    "BIT355": {
+      "day": "Friday",
+      "time": "AM",
+      "room": "TBA",
+      "staffId": "YW"
+    },
+    "BIT318": {
+      "day": "Friday",
+      "time": "AM",
+      "room": "TBA",
+      "staffId": "NQ"
+    },
+    "BIT217": {
+      "day": "Friday",
+      "time": "AM",
+      "room": "TBA",
+      "staffId": "MK"
     }
   },
   "subjectsRunning": {
@@ -279,12 +708,7 @@
       "BIT318",
       "BIT355"
     ],
-    "semester2Only": [
-      "BIT217",
-      "BIT316",
-      "BIT356",
-      "BIT319"
-    ]
+    "semester2Only": []
   },
   "timeSlots": {
     "AM": {
@@ -343,10 +767,11 @@
       "core": true
     },
     "BIT213": {
-      "name": "Network & Cyber Security Essentials",
+      "name": "Network and Cyber Security Essentials",
       "majorStreams": [
         "NS"
       ],
+      "prerequisites": [],
       "corequisites": [
         "BIT121"
       ]
@@ -1172,12 +1597,12 @@
   "readingUnits": {},
   "semesterPreparation": {
     "provisionalTimetable": false,
-    "timetableSource": "S1 2027- HEBSIT-v2 (1).pdf",
+    "timetableSource": "Course-owner replacement timetable",
     "timetableSourceSemester": "2027 S1",
     "unscheduledSubjects": [],
     "roomConflicts": [],
     "feesProvisional": true,
     "calendarSource": "https://www.melbournepolytechnic.edu.au/students/academic-calendars/higher-education-calendar/",
-    "notice": "2027 S1 timetable updated from the 17 December 2026 CELCAT timetable. Enrolment opening and BIT orientation are to be confirmed. Displayed fees are provisional."
+    "notice": "Semester 1 2027 timetable replaced with the course-owner schedule. All rooms are TBA. BIT213, BIT362, BIT319, BIT316 and BIT356 have unallocated teachers. Displayed fees remain provisional."
   }
 }

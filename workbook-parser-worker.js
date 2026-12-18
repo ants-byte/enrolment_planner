@@ -846,6 +846,37 @@ function buildStaffWorkbookData(workbook) {
   if (strata) result.sheets.strata = { name: strataName, headers: Array.from({length:25},(_,column) => {
     const cell = cellAt(strata,4,column); return String(cell?.w ?? cell?.v ?? '').trim();
   }) };
+  // Keep a small identity lookup for Email List applicants who are absent from the main student query.
+  const neededIds=new Set();
+  for(const list of result.emailLists){
+    const details=String(list.details||'').replace(/[A-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,'');
+    for(const match of details.matchAll(/\bS?(\d{7})\b/gi))neededIds.add(match[1]);
+    for(const match of String(list.recipients||'').matchAll(/\bs?(\d{7})@student\.mp\.edu\.au\b/gi))neededIds.add(match[1]);
+  }
+  const identities=new Map(),idHeaders=new Set(['studentid','studentnumber','studentidsunique','studentidasstring']);
+  const names=[...new Set(['StudentsWebWorkings','Students','Applications','InternationalOffice','StrataEnrolments','Results',...Object.keys(workbook.Sheets||{})])];
+  for(const name of names){
+    if(!neededIds.size)break;
+    const sheet=workbook.Sheets?.[name];if(!sheet?.['!ref'])continue;
+    const range=XLSX.utils.decode_range(sheet['!ref']);
+    const value=(r,c)=>{const cell=cellAt(sheet,r,c);return String(cell?.w??cell?.v??cell??'').trim();};
+    let header=null;
+    for(let r=range.s.r;r<=Math.min(range.e.r,range.s.r+49);r++){
+      const fields=Array.from({length:range.e.c+1},(_,c)=>normalizeHeader(value(r,c)));
+      const id=fields.findIndex(field=>idHeaders.has(field)),family=fields.findIndex(field=>['familyname','familynames','surname','lastname'].includes(field)),given=fields.findIndex(field=>['givenname','givennames','firstname','firstnames'].includes(field)),full=fields.findIndex(field=>['fullname','studentname','name'].includes(field));
+      if(id>=0&&(family>=0||given>=0||full>=0)){header={r,id,family,given,full};break;}
+    }
+    if(!header)continue;
+    for(let r=header.r+1;r<=range.e.r;r++){
+      const id=normalizeStudentId(value(r,header.id));if(!neededIds.has(id))continue;
+      const family=header.family<0?'':value(r,header.family),given=header.given<0?'':value(r,header.given),full=header.full<0?'':value(r,header.full);
+      if(!family&&!given&&!full)continue;
+      const record=identities.get(id)||{Student_IDs_Unique:id};
+      if(family)record.Family_Name ||= family;if(given)record.Given_Name ||= given;if(full)record.Full_Name ||= full;
+      identities.set(id,record);if(record.Family_Name&&record.Given_Name)neededIds.delete(id);
+    }
+  }
+  result.planningContacts=[...identities.values()];
   return result;
 }
 

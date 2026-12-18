@@ -133,11 +133,12 @@ export function getCourseInformation(args = {}) {
   const unknown = codes.filter(code => !subjects[code]);
   if (unknown.length) throw new Error(`Unknown subject codes: ${unknown.join(', ')}.`);
   return clean({
-    source: 'semester-config.json', majors: { NS: 'Network Security', BA: 'Business Analytics', SD: 'Software Development' },
+    source: 'semester-config.json', majors: { NS: 'Cybersecurity', BA: 'AI Data Analytics', SD: 'Intelligent Software Development' },
     subjects: codes.map(code => describeSubject(code, !!args.codes && codes.length <= 4)), semesterDetails: studentSemesterDetails(),
     feePolicy, confirmedGuidance: ownerCorrections,
     programRequirements: config.programRequirements, summerSchool: config.summerSchool,
     capstone: config.capstone, planningGuidance: config.planningGuidance,
+    timetablePlanningRequirements: config.timetablePlanningRequirements,
     creditAndArticulation: config.creditAndArticulation, oldCodes: config.oldCodes,
     sasSpecialisations: config.sasSpecialisations,
     notes: ['Prerequisites must be completed first. Corequisites may be completed previously or concurrently.',

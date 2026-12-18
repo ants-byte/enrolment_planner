@@ -15355,16 +15355,26 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   function getCourseTimetableAssumptionNotes(){return courseTimetablePreview?.assumptionNotes||(optionalTimetableActive?optionalTimetable?.assumptionNotes:[])||[];}
   function getCourseTimetableCreditUncertainties(){return courseTimetablePreview?.newCreditUncertainties||(optionalTimetableActive?optionalTimetable?.newCreditUncertainties:[])||[];}
   function timetableCreditUncertaintyGroups(entries){
-    return ['New FMP','New CIV','New Danford','New other'].map(label=>[label,entries.filter(entry=>(['New FMP','New CIV','New Danford'].includes(entry.cohort)?entry.cohort:'New other')===label)]).filter(([,rows])=>rows.length);
+    const group=entry=>['New FMP','New CIV','New Danford'].includes(entry.cohort)?entry.cohort:/delayed|returning/i.test(entry.cohort||'')?'Delayed/returning':entry.cohort==='Ongoing'?'Ongoing':'New other';
+    return ['New FMP','New CIV','New Danford','New other','Ongoing','Delayed/returning'].map(label=>[label,entries.filter(entry=>group(entry)===label)]).filter(([,rows])=>rows.length);
   }
-  function timetableCreditUncertaintySectionHtml(entries){
-    return entries.length?`<section><h3 style="margin:.5em 0">Credit transfer uncertainty for new students</h3>${timetableCreditUncertaintyGroups(entries).map(([label,rows])=>`<h4 style="margin:.5em 0 .15em;font-size:inherit">${escapeHtml(label)}</h4>${rows.map(entry=>creditUncertaintyHtml(entry.uncertainty,[entry.id,entry.name].filter(Boolean).join(' '))).join('')}`).join('')}</section>`:'';
+  function timetableCreditUncertaintySectionHtml(entries,forClipboard=false){
+    if(!entries.length)return '';
+    const section=(label,content)=>forClipboard?`<section><h4 style="margin:.5em 0 .15em;font-size:inherit">${escapeHtml(label)}</h4>${content}</section>`:`<details style="margin:.35em 0"><summary><strong>${escapeHtml(label)}</strong></summary>${content}</details>`;
+    const groups=items=>timetableCreditUncertaintyGroups(items).map(([label,rows])=>section(label,rows.map(entry=>creditUncertaintyHtml(entry.uncertainty,[entry.id,entry.name].filter(Boolean).join(' '))).join(''))).join('');
+    const credits=entries.filter(entry=>!entry.noteType&&(!entry.cohort||/^New\b/i.test(entry.cohort))),other=entries.filter(entry=>!credits.includes(entry));
+    const content='<p style="margin:.15em 0">These cautions are not counted timetable problems.</p>'+(credits.length?section('Credit transfer uncertainty for new students',groups(credits)):'')+groups(other);
+    return forClipboard?`<section><h3 style="margin:.5em 0">Notes/Caution</h3>${content}</section>`:`<details style="margin:.5em 0"><summary><strong>Notes/Caution</strong></summary>${content}</details>`;
+  }
+  function timetablePlanningNoteHtml(note,actions=''){
+    const match=/^(Next semester:|Extended graduation:|Problem:|For Review:|Current enrolments:|New students with credits:|Ongoing students with unprocessed credit transfers:)\s*(.*)$/s.exec(note);
+    return `<p${match?.[1]==='Problem:'?' style="color:#8b0000"':''}>${match?`<strong>${escapeHtml(match[1])}</strong> ${escapeHtml(match[2])}`:escapeHtml(note)}${actions}</p>`;
   }
   function getCourseTimetableCopyExplanations(){
     const notes=getCourseTimetableAssumptionNotes(),entries=getCourseTimetableCreditUncertainties();
     const lines=[...notes];
     if(entries.length){
-      lines.push('Credit transfer uncertainty for new students');
+      lines.push('Notes/Caution (not counted timetable problems)');
       for(const [label,rows] of timetableCreditUncertaintyGroups(entries)){
         lines.push(label);
         for(const entry of rows){
@@ -15374,7 +15384,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       }
       }
     }
-    return {text:lines.filter(Boolean).join('\n')+(lines.length?'\n\n':''),html:notes.map(note=>`<p>${escapeHtml(note)}</p>`).join('')+timetableCreditUncertaintySectionHtml(entries)};
+    return {text:lines.filter(Boolean).join('\n')+(lines.length?'\n\n':''),html:notes.map(note=>timetablePlanningNoteHtml(note)).join('')+timetableCreditUncertaintySectionHtml(entries,true)};
   }
   const renderCourseTimetableModal = () => {
     if (!courseTimetableContent) return;
@@ -15392,9 +15402,15 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const notRunningPanel = document.getElementById('semester-timetable-not-running');
     if (notRunningPanel) notRunningPanel.hidden = isOptionalSummerSemester();
     const notRunningTitle = notRunningPanel?.querySelector('.semester-timetable-subtitle');
-    if (notRunningTitle) notRunningTitle.innerHTML = courseTimetablePreview
-      ? 'Not running in this proposed semester'
-      : 'Not running this semester. <span class="semester-timetable-subtitle-note">These subjects will run next semester:</span>';
+    const followingSections=getCourseTimetableFollowingSections();
+    if(notRunningTitle)notRunningTitle.textContent=followingSections.find(section=>!section.removed).heading;
+    if(notRunningPanel){
+      let removedPanel=notRunningPanel.querySelector('[data-removed-subjects]');
+      if(!removedPanel){removedPanel=document.createElement('div');removedPanel.setAttribute('data-removed-subjects','');notRunningPanel.prepend(removedPanel);}
+      const removedSections=followingSections.filter(section=>section.removed);
+      removedPanel.innerHTML=removedSections.length?formatCourseTimetableFollowingSections(removedSections).html:'';
+      removedPanel.hidden=!removedSections.length;
+    }
     const { dayNames, slotNames, grid } = buildCourseTimetableGridData();
     const isList = courseTimetableView === 'list';
     courseTimetableContent.classList.toggle('semester-timetable-list-mode', isList);
@@ -15440,7 +15456,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     }
     if (courseTimetableNotRunningList) {
       courseTimetableNotRunningList.innerHTML = '';
-      const ids = Array.from(courseTimetablePreview?.notRunningIds || getNotRunningIds()).sort();
+      const ids = followingSections.filter(section=>!section.removed).flatMap(section=>section.codes).sort();
       if (!ids.length) {
         const item = document.createElement('li');
         item.textContent = 'None';
@@ -15660,89 +15676,22 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     }
   };
 
-  const buildCourseTimetableNotRunningClipboardSection = () => {
-    if (isOptionalSummerSemester()) return { text: '', html: '' };
-    const list = courseTimetableNotRunningList || document.getElementById('semester-timetable-not-running-list');
-    const items = [];
-
-    if (courseTimetablePreview) {
-      courseTimetablePreview.notRunningIds.forEach(code => items.push({code,name:getSubjectName(code)}));
-    } else if (list) {
-      Array.from(list.children || []).forEach((li) => {
-        const code = li?.querySelector?.('.semester-timetable-code')?.textContent?.trim() || '';
-        const name = li?.querySelector?.('.semester-timetable-name')?.textContent?.trim() || '';
-        const raw = (li?.textContent || '').trim();
-
-        if (!code && raw) {
-          items.push({ code: '', name: raw });
-          return;
-        }
-
-        if (code) items.push({ code, name });
-      });
-    }
-
-    // Fallback when the list isn't in the DOM for some reason.
-    if (!items.length) items.push({ code: '', name: 'None' });
-
-    const headingText = courseTimetablePreview ? 'These subjects are NOT running in this proposed semester:' : 'These subjects are NOT running this semester.  They will run next semester:';
-    const textLines = ['', headingText];
-    items.forEach(({ code, name }) => {
-      if (!code) {
-        textLines.push(name || 'None');
-      } else if (name) {
-        textLines.push(`\u2022\t${code} - ${name}`);
-      } else {
-        textLines.push(`\u2022\t${code}`);
-      }
-    });
-
-    const block = document.createElement('div');
-    block.style.marginTop = '12px';
-    block.style.fontFamily = 'Calibri, Arial, sans-serif';
-    block.style.fontSize = '11pt';
-
-    const title = document.createElement('div');
-    title.textContent = headingText;
-    title.style.fontWeight = '700';
-    title.style.marginBottom = '6px';
-    block.appendChild(title);
-
-    const hasOnlyNone = items.length === 1 && !items[0].code && (items[0].name || '').toLowerCase() === 'none';
-    if (hasOnlyNone) {
-      const none = document.createElement('div');
-      none.textContent = 'None';
-      block.appendChild(none);
-    } else {
-      const ul = document.createElement('ul');
-      ul.style.margin = '0 0 0 18px';
-      ul.style.padding = '0';
-      items.forEach(({ code, name }) => {
-        if (!code) return;
-        const li = document.createElement('li');
-        const codeEl = document.createElement('strong');
-        codeEl.textContent = code;
-        li.appendChild(codeEl);
-        if (name) {
-          const nameEl = document.createElement('span');
-          nameEl.textContent = ` - ${name}`;
-          li.appendChild(nameEl);
-        }
-        ul.appendChild(li);
-      });
-      // If the DOM list contained only raw "None" text but was not detected by hasOnlyNone, keep something visible.
-      if (!ul.children.length) {
-        const li = document.createElement('li');
-        li.textContent = 'None';
-        ul.appendChild(li);
-      }
-      block.appendChild(ul);
-    }
-
-    return { text: textLines.join('\n'), html: block.outerHTML };
+  const getCourseTimetableFollowingSections = () => {
+    const preview=courseTimetablePreview||(optionalTimetableActive?optionalTimetable:null);
+    const start=preview?.start??(Number(semesterConfig.semesterDetails.year)*2+(semesterConfig.semesterDetails.semester_S1_S2_SS==='S2'?1:0)),next=start+1;
+    const label=`Semester ${next%2+1} ${Math.floor(next/2)}`;
+    const removed=preview?.removedSubjectIds||[],unconfirmed=preview?.removedUnscheduledIds||[];
+    const codes=preview?.nextSemesterSubjectIds||semesterConfig.subjectsRunning[next%2===0?'semester1Only':'semester2Only'].filter(code=>!removed.includes(code));
+    return [...(removed.length?[{heading:`Removed from this semester and now running ${label}`,removed:true,codes:removed}]:[]),...(unconfirmed.length?[{heading:'Removed from this semester; next offering unconfirmed',removed:true,codes:unconfirmed}]:[]),{heading:`Subjects running ${label}`,removed:false,codes}];
   };
+  const formatCourseTimetableFollowingSections = sections => {
+    const text=sections.map(section=>section.heading+'\n'+(section.codes.length?[...section.codes].sort().map(code=>`\u2022\t${code} ${getSubjectName(code)}`).join('\n'):'None')).join('\n\n');
+    const html=`<div style="margin-top:12px;font-family:Calibri,Arial,sans-serif;font-size:11pt">${sections.map(section=>`<h4 style="margin:12px 0 6px;font-size:inherit">${section.removed?'<span style="color:#c00000">Removed</span>'+escapeHtml(section.heading.slice(7)):escapeHtml(section.heading)}</h4>${section.codes.length?`<ul style="margin:0 0 0 18px;padding:0">${[...section.codes].sort().map(code=>`<li><strong>${escapeHtml(code)}</strong> ${escapeHtml(getSubjectName(code))}</li>`).join('')}</ul>`:'<p style="margin:0">None</p>'}`).join('')}</div>`;
+    return {text:'\n'+text,html};
+  };
+  const buildCourseTimetableNotRunningClipboardSection = () => isOptionalSummerSemester()?{text:'',html:''}:formatCourseTimetableFollowingSections(getCourseTimetableFollowingSections());
 
-  const buildCourseTimetableClipboardContent = () => {
+  const buildCourseTimetableClipboardContent = (tableOnly=false) => {
     const copyExplanations=getCourseTimetableCopyExplanations();
     const { dayNames, slotNames, grid } = buildCourseTimetableGridData();
     const textRows = [];
@@ -15862,6 +15811,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       row.style.cssText += 'page-break-inside:avoid;break-inside:avoid;';
     });
 
+    if(tableOnly)return {html:table.outerHTML+notRunning.html,text:textRows.join('\n')+notRunning.text};
     const wrapper = document.createElement('div');
     wrapper.appendChild(table);
     if (notRunning.html) {
@@ -23923,6 +23873,37 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     if (strata) result.sheets.strata = { name: strataName, headers: Array.from({length:25},(_,column) => {
       const cell = cellAt(strata,4,column); return String(cell?.w ?? cell?.v ?? '').trim();
     }) };
+    // Keep a small identity lookup for Email List applicants who are absent from the main student query.
+    const neededIds=new Set();
+    for(const list of result.emailLists){
+      const details=String(list.details||'').replace(/[A-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,'');
+      for(const match of details.matchAll(/\bS?(\d{7})\b/gi))neededIds.add(match[1]);
+      for(const match of String(list.recipients||'').matchAll(/\bs?(\d{7})@student\.mp\.edu\.au\b/gi))neededIds.add(match[1]);
+    }
+    const identities=new Map(),idHeaders=new Set(['studentid','studentnumber','studentidsunique','studentidasstring']);
+    const names=[...new Set(['StudentsWebWorkings','Students','Applications','InternationalOffice','StrataEnrolments','Results',...Object.keys(workbook.Sheets||{})])];
+    for(const name of names){
+      if(!neededIds.size)break;
+      const sheet=workbook.Sheets?.[name];if(!sheet?.['!ref'])continue;
+      const range=XLSX.utils.decode_range(sheet['!ref']);
+      const value=(r,c)=>{const cell=cellAt(sheet,r,c);return String(cell?.w??cell?.v??cell??'').trim();};
+      let header=null;
+      for(let r=range.s.r;r<=Math.min(range.e.r,range.s.r+49);r++){
+        const fields=Array.from({length:range.e.c+1},(_,c)=>normalizeHeader(value(r,c)));
+        const id=fields.findIndex(field=>idHeaders.has(field)),family=fields.findIndex(field=>['familyname','familynames','surname','lastname'].includes(field)),given=fields.findIndex(field=>['givenname','givennames','firstname','firstnames'].includes(field)),full=fields.findIndex(field=>['fullname','studentname','name'].includes(field));
+        if(id>=0&&(family>=0||given>=0||full>=0)){header={r,id,family,given,full};break;}
+      }
+      if(!header)continue;
+      for(let r=header.r+1;r<=range.e.r;r++){
+        const id=normalizeStudentId(value(r,header.id));if(!neededIds.has(id))continue;
+        const family=header.family<0?'':value(r,header.family),given=header.given<0?'':value(r,header.given),full=header.full<0?'':value(r,header.full);
+        if(!family&&!given&&!full)continue;
+        const record=identities.get(id)||{Student_IDs_Unique:id};
+        if(family)record.Family_Name ||= family;if(given)record.Given_Name ||= given;if(full)record.Full_Name ||= full;
+        identities.set(id,record);if(record.Family_Name&&record.Given_Name)neededIds.delete(id);
+      }
+    }
+    result.planningContacts=[...identities.values()];
     return result;
   }
 
@@ -35093,7 +35074,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   };
   const staffContacts = () => {
     const records = [];
-    for (const record of [...studentRecords, ...(staffWorkbookData?.sheets?.triage?.rows || []).map(staffTriageRecord)]) {
+    for (const record of [...studentRecords, ...(staffWorkbookData?.planningContacts || []), ...(staffWorkbookData?.sheets?.triage?.rows || []).map(staffTriageRecord)]) {
       const id = getStudentRecordId(record);
       const emails = staffEmails([record.Primary_Email,record.Institute_Email,record.Secondary_Email].filter(Boolean).join(';'));
       const existing = records.find(other => {
@@ -36481,7 +36462,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       : /^(NS|CS)$/i.test(rawMajor) || /cyber|network security/i.test(rawMajor) ? 'NS' : '';
     const previous = getCreditValidationSemester().index;
     const recent = isCreditValidationStudent(record, previous) || parseInStrataCodes(record.Strata_Enrolment_Subjects).length>0 || [...current.values()].some(meta=>{const index=currentPeriod(meta);return index>=previous&&index<=start;});
-    return { id: getStudentRecordId(record), name: [record.Family_Name, record.Given_Name].filter(Boolean).join(', '),
+    return { id: getStudentRecordId(record), name: [record.Family_Name, record.Given_Name].filter(Boolean).join(', ') || record.Full_Name || '',
       major, rawMajor, completed, pendingBeforeStart, recent, hasHistory: history.length > 0 || completed.size > 0,
       current: [...new Set([...current.keys(),...parseInStrataCodes(record.Strata_Enrolment_Subjects).filter(code=>!completed.has(code))])], currentAtStart: [...current].filter(([,meta]) => currentPeriod(meta) === start).map(([code])=>code),
       email: [...new Set([record.Institute_Email, record.Primary_Email].flatMap(value=>staffEmails(value || '')))].join('; '), proposedCredits: creditReviewDetails(record).unprocessed };
@@ -36503,7 +36484,8 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         if(records.some(record=>[record.Primary_Email,record.Institute_Email,record.Secondary_Email].some(value=>staffEmails(value||'').includes(email))))continue;
         const line=String(list.details||'').split(/\r?\n/).find(value=>value.toLowerCase().includes(email));
         const lineIds=line?staffListStudentIds({details:line}).split(', ').filter(Boolean):[];
-        const id=lineIds.length===1&&staffEmails(line).length===1?lineIds[0]:'';
+        const emailId=email.match(/^s?(\d{7})@student\.mp\.edu\.au$/i)?.[1]||'';
+        const id=emailId||(lineIds.length===1&&staffEmails(line).length===1?lineIds[0]:'');
         const existing=id&&records.find(record=>getStudentRecordId(record)===id);
         if(existing){existing.Secondary_Email=[existing.Secondary_Email,email].filter(Boolean).join('; ');continue;}
         records.push({Student_IDs_Unique:id,Primary_Email:email,Given_Name:'Prospective student (Email Lists)'});
@@ -36583,11 +36565,21 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   };
   const timetablePlanningNotes=(students,assumePassing)=>{
     const notes=[];
-    if(assumePassing&&students.some(student=>student.pendingBeforeStart?.length))notes.push('It is assumed all current enrolments dated before the effective semester will be passed.');
+    if(assumePassing&&students.some(student=>student.pendingBeforeStart?.length))notes.push('Current enrolments: It is assumed all current enrolments dated before the effective semester will be passed.');
     const arrivals=students.filter(student=>student.isNew);
-    if(arrivals.length)notes.push(`${arrivals.length} potential new arrivals and their available workbook credit transfers were taken into account. Full articulation credit sets are not assumed; missing assessments and document uncertainties require review.`);
+    if(arrivals.length)notes.push(`New students with credits: ${arrivals.length} potential new arrivals and their available workbook credit transfers were taken into account. Full articulation credit sets are not assumed; missing assessments and document uncertainties require review.`);
     if(arrivals.some(student=>student.remainingCreditOptions?.length))notes.push('Subjects remaining values marked est. use likely full pathway credits for that column only. They are provisional and are not recorded as approved credits or used as completed history for timetable checks.');
     return notes;
+  };
+  const timetableUnprocessedCreditInfo=(student,config,audit,semester)=>{
+    if(student.isNew)return null;
+    const codes=[...new Set((student.proposedCredits||[]).map(code=>resolveLegacyCode(code).mapped))].filter(code=>!student.completed.has(code)&&(config.subjects[code]||/^USE\d{3}$/.test(code)));
+    if(!codes.length)return null;
+    const before=deliveryImpactMajorProfile(student,config),scenario={...student,completed:new Set([...student.completed,...codes])},after=deliveryImpactMajorProfile(scenario,config);
+    const remaining=profile=>profile.possible.length?Math.min(...profile.possible.map(major=>profile.remaining[major])):null;
+    const oldCount=remaining(before),newCount=remaining(after),load=analyseTimetableStudent(scenario,config,audit,semester,true,after);
+    const text=`Unprocessed proposed credits: ${codes.join(', ')}. If all are approved, ${oldCount==null?'current remaining count needs review':oldCount+' subjects currently remaining'}${newCount==null?'; the proposed credit allocation needs assessment':` becomes ${newCount} remaining`}. ${load.satisfied?'The normal load, or all remaining subjects when fewer than four remain, would fit this timetable.':'A full-load arrangement is not established for this provisional scenario.'} This is information only; these credits have not been added to approved history.`;
+    return {codes,remainingBefore:oldCount,remainingAfter:newCount,fullLoad:load.satisfied,text};
   };
   const timetablePlanningCreditUncertainties=students=>students.filter(student=>student.isNew&&student.creditsUncertainty).map(student=>({id:student.id,name:student.name,cohort:student.cohort,uncertainty:student.creditsUncertainty}));
   function deliveryImpactMajorProfile(student, config) {
@@ -36612,31 +36604,74 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const remaining = Object.fromEntries(Object.keys(majors).map(major=>[major,
       [...new Set([...core,...majors[major]])].filter(code=>!completed.has(code)).length+
       Math.max(0,electiveLimit-useCount-electiveCodes(completed,major).length)]));
-    if(student.planningWarning)warning=[warning,student.planningWarning].filter(Boolean).join('; ');
     return {core,majors,possible,locked,counts,remaining,useCount,warning,
       completeCount:[...completed].filter(code=>config.subjects[code] || /^USE\d{3}$/.test(code)).length};
   }
   function vetTimetablePlan(config,changes,semester) {
     const subjects=config.subjects,days=['Monday','Tuesday','Wednesday','Thursday','Friday'];
     const resolve=code=>{const seen=new Set();while(!subjects[code]&&config.oldCodes?.[code]&&!seen.has(code)){seen.add(code);code=config.oldCodes[code];}return code;};
-    const codes=list=>[...new Set(list.map(resolve))];
+    const codes=list=>[...new Set((list||[]).map(resolve))];
     const rotation=code=>config.subjectsRunning.semester1Only.includes(code)?'S1':config.subjectsRunning.semester2Only.includes(code)?'S2':'Any';
     const all=Object.fromEntries([...new Set([...Object.keys(config.timetable),...Object.keys(changes)])].filter(code=>subjects[code]).map(code=>[code,{code,rotation:rotation(code),day:'',time:'',staffId:'TBA',room:'TBA',...config.timetable[code],...changes[code]}]));
     const active=Object.values(all).filter(unit=>unit.rotation==='Any'||unit.rotation===semester),byCode=Object.fromEntries(active.map(unit=>[unit.code,unit]));
     const slot=unit=>unit?.day&&unit?.time?unit.day+' '+unit.time:'';
-    const people=unit=>['CT','CAPSTONE'].includes(unit.staffId)?['SP','XW','SITA']:['UE','PE'].includes(unit.staffId)?['PROMISE']:[unit.staffId];
-    const pairs=active.flatMap((unit,i)=>active.slice(i+1).filter(other=>slot(unit)&&slot(unit)===slot(other)).map(other=>[unit,other]));
+    const people=unit=>[...new Set([...(Array.isArray(unit.staffId)?unit.staffId:String(unit.staffId||'').split(/[;,/+&|]/)),...(Array.isArray(unit.staffIds)?unit.staffIds:String(unit.staffIds||'').split(/[;,/+&|]/))].flatMap(raw=>{
+      const id=String(raw).trim().toUpperCase();return config.staff?.[id]?.members||({CT:['XW','SITA','TBA'],CAPSTONE:['SP','SITA','XW'],UE:['PROMISE'],PE:['PROMISE']})[id]||[id];
+    }).filter(Boolean))];
+    const minutes=value=>{const match=String(value||'').trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i);if(!match)return null;let hour=+match[1];if(match[3])hour=hour%12+(match[3].toLowerCase()==='pm'?12:0);return hour*60+(+match[2]||0);};
+    const interval=unit=>[minutes(unit.startTime||unit.start||config.timeSlots?.[unit.time]?.start),minutes(unit.endTime||unit.end||config.timeSlots?.[unit.time]?.end)];
+    const overlaps=(a,b)=>{if(!a.day||a.day!==b.day)return false;const [aStart,aEnd]=interval(a),[bStart,bEnd]=interval(b);return [aStart,aEnd,bStart,bEnd].every(value=>value!=null)?aStart<bEnd&&bStart<aEnd:!!a.time&&a.time===b.time;};
+    const pairs=active.flatMap((unit,i)=>active.slice(i+1).filter(other=>overlaps(unit,other)).map(other=>[unit,other]));
     const pairText=([a,b])=>`${a.code} / ${b.code} (${slot(a)})`;
     const differentStreams=(a,b)=>!subjects[a.code].core&&!subjects[b.code].core&&(subjects[a.code].majorStreams||[]).length&&(subjects[b.code].majorStreams||[]).length&&!(subjects[a.code].majorStreams||[]).some(stream=>(subjects[b.code].majorStreams||[]).includes(stream));
-    const rules=[];
-    const add=(key,label,weight,issues,uncertain=false)=>rules.push({key,label,weight,issues:[...new Set(issues)],uncertain,advisory:key==='rooms',passed:!issues.length&&!uncertain});
+    const rules=[],priorityIssues={'Mandatory':0,'High priority':0,'Preferred':0,'Low priority':0};
+    const add=(key,label,priority,issues,uncertain=false,meta={})=>{
+      priority=typeof priority==='number'?(priority>=100000?'Mandatory':'Preferred'):priority;
+      const unique=[...new Set(issues)],weight=({'Mandatory':1e9,'High priority':1e6,'Preferred':1e3,'Low priority':1})[priority]||1;
+      const penalty=(unique.length+(uncertain?1:0))*(meta.priorityWeight||1);priorityIssues[priority]=(priorityIssues[priority]||0)+penalty;
+      rules.push({...meta,key,label,priority,weight:weight*(meta.priorityWeight||1),issues:unique,uncertain,advisory:false,passed:!unique.length&&!uncertain});
+    };
     const missing=list=>codes(list).filter(code=>!byCode[code]).map(code=>`${code} is not offered in ${semester}`);
     const together=list=>{const group=codes(list);return pairs.filter(([a,b])=>group.includes(a.code)&&group.includes(b.code)).map(pairText);};
-    const teacherClashes=pairs.filter(([a,b])=>a.staffId&&b.staffId&&a.staffId!=='TBA'&&b.staffId!=='TBA'&&people(a).some(person=>people(b).includes(person)));
-    add('teachers','Avoid teacher clashes, including team teaching and staff aliases',100000,teacherClashes.map(pairText));
-    add('assignments','Every offered subject has a valid day, time and confirmed teacher',400,active.flatMap(unit=>[!slot(unit)?`${unit.code}: day/time missing`:!days.includes(unit.day)||!['AM','PM'].includes(unit.time)?`${unit.code}: invalid day/time`:'',!unit.staffId||unit.staffId==='TBA'?`${unit.code}: teacher unconfirmed`:''].filter(Boolean)));
-    const rooms=unit=>String(unit.room||'').split(/[;,]/).map(room=>room.trim().toUpperCase()).filter(room=>room&&room!=='TBA');
-    add('rooms','Room clashes to attend to (advisory)',0,pairs.filter(([a,b])=>rooms(a).some(room=>rooms(b).includes(room))).map(pairText));
+    const avoidPairs=list=>list.flatMap(pair=>{const [a,b]=codes(pair);return pairs.filter(([x,y])=>x.code===a&&y.code===b||x.code===b&&y.code===a).map(pairText);});
+    const rooms=unit=>String(unit.room||'').split(/[;,/]/).map(room=>room.trim().toUpperCase()).filter(room=>room&&!/^(?:ROOM:\s*)?(?:TBA|UNKNOWN|TO BE ADVISED)$/.test(room));
+    const teacherClashes=pairs.filter(([a,b])=>people(a).filter(person=>person!=='TBA').some(person=>people(b).includes(person)));
+    const staffGroups=new Map();active.forEach(unit=>people(unit).filter(person=>person!=='TBA').forEach(person=>{if(!staffGroups.has(person))staffGroups.set(person,[]);staffGroups.get(person).push(unit);}));
+    const year=Number(config.timetablePlanningYear??config.semesterDetails?.year),term=year*2+(semester==='S2'?1:0);
+    const invalid=unit=>!days.includes(unit.day)||!['AM','PM'].includes(unit.time);
+    const cautions=active.flatMap(unit=>[invalid(unit)?`${unit.code}: day/time missing or invalid`:'',people(unit).includes('TBA')||!people(unit).length?`${unit.code}: teacher allocation unconfirmed`:'',!rooms(unit).length?`${unit.code}: room allocation unconfirmed`:''].filter(Boolean));
+    const requirements=config.timetablePlanningRequirements?.rules||[];
+    for(const spec of requirements){
+      if(spec.appliesThrough&&term>Number(spec.appliesThrough.year)*2+(spec.appliesThrough.semester==='S2'?1:0))continue;
+      let issues=[],checks=[];
+      if(spec.kind==='room_clashes'){
+        issues=pairs.filter(([a,b])=>rooms(a).some(room=>rooms(b).includes(room))).map(pair=>pairText(pair)+': '+rooms(pair[0]).filter(room=>rooms(pair[1]).includes(room)).join(', '));
+        checks=active.filter(unit=>invalid(unit)||!rooms(unit).length).map(unit=>`${unit.code}: room conflict check needs confirmed room and day/time`);
+      }else if(spec.kind==='teacher_clashes'){
+        issues=teacherClashes.map(pair=>pairText(pair)+': '+people(pair[0]).filter(person=>person!=='TBA'&&people(pair[1]).includes(person)).join(', '));
+        checks=active.filter(unit=>invalid(unit)||!people(unit).length||people(unit).includes('TBA')).map(unit=>`${unit.code}: teacher conflict check needs confirmed teachers and day/time`);
+      }else if(spec.kind==='year_clashes')issues=pairs.filter(([a,b])=>a.code[3]===b.code[3]&&!differentStreams(a,b)).map(pairText);
+      else if(spec.kind==='fixed_day')issues=[...missing(spec.codes),...codes(spec.codes).filter(code=>byCode[code]&&byCode[code].day!==spec.day).map(code=>`${code} must run on ${spec.day}`)];
+      else if(spec.kind==='offerings')issues=codes(spec.codes).flatMap(code=>[!byCode[code]?`${code} is not offered in ${semester}`:'',spec.everySemester&&all[code]?.rotation!=='Any'?`${code} is not offered every semester`:''].filter(Boolean));
+      else if(spec.kind==='avoid_pairs')issues=avoidPairs(spec.pairs);
+      else if(spec.kind==='min_offerings')issues=spec.groups.flatMap(group=>{const count=codes(group.codes).filter(code=>byCode[code]).length;return count<group.minimum?[`${group.stream==='NS'?'CS':group.stream}: ${count} offered from ${codes(group.codes).join(', ')}; at least ${group.minimum} required`]:[];});
+      else if(spec.kind==='two_days'){
+        const group=codes(spec.codes),units=group.map(code=>byCode[code]).filter(Boolean),used=new Set(units.map(unit=>unit.day).filter(day=>days.includes(day)));
+        issues=[...missing(group),...units.filter(invalid).map(unit=>`${unit.code}: a valid day/time is required`),...(used.size!==spec.days?[`Group uses ${used.size} weekdays; exactly ${spec.days} required`]:[]),...together(group)];
+      }else if(spec.kind==='cohort_options'){
+        const options=spec.options?codes(spec.options):Object.keys(subjects).filter(code=>subjects[code].majorStreams?.includes(spec.stream));
+        issues=[...missing(spec.codes),...(options.filter(code=>byCode[code]).length<(spec.minimum||1)?[`Offer at least ${spec.minimum||1} of ${options.join(', ')}`]:[])];
+      }else if(spec.kind==='friday_avoid')issues=active.filter(unit=>unit.day==='Friday'&&unit.time==='PM'&&(!spec.staff||people(unit).some(person=>spec.staff.includes(person)))).map(unit=>`${unit.code}: Friday PM (${people(unit).join(', ')})`);
+      else if(spec.kind==='staff_days')issues=spec.staff.flatMap(person=>{const units=staffGroups.get(person)||[],count=new Set(units.map(unit=>unit.day).filter(Boolean)).size,target=Math.ceil(units.length/2);return count>target?[`${person}: ${count} teaching days for ${units.length} classes; aim for ${target} with AM/PM pairing`]:[];});
+      else if(spec.kind==='full_day_or_morning')issues=spec.staff.flatMap(person=>{
+        const units=staffGroups.get(person)||[],fullDays=[...new Set(units.map(unit=>unit.day))].filter(day=>units.some(unit=>unit.day===day&&unit.time==='AM')&&units.some(unit=>unit.day===day&&unit.time==='PM'));
+        return [...(fullDays.length<Math.floor(units.length/2)?[`${person}: prefer paired AM/PM classes on a full teaching day`]:[]),...units.filter(unit=>unit.time==='PM'&&!fullDays.includes(unit.day)).map(unit=>`${person}: ${unit.code} is an unpaired afternoon class; morning is preferred`)];
+      });
+      else if(spec.kind==='half_days')issues=spec.staff.flatMap(person=>{const units=staffGroups.get(person)||[];return [...new Set(units.map(unit=>unit.day))].filter(day=>units.filter(unit=>unit.day===day).length>1).map(day=>`${person}: ${day} has more than a half-day allocation`);});
+      else if(spec.kind==='preferred_days')issues=spec.staff.flatMap(person=>(staffGroups.get(person)||[]).filter(unit=>!spec.days.includes(unit.day)).map(unit=>`${person}: ${unit.code} on ${unit.day}; prefer ${spec.days.join(' or ')}`));
+      else checks=[`Requirement type ${spec.kind} is not supported; staff confirmation needed`];
+      add(spec.key,`${spec.sourceId||spec.id}: ${spec.label}`,spec.priority,issues,checks.length>0,{id:spec.id,sourceId:spec.sourceId||spec.id,priorityWeight:spec.priorityWeight||1,note:spec.note||'',checks});
+    }
     for (const [index,rule] of (config.timetableConstraints || []).entries()) {
       if (rule.kind === 'alternating') {
         const rotations=rule.codes.map(code=>all[code]?.rotation);
@@ -36687,43 +36722,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       if (rule.code && rule.kind !== 'unavailable' && !matches.length) issues.push(`${rule.code} is not offered`);
       add(`prompt-${index}`,rule.label,rule.kind === 'prefer' ? 25 : 100000,issues);
     }
-    add('year','Avoid same-year subject clashes except subjects in distinct major streams',200,pairs.filter(([a,b])=>a.code[3]===b.code[3]&&!differentStreams(a,b)).map(pairText));
-    const chain=codes(['BIT106','BIT111','BIT230','BIT242','BIT371','BIT372']);
-    add('chain-offerings','Run the five-semester core prerequisite chain every regular semester',700,chain.flatMap(code=>[!byCode[code]?`${code} is missing this semester`:'',all[code]?.rotation!=='Any'?`${code} is not offered every semester`:''].filter(Boolean)));
-    const coPairs=[...chain.flatMap((code,i)=>chain.slice(i+1).map(other=>[code,other])),...[["BIT231","BIT236"],["BIT241","BIT314"]].map(pair=>codes(pair))];
-    add('concurrent','Separate prerequisite-chain subjects and BIT231/BIT215, BIT241/BIT314 for approved concurrent study',250,coPairs.filter(([a,b])=>byCode[a]&&byCode[b]&&slot(byCode[a])&&slot(byCode[a])===slot(byCode[b])).map(([a,b])=>pairText([byCode[a],byCode[b]])));
-    add('optional-pair','Lower priority: separate BIT231 and BIT319',10,together(['BIT231','BIT364']));
-    const first=codes(['BIT106','BIT111','BIT121','BIT105']),alternatives=codes(['BIT112','BIT108']);
-    const firstOptions=[first,...first.flatMap((_,i)=>first.slice(i+1).map((__,j)=>[...first.filter((c,k)=>k!==i&&k!==i+j+1),...alternatives]))];
-    const twoDays=firstOptions.some(group=>group.every(code=>byCode[code]&&slot(byCode[code]))&&new Set(group.map(code=>byCode[code].day)).size<=2&&new Set(group.map(code=>slot(byCode[code]))).size===4);
-    add('first-two-days','Give first-year students four suitable subjects over two days; prefer BIT106, BIT111, BIT121, BIT105',40,twoDays?[]:['No clash-free two-day combination of four first-year subjects found']);
-    const capstones=codes(['BIT371','BIT372']);
-    add('capstone-monday','Run capstone subjects BIT371 and BIT372 on Monday',100000,[...missing(capstones),...capstones.filter(code=>byCode[code]&&byCode[code].day!=='Monday').map(code=>`${code} must run on Monday`)]);
-    const mondayGroup=codes(['BIT112','BIT105','BIT108','BIT111']),mondayUnits=mondayGroup.map(code=>byCode[code]).filter(Boolean);
-    const mondayCount=mondayUnits.filter(unit=>unit.day==='Monday').length,otherDays=new Set(mondayUnits.filter(unit=>unit.day!=='Monday').map(unit=>unit.day));
-    add('first-monday-pair','Run two of BIT112, BIT105, BIT108 and BIT111 on Monday and the other two on one other day, without clashes',100000,[...missing(mondayGroup),...(mondayCount!==2?[`Monday has ${mondayCount} of the four subjects; exactly two are required`]:[]),...(otherDays.size!==1||![...otherDays].every(day=>days.includes(day))?['The other two subjects must share one other weekday']:[]),...together(mondayGroup)]);
-    add('first-year','Prefer all six first-year core subjects each semester; prioritise BIT106, BIT111, BIT121, BIT105',50,[...missing(first),...missing(alternatives).map(text=>text+' (lower priority)')]);
-    const gateways=codes(['BIT233','BIT213','BIT236','BIT245','BIT235']);
-    add('major-gateways','Offer major prerequisite gateways every semester: NS BIT233/BIT213, BA BIT215/BIT216, SD BIT235/BIT216',60,gateways.flatMap(code=>[...(!byCode[code]?[`${code} missing this semester`]:[]),...(all[code]?.rotation!=='Any'?[`${code} not offered every semester`]:[])]));
-    const associateSD=codes(['BIT246','BIT351','BIT364']),associateNS=codes(['BIT313','BIT353','BIT362']);
-    const sd=associateSD.filter(code=>byCode[code]),ns=associateNS.filter(code=>byCode[code]);
-    const distinct=(group,avoid=[])=>group.filter(code=>slot(byCode[code])&&!avoid.some(other=>byCode[other]&&slot(byCode[other])===slot(byCode[code]))).map(code=>slot(byCode[code]));
-    add('associate','FMP associate degree: two SD and two NS advanced subjects, separated from BIT371, BIT352 and BIT314',90,[...(['SD','NS'].flatMap((name,i)=>new Set(distinct(i?ns:sd,['BIT371','BIT352','BIT314'])).size<2?[`${name}: fewer than two clash-free advanced major options`]:[]))]);
-    add('fmp-diploma','FMP Diploma subjects: BIT105, BIT106, BIT231, BIT216, BIT213 (old aliases resolved)',60,missing(['BIT105','BIT106','BIT231','BIT245','BIT213','BIT243']));
-    add('mp-diploma','MP Diploma subject mapping supplied in the request; requires confirmation',20,missing(['BIT112','BIT231','BIT230','BIT241','BIT242','BIT213','BIT214','BIT233','BIT313','BIT353','BIT362','BIT245']),true);
-    add('danford','Danford Diploma/Advanced Diploma: four core options and at least one NS advanced option; BIT214 for Diploma and BIT315 as an elective are optional',15,[...missing(['BIT111','BIT112','BIT241','BIT242']),!ns.length?'No advanced NS option offered':''].filter(Boolean));
-    add('friday','Keep Friday afternoon free, especially for Kamal, Sazia, Nidha and Shzaa',40,active.filter(unit=>unit.day==='Friday'&&unit.time==='PM').map(unit=>`${unit.code}: Friday PM (${config.staff[unit.staffId]?.displayName||unit.staffId})`));
-    add('friday-staff','Respect the named Friday-afternoon staff constraints',150,active.filter(unit=>unit.day==='Friday'&&unit.time==='PM'&&/kamal|sazia|nidha|shzaa/i.test(config.staff[unit.staffId]?.displayName||'')).map(unit=>`${unit.code}: ${config.staff[unit.staffId]?.displayName}`));
-    const staffGroups=new Map();active.filter(unit=>unit.staffId!=='TBA').forEach(unit=>people(unit).forEach(person=>{if(!staffGroups.has(person))staffGroups.set(person,[]);staffGroups.get(person).push(unit);}));
-    add('sessionals','Pair sessional AM/PM classes on the same day: Promise, Sarang, Shzaa and Silva',25,['PROMISE','SH','SN','YW'].flatMap(person=>{const units=staffGroups.get(person)||[];return units.length<2?[]:[...new Set(units.map(unit=>unit.day))].filter(day=>new Set(units.filter(unit=>unit.day===day).map(unit=>unit.time)).size<2).map(day=>`${person}: unpaired ${day}`);}));
-    add('permanent','Lower priority: minimise teaching days for permanent staff other than Dominic, who prefers half days',5,['AO','RA','DR','XW','NQ','AD','MK'].flatMap(person=>{const units=staffGroups.get(person)||[],count=new Set(units.map(unit=>unit.day)).size;return count>Math.ceil(units.length/2)?[`${person}: ${count} teaching days`]:[];}));
-    const david=staffGroups.get('DR')||[];
-    add('david','David: prefer AM when a full teaching day cannot be provided',15,david.filter(unit=>unit.time==='PM'&&!david.some(other=>other.day===unit.day&&other.time==='AM')).map(unit=>`${unit.code}: unpaired PM class`));
-    const dominic=staffGroups.get('DM')||[];
-    add('dominic','Dominic: prefer half days',15,[...new Set(dominic.map(unit=>unit.day))].filter(day=>dominic.filter(unit=>unit.day===day).length>1).map(day=>`${day}: more than a half day`));
-    add('silva','Silva (Ye Wei): prefer Thursday and Friday',25,(staffGroups.get('YW')||[]).filter(unit=>!['Thursday','Friday'].includes(unit.day)).map(unit=>`${unit.code}: ${unit.day}`));
-    add('change-limit','Changes must fit within the 20 change controls',1000000,Object.keys(changes).length>20?[`${Object.keys(changes).length} changes exceed the limit`]:[]);
-    return {all,active,rules,score:rules.reduce((sum,rule)=>sum+rule.weight*rule.issues.length,0),unmet:rules.filter(rule=>!rule.passed&&!rule.advisory).map(rule=>rule.label),days,teacherClashCodes:[...new Set(teacherClashes.flatMap(pair=>pair.map(unit=>unit.code)))]};
+    return {all,active,rules,priorityIssues,cautions,requirementsMissing:!requirements.length,score:rules.reduce((sum,rule)=>sum+rule.weight*(rule.issues.length+(rule.uncertain?1:0)),0),unmet:rules.filter(rule=>!rule.passed).map(rule=>rule.label),days,teacherClashCodes:[...new Set(teacherClashes.flatMap(pair=>pair.map(unit=>unit.code)))]};
   }
   function analyseTimetableStudent(student,config,validation,semester,loadOnly=false,profile=deliveryImpactMajorProfile(student,config)) {
     const done=new Set(student.completed),units=validation.active;
@@ -36844,14 +36843,19 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         else if (count < rule.count && !activeOffering(unit)) { unit.rotation = initial.all[code]?.rotation === 'Any' ? 'Any' : semester; count++; }
       }
     });
-    if (!prompted) {
-      ['BIT106','BIT111','BIT230','BIT242','BIT371','BIT372','BIT233','BIT213','BIT236','BIT245','BIT235'].forEach(code=>ensure(code,true));
-      ['BIT105','BIT108','BIT112','BIT121','BIT231','BIT241','BIT314','BIT352'].forEach(code=>ensure(code));
-      for(const group of [['BIT246','BIT351','BIT364'],['BIT313','BIT353','BIT362']]){
-        const current=group.map(resolve).filter(code=>plan[code]&&(plan[code].rotation==='Any'||plan[code].rotation===semester));
-        group.map(resolve).filter(code=>!current.includes(code)).slice(0,Math.max(0,2-current.length)).forEach(code=>ensure(code));
+    const planningTerm=Number(config.timetablePlanningYear??config.semesterDetails?.year)*2+(semester==='S2'?1:0);
+    const background=(config.timetablePlanningRequirements?.rules||[]).filter(rule=>!rule.appliesThrough||planningTerm<=Number(rule.appliesThrough.year)*2+(rule.appliesThrough.semester==='S2'?1:0));
+    const seed=(code,every=false)=>{code=resolve(code);if(!lockedOfferings.has(code))ensure(code,every);};
+    for(const rule of background){
+      if(rule.kind==='offerings')rule.codes.forEach(code=>seed(code,!!rule.everySemester));
+      if(rule.kind==='fixed_day'||rule.kind==='two_days'||rule.kind==='cohort_options')rule.codes.forEach(code=>seed(code));
+      const groups=rule.kind==='min_offerings'?rule.groups:rule.kind==='cohort_options'?[{codes:rule.options||Object.keys(config.subjects).filter(code=>config.subjects[code].majorStreams?.includes(rule.stream)),minimum:rule.minimum||1}]:[];
+      for(const group of groups){
+        let count=group.codes.map(resolve).filter(code=>activeOffering(plan[code])).length;
+        for(const code of group.codes.map(resolve).filter(code=>!activeOffering(plan[code])).sort((a,b)=>Number(!!plan[b]?.staffId&&plan[b].staffId!=='TBA')-Number(!!plan[a]?.staffId&&plan[a].staffId!=='TBA'))){if(count>=group.minimum)break;seed(code);if(activeOffering(plan[code]))count++;}
       }
     }
+    const backgroundChoices=background.filter(rule=>rule.kind==='min_offerings').flatMap(rule=>rule.groups);
     const changesFor=next=>Object.fromEntries(Object.entries(next).filter(([code,unit])=>!base.all[code]||['rotation','day','time','staffId','room'].some(key=>unit[key]!==base.all[code][key])).map(([code,unit])=>[code,{rotation:unit.rotation,day:unit.day,time:unit.time,staffId:unit.staffId,room:unit.room}]));
     const studentProfiles=students.map(student=>({student,profile:deliveryImpactMajorProfile(student,config)}));
     const slots=initial.days.flatMap(day=>['AM','PM'].map(time=>({day,time})));
@@ -36859,7 +36863,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       onHeartbeat?.();
       const audit=vetTimetablePlan(config,changesFor(next),semester);
       evaluated++;
-      const required = audit.rules.filter(rule => ['teachers','capstone-monday','first-monday-pair'].includes(rule.key) || (prompted && (['rooms','assignments'].includes(rule.key) || (rule.key.startsWith('prompt-') && config.timetableConstraints[Number(rule.key.slice(7))].kind !== 'prefer'))));
+      const required=audit.rules.filter(rule=>rule.priority==='Mandatory');
       let unsatisfied=0,shortfall=0;
       for(const {student,profile} of studentProfiles){
         onHeartbeat?.();
@@ -36867,9 +36871,9 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         if(!load.satisfied)unsatisfied++;
         shortfall+=load.deficit;
       }
-      return {audit,unsatisfied,shortfall,hardIssues:required.reduce((sum,rule)=>sum+rule.issues.length,0),value:audit.score+Object.keys(changesFor(next)).length*(prompted?1:.01)};
+      return {audit,unsatisfied,shortfall,hardIssues:required.reduce((sum,rule)=>sum+rule.issues.length+(rule.uncertain?1:0),0),highIssues:audit.priorityIssues['High priority'],preferredIssues:audit.priorityIssues.Preferred,lowIssues:audit.priorityIssues['Low priority'],value:Object.keys(changesFor(next)).length};
     };
-    const better=(a,b)=>a.hardIssues<b.hardIssues||a.hardIssues===b.hardIssues&&(a.unsatisfied<b.unsatisfied||a.unsatisfied===b.unsatisfied&&(a.shortfall<b.shortfall||a.shortfall===b.shortfall&&a.value<b.value));
+    const better=(a,b)=>{for(const key of ['hardIssues','highIssues','unsatisfied','shortfall','preferredIssues','lowIssues','value'])if(a[key]!==b[key])return a[key]<b[key];return false;};
     let allocationDeadline=deadline;
     const expired=()=>{onHeartbeat?.();const now=Date.now();if(now>=deadline){timedOut=true;return true;}return now>=allocationDeadline;};
     let winner={plan:structuredClone(plan),...score(plan)};
@@ -36903,6 +36907,14 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
             }
           }
         }
+        for(const group of backgroundChoices){
+          const choices=[...new Set(group.codes.map(resolve))].filter(code=>!lockedOfferings.has(code));
+          for(const removed of choices.filter(code=>activeOffering(trial[code])))for(const added of choices.filter(code=>!activeOffering(trial[code]))){
+            if(expired())break;
+            const next=structuredClone(trial);subject(next,removed).rotation=semester==='S1'?'S2':'S1';subject(next,added).rotation=semester;
+            const candidate=score(next);if(better(candidate,current)){trial=next;current=candidate;improved=true;}
+          }
+        }
         const entries=Object.keys(trial).filter(code=>trial[code].rotation==='Any'||trial[code].rotation===semester);
         if(attempt%2)entries.reverse();
         for(const code of entries){
@@ -36933,7 +36945,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const proposed=changesFor(winner.plan);
     const teacherSafe=winner.audit.rules.find(rule=>rule.key==='teachers').issues.length===0;
     const requiredSafe=winner.hardIssues===0;
-    return {changes:proposed,audit:winner.audit,teacherSafe,requiredSafe,implementable:Object.keys(proposed).length<=20&&(!prompted||requiredSafe),improved:better(winner,score(initial.all)),search:{status:'best-found',verifiedConstraints:requiredSafe,timedOut,evaluated,reason:timedOut?'Time limit reached':'Single moves, swaps and three-class cycles checked; global optimality is unverified'}};
+    return {changes:proposed,audit:winner.audit,teacherSafe,requiredSafe,implementable:true,improved:better(winner,score(initial.all)),search:{status:'best-found',verifiedConstraints:requiredSafe,timedOut,evaluated,reason:timedOut?'Time limit reached':'Single moves, swaps and three-class cycles checked; global optimality is unverified'}};
   }
   function calculateDeliveryCompletion(student, config, start, proposed, verify=false, deadline=Date.now()+1000,onHeartbeat=null) {
     const profile=deliveryImpactMajorProfile(student,config),validator=config.validator,semester=start%2===0?'S1':'S2';
@@ -36963,39 +36975,76 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   }
   function assessTimetableSolutionStudents(config,result,students,start,onProgress=null,onHeartbeat=null) {
     const semester=start%2===0?'S1':'S2',opposite=semester==='S1'?'S2':'S1';
-    const rotation=code=>config.subjectsRunning.semester1Only.includes(code)?'S1':config.subjectsRunning.semester2Only.includes(code)?'S2':'Any';
-    const shifted=Object.keys(result.changes).filter(code=>config.subjects[code]?.majorStreams?.length&&['Any',semester].includes(rotation(code))&&result.audit.all[code]?.rotation===opposite);
-    const rotations=Object.fromEntries(shifted.map(code=>[code,opposite]));
-    const loadProblems=[],rotationProblems=[];
-    let checked=0;
+    const rotation=code=>config.timetable?.[code]?.rotation||(config.subjectsRunning.semester1Only.includes(code)?'S1':config.subjectsRunning.semester2Only.includes(code)?'S2':'Any');
+    const offeringChanges=Object.fromEntries(Object.entries(result.changes).filter(([code,change])=>change.rotation&&change.rotation!==rotation(code)).map(([code,change])=>[code,change.rotation]));
+    const removed=Object.keys(offeringChanges).filter(code=>['Any',semester].includes(rotation(code))&&!['Any',semester].includes(offeringChanges[code]));
+    const shifted=removed.filter(code=>config.subjects[code]?.majorStreams?.length&&offeringChanges[code]===opposite);
+    const loadProblems=[],rotationProblems=[],rotationNotes=[],extendedGraduation=[],extendedUnverified=[];
+    let checked=0,extendedChecked=0;
+    const describe=index=>`Semester ${index%2+1} ${Math.floor(index/2)}`;
+    const pathsFrom=(root,required,done)=>{
+      const paths=[];
+      const walk=(code,path)=>{
+        if(done.has(code))return;
+        if(required.has(code))paths.push(path);
+        for(const [next,subject]of Object.entries(config.subjects))if((subject.prerequisites||[]).includes(code)&&!path.includes(next))walk(next,[...path,next]);
+      };
+      walk(root,[root]);return paths.sort((a,b)=>b.length-a.length).slice(0,3);
+    };
     for(const student of students){
+      onHeartbeat?.();
       const profile=deliveryImpactMajorProfile(student,config),load=analyseTimetableStudent(student,config,result.audit,semester,true,profile);
       const details={id:student.id,name:student.name,major:student.rawMajor||student.major||'Not recorded',email:student.email,cohort:student.cohort||'Ongoing'};
       if(!load.satisfied){
         const validation=analyseTimetableStudent(student,config,result.audit,semester);
-        const reasons=load.streams.map(stream=>`${stream.major}: ${stream.maxConfirmedLoad} of ${stream.target} required subjects can be studied with confirmed, clash-free teaching arrangements`);
-        loadProblems.push({...details,problem:[...reasons,...validation.problems].join('; ')||profile.warning||'No compatible major or full-load selection could be established.'});
+        const reasons=load.streams.filter(stream=>stream.maxConfirmedLoad<stream.target).map(stream=>`${stream.major}: only ${stream.maxConfirmedLoad} of ${stream.target} required subjects can be studied with confirmed, clash-free teaching arrangements`);
+        const problems=[...new Set([...reasons,...validation.problems.filter(problem=>problem!==student.planningWarning)])];
+        if(problems.length)loadProblems.push({...details,problem:problems.join('; ')});
       }
+      const affectedMajors=profile.possible.map(major=>{
+        const required=new Set([...profile.core,...profile.majors[major]]);
+        return {major,paths:removed.filter(code=>!student.completed.has(code)).flatMap(code=>pathsFrom(code,required,student.completed))};
+      }).filter(item=>item.paths.length);
+      if(!affectedMajors.length){onProgress?.(++checked,students.length);continue;}
+      extendedChecked++;
       const affected=shifted.filter(code=>!student.completed.has(code)&&profile.possible.some(major=>config.subjects[code].majorStreams.includes(major)));
-      if(!affected.length){onProgress?.(++checked,students.length);continue;}
-      const reasons=[];
+      const reasons=[],cautions=[],extensions=[],unresolved=[];
       try{
-        // Isolate rotation changes from class-time changes; future class times are unknown.
-        const comparison=calculateDeliveryCompletion(student,{...config,validator:null},start,rotations,false,Date.now()+1000,onHeartbeat);
-        for(const major of profile.possible.filter(major=>affected.some(code=>config.subjects[code].majorStreams.includes(major)))){
+        // Compare all changed offerings, retaining prerequisites, normal load and capstone sequencing.
+        // Class-time changes are deliberately excluded from this prerequisite-chain comparison.
+        const comparison=calculateDeliveryCompletion(student,{...config,validator:null},start,offeringChanges,false,Date.now()+1000,onHeartbeat);
+        for(const {major,paths}of affectedMajors){
           const before=comparison.before[major],after=comparison.after[major];
-          const describe=index=>`${Math.floor(index/2)} S${index%2+1}`;
-          if(before?.unresolved||after?.unresolved||!before||!after){reasons.push(`${major}: no complete before/after pathway found; capstone and graduation delay remain unverified`);continue;}
-          if(before.capstoneIndex!=null&&(after.capstoneIndex==null||after.capstoneIndex>before.capstoneIndex))reasons.push(`${major}: potential capstone completion delay from ${describe(before.capstoneIndex)} to ${after.capstoneIndex==null?'unresolved':describe(after.capstoneIndex)}`);
-          if(before.index!=null&&(after.index==null||after.index>before.index))reasons.push(`${major}: potential graduation delay from ${describe(before.index)} to ${after.index==null?'unresolved':describe(after.index)}`);
+          const chains=paths.map(path=>`${path.join(' -> ')} (${path.length-1} prerequisite ${path.length===2?'step':'steps'})`).join('; ');
+          const direct=affected.some(code=>config.subjects[code].majorStreams.includes(major));
+          if(before?.complete&&after?.complete)continue;
+          if(before?.unresolved||after?.unresolved||!before||!after){
+            const message=`${major}: no complete before/after pathway found; the completion effect is unresolved. Chains to check: ${chains}`;
+            unresolved.push(message);if(direct)cautions.push(message);continue;
+          }
+          const changes=[];
+          if(before.capstoneIndex!=null&&(after.capstoneIndex==null||after.capstoneIndex>before.capstoneIndex))changes.push(`potential capstone completion delay from ${describe(before.capstoneIndex)} to ${after.capstoneIndex==null?'unresolved':describe(after.capstoneIndex)}`);
+          if(before.index!=null&&(after.index==null||after.index>before.index))changes.push(`potential graduation delay from ${describe(before.index)} to ${after.index==null?'unresolved':describe(after.index)}`);
+          if(changes.length){
+            const message=`${major}: ${changes.join('; ')}. Chains affected: ${chains}. Dates are best-found estimates, not verified earliest dates.`;
+            extensions.push(message);if(direct)reasons.push(message);
+          }
         }
-      }catch{reasons.push('Capstone and graduation comparison could not be completed; staff review required.');}
-      // A found pathway is an estimate, so retain affected students for review even when dates match.
-      if(!reasons.length)reasons.push('No later completion date found in the pathway estimates; confirm that the shifted subject does not delay capstone or graduation.');
+      }catch{
+        const message='Prerequisite-chain completion comparison could not be completed; the graduation effect is unresolved.';
+        unresolved.push(message);if(affected.length)cautions.push(message);
+      }
+      if(extensions.length)extendedGraduation.push({...details,problem:[...extensions,...unresolved].join('; ')});
+      else if(unresolved.length)extendedUnverified.push({...details,problem:unresolved.join('; ')});
+      if(affected.length){
+        if(!reasons.length&&!cautions.length)cautions.push('No later completion date found in the pathway estimates; confirm future offerings before finalising the plan.');
+        const shiftedText=`${affected.join(', ')} shifted from ${semester} to ${opposite}. `;
+        if(reasons.length)rotationProblems.push({...details,problem:shiftedText+reasons.join('; ')});
+        if(cautions.length)rotationNotes.push({...details,problem:shiftedText+cautions.join('; ')});
+      }
       onProgress?.(++checked,students.length);
-      rotationProblems.push({...details,problem:`${affected.join(', ')} shifted from ${semester} to ${opposite}. ${reasons.join('; ')}`});
     }
-    return {total:students.length,loadProblems,shifted,rotationProblems};
+    return {total:students.length,loadProblems,shifted,rotationProblems,rotationNotes,extendedGraduation,extendedUnverified,extendedChecked,removed};
   }
   let deliveryImpactReport = [], deliveryImpactTargets = [], deliveryImpactWorker = null, deliveryImpactRevision = 0;
   let deliveryImpactChecking=false,timetableSolutionsOpen=false,deliveryImpactMode='impact-run';
@@ -37097,7 +37146,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const teaching=[...affecting('teachers'),...(timetableValidation?.active||[]).filter(unit=>options.includes(unit.code)&&(!unit.staffId||unit.staffId==='TBA')).map(unit=>`${line(unit.code)}: teacher unconfirmed`)];
     const rooms=affecting('rooms');
     summerPlannerPopup(`${row.id} ${row.name}: Timetable problems`,
-      `<p><strong>Problem: ${escapeHtml(deliveryTimetableProblemLabel(row))}. Subject options this sem: ${metrics?.semesterOptions??0}.</strong> Largest valid normal selection: ${metrics?.maxLoad??0} subjects. Four subjects per regular semester are assumed; overload approval is separate.</p>${problems.length?`<ul>${problems.map(problem=>`<li>${escapeHtml(problem)}</li>`).join('')}</ul>`:`<p>No problem found in the checks completed so far.${!row.completion?' Future pathway checks are still calculating.':''}</p>`}<p>Graduation risks marked unverified are possibilities requiring further checking. Use Verify graduation estimates for students with ten or fewer remaining. Future subjects must be passed; future timetable details remain unconfirmed.</p>${metrics?.clashes?.length?`<h4>Subject time clashes (including corequisite groups)</h4><ul>${metrics.clashes.map(issue=>`<li>${escapeHtml(issue)}</li>`).join('')}</ul>`:''}<h4>Subjects that can be selected this semester</h4>${options.length?options.map(code=>`<div>${escapeHtml(line(code))}</div>`).join(''):'<p>None.</p>'}${unavailable.length?`<h4>Required subjects not currently selectable</h4><ul>${unavailable.map(code=>`<li>${escapeHtml(reason(code))}</li>`).join('')}</ul>`:''}${teaching.length?`<h4>Teaching arrangements to attend to</h4><ul>${teaching.map(issue=>`<li>${escapeHtml(issue)}</li>`).join('')}</ul>`:''}${rooms.length?`<h4>Room reminders (advisory)</h4><p>${rooms.map(escapeHtml).join('; ')}</p>`:''}`);
+      `<p><strong>Problem: ${escapeHtml(deliveryTimetableProblemLabel(row))}. Subject options this sem: ${metrics?.semesterOptions??0}.</strong> Largest valid normal selection: ${metrics?.maxLoad??0} subjects. Four subjects per regular semester are assumed; overload approval is separate.</p>${problems.length?`<ul>${problems.map(problem=>`<li>${escapeHtml(problem)}</li>`).join('')}</ul>`:`<p>No problem found in the checks completed so far.${!row.completion?' Future pathway checks are still calculating.':''}</p>`}<p>Graduation risks marked unverified are possibilities requiring further checking. Use Verify graduation estimates for students with ten or fewer remaining. Future subjects must be passed; future timetable details remain unconfirmed.</p>${metrics?.clashes?.length?`<h4>Subject time clashes (including corequisite groups)</h4><ul>${metrics.clashes.map(issue=>`<li>${escapeHtml(issue)}</li>`).join('')}</ul>`:''}<h4>Subjects that can be selected this semester</h4>${options.length?options.map(code=>`<div>${escapeHtml(line(code))}</div>`).join(''):'<p>None.</p>'}${unavailable.length?`<h4>Required subjects not currently selectable</h4><ul>${unavailable.map(code=>`<li>${escapeHtml(reason(code))}</li>`).join('')}</ul>`:''}${teaching.length?`<h4>Teaching arrangements to attend to</h4><ul>${teaching.map(issue=>`<li>${escapeHtml(issue)}</li>`).join('')}</ul>`:''}${rooms.length?`<h4>Mandatory room clashes</h4><p>${rooms.map(escapeHtml).join('; ')}</p>`:''}`);
   };
   const deliveryImpactChanged = row => row.changes.length || deliveryCompletionChanged(row) || deliveryTimetableDelayed(row);
   const deliveryCompletionText = (row,side) => {
@@ -37151,7 +37200,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     if (key==='impact') return row.earlier.length && row.later.length?'Mixed: earlier and later':row.later.length?'Later subject opportunity':row.earlier.length?'Earlier subject opportunity':deliveryCompletionChanged(row)?'Completion estimate changes':'No subject timing change';
     if (deliveryImpactTargets.includes(key)) return pair(key);
     if (key==='downstream') return row.downstream.map(code=>`${code}: ${pair(code)}`).join('; ');
-    if (key==='notes') return [row.profile.warning,row.identityNote,row.remainingEstimateNote,row.isNew?`${row.creditSource||'No proposed credits'}${row.planningCredits?.length?': '+row.planningCredits.join(', '):''}`:'',!row.major?(row.profile.locked?'Major inferred from study record; not explicitly recorded':'Major not confirmed'):'',!row.hasHistory?'No recorded study history':'',
+    if (key==='notes') return [row.profile.warning,row.planningWarning,row.unprocessedCreditInfo?.text,row.identityNote,row.remainingEstimateNote,row.isNew?`${row.creditSource||'No proposed credits'}${row.planningCredits?.length?': '+row.planningCredits.join(', '):''}`:'',!row.major?(row.profile.locked?'Major inferred from study record; not explicitly recorded':'Major not confirmed'):'',!row.hasHistory?'No recorded study history':'',
       row.proposedCredits.length?`Unprocessed proposed credits: ${row.proposedCredits.join(', ')}`:'',
       row.pending.map(code=>{const missing=(semesterConfig.subjects[code].prerequisites||[]).filter(pre=>!row.completed.has(pre));return missing.length?`${code} still needs ${missing.join(' + ')}`:'';}).filter(Boolean).join('; '),
       row.pendingBeforeStart.length?`${row.assumePassing?'Assumed passed':'Not assumed passed'}: ${row.pendingBeforeStart.join(', ')}`:'',
@@ -37285,8 +37334,8 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   const timetableRuleRotation=code=>semesterConfig.subjectsRunning.semester1Only.includes(code)?'S1':semesterConfig.subjectsRunning.semester2Only.includes(code)?'S2':'Any';
   const getTimetableStaffName = id => semesterConfig.staff[id]?.displayName || ({SP:'Sazia Parvin',SITA:'Sitalakshmi Venkatraman'})[id] || id || 'TBA';
   const timetableRoomNotes=audit=>{
-    const issues=audit.rules.filter(rule=>rule.advisory).flatMap(rule=>rule.issues);
-    return issues.length?`<p class="timetable-room-note"><strong>Rooms to attend to:</strong> ${issues.map(escapeHtml).join('; ')}. Arrange alternative rooms; these are reminders, not timetable errors.</p>`:'';
+    const issues=audit.rules.find(rule=>rule.key==='rooms')?.issues||[];
+    return issues.length?`<p class="staff-graduate-warning" role="alert"><strong>Mandatory room clashes:</strong> ${issues.map(escapeHtml).join('; ')}. Resolve the room allocation before finalising.</p>`:'';
   };
   const timetableTeacherClashAlert=(audit,lastAlternative=false)=>{
     const issues=audit.rules.find(rule=>rule.key==='teachers')?.issues||[];
@@ -37294,9 +37343,10 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   };
   const timetableRuleDetails=(audit,{manual={},aiRules=[],studentImpact=null}={})=>{
     const row=(status,label,details)=>`<tr><td><strong>${escapeHtml(status)}</strong></td><td>${escapeHtml(label)}</td><td>${escapeHtml(details)}</td></tr>`;
-    const describe=rule=>row(rule.uncertain?'Check':rule.advisory&&rule.issues.length?'Advisory — check':rule.passed?'Applied':'Not fully applied',rule.label,[rule.uncertain?'Needs staff confirmation.':'',...rule.issues].filter(Boolean).join('; ')||'No violation found.');
+    const describe=rule=>row(rule.uncertain?'Check':rule.passed?'Applied':rule.priority==='Mandatory'?'Not applied':'Exception - '+(rule.priority||'review'),rule.label+(rule.priority?` [${rule.priority}]`:''),[...(rule.checks||[]),...rule.issues,rule.note||''].filter(Boolean).join('; ')||'No violation found.');
     const section=(heading,rows)=>`<h4>${escapeHtml(heading)}</h4>${rows.length?`<table><thead><tr><th scope="col">Status</th><th scope="col">Rule / selection</th><th scope="col">Details</th></tr></thead><tbody>${rows.join('')}</tbody></table>`:'<p>None supplied.</p>'}`;
     const background=audit.rules.filter(rule=>!rule.key.startsWith('prompt-')).map(describe);
+    if(audit.requirementsMissing)background.push(row('Check','Background requirements missing','Load the installed timetable requirements before relying on this audit.'));
     if(studentImpact)background.push(row(!studentImpact.total?'Check':studentImpact.loadProblems.length?'Not fully applied':'Applied','All students can study a full load',studentImpact.total?`${studentImpact.total-studentImpact.loadProblems.length} of ${studentImpact.total} students satisfied.`:'No students found in the selected planning cohort.'));
     const ai=aiRules.map((rule,index)=>{
       const checked=audit.rules.find(item=>item.key===`prompt-${index}`);
@@ -37314,6 +37364,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     return section('Background rules',background)+section('Your AI rules',ai)+section("Your manual 'Alter timetable' selections",manualRows);
   };
   const timetableValidatorGuidance=()=>`<p>Orange bold values differ from the saved timetable or offering rules. Reset restores the saved timetable. Changes here are a preview.</p><p>Recent study: results in ${escapeHtml(getCreditValidationSemester().label)}, or current Strata enrolments / dated current Results entries. Future timetables are unknown; the loaded day/time pattern is applied only to the effective semester. Later semesters use the offering rules. Clash columns show overlapping eligible options; not every elective option must be taken.</p><p>The delay reference respects prerequisites, degree requirements, a four-subject load and capstone sequencing, but relaxes offering rotations and clashes. It identifies potential restrictions, not a confirmed earlier offering. Problem checks use a separate comparison that relaxes only this semester's class restrictions while retaining future rotations. Problem flags update as pathway checks finish. Subject options this sem counts distinct subjects appearing in a valid clash-free selection of up to four subjects. Quick estimates show the best dates found. Verify checks all relevant sequences for students with ten or fewer remaining within 21 study periods; interrupted checks remain unverified. Estimates use loaded workbook data; future passes and timetables remain assumptions.</p>`;
+  const timetableSolutionGuidance=context=>`<h4>Student and completion checks</h4><p>Full load means four subjects, or all remaining subjects when fewer than four remain, within one compatible major. Checks include prerequisites, corequisites, capstone entry, elective limits and confirmed teaching without clashes. ${timetableIncludeProspective?'Ongoing students, potential new arrivals and delayed students':'Ongoing students'} are checked independently of table filters. Extended graduation follows prerequisites transitively from every subject removed or deferred from this semester, including core subjects and prerequisites outside the student's major. It compares completion plans under all changed offering rotations, with normal loads, corequisites and capstone sequencing. Rotation comparisons use pathway estimates and future offering rules; future class times are unknown.</p><p>Unconfirmed credits and unverified rotation comparisons appear under Notes/Caution and do not count as timetable problems. Ongoing students with unprocessed credits are assessed separately as an if-approved scenario; their approved history and the main problem counts are unchanged.</p><h4>Search and review</h4><p>The search considers individual moves, swaps and three-class cycles. It returns the best timetable found, not proof of a global optimum.${context?.search?.timedOut?' The search time limit was reached; further improvements may be possible.':''} Review any specific unmet rules and teacher/room issues before using the proposal. To investigate a flagged chain, close the result without applying it so its changes populate the parent validator, then use Verify graduation estimates (10 or fewer remaining) and compare the before/after graduation columns. Verification is bounded to 21 study periods and a time budget; interrupted checks remain unverified. A timetable is applied only when Use/Update alternate timetable is clicked; future passes, credit approval and future offerings remain conditional.</p>`;
   const showTimetableRules=(audit,context=null)=>{
     if(!context){
       let manual={};
@@ -37322,19 +37373,22 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     }
     const danford=Object.values(semesterConfig.creditAndArticulation?.danfordOptions||{}).filter(option=>Array.isArray(option.subjects));
     const reference=danford.length?`<details><summary>Danford credit reference options</summary><p>Reference only. Do not automatically apply these credits; use the student's workbook entries and supporting credit documents.</p>${danford.map(option=>`<h4>${escapeHtml(option.qualification)} (${option.subjects.length} credits)</h4><ul>${option.subjects.map(code=>`<li>${escapeHtml(code+' '+(semesterConfig.subjects[code]?.name||`Unspecified Elective Year ${code[3]}`))}</li>`).join('')}</ul>`).join('')}</details>`:'';
-    return summerPlannerPopup('Timetable rules and selections',timetableValidatorGuidance()+(audit?timetableRuleDetails(audit,context):'<p>Run the timetable check to see how the rules were applied.</p>')+reference);
+    const policy=semesterConfig.timetablePlanningRequirements;
+    const installed=policy?`<h4>Installed timetable requirements</h4><p>Priority order: Mandatory, High priority, Preferred, Low priority. Mandatory violations and unverified checks are reported explicitly; exceptions to other priorities remain visible. Student full-load optimisation follows mandatory and high-priority checks.</p><ul>${policy.interpretationNotes.map(note=>`<li>${escapeHtml(note)}</li>`).join('')}</ul><details><summary>Full replacement requirements (including CIV amendment)</summary><pre style="white-space:pre-wrap;font:inherit">${escapeHtml(policy.sourceText)}</pre></details>`:'';
+    return summerPlannerPopup('Timetable rules and selections',installed+timetableSolutionGuidance(context)+timetableValidatorGuidance()+(audit?timetableRuleDetails(audit,context):'<p>Run the timetable check to see how the rules were applied.</p>')+reference);
   };
   const renderTimetableVetting=()=>{
     const root=document.getElementById('impact-vetting');if(!root||!timetableValidation)return;
     const unmet=timetableValidation.rules.filter(rule=>!rule.passed&&!rule.advisory);
     root.innerHTML=`<h3>Vetting timetable plan - ${unmet.length?`${unmet.length} rules unmet or unconfirmed`:'all rules followed'}</h3>${timetableTeacherClashAlert(timetableValidation)}${timetableRoomNotes(timetableValidation)}`;
   };
-  const buildValidatorTimetablePreview = (changes = null) => {
+  const buildValidatorTimetablePreview = (changes = null,trackRemovals=true) => {
     const start = Number(document.getElementById('impact-start').value);
     const semester = start % 2 === 0 ? 'S1' : 'S2';
     const preview = changes ? {changes,changedCodes:Object.keys(changes)} : readTimetableChanges();
-    const saved = vetTimetablePlan(semesterConfig,{},semester);
-    const proposed = vetTimetablePlan(semesterConfig,preview.changes,semester);
+    const planningConfig={...semesterConfig,timetablePlanningYear:Math.floor(start/2)};
+    const saved = vetTimetablePlan(planningConfig,{},semester);
+    const proposed = vetTimetablePlan(planningConfig,preview.changes,semester);
     const changed = new Set(preview.changedCodes);
     const active = new Set(proposed.active.map(unit => unit.code));
     const entry = (unit, original = false) => [unit.code, {
@@ -37348,11 +37402,18 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const entries = proposed.active.map(unit => entry(unit));
     saved.active.forEach(unit => {
       const next = proposed.all[unit.code];
-      if (!active.has(unit.code) || unit.day !== next.day || unit.time !== next.time) entries.push(entry(unit,true));
+      if (active.has(unit.code)&&(unit.day !== next.day || unit.time !== next.time)) entries.push(entry(unit,true));
     });
+    const baseline=optionalTimetableActive&&originalTimetable?vetTimetablePlan({...originalTimetable.config,timetablePlanningYear:Math.floor(start/2)}, {},semester):saved;
+    const previouslyOffered=new Set(trackRemovals?[...saved.active,...baseline.active].map(unit=>unit.code).concat(optionalTimetable?.removedSubjectIds||[],optionalTimetable?.removedUnscheduledIds||[]):[]);
+    const opposite=semester==='S1'?'S2':'S1';
+    const rotation=code=>proposed.all[code]?.rotation||(semesterConfig.subjectsRunning.semester1Only.includes(code)?'S1':semesterConfig.subjectsRunning.semester2Only.includes(code)?'S2':'Any');
+    const removed=[...previouslyOffered].filter(code=>!active.has(code));
+    const removedSubjectIds=removed.filter(code=>rotation(code)===opposite),removedUnscheduledIds=removed.filter(code=>rotation(code)!==opposite);
+    const nextSemesterSubjectIds=Object.keys(semesterConfig.subjects).filter(code=>/^BIT\d{3}$/.test(code)&&rotation(code)===opposite&&!removedSubjectIds.includes(code));
     const planningStudents=collectTimetablePlanningStudents(start);
     return {
-      entries,
+      entries,start,removedSubjectIds,removedUnscheduledIds,nextSemesterSubjectIds,
       notRunningIds: Object.keys(semesterConfig.subjects).filter(code => /^BIT\d{3}$/.test(code) && !active.has(code)),
       title: `New Timetable - ${deliveryImpactTerm(start)}`,
       assumptionNotes:timetablePlanningNotes(planningStudents,document.getElementById('impact-assume-pass')?.checked??false),
@@ -37374,13 +37435,15 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const previous=courseTimetablePreview;
     let content;
     courseTimetablePreview=preview;
-    try{content=buildCourseTimetableClipboardContent();}finally{courseTimetablePreview=previous;}
-    return summerPlannerPopup(preview.title,content.html,content.text,()=>{copyNewValidatorTimetable(preview,'grid');return true;});
+    try{content=buildCourseTimetableClipboardContent(true);}finally{courseTimetablePreview=previous;}
+    const popup=summerPlannerPopup(preview.title,content.html,content.text,()=>copyGraduationPanelContent(content.text,content.html));
+    popup.dialog.classList.add('validator-timetable-popup');
+    return popup;
   };
   const showOriginalValidatorTimetable = () => {
     const previous=semesterConfig;
     let preview;
-    try{if(optionalTimetableActive)semesterConfig=originalTimetable.config;preview=buildValidatorTimetablePreview({});}finally{semesterConfig=previous;}
+    try{if(optionalTimetableActive)semesterConfig=originalTimetable.config;preview=buildValidatorTimetablePreview({},false);}finally{semesterConfig=previous;}
     preview.title='Original timetable';
     return showValidatorClipboardTimetable(preview);
   };
@@ -37451,10 +37514,9 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   const useAlternateTimetable = changes => {
     const identity=getConfiguredSemesterIdentity(),start=Number(document.getElementById('impact-start').value);
     if(identity.semester==='SS'||start!==Number(identity.year)*2+(identity.semester==='S2'?1:0))throw new Error('Choose the loaded semester before using an alternate timetable.');
+    const preview=buildValidatorTimetablePreview(changes);
     optionalTimetable=vetTimetablePlan(semesterConfig,changes,identity.semester);
-    const planningStudents=collectTimetablePlanningStudents(start);
-    optionalTimetable.assumptionNotes=timetablePlanningNotes(planningStudents,document.getElementById('impact-assume-pass').checked);
-    optionalTimetable.newCreditUncertainties=timetablePlanningCreditUncertainties(planningStudents);
+    for(const key of ['start','removedSubjectIds','removedUnscheduledIds','nextSemesterSubjectIds','assumptionNotes','newCreditUncertainties'])optionalTimetable[key]=preview[key];
     timetablePromptText='';timetablePromptRules=[];
     const input=document.getElementById('impact-ai-rules');
     if(input)input.value='';
@@ -37463,7 +37525,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   const showValidatorTimetable=(altered=false)=>{
     if (altered) return showCourseTimetableModal(buildValidatorTimetablePreview());
     const start=Number(document.getElementById('impact-start').value),semester=start%2===0?'S1':'S2';
-    const preview=altered?readTimetableChanges():{changes:{},changedCodes:[]},audit=vetTimetablePlan(semesterConfig,preview.changes,semester),changed=new Set(preview.changedCodes);
+    const preview=altered?readTimetableChanges():{changes:{},changedCodes:[]},audit=vetTimetablePlan({...semesterConfig,timetablePlanningYear:Math.floor(start/2)},preview.changes,semester),changed=new Set(preview.changedCodes);
     const entry=unit=>`<div class="impact-timetable-entry${changed.has(unit.code)?' impact-timetable-changed':''}"><strong>${escapeHtml(unit.code)}</strong> ${escapeHtml(semesterConfig.subjects[unit.code].name)}<small>${escapeHtml(semesterConfig.staff[unit.staffId]?.displayName||unit.staffId||'Teacher TBA')}; Room ${escapeHtml(unit.room||'TBA')}${changed.has(unit.code)?'; altered':''}</small></div>`;
     const valid=unit=>audit.days.includes(unit.day)&&['AM','PM'].includes(unit.time);
     const unscheduled=audit.active.filter(unit=>!valid(unit)),notRunning=Object.values(audit.all).filter(unit=>!audit.active.includes(unit));
@@ -37557,12 +37619,12 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       syncTimetableActionButtons();
     });
     try {
-      const semester = Number(document.getElementById('impact-start').value) % 2 === 0 ? 'S1' : 'S2';
+      const start=Number(document.getElementById('impact-start').value),year=Math.floor(start/2),semester=start%2===0?'S1':'S2';
       const manual=readTimetableChanges().changes;
-      const audit = vetTimetablePlan(semesterConfig,manual,semester);
+      const audit = vetTimetablePlan({...semesterConfig,timetablePlanningYear:year},manual,semester);
       popup.content.innerHTML=timetableAiSelectionsHtml(manual,[],semester)+'<p role="status" class="update-in-progress">Interpreting your timetable rules...</p>';
       const timetable = Object.fromEntries(Object.values(audit.all).map(unit => [unit.code,{day:unit.day,time:unit.time,rotation:unit.rotation,staffId:unit.staffId,room:unit.room}]));
-      const response = await fetch('/chat', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'timetable-rules',prompt,timetable,semester}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(90000)])});
+      const response = await fetch('/chat', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'timetable-rules',prompt,timetable,semester,year}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(90000)])});
       const responseText = await response.text();
       let result;
       try { result = JSON.parse(responseText); }
@@ -37597,20 +37659,29 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       if (!controller.signal.aborted && popup.dialog.isConnected) popup.content.textContent = error.message;
     }
   };
+  const timetableProblemFreeCohortNote=(students,problems)=>{
+    const group=student=>student.isNew||/^New\b/i.test(student.cohort||'')?'New':/delayed|returning/i.test(student.cohort||'')?'Delayed/returning':'Ongoing';
+    const problemIds=new Set(problems.map(student=>student.id)),present=['New','Ongoing','Delayed/returning'].filter(label=>students.some(student=>group(student)===label));
+    const clear=present.filter(label=>!students.some(student=>group(student)===label&&problemIds.has(student.id)));
+    return clear.length&&clear.length<present.length?`No counted timetable problems found for: ${clear.join(', ')} students. Credit uncertainties are listed separately under Notes/Caution.`:'';
+  };
   const timetableSolutionTiming={searchMs:7000,studentMs:null};
   const timetableSolutionProgressText=(message,started,estimatedEnd,now=Date.now())=>{
     const elapsed=Math.max(0,Math.floor((now-started)/1000)),remaining=estimatedEnd==null?null:Math.ceil((estimatedEnd-now)/1000);
     return `${message} Elapsed: ${elapsed}s. ${remaining==null?'Estimating remaining time...':remaining>0?`Estimated remaining: ~${remaining}s.`:'Taking longer than estimated; still working.'}`;
   };
-  const showTimetableStudentImpact=(title,students)=>{
-    const columns=[['id','Student ID'],['name','Name'],['cohort','Ongoing/New'],['major','Major'],['email','Email'],['problem','Problem']],hidden=new Set();
+  const showTimetableStudentImpact=(title,students,lastColumnLabel='Problem')=>{
+    const columns=[['id','Student ID'],['name','Name'],['cohort','Ongoing/New'],['major','Major'],['email','Email'],['problem',lastColumnLabel]],hidden=new Set();
     let sortKey='id',descending=false,query='';
     const value=(row,key)=>String(row[key]||(key==='cohort'?'Ongoing':''));
     const visibleRows=()=>students.filter(row=>columns.some(([key])=>value(row,key).toLowerCase().includes(query))).slice().sort((a,b)=>value(a,sortKey).localeCompare(value(b,sortKey),undefined,{numeric:true,sensitivity:'base'})*(descending?-1:1));
     const visibleColumns=()=>columns.filter(([key])=>!hidden.has(key));
     const popup=summerPlannerPopup(title,'','',()=>{
       const rows=visibleRows(),cols=visibleColumns();
-      return copyPlainText([cols.map(([,label])=>label).join('\t'),...rows.map(row=>cols.map(([key])=>value(row,key)).join('\t'))].join('\n'));
+      const text=[cols.map(([,label])=>label).join('\t'),...rows.map(row=>cols.map(([key])=>value(row,key)).join('\t'))].join('\n');
+      const cell=(tag,text)=>`<${tag} style="border:1px solid #c5ced7;padding:6px 8px;text-align:left;vertical-align:top;${tag==='th'?'background:#e7eef6;font-weight:bold;':''}">${escapeHtml(text).replace(/\r?\n/g,'<br>')}</${tag}>`;
+      const html=`<h3>${escapeHtml(title)}</h3><table style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt"><thead><tr>${cols.map(([,label])=>cell('th',label)).join('')}</tr></thead><tbody>${rows.map(row=>`<tr style="page-break-inside:avoid;break-inside:avoid">${cols.map(([key])=>cell('td',value(row,key))).join('')}</tr>`).join('')}</tbody></table>`;
+      return copyGraduationPanelContent(text,html);
     });
     popup.dialog.classList.add('staff-impact-popup');
     const heading=popup.dialog.querySelector('h3'),header=document.createElement('div');header.className='modal-header staff-impact-header';heading.replaceWith(header);header.append(heading);
@@ -37657,7 +37728,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     try{
       const current=readTimetableChanges().changes,start=Number(document.getElementById('impact-start').value),semester=start%2===0?'S1':'S2';
       const rules = promptRules || timetablePromptRules;
-      const config = rules.length ? {...semesterConfig,timetableConstraints:rules} : semesterConfig;
+      const config = {...semesterConfig,timetablePlanningYear:Math.floor(start/2),...(rules.length?{timetableConstraints:rules}:{})};
       const assumePassing=document.getElementById('impact-assume-pass').checked;
       const students=collectTimetablePlanningStudents(start).map(student=>({...student,completed:new Set([...student.completed,...(assumePassing?student.pendingBeforeStart:[])])}));
       const planningNotes=timetablePlanningNotes(students,assumePassing);
@@ -37675,35 +37746,53 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       if(assessmentStarted!=null){timetableSolutionTiming.searchMs=assessmentStarted-started;if(students.length)timetableSolutionTiming.studentMs=(Date.now()-assessmentStarted)/students.length;}
       if(revision!==deliveryImpactRevision||!popup.dialog.isConnected)return;
       const entries=Object.entries(result.changes),unmet=result.audit.rules.filter(rule=>!rule.passed&&!rule.advisory);
-      solutionPreview = {...buildValidatorTimetablePreview(result.changes),assumptionNotes:planningNotes,newCreditUncertainties:timetablePlanningCreditUncertainties(students)};
-      popup.content.innerHTML=`<p>Completed in ${Math.ceil((Date.now()-started)/1000)}s. ${result.improved?'Suggested improvements found.':'No better timetable found yet; review the remaining issues.'} Best result found using individual moves, swaps and three-class cycles; global optimality is unverified. ${result.search.timedOut?'Search time limit reached.':''} Teacher constraints: ${result.teacherSafe?'verified clear of clashes':'clashes remain; last alternative'}. This is a proposed timetable, not a saved timetable.</p><h4>Vetting timetable plan - ${unmet.length?`${unmet.length} rules unmet or unconfirmed`:'all rules followed'}</h4>${unmet.length?`<ul>${unmet.map(rule=>`<li>${escapeHtml(rule.label)}</li>`).join('')}</ul>`:'<p>All supplied rules followed.</p>'}${timetableTeacherClashAlert(result.audit,true)}${timetableRoomNotes(result.audit)}<button type="button" data-solution-rules>Show rules and selections</button><div class="semester-timetable-content" data-solution-timetable></div><p>${entries.length} change controls required.${entries.length>20?' This exceeds the 20-change limit; the proposal cannot be implemented.':''} New subjects without an existing teacher assignment remain unconfirmed. Review the proposed changes against the timetable rules.</p>`;
+      const clearCohorts=timetableProblemFreeCohortNote(students,[...result.studentImpact.loadProblems,...result.studentImpact.rotationProblems,...result.studentImpact.extendedGraduation]);
+      if(clearCohorts)planningNotes.push(clearCohorts);
+      const impact=result.studentImpact;
+      const loadMessage=!impact.total?'No students found in the selected planning cohort.':`${impact.total-impact.loadProblems.length} of ${impact.total} students can study four subjects, or all their remaining subjects if fewer than four remain.`;
+      const problemMessage=impact.loadProblems.length?`${impact.loadProblems.length} of ${impact.total} students cannot be satisfied with this arrangement.`:'';
+      const rotationMessage=impact.rotationProblems.length?`${impact.shifted.join(', ')} shifted to next semester: ${impact.rotationProblems.length} students need review for potential capstone or graduation delays.`:'';
+      const extendedRows=[...impact.extendedGraduation,...impact.extendedUnverified];
+      const extendedMessage=impact.extendedChecked?`${impact.extendedGraduation.length} students have a potential capstone or graduation extension from changed prerequisite/subject offerings; ${impact.extendedUnverified.length} students have unresolved comparisons. ${impact.extendedChecked} affected students checked. Dates are best-found estimates; earliest completion is not fully verified.`:'No outstanding required subjects or prerequisite chains were affected by the removed/deferred offerings.';
+      const ongoingCreditRows=students.flatMap(student=>{
+        const info=timetableUnprocessedCreditInfo(student,config,result.audit,semester);
+        return info?[{...student,major:student.rawMajor||student.major||'Not recorded',problem:info.text,noteType:'unprocessedCredits',uncertainty:{reasons:[info.text],folder:student.creditFolderUrl||''}}]:[];
+      });
+      if(ongoingCreditRows.length)planningNotes.push(`Ongoing students with unprocessed credit transfers: ${ongoingCreditRows.length} students have proposed credits not yet recorded as passed/credited. Remaining-subject counts and full-load options have been checked separately on an if-approved basis; this is information, not an additional timetable error.`);
+      const summaryNotes=[`Next semester: ${loadMessage}`,`Extended graduation: ${extendedMessage}`,...(problemMessage?[`Problem: ${problemMessage}`]:[]),...(rotationMessage?[`For Review: ${rotationMessage}`]:[]),...planningNotes];
+      solutionPreview = {...buildValidatorTimetablePreview(result.changes),assumptionNotes:summaryNotes,newCreditUncertainties:[...timetablePlanningCreditUncertainties(students),...(impact.rotationNotes||[]).map(note=>({...note,noteType:'rotation',uncertainty:{reasons:[note.problem]}})),...impact.extendedUnverified.map(note=>({...note,noteType:'prerequisiteChain',uncertainty:{reasons:[note.problem]}})),...ongoingCreditRows]};
+      const ruleIssues=unmet.filter(rule=>rule.key!=='teachers');
+      const unknownVerification=!result.requiredSafe&&!result.audit.rules.some(rule=>rule.issues?.length);
+      popup.content.innerHTML=`<p>Proposed alternate timetable.</p>${ruleIssues.length?`<h4>Timetable rules to address</h4><ul>${ruleIssues.map(rule=>`<li>${escapeHtml(rule.label)}${rule.priority?' ['+escapeHtml(rule.priority)+']':''}: ${escapeHtml(rule.issues?.length?rule.issues.join('; '):rule.checks?.length?rule.checks.join('; '):'requires confirmation')}</li>`).join('')}</ul>`:''}${unknownVerification?'<p>Required-rule verification is unconfirmed. See Rules for the available checks.</p>':''}${timetableTeacherClashAlert(result.audit,true)}${timetableRoomNotes(result.audit)}<div class="semester-timetable-content" data-solution-timetable></div>`;
       if(rules.length)popup.content.insertAdjacentHTML('afterbegin',timetableAiSelectionsHtml(current,rules,semester,result.audit));
       const previousPreview = courseTimetablePreview;
       courseTimetablePreview = solutionPreview;
       try {
         popup.content.querySelector('[data-solution-timetable]').appendChild(buildCourseTimetableGridTable(buildCourseTimetableGridData()));
+        popup.content.querySelector('[data-solution-timetable]').insertAdjacentHTML('beforeend',buildCourseTimetableNotRunningClipboardSection().html);
       } finally {
         courseTimetablePreview = previousPreview;
       }
-      const impact=result.studentImpact,summary=document.createElement('div');
-      const loadMessage=!impact.total?'No students found in the selected planning cohort.':impact.loadProblems.length?`${impact.loadProblems.length} of ${impact.total} students cannot be satisfied with this arrangement.`:`All ${impact.total} students can study a full load.`;
-      const rotationMessage=!impact.shifted.length?'No alternating major-stream subjects have been shifted to next semester.':`${impact.shifted.join(', ')} shifted to next semester: ${impact.rotationProblems.length} students need review for potential capstone or graduation delays.`;
-      summary.innerHTML=`${planningNotes.map(note=>`<p>${escapeHtml(note)}</p>`).join('')}<p><strong>${escapeHtml(loadMessage)}</strong>${impact.loadProblems.length?' <button type="button" data-solution-load-list>See list</button>':''}</p><p>${escapeHtml(rotationMessage)}${impact.rotationProblems.length?' <button type="button" data-solution-rotation-list>See list</button>':''}</p><p>Full load means four subjects, or all remaining subjects when fewer than four remain, within one compatible major. Checks include prerequisites, corequisites, capstone entry, elective limits and confirmed teaching without clashes. ${timetableIncludeProspective?'Ongoing students, potential new arrivals and delayed students':'Ongoing students'} are checked regardless of the report filters. Rotation comparisons use pathway estimates and future offering rules; future class times are unknown.</p>`;
+      const summary=document.createElement('div');
+      summary.innerHTML=timetablePlanningNoteHtml(`Next semester: ${loadMessage}`)
+        +timetablePlanningNoteHtml(`Extended graduation: ${extendedMessage}`,' <button type="button" data-solution-graduation-list>See list</button>')
+        +(problemMessage?timetablePlanningNoteHtml(`Problem: ${problemMessage}`,' <button type="button" data-solution-load-list>See list</button>'):'')
+        +(rotationMessage?timetablePlanningNoteHtml(`For Review: ${rotationMessage}`,' <button type="button" data-solution-rotation-list>See list</button>'):'')
+        +planningNotes.map(note=>timetablePlanningNoteHtml(note,note.startsWith('Ongoing students with unprocessed credit transfers:')?' <button type="button" data-solution-credit-list>See list</button>':'')).join('');
       summary.insertAdjacentHTML('beforeend',timetableCreditUncertaintySectionHtml(solutionPreview.newCreditUncertainties));
-      popup.content.querySelector('[data-solution-timetable]').before(summary);
+      popup.content.prepend(summary);
       const showStudents=showTimetableStudentImpact;
+      summary.querySelector('[data-solution-graduation-list]').addEventListener('click',()=>showStudents('Extended graduation - prerequisite chains',extendedRows,'Prerequisite-chain impact'));
       summary.querySelector('[data-solution-load-list]')?.addEventListener('click',()=>showStudents('Students without a full load',impact.loadProblems));
       summary.querySelector('[data-solution-rotation-list]')?.addEventListener('click',()=>showStudents('Major rotation impact on students',impact.rotationProblems));
+      summary.querySelector('[data-solution-credit-list]')?.addEventListener('click',()=>showStudents('Ongoing students with unprocessed credit transfers',ongoingCreditRows,'Information'));
       popup.dialog.classList.toggle('semester-timetable-colours-off',!courseTimetableColoursOn);
-      popup.content.querySelector('[data-solution-rules]').addEventListener('click',()=>showTimetableRules(result.audit,{manual:current,aiRules:rules,studentImpact:result.studentImpact}));
-      if (rules.length) {
-        const summary = document.createElement('p');
-        summary.textContent = result.requiredSafe ? 'Required prompt rules, teacher clashes, room clashes and teaching assignments passed verification. Review the remaining preference and student-impact checks below.' : 'No valid solution found within this search. Required rules or teacher/room checks remain unsatisfied. Try changing the rules or timetable and search again.';
-        popup.content.prepend(summary);
-      }
+      const titleHeading=popup.dialog.querySelector('h3'),rulesButton=document.createElement('button');
+      titleHeading.classList.add('timetable-solution-title');rulesButton.type='button';rulesButton.textContent='Rules';rulesButton.setAttribute('data-solution-rules','');titleHeading.append(rulesButton);
+      rulesButton.addEventListener('click',()=>showTimetableRules(result.audit,{manual:current,aiRules:rules,studentImpact:impact,search:result.search}));
       let solutionUsed=false;
       const actions=document.createElement('span');
-      actions.innerHTML=`<button type="button" data-implement-solution${result.implementable?'':' disabled'}>${optionalTimetable?'Update alternate timetable':'Use alternate timetable'}</button>${optionalTimetable?' <button type="button" data-solution-original>Switch to original timetable</button>':''} <button type="button" data-show-solution-timetable>Show alternate timetable</button> <button type="button" data-show-original-timetable>Show original timetable</button>`;
+      actions.innerHTML=`<button type="button" data-implement-solution>${optionalTimetable?'Update alternate timetable':'Use alternate timetable'}</button>${optionalTimetable?' <button type="button" data-solution-original>Switch to original timetable</button>':''} <button type="button" data-show-solution-timetable>Show alternate timetable</button> <button type="button" data-show-original-timetable>Show original timetable</button>`;
       const footer=popup.dialog.querySelector('.summer-popup-footer');
       footer.lastElementChild.before(actions);
       actions.querySelector('[data-show-solution-timetable]').addEventListener('click',()=>showValidatorClipboardTimetable({...solutionPreview,title:'Alternate timetable'}));
@@ -37714,7 +37803,6 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       const stillCurrent=()=>revision===deliveryImpactRevision&&(promptText===null||document.getElementById('impact-ai-rules')?.value.trim()===promptText);
       actions.querySelector('[data-implement-solution]').addEventListener('click',()=>{
         if(!stillCurrent()){popup.content.textContent='The timetable or rules changed. Run the search again.';return;}
-        if(!result.implementable)return;
         try{solutionUsed=true;useAlternateTimetable(result.changes);popup.dialog.close();}
         catch(error){solutionUsed=false;popup.content.textContent=error.message;}
       });
@@ -37825,8 +37913,9 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const reuseValidation=timetableValidationContext===validationContext;
     timetableValidationContext=validationContext;
     const semester=start%2===0?'S1':'S2';
-    timetableValidation=vetTimetablePlan(timetablePromptRules.length ? {...semesterConfig,timetableConstraints:timetablePromptRules} : semesterConfig,changes,semester);
-    timetableValidationConfig={...semesterConfig,validator:{before:vetTimetablePlan(semesterConfig,{},semester).all,after:timetableValidation.all}};
+    const planningConfig={...semesterConfig,timetablePlanningYear:Math.floor(start/2)};
+    timetableValidation=vetTimetablePlan(timetablePromptRules.length ? {...planningConfig,timetableConstraints:timetablePromptRules} : planningConfig,changes,semester);
+    timetableValidationConfig={...planningConfig,validator:{before:vetTimetablePlan(planningConfig,{},semester).all,after:timetableValidation.all}};
     renderTimetableVetting();
     deliveryImpactProposed=proposed;deliveryImpactTargets=Object.keys(proposed);
     const columns=deliveryImpactColumns();
@@ -37853,7 +37942,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         const validationKey=JSON.stringify([[...row.completed].sort(),row.current,row.major,row.planningWarning]);
         const previous=previousRows.get(row.id);
         const validation=reuseValidation&&previous?.validationKey===validationKey?previous.validation:analyseTimetableStudent(row,semesterConfig,timetableValidation,semester);
-        calculated.push({...row,start,assumePassing,validationKey,profile:deliveryImpactMajorProfile(row,semesterConfig),validation});
+        calculated.push({...row,start,assumePassing,validationKey,profile:deliveryImpactMajorProfile(row,semesterConfig),validation,unprocessedCreditInfo:timetableUnprocessedCreditInfo(row,semesterConfig,timetableValidation,semester)});
         if(index%4===3){progress.textContent=`Checking student timetable options: ${index+1}/${rows.length}`;await new Promise(resolve=>setTimeout(resolve,0));}
       }
     }catch(error){if(revision===deliveryImpactRevision){syncTimetableActionButtons(false);document.getElementById('impact-summary').textContent=`Timetable check failed: ${error.message}`;}return;}

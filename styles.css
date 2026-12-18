@@ -16569,6 +16569,10 @@ html:has(#container.planner-grid-popped-out) { overflow: hidden; scrollbar-gutte
 :is(#staff-workbook-modal, #planning-modal) .summer-remaining-cell button { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; padding: 0; }
 .summer-planner-popup { width: min(1500px,90vw); max-height: 85vh; box-sizing: border-box; overflow: hidden; padding: 20px; border: 1px solid #8292a6; border-radius: 6px; background: #fff; color: #183047; }
 .summer-planner-popup[open] { display: flex; flex-direction: column; }
+.summer-planner-popup.validator-timetable-popup { width: min(620px,calc(100vw - 24px)); height: calc(100dvh - 48px); max-height: calc(100dvh - 48px); }
+.validator-timetable-popup table { table-layout: fixed; }
+.validator-timetable-popup th:first-child { width: 72px; }
+.validator-timetable-popup :is(td,th) { overflow-wrap: anywhere; }
 .staff-impact-popup { height: min(800px,75dvh); min-width: min(460px,calc(100vw - 16px)); min-height: 260px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
 .staff-impact-popup .staff-impact-header { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-bottom: 12px; padding: 0; }
 .staff-impact-header h3 { flex: 1; margin: 0; }
@@ -16582,6 +16586,7 @@ html:has(#container.planner-grid-popped-out) { overflow: hidden; scrollbar-gutte
 .timetable-student-impact-table th button { color: inherit !important; background: transparent !important; border: 0 !important; padding: 0 !important; text-align: left; font: inherit; font-weight: inherit; }
 .timetable-student-impact-table td { vertical-align: top; overflow-wrap: anywhere; }
 .summer-planner-popup > h3 { flex-shrink: 0; margin-top: 0; }
+.summer-planner-popup > .timetable-solution-title { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .summer-popup-content { min-height: 0; overflow: auto; flex: 1 1 auto; }
 .summer-popup-footer { flex-shrink: 0; justify-content: flex-start; margin-top: 10px; }
 .summer-popup-footer [data-implement-solution], #impact-optional-timetable { border-color: #79baff !important; box-shadow: inset 0 0 0 2px #79baff; outline: none !important; }
