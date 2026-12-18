@@ -675,12 +675,6 @@
       "time": "AM",
       "room": "TBA",
       "staffId": "NQ"
-    },
-    "BIT217": {
-      "day": "Friday",
-      "time": "AM",
-      "room": "TBA",
-      "staffId": "MK"
     }
   },
   "subjectsRunning": {
@@ -691,6 +685,7 @@
       "BIT355"
     ],
     "semester2Only": [
+      "BIT217",
       "BIT316",
       "BIT356",
       "BIT319"
