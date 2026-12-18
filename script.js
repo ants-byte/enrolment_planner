@@ -37157,33 +37157,34 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   });
   const renderDeliveryImpactSummary = cohortSize => {
     const finished=deliveryImpactReport.filter(row=>row.completion).length,failed=deliveryImpactReport.filter(row=>row.completion?.error).length,calculated=finished-failed;
-    document.getElementById('impact-summary').innerHTML=`<p class="timetable-update-summary${finished<deliveryImpactReport.length?' update-in-progress':''}">Completion checks: ${finished}/${deliveryImpactReport.length} finished; ${calculated} ${calculated===1?'estimate':'estimates'} calculated; ${deliveryImpactReport.filter(deliveryCompletionChanged).length} students have a different estimated completion semester after edits; <span class="timetable-delay-summary">${deliveryImpactReport.filter(deliveryTimetableDelayed).length} have a potential timetable delay (red ID/name).</span></p>${failed?`<p class="staff-graduate-warning" role="alert">${failed} graduation pathway ${failed===1?'check failed':'checks failed'}. See Problem details before using these estimates.</p>`:''}<p class="staff-tool-controls"><span>Subject result history and credit transfer check was last refreshed ${escapeHtml(timetableStorageTimestamp())}</span><button type="button" data-update-timetable-storage title="Recheck the loaded workbook history, credits and timetable, then update browser storage."${finished<deliveryImpactReport.length?' disabled':''}>Update browser storage</button></p>${timetableStorageError?`<p role="status">${escapeHtml(timetableStorageError)}</p>`:''}`;
-    document.querySelector('[data-update-timetable-storage]')?.addEventListener('click',()=>void runStaffDeliveryImpact(false,true));
+    document.getElementById('impact-summary').innerHTML=`<p class="timetable-update-summary${finished<deliveryImpactReport.length?' update-in-progress':''}">Completion checks: ${finished}/${deliveryImpactReport.length} finished; ${calculated} ${calculated===1?'estimate':'estimates'} calculated; ${deliveryImpactReport.filter(deliveryCompletionChanged).length} students have a different estimated completion semester after edits; <span class="timetable-delay-summary">${deliveryImpactReport.filter(deliveryTimetableDelayed).length} have a potential timetable delay (red ID/name).</span></p>${failed?`<p class="staff-graduate-warning" role="alert">${failed} graduation pathway ${failed===1?'check failed':'checks failed'}. See Problem details before using these estimates.</p>`:''}<p class="staff-tool-controls"><span>Subject result history and credit transfer check was last refreshed ${escapeHtml(timetableCacheTimestamp())}</span><button type="button" data-refresh-timetable-checks title="Recheck the loaded workbook history, credits and timetable. Results are kept only for this page session."${finished<deliveryImpactReport.length?' disabled':''}>Refresh checks</button></p>`;
+    document.querySelector('[data-refresh-timetable-checks]')?.addEventListener('click',()=>void runStaffDeliveryImpact(false,true));
   };
-  const timetableCompletionStorageKey='timetable-completion-cache-v1';
-  let timetableCompletionCache={entries:{},updatedAt:0},timetableStorageError='';
-  try{const saved=JSON.parse(localStorage.getItem(timetableCompletionStorageKey)||'null');if(saved?.entries&&typeof saved.entries==='object')timetableCompletionCache=saved;}catch{/* Start with an empty cache when browser storage is unavailable. */}
+  const timetableCompletionCache={entries:{},updatedAt:0},timetableStudentTokens=new Map();
+  // Remove the previous persistent cache; these results and their identity mapping now live only in memory.
+  try{localStorage.removeItem('timetable-completion-cache-v1');}catch{/* Storage may be disabled. */}
+  const timetableStudentToken=id=>{
+    if(!timetableStudentTokens.has(id))timetableStudentTokens.set(id,crypto.randomUUID());
+    return timetableStudentTokens.get(id);
+  };
   const stableTimetableData=value=>value instanceof Set?[...value].sort():Array.isArray(value)?value.map(stableTimetableData):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,stableTimetableData(value[key])])):value;
   const timetableDataHash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(stableTimetableData(value))))),byte=>byte.toString(16).padStart(2,'0')).join('');
-  const saveTimetableCompletionCache=()=>{
+  const trimTimetableCompletionCache=()=>{
     const newest=Object.entries(timetableCompletionCache.entries).sort((a,b)=>b[1].updatedAt-a[1].updatedAt).slice(0,2000);
     timetableCompletionCache.entries=Object.fromEntries(newest);
-    const updatedAt=Math.max(timetableCompletionCache.updatedAt||0,...newest.map(([,entry])=>entry.updatedAt));
-    try{localStorage.setItem(timetableCompletionStorageKey,JSON.stringify({...timetableCompletionCache,updatedAt}));timetableCompletionCache.updatedAt=updatedAt;timetableStorageError='';}
-    catch{timetableStorageError='Browser storage could not be updated; cached checks remain available in this tab.';}
+    timetableCompletionCache.updatedAt=Math.max(timetableCompletionCache.updatedAt||0,...newest.map(([,entry])=>entry.updatedAt));
   };
-  const timetableStorageTimestamp=()=>{
-    if(!timetableCompletionCache.updatedAt)return 'not yet saved';
+  const timetableCacheTimestamp=()=>{
+    if(!timetableCompletionCache.updatedAt)return 'not yet checked';
     const parts=Object.fromEntries(new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Sydney',day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit',hour12:true}).formatToParts(timetableCompletionCache.updatedAt).map(part=>[part.type,part.value]));
     return `${parts.day}/${parts.month}/${parts.year} ${parts.hour}:${parts.minute} ${parts.dayPeriod.toLowerCase()}`;
   };
   const startDeliveryCompletion = async (start,proposed,cohortSize,verify=false,force=false) => {
     const revision=deliveryImpactRevision,rows=deliveryImpactReport,config=timetableValidationConfig||semesterConfig,pending=[];
-    let contextKey='';
-    try{contextKey=await timetableDataHash({version:1,config,start,proposed,verify});}catch{timetableStorageError='Browser completion caching is unavailable in this context.';}
+    const contextKey=await timetableDataHash({version:1,config,start,proposed,verify});
     for(let index=0;index<rows.length;index++){
       const row=rows[index];
-      const key=contextKey?await timetableDataHash({contextKey,id:row.id,completed:row.completed,current:row.current,currentAtStart:row.currentAtStart,major:row.major,hasHistory:row.hasHistory,planningWarning:row.planningWarning}):'';
+      const key=timetableStudentToken(row.id)+':'+await timetableDataHash({contextKey,completed:row.completed,current:row.current,currentAtStart:row.currentAtStart,major:row.major,hasHistory:row.hasHistory,planningWarning:row.planningWarning});
       if(revision!==deliveryImpactRevision)return;
       const cached=key&&!force?timetableCompletionCache.entries[key]?.completion:null;
       if(cached&&!cached.error)row.completion=cached;else pending.push({index,key,row});
@@ -37195,7 +37196,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     };
     const refresh=(finished=false)=>{
       if(revision!==deliveryImpactRevision)return;
-      saveTimetableCompletionCache();
+      trimTimetableCompletionCache();
       if(finished)syncTimetableActionButtons(false);
       renderDeliveryImpactSummary(cohortSize);renderDeliveryImpactRows();
     };
@@ -37687,7 +37688,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     runStaffDeliveryImpact();
   };
   let deliveryImpactProposed={},timetableValidationContext='';
-  const runStaffDeliveryImpact = async (verify=false,forceStorageUpdate=false) => {
+  const runStaffDeliveryImpact = async (verify=false,forceCheckRefresh=false) => {
     const previousRows=new Map(deliveryImpactReport.map(row=>[row.id,row]));
     stopDeliveryImpact();
     const revision=deliveryImpactRevision;
@@ -37743,7 +37744,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     deliveryImpactReport=calculated;
     timetableStudentPool=deliveryImpactReport;
     renderDeliveryImpactSummary(students.length);renderDeliveryImpactRows();
-    void startDeliveryCompletion(start,proposed,students.length,verify===true,forceStorageUpdate===true);
+    void startDeliveryCompletion(start,proposed,students.length,verify===true,forceCheckRefresh===true);
     }catch(error){if(revision===deliveryImpactRevision){syncTimetableActionButtons(false);document.getElementById('impact-summary').textContent=`Timetable check failed: ${error.message}`;}}
   };
   const staffAcademicResultGrade=value=>{
