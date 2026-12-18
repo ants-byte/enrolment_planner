@@ -586,18 +586,6 @@
       "room": "TBA",
       "staffId": "TBA"
     },
-    "BIT319": {
-      "day": "Tuesday",
-      "time": "PM",
-      "room": "TBA",
-      "staffId": "TBA"
-    },
-    "BIT316": {
-      "day": "Tuesday",
-      "time": "PM",
-      "room": "TBA",
-      "staffId": "TBA"
-    },
     "BIT105": {
       "day": "Wednesday",
       "time": "AM",
@@ -609,12 +597,6 @@
       "time": "AM",
       "room": "TBA",
       "staffId": "NQ"
-    },
-    "BIT356": {
-      "day": "Wednesday",
-      "time": "AM",
-      "room": "TBA",
-      "staffId": "TBA"
     },
     "BIT108": {
       "day": "Wednesday",
@@ -706,11 +688,11 @@
       "BIT317",
       "BIT315",
       "BIT318",
-      "BIT355",
-      "BIT316"
+      "BIT355"
     ],
     "semester2Only": [
-      "BIT217",
+      "BIT316",
+      "BIT356",
       "BIT319"
     ]
   },
@@ -1607,6 +1589,6 @@
     "roomConflicts": [],
     "feesProvisional": true,
     "calendarSource": "https://www.melbournepolytechnic.edu.au/students/academic-calendars/higher-education-calendar/",
-    "notice": "Semester 1 2027 timetable replaced with the course-owner schedule. All rooms are TBA. BIT213, BIT362, BIT319, BIT316 and BIT356 have unallocated teachers. Displayed fees remain provisional."
+    "notice": "Semester 1 2027 timetable replaced with the course-owner schedule. All rooms are TBA. BIT213 and BIT362 have unallocated teachers. Displayed fees remain provisional."
   }
 }
