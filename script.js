@@ -34635,7 +34635,8 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   const toolsOverlay = document.getElementById('staff-workbook-modal'), planningOverlay = document.getElementById('planning-modal');
   let staffToolsModal = toolsOverlay;
   const staffToolsDialog = staffToolsModal.querySelector('.staff-workbook-modal');
-  const planningTools = new Set(['semester','update','impact','summer','next','capstone']);
+  staffToolTitles.demand = 'Next semester demand';
+  const planningTools = new Set(['semester','update','impact','summer','next','capstone','demand']);
   const toolsTabs = staffToolsDialog.querySelector('.staff-workbook-tabs'), planningTabs = toolsTabs.cloneNode(false);
   planningTabs.setAttribute('aria-label','Planning');
   toolsTabs.querySelectorAll('[data-staff-tool]').forEach(button=>{if(planningTools.has(button.dataset.staffTool))planningTabs.append(button);});
@@ -34707,6 +34708,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     impact:'Compare timetable previews, student subject options, clashes and estimated graduation dates.',
     summer:'Explore Summer offerings and their possible effect on student graduation dates.',
     next:'Preplan upcoming subject offerings for students nearing graduation, following their major and prerequisite chains.',
+    demand:'Compare outstanding core requirements and potential major and elective demand for ongoing students.',
     capstone:'Review next-semester BIT371 candidates, their major counts, prerequisites, concurrent subjects and remaining requirements.',
   };
   const staffActionHelp = {
@@ -37143,10 +37145,13 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       return `${line(code)}: ${notes.join('; ')||'no valid combination fits the timetable, degree capacity and four-subject load'}`;
     };
     const affecting=key=>(timetableValidation?.rules.find(rule=>rule.key===key)?.issues||[]).filter(issue=>options.some(code=>issue.includes(code)));
-    const teaching=[...affecting('teachers'),...(timetableValidation?.active||[]).filter(unit=>options.includes(unit.code)&&(!unit.staffId||unit.staffId==='TBA')).map(unit=>`${line(unit.code)}: teacher unconfirmed`)];
+    const teaching=affecting('teachers');
     const rooms=affecting('rooms');
-    summerPlannerPopup(`${row.id} ${row.name}: Timetable problems`,
-      `<p><strong>Problem: ${escapeHtml(deliveryTimetableProblemLabel(row))}. Subject options this sem: ${metrics?.semesterOptions??0}.</strong> Largest valid normal selection: ${metrics?.maxLoad??0} subjects. Four subjects per regular semester are assumed; overload approval is separate.</p>${problems.length?`<ul>${problems.map(problem=>`<li>${escapeHtml(problem)}</li>`).join('')}</ul>`:`<p>No problem found in the checks completed so far.${!row.completion?' Future pathway checks are still calculating.':''}</p>`}<p>Graduation risks marked unverified are possibilities requiring further checking. Use Verify graduation estimates for students with ten or fewer remaining. Future subjects must be passed; future timetable details remain unconfirmed.</p>${metrics?.clashes?.length?`<h4>Subject time clashes (including corequisite groups)</h4><ul>${metrics.clashes.map(issue=>`<li>${escapeHtml(issue)}</li>`).join('')}</ul>`:''}<h4>Subjects that can be selected this semester</h4>${options.length?options.map(code=>`<div>${escapeHtml(line(code))}</div>`).join(''):'<p>None.</p>'}${unavailable.length?`<h4>Required subjects not currently selectable</h4><ul>${unavailable.map(code=>`<li>${escapeHtml(reason(code))}</li>`).join('')}</ul>`:''}${teaching.length?`<h4>Teaching arrangements to attend to</h4><ul>${teaching.map(issue=>`<li>${escapeHtml(issue)}</li>`).join('')}</ul>`:''}${rooms.length?`<h4>Mandatory room clashes</h4><p>${rooms.map(escapeHtml).join('; ')}</p>`:''}`);
+    const popup=summerPlannerPopup(`${row.id} ${row.name}: Timetable problems`,
+      `<p><strong>Problem: ${escapeHtml(deliveryTimetableProblemLabel(row))}. Subject options this sem: ${metrics?.semesterOptions??0}.</strong> Largest valid normal selection: ${metrics?.maxLoad??0} subjects.</p>${problems.length?`<ul>${problems.map(problem=>`<li>${escapeHtml(problem)}</li>`).join('')}</ul>`:`<p>No problem found in the checks completed so far.${!row.completion?' Future pathway checks are still calculating.':''}</p>`}${metrics?.clashes?.length?`<h4>Subject time clashes (including corequisite groups)</h4><ul>${metrics.clashes.map(issue=>`<li>${escapeHtml(issue)}</li>`).join('')}</ul>`:''}<h4>Subjects that can be selected this semester</h4>${options.length?options.map(code=>`<div>${escapeHtml(line(code))}</div>`).join(''):'<p>None.</p>'}${unavailable.length?`<h4>Required subjects not currently selectable</h4><ul>${unavailable.map(code=>`<li>${escapeHtml(reason(code))}</li>`).join('')}</ul>`:''}${teaching.length?`<h4>Teaching arrangements to attend to</h4><ul>${teaching.map(issue=>`<li>${escapeHtml(issue)}</li>`).join('')}</ul>`:''}${rooms.length?`<h4>Mandatory room clashes</h4><p>${rooms.map(escapeHtml).join('; ')}</p>`:''}`);
+    popup.content.classList.add('student-timetable-problems');
+    popup.dialog.classList.add('student-timetable-problems-dialog');
+    enableModalDragResize(popup.dialog);
   };
   const deliveryImpactChanged = row => row.changes.length || deliveryCompletionChanged(row) || deliveryTimetableDelayed(row);
   const deliveryCompletionText = (row,side) => {
@@ -38533,6 +38538,70 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     document.getElementById('summer-demand').onclick=()=>void showSummerDemand();
     activateCalculation('summer-recalculate');void runSummerPlanner();
   };
+  const demandSettings={assume:true,counts:[1,2],all:false};
+  function buildSemesterDemand(students,config,assume,counts,all) {
+    const profiles=students.map(student=>{
+      const completed=new Set([...student.completed,...(assume?student.pendingBeforeStart:[])]);
+      const profile=deliveryImpactMajorProfile({...student,completed,current:[]},config);
+      const remaining=profile.possible.length?Math.min(...profile.possible.map(major=>profile.remaining[major])):null;
+      return {completed,profile,remaining};
+    });
+    const selected=profiles.filter(row=>all||counts.includes(row.remaining));
+    const rows=Object.entries(config.subjects).map(([code,subject])=>{
+      let core=0,major=0,elective=0,total=0;
+      for(const row of selected){
+        if(row.completed.has(code))continue;
+        const required=!!subject.core;
+        const majorOption=!required&&row.profile.possible.some(stream=>row.profile.majors[stream].includes(code));
+        const electiveOption=!required&&row.profile.possible.some(stream=>{
+          const outside=[...row.completed].filter(value=>config.subjects[value]&&!config.subjects[value].core&&!row.profile.majors[stream].includes(value)).length;
+          return !row.profile.majors[stream].includes(code)&&outside+row.profile.useCount<config.programRequirements.elective;
+        });
+        core+=Number(required);major+=Number(majorOption);elective+=Number(electiveOption);
+        total+=Number(required||majorOption||electiveOption);
+      }
+      return {code,name:subject.name,category:subject.core?'Core':(subject.majorStreams||[]).join(' / ')||'Elective',core,major,elective,total};
+    }).sort((a,b)=>a.total-b.total||a.code.localeCompare(b.code));
+    return {rows,selected:selected.length,total:profiles.length,counts:[1,2,3,4,5].map(count=>profiles.filter(row=>row.remaining===count).length),review:profiles.filter(row=>row.remaining===null).length};
+  }
+  const copySemesterDemand=async(full)=>{
+    const sections=[...staffToolsContent.querySelectorAll('[data-demand-section]')].filter(section=>full?section.dataset.demandSection==='all':section.dataset.demandSection!=='all');
+    const container=document.createElement('div');
+    const context=document.createElement('p');context.textContent=staffToolsContent.querySelector('#demand-context').textContent+' '+staffToolsContent.querySelector('#demand-assumptions').textContent;container.append(context);
+    sections.forEach(section=>{
+      const clone=section.cloneNode(true);
+      clone.querySelectorAll('[data-copy-exclude]').forEach(element=>element.remove());
+      clone.querySelectorAll('button').forEach(button=>button.replaceWith(document.createTextNode(button.textContent)));
+      clone.querySelectorAll('table').forEach(table=>table.style.cssText='border-collapse:collapse;font:11pt Calibri,Arial,sans-serif;width:100%');
+      clone.querySelectorAll('th,td').forEach(cell=>cell.style.cssText='border:1px solid #aaa;padding:4px;text-align:left;'+(cell.tagName==='TH'?'background:#223f50;color:white;':''));
+      clone.querySelectorAll('tr').forEach(row=>row.style.cssText='page-break-inside:avoid;break-inside:avoid');
+      container.append(clone);
+    });
+    const plain=[context.textContent,...sections.map(section=>section.querySelector('h3').textContent+'\n'+[...section.querySelectorAll('tr')].map(row=>[...row.cells].map(cell=>cell.textContent).join('\t')).join('\n'))].join('\n\n');
+    const copied=await copyGraduationPanelContent(plain,container.innerHTML);
+    staffToolsStatus.textContent=copied?'Copied formatted tables.':'Unable to copy. Please try again.';
+  };
+  const renderStaffSemesterDemand=()=>{
+    const configured=getConfiguredSemesterIdentity()||{year:Number(semesterConfig.semesterDetails.year),semester:'S1'};
+    const term=configured.semester==='SS'?{year:configured.year+1,semester:'S1'}:configured;
+    const start=term.year*2+(term.semester==='S2'?1:0);
+    const ongoing=new Set(studentRecords.filter(getStudentHasEnrolmentHistoryForRecord).map(getStudentRecordId));
+    const students=collectTimetablePlanningStudents(start,false,false).filter(student=>ongoing.has(student.id));
+    const result=buildSemesterDemand(students,semesterConfig,demandSettings.assume,demandSettings.counts,demandSettings.all);
+    const passes=getAssumedPassCounts(students,'pendingBeforeStart');
+    const subset=[1,2,3,4,5].every(count=>demandSettings.counts.includes(count));
+    const table=(key,title,headers,rows)=>`<section data-demand-section="${key}"><h3>${title}</h3><div class="staff-table-wrap"><table class="demand-table" data-summer-sort-table="demand-${key}"><thead><tr>${headers.map(label=>`<th scope="col" aria-sort="none"><button type="button" data-summer-sort data-column-label="${escapeHtml(label)}">${escapeHtml(label)}<span data-summer-sort-direction data-copy-exclude></span></button></th>`).join('')}</tr></thead><tbody>${rows.map(values=>`<tr>${values.map(value=>`<td data-summer-sort-value="${escapeHtml(JSON.stringify(value))}">${escapeHtml(String(value))}</td>`).join('')}</tr>`).join('')||`<tr>${headers.map((_,index)=>`<td data-summer-sort-value="null">${index?'':'No demand in this selection.'}</td>`).join('')}</tr>`}</tbody></table></div></section>`;
+    staffToolsContent.innerHTML=`<div id="demand-assumptions"><label class="demand-assume${demandSettings.assume?' demand-assumed':''}"><input id="demand-assume" type="checkbox"${demandSettings.assume?' checked':''}><span>${demandSettings.assume?`Assume ${passes.enrolments} dated, ungraded enrolments for ${passes.students} students before the effective semester will be passed`:'Assume dated, ungraded enrolments before the effective semester will be passed'}</span></label>${demandSettings.assume?'':`<p class="staff-graduate-warning">${passes.enrolments} enrolments for ${passes.students} students remain outstanding. Tick to count them as passed for planning.</p>`}</div><fieldset class="demand-filters"><legend>Subjects remaining</legend>${result.counts.map((number,index)=>`<label><input type="checkbox" data-demand-count="${index+1}"${!demandSettings.all&&demandSettings.counts.includes(index+1)?' checked':''}> ${index+1} (${number} students)</label>`).join('')}<label><input id="demand-five" type="checkbox"${!demandSettings.all&&subset?' checked':''}> 1 to 5 (${result.counts.reduce((sum,value)=>sum+value,0)} students)</label><label><input id="demand-all" type="checkbox"${demandSettings.all?' checked':''}> All ${result.total} students</label></fieldset><p id="demand-context">Planning ${escapeHtml(nextSemesterTermLabel(term))}: ${result.selected} of ${result.total} ongoing students selected. Counts show outstanding requirements and potential options, including subjects outside their saved rotation; they do not confirm prerequisite readiness or clash-free enrolment. Major and elective options are alternatives; total counts each student once per subject.${result.review?` ${result.review} students need major review and appear only under All students.`:''}</p><div class="demand-summary-tables">${[['core','Core subjects needed'],['major','Major subjects needed'],['elective','Elective subjects needed']].map(([key,title])=>table(key,title,['Students','Code','Subject name'],result.rows.filter(row=>row[key]>0).sort((a,b)=>b[key]-a[key]||a.code.localeCompare(b.code)).map(row=>[row[key],row.code,row.name]))).join('')}</div>${table('all','All subjects',['Subject code','Subject name','Category','Required core','Major options','Elective options','Total potential students'],result.rows.map(row=>[row.code,row.name,row.category,row.core,row.major,row.elective,row.total]))}`;
+    staffToolsContent.querySelectorAll('[data-summer-sort-table]').forEach(sortSummerPlannerTable);
+    document.getElementById('demand-assume').onchange=event=>{demandSettings.assume=event.target.checked;renderStaffSemesterDemand();};
+    staffToolsContent.querySelectorAll('[data-demand-count]').forEach(input=>input.onchange=()=>{demandSettings.all=false;demandSettings.counts=[...staffToolsContent.querySelectorAll('[data-demand-count]:checked')].map(input=>Number(input.dataset.demandCount));renderStaffSemesterDemand();});
+    document.getElementById('demand-five').onchange=event=>{demandSettings.all=false;demandSettings.counts=event.target.checked?[1,2,3,4,5]:[];renderStaffSemesterDemand();};
+    document.getElementById('demand-all').onchange=event=>{demandSettings.all=event.target.checked;renderStaffSemesterDemand();};
+    document.getElementById('staff-workbook-rules').onclick=()=>summerPlannerPopup('Next semester demand rules','<p>Only the current ongoing, non-graduate planning cohort is counted, once per student. New arrivals and historical-only records are excluded. Approved credits count as completed. The pass assumption applies only to dated, ungraded enrolments before the configured upcoming semester and never changes student records.</p><p>Subjects remaining is the smallest remaining total across compatible majors, or the locked major total. Students without a compatible major appear only under All students. Core requirements are required; major and elective counts show possible choices, not commitments. A student may appear in both option columns, but counts once in Total potential students. Elective capacity includes unspecified elective credits.</p><p>These are outstanding demand counts across all offerings, not a next-semester eligibility or graduation search. Prerequisites, corequisites, capstone entry, future chains, rotations and timetable clashes must be checked in the timetable validator before removing a low-demand subject. Zero demand alone does not override offering requirements.</p>');
+    let actions=document.getElementById('staff-demand-copy-actions');
+    if(!actions){actions=document.createElement('span');actions.id='staff-demand-copy-actions';actions.innerHTML='<button type="button" data-demand-copy="summary">Copy Core and Stream tables</button> <button type="button" data-demand-copy="all">Copy full subject list table</button>';document.getElementById('close-staff-workbook-cta').before(actions);actions.querySelectorAll('button').forEach(button=>button.onclick=()=>void copySemesterDemand(button.dataset.demandCopy==='all'));}
+    actions.hidden=false;
+  };
   let nextSemesterRows=[],nextSemesterContext=null,nextSemesterRevision=0,nextSemesterLoading=false,nextSemesterHeadingObserver=null;
   const nextSemesterJobs=new Set(),nextSemesterSettings={counts:[1,2,3,4,5],avoid:false,assume:true,offset:0,cohort:'recent'};
   const stopNextSemesterPlanner=()=>{nextSemesterRevision++;nextSemesterJobs.forEach(worker=>worker.terminate());nextSemesterJobs.clear();nextSemesterHeadingObserver?.disconnect();nextSemesterLoading=false;};
@@ -38809,6 +38878,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     });
   };
   const renderStaffTool = () => {
+    const demandActions=document.getElementById('staff-demand-copy-actions');if(demandActions)demandActions.hidden=true;
     for(const id of ['impact-columns','impact-emails']){const button=document.getElementById(id);if(button)button.hidden=staffTool!=='impact';}
     bit371HeadingObserver?.disconnect();
     if (staffTool !== 'impact') stopDeliveryImpact();
@@ -38821,12 +38891,12 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     ['staff-workbook-email','staff-workbook-email-sazia'].forEach(id => actions.insertBefore(document.getElementById(id),document.getElementById('staff-workbook-save')));
     actions.before(staffToolsStatus);
     document.getElementById('staff-workbook-title').textContent = staffToolTitles[staffTool];
-    document.getElementById('staff-workbook-rules').hidden = !['summer','impact','next','capstone','graduates'].includes(staffTool);
+    document.getElementById('staff-workbook-rules').hidden = !['summer','impact','next','capstone','graduates','demand'].includes(staffTool);
     if (staffTool === 'impact') document.getElementById('staff-workbook-rules').onclick = ()=>showTimetableRules(timetableValidation);
     syncStaffTriageSaveButton();
     document.getElementById('staff-workbook-email').hidden = staffTool !== 'stats';
     document.getElementById('staff-workbook-email-sazia').hidden = staffTool !== 'stats';
-    document.getElementById('staff-workbook-copy').hidden = ['refresh','lists','semester','update'].includes(staffTool);
+    document.getElementById('staff-workbook-copy').hidden = ['refresh','lists','semester','update','demand'].includes(staffTool);
     document.getElementById('staff-workbook-copy-history').hidden = staffTool !== 'capstone';
     if (staffTool !== 'lists') staffListResizeObserver?.disconnect();
     document.getElementById('staff-workbook-copy').textContent = staffTool === 'capstone' ? 'Copy' : staffTool === 'stats' ? 'Copy report' : staffTool === 'chaser' ? 'Copy whole table' : 'Copy table';
@@ -38839,7 +38909,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         : '<p>Load Enrolment Data and Tracking.xlsx to use this page. You can use Update without loading a workbook.</p>';
       return;
     }
-    ({ chaser: renderStaffChaser, lists: renderStaffLists, impact: renderStaffDeliveryImpact, semester: renderStaffSemesterStart, update: renderStaffSemesterUpdate, credits: renderStaffCreditTransfers, triage: renderStaffTriage, refresh: renderStaffRefresh, stats: renderStaffStats, graduates: renderStaffGraduates, summer: renderStaffSummerPlanner, next: renderStaffNextSemester, capstone: renderStaffCapstone })[staffTool]();
+    ({ chaser: renderStaffChaser, lists: renderStaffLists, impact: renderStaffDeliveryImpact, semester: renderStaffSemesterStart, update: renderStaffSemesterUpdate, credits: renderStaffCreditTransfers, triage: renderStaffTriage, refresh: renderStaffRefresh, stats: renderStaffStats, graduates: renderStaffGraduates, summer: renderStaffSummerPlanner, next: renderStaffNextSemester, demand: renderStaffSemesterDemand, capstone: renderStaffCapstone })[staffTool]();
     if (staffTool === 'impact') staffToolsContent.prepend(titleHeader);
     syncOptionalTimetableButton();
     updateStaffButtonTooltips();
@@ -41997,7 +42067,16 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       setTimeout(focusStaffLoadFromFolderButton, 0);
     });
   }
-  Array.from(document.querySelectorAll('.modal')).forEach((modalEl) => enableModalDragResize(modalEl));
+  const resizableDialogSelector='.modal, dialog, [role="dialog"], [role="alertdialog"]';
+  document.querySelectorAll(resizableDialogSelector).forEach(enableModalDragResize);
+  const dialogResizeObserver=new MutationObserver(records=>{
+    for(const record of records)for(const node of record.addedNodes){
+      if(!(node instanceof Element))continue;
+      if(node.matches(resizableDialogSelector))enableModalDragResize(node);
+      node.querySelectorAll(resizableDialogSelector).forEach(enableModalDragResize);
+    }
+  });
+  dialogResizeObserver.observe(document.body,{childList:true,subtree:true});
 
   // Sidebars + main content resize handles (drag any border).
   try {

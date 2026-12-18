@@ -706,9 +706,13 @@
       "BIT317",
       "BIT315",
       "BIT318",
-      "BIT355"
+      "BIT355",
+      "BIT316"
     ],
-    "semester2Only": []
+    "semester2Only": [
+      "BIT217",
+      "BIT319"
+    ]
   },
   "timeSlots": {
     "AM": {

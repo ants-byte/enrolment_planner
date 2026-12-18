@@ -16556,7 +16556,25 @@ html:has(#container.planner-grid-popped-out) { overflow: hidden; scrollbar-gutte
 #summer-student-tables .summer-student-heading { position: sticky; top: 0; left: 0; z-index: 5; background: var(--panel-bg, #fff); padding: 6px 0; }
 .summer-student-heading h3 { margin: 0; }
 .summer-table-wrap { max-height: none; max-width: none; overflow: visible; }
+.demand-summary-tables { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.demand-summary-tables > section { min-width:0; }
+.demand-table { width:100%; border-collapse:collapse; }
+.staff-table-wrap .demand-table th { background:#223f50; color:#fff; }
+.demand-table td { white-space:normal; overflow-wrap:anywhere; }
+.demand-filters { margin:16px 0; }
+.demand-filters label { display:block; }
+.demand-assume { display:flex; align-items:flex-start; gap:10px; }
+.demand-assumed { color:var(--updating-green,#15803d); }
+.demand-assume input,.demand-filters input { width:18px; height:18px; flex:0 0 18px; }
+#demand-assumptions .staff-graduate-warning { margin:8px 0 0 28px; }
+@media (max-width:1000px) { .demand-summary-tables { grid-template-columns:1fr; } }
 .summer-planner-table { table-layout: fixed; }
+.student-timetable-problems h4 { margin:14px 0 4px; }
+.student-timetable-problems-dialog { max-height:calc(100dvh - 24px); max-width:calc(100vw - 24px); }
+.student-timetable-problems-dialog > [role="status"]:empty { display:none; }
+.student-timetable-problems ul { list-style:none; margin:4px 0 10px; padding-left:24px; }
+.student-timetable-problems > div { margin-left:24px; }
+.student-timetable-problems h4 + p { margin:4px 0 10px 24px; }
 .summer-planner-table td { white-space: normal; overflow-wrap: anywhere; }
 .summer-planner-table th { top: var(--summer-heading-height, 0px); z-index: 3; }
 :is(#staff-workbook-modal, #planning-modal) #summer-student-tables .summer-planner-table th { top: var(--summer-heading-height, 0px); }
