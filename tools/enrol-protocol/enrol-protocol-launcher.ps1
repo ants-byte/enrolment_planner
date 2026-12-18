@@ -657,7 +657,7 @@ function Write-CtStatus {
       locations = $locations
       error = $ErrorMessage
     }
-    $payload | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $StatusPath -Encoding UTF8
+    $payload | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $StatusPath -Encoding UTF8
   } catch {
     return
   }

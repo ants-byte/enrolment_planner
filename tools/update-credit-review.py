@@ -329,6 +329,21 @@ def xml_value(cell, strings):
     return value
 
 
+def column_number(name):
+    value = 0
+    for letter in name:
+        value = value * 26 + ord(letter) - 64
+    return value
+
+
+def column_name(number):
+    result = ''
+    while number:
+        number, remainder = divmod(number - 1, 26)
+        result = chr(65 + remainder) + result
+    return result
+
+
 def prepare(source, roots, output, apply=False, review_path=None, credits_only=False):
     if review_path:
         previous=json.loads(review_path.read_text(encoding='utf-8'))
@@ -350,22 +365,55 @@ def prepare(source, roots, output, apply=False, review_path=None, credits_only=F
         strings = [''.join(node.itertext()) for node in ET.fromstring(archive.read('xl/sharedStrings.xml'))]
         crt = ET.fromstring(archive.read(paths['CRT']))
         cells = {'CRT': {}, 'EmailLists': {}}
-        for column, label in zip('RSTUV', ['Proposed credit codes', 'Credit document', 'Amendment codes', 'Amendment document', 'Credits uncertainty']):
+        labels = ['Proposed credit codes', 'Credit document', 'Amendment codes', 'Amendment document', 'Credits uncertainty']
+        header = crt.find("m:sheetData/m:row[@r='7']", NS)
+        headers = {column_number(re.sub(r'\d+', '', cell.get('r'))): xml_value(cell, strings).strip() for cell in header} if header is not None else {}
+        occupied = {number for number, value in headers.items() if value}
+        review_number = next((number for number, value in headers.items() if value == 'Review Student ID'), None)
+        existing_outputs = {label: next((number for number, value in headers.items() if value == label and (review_number is None or number < review_number)), None) for label in labels}
+        cursor = max(18, max((number for number in occupied if review_number is None or number < review_number), default=17) + 1)
+        outputs = []
+        for label in labels:
+            number = existing_outputs[label]
+            if number is None:
+                while cursor in occupied:
+                    cursor += 1
+                if review_number is not None and cursor >= review_number:
+                    raise RuntimeError('No free credit-review output column before the by-ID lookup data; review the CRT sheet layout.')
+                number = cursor
+                occupied.add(number)
+                cursor += 1
+            outputs.append(column_name(number))
+        if review_number is None:
+            review_number = max(column_number(column) for column in outputs) + 1
+        lookup = [column_name(review_number)]
+        occupied.add(review_number)
+        cursor = review_number + 1
+        for label in labels:
+            number = next((number for number, value in headers.items() if number > review_number and value == label), None)
+            if number is None:
+                while cursor in occupied:
+                    cursor += 1
+                number = cursor
+                occupied.add(number)
+                cursor += 1
+            lookup.append(column_name(number))
+        for column, label in zip(outputs, labels):
             cells['CRT'][column + '7'] = {'value': label}
         matched = set()
-        # Store scan data by ID outside the Power Query table. Lookups stay aligned
-        # if Refresh All reorders its rows; proposed credits are never approved here.
-        for column, label in zip(['W','X','Y','Z','AA','AB'], ['Review Student ID','Proposed credit codes','Credit document','Amendment codes','Amendment document','Credits uncertainty']):
+        # Discover columns by header so an inserted Links column cannot shift histories or destroy links.
+        for column, label in zip(lookup, ['Review Student ID'] + labels):
             cells['CRT'][column+'7']={'value':label}
         for number, (student_id, entry) in enumerate(sorted(review.items()), 8):
             proposed=entry['proposed'];amendments=entry['amendments']
-            for column, value in zip(['W','X','Y','Z','AA','AB'], [student_id, ', '.join(proposed['codes']) if proposed else '', proposed['path'] if proposed else '', '\n'.join(doc['description'] for doc in amendments), '\n'.join(doc['path'] for doc in amendments), json.dumps(entry['uncertainty']) if entry.get('uncertainty') else '']):
+            values = [student_id, ', '.join(proposed['codes']) if proposed else '', proposed['path'] if proposed else '', '\n'.join(doc['description'] for doc in amendments), '\n'.join(doc['path'] for doc in amendments), json.dumps(entry['uncertainty']) if entry.get('uncertainty') else '']
+            for column, value in zip(lookup, values):
                 cells['CRT'][column+str(number)]={'value':value}
         lookup_end=max(8,len(review)+7)
         for row in crt.findall('m:sheetData/m:row', NS):
             number=int(row.get('r'))
-            if number>lookup_end and row.find(f"m:c[@r='W{number}']",NS) is not None:
-                for column in ['W','X','Y','Z','AA','AB']:
+            if (number>lookup_end or not review) and row.find(f"m:c[@r='{lookup[0]}{number}']",NS) is not None:
+                for column in lookup:
                     cells['CRT'][column+str(number)]={'value':''}
         for row in crt.findall('m:sheetData/m:row', NS):
             number = int(row.get('r'))
@@ -373,13 +421,11 @@ def prepare(source, roots, output, apply=False, review_path=None, credits_only=F
                 continue
             student_id = xml_value(row.find(f"m:c[@r='D{number}']", NS), strings).lstrip('sS').zfill(7)
             data = review.get(student_id)
-            proposed = data.get('proposed') if data else None
-            amendments = data.get('amendments', []) if data else []
             if data:
                 matched.add(student_id)
             if re.fullmatch(r'\d{7}',student_id) and student_id!='0000000':
-                for column, source_column in zip('RSTUV',['X','Y','Z','AA','AB']):
-                    cells['CRT'][column+str(number)]={'formula':f'=IF(D{number}="","",_xlfn.XLOOKUP(TEXT(IFERROR(--D{number},0),"0000000"),$W$8:$W${lookup_end},${source_column}$8:${source_column}${lookup_end},"",0))'}
+                for column, source_column in zip(outputs,lookup[1:]):
+                    cells['CRT'][column+str(number)]={'formula':f'=IF(D{number}="","",_xlfn.XLOOKUP(TEXT(IFERROR(--D{number},0),"0000000"),${lookup[0]}$8:${lookup[0]}${lookup_end},${source_column}$8:${source_column}${lookup_end},"",0))'}
         # Use the existing mailing semester: it already points to the previous regular term.
         graduate = 'RB_Mail_GraduatedLastSemester'
         recipient_formula = '=_xlfn.LET(_xlpm.keep,(ST_ID<>"")*(IFERROR(--ST_CPEarned,0)>=288)*(ST_LastSemester=MailingSemester)*ISNA(_xlfn.XMATCH(ST_ID,RB_ExcludedIDs,0)),_xlpm.raw,_xlfn.VSTACK(_xlfn._xlws.FILTER(_xlfn.ANCHORARRAY(StudentWorkings!$K$5),_xlpm.keep,""),_xlfn._xlws.FILTER(_xlfn.ANCHORARRAY(StudentWorkings!$J$5),_xlpm.keep,"")),_xlpm.mail,_xlfn.UNIQUE(UN_NormalizeMail(_xlpm.raw)),_xlfn._xlws.FILTER(_xlpm.mail,(_xlpm.mail<>"")*ISNUMBER(SEARCH("@",_xlpm.mail))*ISNA(_xlfn.XMATCH(_xlpm.mail,RB_ExcludedEmails,0)),""))'
@@ -473,7 +519,8 @@ def prepare(source, roots, output, apply=False, review_path=None, credits_only=F
                 if name == 'EmailLists':
                     root.find('m:dimension', NS).set('ref', 'B1:AD663')
                 else:
-                    root.find('m:dimension', NS).set('ref', 'A1:AB'+str(max(max(rows,default=7),lookup_end)))
+                    last_column=column_name(max(max(headers,default=1),column_number(re.sub(r'\d+', '', root.find('m:dimension', NS).get('ref').split(':')[-1])),*(column_number(column) for column in lookup)))
+                    root.find('m:dimension', NS).set('ref', 'A1:'+last_column+str(max(max(rows,default=7),lookup_end)))
                 changes[paths[name]] = ET.tostring(root, xml_declaration=True, encoding='UTF-8', standalone=True)
         names = workbook.find('m:definedNames', NS)
         for name, target in ([] if credits_only else [(graduate, '_xlfn.ANCHORARRAY(EmailLists!$AD$34)'), ('ChaserBatchLabels', 'EmailLists!$AA$4:$AA$58'), ('ChaserBatchRows', 'EmailLists!$AB$4:$AB$58')]):

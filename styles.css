@@ -16534,7 +16534,7 @@ html:has(#container.planner-grid-popped-out) { overflow: hidden; scrollbar-gutte
 #summer-subjects input[type=checkbox] { flex-shrink: 0; }
 #summer-category-filters:disabled { opacity: .45; }
 .summer-assumptions, .impact-assumptions { margin: 22px 0 26px; }
-#summer-assume-row, #impact-assume-row { display: flex; align-items: flex-start; gap: 10px; margin: 6px 0; padding-left: 6px; }
+#summer-assume-row, #impact-assume-row, #impact-include-new-row { display: flex; align-items: flex-start; gap: 10px; margin: 6px 0; padding-left: 6px; }
 #summer-assume, #impact-assume-pass { flex: 0 0 18px; width: 18px; height: 18px; margin: 4px 0 0; }
 #summer-assumption-note, #impact-assumption-note, .impact-assumptions .semester-preparation-notice { margin: 8px 0 6px 34px; }
 #summer-assumption-note.summer-assumption-assumed, #impact-assumption-note, #summer-assume-row:has(#summer-assume:checked), #impact-assume-row:has(#impact-assume-pass:checked) { color: var(--updating-green, #15803d); border: 0; }

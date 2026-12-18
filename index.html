@@ -324,7 +324,7 @@ Last Modified: 11/07/2026
             <br>It's not interactive.
             <br>It may give you a clearer understanding of what's needed and where your history fits in.">Course
               Map</button>
-            <button id="open-old-codes" class="clear-button secondary dim-when-complete" type="button">Old codes</button>
+            <button id="open-old-codes" class="clear-button secondary dim-when-complete" type="button">Old codes and names</button>
 
           </div>
         </div>
@@ -1351,11 +1351,16 @@ Last Modified: 11/07/2026
   <div id="old-codes-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal old-codes-modal" role="dialog" aria-modal="true" aria-labelledby="old-codes-title">
       <div class="modal-header">
-        <div class="modal-title" id="old-codes-title">Old subject codes and names</div>
-        <button class="modal-close" id="close-old-codes" aria-label="Close old codes">X</button>
+        <div class="modal-title" id="old-codes-title">Old codes and names</div>
+        <button class="modal-close" id="close-old-codes" aria-label="Close old codes and names">X</button>
       </div>
       <div class="modal-body">
         <div class="old-codes-table-wrap">
+          <h3 class="ancient-codes-heading">New stream names, 2027</h3>
+          <table class="old-codes-table">
+            <thead><tr><th>Previous stream name</th><th>2027 stream name</th></tr></thead>
+            <tbody id="old-stream-names-table-body"></tbody>
+          </table>
           <h3 class="ancient-codes-heading">Pre 2027</h3>
           <table class="old-codes-table">
             <thead><tr><th>2026 subjects</th><th>Current subjects</th></tr></thead>
@@ -1832,7 +1837,7 @@ Last Modified: 11/07/2026
           Create</button>
         <div class="course-map-information-actions">
           <button id="course-map-old-codes" class="clear-button secondary course-map-old-codes" type="button"
-            data-tooltip-html="Show old subject codes and their current replacements.">Old codes</button>
+            data-tooltip-html="Show old subject codes, names and stream names with their current replacements.">Old codes and names</button>
           <button id="course-map-full-semester-timetable"
             class="clear-button secondary course-map-full-semester-timetable" type="button"
             data-tooltip-html="Open the full semester timetable, not just the selected subjects.">Semester
