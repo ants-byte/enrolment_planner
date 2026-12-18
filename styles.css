@@ -16535,7 +16535,7 @@ html:has(#container.planner-grid-popped-out) { overflow: hidden; scrollbar-gutte
 #summer-category-filters:disabled { opacity: .45; }
 .summer-assumptions, .impact-assumptions { margin: 22px 0 26px; }
 #summer-assume-row, #impact-assume-row, #impact-include-new-row { display: flex; align-items: flex-start; gap: 10px; margin: 6px 0; padding-left: 6px; }
-#summer-assume, #impact-assume-pass { flex: 0 0 18px; width: 18px; height: 18px; margin: 4px 0 0; }
+#summer-assume, #impact-assume-pass, #impact-include-new { flex: 0 0 18px; width: 18px; height: 18px; margin: 4px 0 0; }
 #summer-assumption-note, #impact-assumption-note, .impact-assumptions .semester-preparation-notice { margin: 8px 0 6px 34px; }
 #summer-assumption-note.summer-assumption-assumed, #impact-assumption-note, #summer-assume-row:has(#summer-assume:checked), #impact-assume-row:has(#impact-assume-pass:checked) { color: var(--updating-green, #15803d); border: 0; }
 #summer-assume-row:has(#summer-assume:not(:checked)), #impact-assume-row:has(#impact-assume-pass:not(:checked)) { font-weight: 700; }
@@ -16569,9 +16569,22 @@ html:has(#container.planner-grid-popped-out) { overflow: hidden; scrollbar-gutte
 :is(#staff-workbook-modal, #planning-modal) .summer-remaining-cell button { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; padding: 0; }
 .summer-planner-popup { width: min(1500px,90vw); max-height: 85vh; box-sizing: border-box; overflow: hidden; padding: 20px; border: 1px solid #8292a6; border-radius: 6px; background: #fff; color: #183047; }
 .summer-planner-popup[open] { display: flex; flex-direction: column; }
+.staff-impact-popup { height: min(800px,75dvh); min-width: min(460px,calc(100vw - 16px)); min-height: 260px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
+.staff-impact-popup .staff-impact-header { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-bottom: 12px; padding: 0; }
+.staff-impact-header h3 { flex: 1; margin: 0; }
+.staff-impact-header button { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; padding: 0 !important; }
+.staff-impact-maximise .dialog-restore-icon, .staff-impact-maximise[aria-pressed="true"] .dialog-maximise-icon { display: none; }
+.staff-impact-maximise[aria-pressed="true"] .dialog-restore-icon { display: inline; }
+.staff-impact-popup.is-maximized { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100dvh !important; max-width: none !important; max-height: none !important; margin: 0 !important; transform: none !important; border-radius: 0; }
+.staff-impact-popup.is-maximized > .modal-resize-handle { display: none; }
+.staff-impact-popup > .summer-popup-content { display: flex; flex-direction: column; }
+.staff-impact-popup .staff-table-wrap { flex: 1; min-height: 0; max-height: none; overflow: auto; }
+.timetable-student-impact-table th button { color: inherit !important; background: transparent !important; border: 0 !important; padding: 0 !important; text-align: left; font: inherit; font-weight: inherit; }
+.timetable-student-impact-table td { vertical-align: top; overflow-wrap: anywhere; }
 .summer-planner-popup > h3 { flex-shrink: 0; margin-top: 0; }
 .summer-popup-content { min-height: 0; overflow: auto; flex: 1 1 auto; }
 .summer-popup-footer { flex-shrink: 0; justify-content: flex-start; margin-top: 10px; }
+.summer-popup-footer [data-implement-solution], #impact-optional-timetable { border-color: #79baff !important; box-shadow: inset 0 0 0 2px #79baff; outline: none !important; }
 body:has(#student-id-input:not(:placeholder-shown)) #toggle-optional-timetable[aria-pressed="true"] {
   border: 3px solid #ff7900;
 }
@@ -16650,6 +16663,7 @@ body:has(#student-id-input:not(:placeholder-shown)) #toggle-optional-timetable[a
 .timetable-delay-summary { color: #8b0000 !important; }
 .update-in-progress :is(strong,b) { font-weight: 400; }
 .update-in-progress::before { content: ''; display: inline-block; width: .9em; height: .9em; margin-right: .55em; vertical-align: -.12em; border: .14em solid currentColor; border-right-color: transparent; border-radius: 50%; animation: staff-status-spin .8s linear infinite; will-change: transform; }
+.update-in-progress.worker-progress::before { animation: none; transform: rotate(var(--worker-progress-angle, 0deg)); transition: transform .18s linear; }
 .drop-zone-spinner::after { border-color: var(--updating-green); border-top-color: transparent; }
 .student-summary-ct-spinner { border-color: #15803d55; border-top-color: var(--updating-green); }
 #course-map-modal .course-map-load-files-top.is-loading::after,
