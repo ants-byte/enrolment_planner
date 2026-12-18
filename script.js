@@ -34323,8 +34323,9 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const hasManualSelections = plannedCount > 0;
     const historyChanged = planningSemesterOffset === 0 && loadedStudentSnapshot
       && courseMapHistoryFingerprint(captureStudentSnapshot()) !== courseMapHistoryFingerprint(loadedStudentSnapshot);
-    const isFullyGraduated = remainingCount === 0 && plannedCount === 0 && completedTotal >= totalSubjects;
-    const isRecordGraduated = !historyChanged && isActiveStudentGraduated();
+    const graduationReady = !!semesterConfig && totalSubjects > 0;
+    const isFullyGraduated = graduationReady && remainingCount === 0 && plannedCount === 0 && completedTotal >= totalSubjects;
+    const isRecordGraduated = graduationReady && !historyChanged && isActiveStudentGraduated();
     const historyGraduated = isFullyGraduated || isRecordGraduated;
     const hideElectives = historyGraduated && planningSemesterOffset === 0;
     [electivesGrid, electivesLabel].forEach(section => {
@@ -37465,7 +37466,8 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       use.textContent=optionalTimetable?'Update alternate timetable':'Use alternate timetable';
       use.hidden=!pending;
       restore.hidden=staffTool!=='impact'||!optionalTimetable;
-      restore.disabled=!optionalTimetableActive;
+      restore.textContent=button.textContent;
+      restore.setAttribute('aria-pressed',String(optionalTimetableActive));
       use.parentElement.hidden=use.hidden&&restore.hidden;
     }
   };
@@ -37848,7 +37850,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       alternateActions.querySelector('#impact-optional-timetable').addEventListener('click',()=>{
         try{useAlternateTimetable(readTimetableChanges().changes);}catch(error){staffToolStatus(error.message);}
       });
-      alternateActions.querySelector('#impact-original-timetable').addEventListener('click',()=>setAlternateTimetableActive(false));
+      alternateActions.querySelector('#impact-original-timetable').addEventListener('click',()=>setAlternateTimetableActive(!optionalTimetableActive));
     }
     syncOptionalTimetableButton();
     staffToolsContent.querySelector('.impact-settings').append(document.getElementById('impact-change-settings'));
