@@ -405,9 +405,9 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
                 } catch { copy.textContent = 'Copy unavailable'; }
                 window.setTimeout(() => { copy.textContent = 'Copy timetable'; }, 2000);
               });
-              const email = document.createElement('a'); email.textContent = 'Email selection to enrol_bit';
-              email.href = `mailto:enrol_bit@melbournepolytechnic.edu.au?subject=${encodeURIComponent('Subject selection')}&body=${encodeURIComponent('My proposed subject selection:\n\n' + plain)}`;
-              actions.append(copy, email, document.createTextNode(' (enrol_bit@melbournepolytechnic.edu.au)')); bubble.append(actions);
+              const email = document.createElement('a'); email.textContent = 'Email selection to Antony';
+              email.href = `mailto:antonydiserio@melbournepolytechnic.edu.au?subject=${encodeURIComponent('Subject selection')}&body=${encodeURIComponent('My proposed subject selection:\n\n' + plain)}`;
+              actions.append(copy, email, document.createTextNode(' (antonydiserio@melbournepolytechnic.edu.au)')); bubble.append(actions);
             }
           } else if (lines[i].startsWith('If you are unsure how to do this manually,')) {
             const [before, after = ''] = lines[i].split('Instructions');
@@ -36446,24 +36446,35 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const codes = value => (String(value || '').match(/\b(?:BIT|USE)\d{3}\b/gi) || []).map(code => resolveLegacyCode(code).mapped);
     const parsed = parseManualEntriesFromText(String(record.Results_List || ''));
     const completed = new Set(codes(record.Passed_subjects));
-    const history = record.Raw_History?.length ? record.Raw_History.map(row => ({ id: row['Enrolment Unit'], result: row['Result ID'], date: row['Result Date'] })) : parsed.resultEntries;
+    const history = record.Raw_History?.length ? record.Raw_History.map(row => ({ id: row['Enrolment Unit'], result: row['Result ID'], date: row['Result Date'], year:row.Year, period:row.CN })) : parsed.resultEntries;
     history.filter(row => getGradeStatus(row.result) === 'pass').forEach(row => codes(row.id).forEach(code => completed.add(code)));
     const current = new Map(parsed.currentEntries);
     for (const [code, meta] of parseCurrentEntriesFromResults(String(record.Results_List || ''))) current.set(code, meta);
+    for(const entry of history){
+      if(String(entry.result||'').trim()&&!isCurrentEnrolmentGrade(entry.result))continue;
+      const year=Number(entry.year),period=String(entry.period||'').trim().toUpperCase();
+      const periodIndex=Number.isInteger(year)&&year>=1900&&year<=2100
+        ?year*2+(period==='S1'?0:period==='S2'?1:['SS','CS'].includes(period)?1.5:NaN):NaN;
+      for(const code of codes(entry.id)){
+        const previous=current.get(code)||{};
+        current.set(code,{...previous,result:entry.result||previous.result||'',date:entry.date||previous.date||'',...(Number.isFinite(periodIndex)?{periodIndex}:{})});
+      }
+    }
+    const currentPeriod=meta=>meta.periodIndex??getStudySemesterInfoFromDate(getGradeDateValue(meta.date))?.index;
     for (const [code, meta] of current) if (completed.has(code) || isWithdrawGrade(meta.result)) current.delete(code);
     const pendingBeforeStart = [...current].filter(([, meta]) => {
-      const term = getStudySemesterInfoFromDate(getGradeDateValue(meta.date));
-      return term && term.index < start && !isWithdrawGrade(meta.result);
+      const period=currentPeriod(meta);
+      return period!=null&&period<start&&!isWithdrawGrade(meta.result)&&!isCurrentEnrolmentGrade(meta.result);
     }).map(([code]) => code);
     const rawMajor = studentDetailValue(record, 'Major', 'Major stream', 'Selected major', 'Specialisation').trim();
     const major = /^(SD|ISD)$/i.test(rawMajor) || /software/i.test(rawMajor) ? 'SD'
       : /^(BA|ADA)$/i.test(rawMajor) || /analytics|business analysis/i.test(rawMajor) ? 'BA'
       : /^(NS|CS)$/i.test(rawMajor) || /cyber|network security/i.test(rawMajor) ? 'NS' : '';
     const previous = getCreditValidationSemester().index;
-    const recent = isCreditValidationStudent(record, previous) || parseInStrataCodes(record.Strata_Enrolment_Subjects).length>0 || [...current.values()].some(meta=>{const index=getStudySemesterInfoFromDate(getGradeDateValue(meta.date))?.index;return index===previous||index===start;});
+    const recent = isCreditValidationStudent(record, previous) || parseInStrataCodes(record.Strata_Enrolment_Subjects).length>0 || [...current.values()].some(meta=>{const index=currentPeriod(meta);return index>=previous&&index<=start;});
     return { id: getStudentRecordId(record), name: [record.Family_Name, record.Given_Name].filter(Boolean).join(', '),
       major, rawMajor, completed, pendingBeforeStart, recent, hasHistory: history.length > 0 || completed.size > 0,
-      current: [...new Set([...current.keys(),...parseInStrataCodes(record.Strata_Enrolment_Subjects).filter(code=>!completed.has(code))])], currentAtStart: [...current].filter(([,meta]) => getStudySemesterInfoFromDate(getGradeDateValue(meta.date))?.index === start).map(([code])=>code),
+      current: [...new Set([...current.keys(),...parseInStrataCodes(record.Strata_Enrolment_Subjects).filter(code=>!completed.has(code))])], currentAtStart: [...current].filter(([,meta]) => currentPeriod(meta) === start).map(([code])=>code),
       email: [...new Set([record.Institute_Email, record.Primary_Email].flatMap(value=>staffEmails(value || '')))].join('; '), proposedCredits: creditReviewDetails(record).unprocessed };
   };
   let timetableIncludeProspective=false;
@@ -36516,9 +36527,9 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       if(isNew){
         credits=review.proposed.length?review.proposed:[...student.completed];
         creditSource=credits.length?'Workbook credit history':'';
-        if(!credits.length){
-          credits=isCiv?['BIT105','BIT121']:isFmp?(semesterConfig.creditAndArticulation?.codeEntryPresets?.fmpAssociateDegree||[]):[];
-          if(credits.length)creditSource='Assumed articulation credits for planning';
+        if(!credits.length&&(isCiv||isFmp||isDanford||hasCreditFolder)){
+          creditSource='Credit assessment pending; no credits assumed';
+          planningWarning='Credit entitlement is unconfirmed. Prior study may be incomplete; use individually assessed credits, not the full articulation reference set.';
         }
         credits.forEach(code=>student.completed.add(resolveLegacyCode(code).mapped));
       }
@@ -36533,7 +36544,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       }
       const id=student.id||emails[0]&&`Email: ${emails[0]}`;
       if(!id)continue;
-      const value={...student,id,isNew,cohort,creditSource,planningCredits:credits,planningWarning,creditFolderUrl,creditsUncertainty:review.uncertainty,identityNote:student.id?'':'Applicant matched by email only; confirm their student ID and check for duplicates.'};
+      const value={...student,id,isNew,cohort,creditSource,planningCredits:credits,planningWarning,creditFolderUrl,creditsUncertainty:planningWarning?{...review.uncertainty,reasons:[...(review.uncertainty?.reasons||[]),planningWarning],folder:review.uncertainty?.folder||folder||''}:review.uncertainty,identityNote:student.id?'':'Applicant matched by email only; confirm their student ID and check for duplicates.'};
       const previous=unique.get(id);
       if(previous){
         value.completed.forEach(code=>previous.completed.add(code));
@@ -36547,7 +36558,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const notes=[];
     if(assumePassing&&students.some(student=>student.pendingBeforeStart?.length))notes.push('It is assumed all current enrolments dated before the effective semester will be passed.');
     const arrivals=students.filter(student=>student.isNew);
-    if(arrivals.length)notes.push(`${arrivals.length} potential new arrivals and their workbook or assumed credit transfers were taken into account. Articulation defaults are planning assumptions, not recorded credit approvals.`);
+    if(arrivals.length)notes.push(`${arrivals.length} potential new arrivals and their available workbook credit transfers were taken into account. Full articulation credit sets are not assumed; missing assessments and document uncertainties require review.`);
     return notes;
   };
   const timetablePlanningCreditUncertainties=students=>students.filter(student=>student.isNew&&student.creditsUncertainty).map(student=>({id:student.id,name:student.name,uncertainty:student.creditsUncertainty}));
