@@ -16603,6 +16603,9 @@ html:has(#container.planner-grid-popped-out) { overflow: hidden; scrollbar-gutte
 .staff-impact-popup .staff-table-wrap { flex: 1; min-height: 0; max-height: none; overflow: auto; }
 .timetable-student-impact-table th button { color: inherit !important; background: transparent !important; border: 0 !important; padding: 0 !important; text-align: left; font: inherit; font-weight: inherit; }
 .timetable-student-impact-table td { vertical-align: top; overflow-wrap: anywhere; }
+.timetable-student-details .impact-subject-unavailable { color: #777; font-style: italic; }
+.timetable-student-details .impact-subject-conflict { color: #b85c00; }
+.timetable-student-details .impact-history-current { font-weight: bold; }
 .summer-planner-popup > h3 { flex-shrink: 0; margin-top: 0; }
 .summer-planner-popup > .timetable-solution-title { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .summer-popup-content { min-height: 0; overflow: auto; flex: 1 1 auto; }
