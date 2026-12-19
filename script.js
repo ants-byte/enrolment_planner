@@ -34776,6 +34776,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const input = cell.querySelector('textarea,input');
     if (input) return input.value;
     const clone = cell.cloneNode(true);
+    clone.querySelectorAll('.timetable-student-details-link').forEach(node => node.replaceWith(document.createTextNode(node.textContent)));
     clone.querySelectorAll('button,datalist,[data-copy-exclude]').forEach(node => node.remove());
     clone.querySelectorAll('br').forEach(node => node.replaceWith(document.createTextNode('\n')));
     return clone.textContent.trim();
@@ -36608,6 +36609,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       [...new Set([...core,...majors[major]])].filter(code=>!completed.has(code)).length+
       Math.max(0,electiveLimit-useCount-electiveCodes(completed,major).length)]));
     return {core,majors,possible,locked,counts,remaining,useCount,warning,
+      majorCheck:capstoneStarted&&!locked&&possible.length>0&&!student.major,
       completeCount:[...completed].filter(code=>config.subjects[code] || /^USE\d{3}$/.test(code)).length};
   }
   function vetTimetablePlan(config,changes,semester) {
@@ -36788,13 +36790,14 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     if(loadOnly){
       const relevant=streams.filter(stream=>profile.locked?stream.major===profile.locked:student.major?stream.major===student.major:true);
       const deficit=relevant.length?Math.min(...relevant.map(stream=>Math.max(0,stream.target-stream.maxConfirmedLoad))):4;
-      return {satisfied:!profile.warning&&relevant.length>0&&deficit===0,deficit:profile.warning?Math.max(1,deficit):deficit,streams:relevant};
+      const blockingWarning=profile.warning&&!profile.majorCheck;
+      return {satisfied:!blockingWarning&&relevant.length>0&&deficit===0,deficit:blockingWarning?Math.max(1,deficit):deficit,streams:relevant};
     }
     const combine=key=>[...new Set(streams.flatMap(stream=>stream[key]))];
     const depth=(code,path=new Set())=>{if(done.has(code)||path.has(code))return 0;const next=new Set(path);next.add(code);return 1+Math.max(0,...(config.subjects[code]?.prerequisites||[]).map(pre=>depth(pre,next)));};
     const remaining=profile.possible.length?Math.min(...profile.possible.map(major=>profile.remaining[major])):null;
     const options=[...new Set([...combine('core'),...combine('majorCodes'),...combine('electives')])],maxLoad=Math.max(0,...streams.map(s=>s.maxLoad)),maxConfirmedLoad=Math.max(0,...streams.map(s=>s.maxConfirmedLoad)),target=Math.min(4,remaining??4),problems=[];
-    if(profile.warning)problems.push(profile.warning);
+    if(profile.warning&&!profile.majorCheck)problems.push(profile.warning);
     if(remaining>=4&&options.length<4)problems.push(`Only ${options.length} Semester Options for ${remaining} subjects remaining; fewer than four subjects can be selected`);
     if(remaining>=4&&maxLoad<4||remaining>0&&maxLoad===0)problems.push(`The largest valid clash-free selection is ${maxLoad} of ${target} needed this semester. Clashes, corequisites, capstone entry rules and elective capacity are included`);
     const intendedLoad=Math.min(maxLoad,target);
@@ -37125,6 +37128,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     return [...new Set(problems)];
   };
   const deliveryTimetableReview=row=>{
+    if(row.profile.majorCheck)return {label:'Check major',details:[row.profile.warning]};
     if(!deliveryTimetableDelayed(row))return null;
     const delayed=row.profile.possible.filter(major=>{
       const ideal=row.completion.ideal?.[major],actual=row.completion.after?.[major];
@@ -37255,12 +37259,16 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const rows=visibleDeliveryImpact(),columns=deliveryImpactColumns().filter(({key})=>!deliveryImpactHiddenColumns.has(key));
     document.getElementById('impact-results').innerHTML=`<div class="staff-table-wrap"><table class="delivery-impact-table"><thead><tr>${columns.map(({key,label})=>`<th scope="col" aria-sort="${deliveryImpactSort.key===key?deliveryImpactSort.descending?'descending':'ascending':'none'}"><button type="button" data-impact-sort="${key}" data-column-label="${escapeHtml(label)}">${escapeHtml(label)} ${deliveryImpactSort.key===key?deliveryImpactSort.descending?'▼':'▲':'↕'}</button></th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr${deliveryTimetableDelayed(row)?' class="timetable-delayed"':''}>${columns.map(({key})=>{
       const value=deliveryImpactCell(row,key),title=key==='remaining'?row.remainingEstimateNote||'':key==='complete'?[...row.completed].join(', '):['NS','BA','SD'].includes(key)?row.profile.majors[key].filter(code=>row.completed.has(code)).join(', '):'';
-      return `<td data-impact-cell="${key}"${title?` title="${escapeHtml(title)}"`:''}${key==='email'?' class="delivery-impact-email"':key==='semesterOptions'&&String(value).startsWith('!')?' class="subject-options-shortfall"':''}><div class="staff-cell-preview">${key==='problem'?`<span data-impact-problem="${escapeHtml(row.id)}" data-has-problem="${value!=='No'}" role="button" tabindex="0" title="Double-click for timetable problem details">${value}</span>`:key==='creditsUncertainty'&&row.creditsUncertainty?`<button type="button" data-credit-uncertainty="${escapeHtml(row.id)}">uncertain</button>`:key==='cohort'&&row.isNew&&row.creditFolderUrl?`<a href="${escapeHtml(row.creditFolderUrl)}" target="_blank" rel="noopener">${escapeHtml(String(value))}</a>`:key==='email'?String(value).split('; ').map(escapeHtml).join('; <br>'):!row.completion&&['finishBefore','finishAfter'].includes(key)?`<span class="update-in-progress">${escapeHtml(String(value))}</span>`:escapeHtml(String(value))}</div><button type="button" data-impact-expand data-copy-exclude hidden aria-expanded="false" aria-label="Show all contents">&hellip;</button></td>`;
+      return `<td data-impact-cell="${key}"${title?` title="${escapeHtml(title)}"`:''}${key==='email'?' class="delivery-impact-email"':key==='semesterOptions'&&String(value).startsWith('!')?' class="subject-options-shortfall"':''}><div class="staff-cell-preview">${key==='id'?`<button type="button" class="timetable-student-details-link" data-student-impact-details="${escapeHtml(row.id)}" aria-haspopup="dialog">${escapeHtml(String(value))}</button>`:key==='problem'?`<span data-impact-problem="${escapeHtml(row.id)}" data-has-problem="${value!=='No'}" role="button" tabindex="0" title="Double-click for timetable problem details">${value}</span>`:key==='creditsUncertainty'&&row.creditsUncertainty?`<button type="button" data-credit-uncertainty="${escapeHtml(row.id)}">uncertain</button>`:key==='cohort'&&row.isNew&&row.creditFolderUrl?`<a href="${escapeHtml(row.creditFolderUrl)}" target="_blank" rel="noopener">${escapeHtml(String(value))}</a>`:key==='email'?String(value).split('; ').map(escapeHtml).join('; <br>'):!row.completion&&['finishBefore','finishAfter'].includes(key)?`<span class="update-in-progress">${escapeHtml(String(value))}</span>`:escapeHtml(String(value))}</div><button type="button" data-impact-expand data-copy-exclude hidden aria-expanded="false" aria-label="Show all contents">&hellip;</button></td>`;
     }).join('')}</tr>`).join('')}</tbody></table></div>`;
     staffChaserSelectionAnchor=null;
     document.getElementById('impact-emails').disabled=!rows.some(deliveryImpactChanged);
     document.querySelectorAll('#impact-results [data-impact-sort]').forEach(button=>button.addEventListener('click',()=>{
       deliveryImpactSort={key:button.dataset.impactSort,descending:deliveryImpactSort.key===button.dataset.impactSort && !deliveryImpactSort.descending};renderDeliveryImpactRows();
+    }));
+    document.querySelectorAll('#impact-results [data-student-impact-details]').forEach(button=>button.addEventListener('click',()=>{
+      const row=deliveryImpactReport.find(student=>student.id===button.dataset.studentImpactDetails);
+      if(row&&timetableValidation)showTimetableStudentDetails(row.id,timetableImpactStudentDetails(row,semesterConfig,timetableValidation,document.getElementById('impact-start').value%2===0?'S1':'S2'));
     }));
     document.querySelectorAll('#impact-results [data-impact-problem]').forEach(cell=>{
       const explain=event=>{event.preventDefault();event.stopPropagation();const row=deliveryImpactReport.find(student=>student.id===cell.dataset.impactProblem);if(row)showDeliveryTimetableProblem(row);};
@@ -37696,6 +37704,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const completed=new Set([...student.completed,...current]);
     const assumed={...student,completed,current:[]},profile=deliveryImpactMajorProfile(assumed,config);
     const validation=analyseTimetableStudent(assumed,config,audit,semester);
+    const clashes=analyseTimetableStudent(student,config,audit,semester).clashes;
     const triage=triageRecords.get(student.id)||{};
     const wanted=parseInStrataCodes(studentDetailValue(record,'Subjects wanted','Selected subjects','Subjects this semester')||triage.onSharePoint||'');
     const offered=Object.fromEntries(audit.active.map(unit=>[unit.code,unit]));
@@ -37718,7 +37727,12 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     current.filter(code=>!rows.some(row=>row.current&&resolveLegacyCode(row.id).mapped===code)).forEach(id=>rows.push({id,current:true}));
     const historyHtml=rows.length?`<table><thead><tr><th>Code</th><th>Name</th><th>Result</th><th>Result date</th></tr></thead><tbody>${rows.map(row=>`<tr${row.current?' class="impact-history-current"':''}>${[row.id,getSubjectName(row.id),row.result||'',row.current?'pending':row.date||''].map(value=>`<td>${escapeHtml(String(value))}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'';
     const recorded=record.Student_IDs_Unique?deliveryImpactStudent(record,0).completed:student.completed;
-    return {available:validation.semesterOptions,completed:deliveryImpactMajorProfile({...student,completed:new Set([...recorded,...(student.planningCredits||[])])},config).completeCount,html:summary+section('Subjects wanted this semester',wantedHtml)+section('Failed subjects',[...failures].map(([code,count])=>`<div>${line(code)} — failed ${count} time${count===1?'':'s'}</div>`).join(''))+section('Credits provided',list(credits))+section('Current enrolment — pass assumed',list(current))+section('Student history',historyHtml)};
+    return {available:validation.semesterOptions,completed:deliveryImpactMajorProfile({...student,completed:new Set([...recorded,...(student.planningCredits||[])])},config).completeCount,html:summary+section('Conflicting subjects',clashes.map(issue=>`<div>${escapeHtml(issue)}</div>`).join(''))+section('Subjects wanted this semester',wantedHtml)+section('Failed subjects',[...failures].map(([code,count])=>`<div>${line(code)} — failed ${count} time${count===1?'':'s'}</div>`).join(''))+section('Credits provided',list(credits))+section('Current enrolment — pass assumed',list(current))+section('Student history',historyHtml)};
+  };
+  const showTimetableStudentDetails=(id,data)=>{
+    const view=summerPlannerPopup(`${id}: Student details`,data.html,'',()=>copyGraduationPanelContent(htmlToPlainText(data.html.replace(/<\/t[dh]>/gi,'\t').replace(/<\/(?:tr|div|li|h4|p)>/gi,'\n')),data.html));
+    view.dialog.classList.add('timetable-student-details');
+    enableModalDragResize(view.dialog);
   };
   const showTimetableStudentImpact=(title,students,lastColumnLabel='Problem',context)=>{
     const details=new Map();
@@ -37751,9 +37765,9 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     enableModalDragResize(popup.dialog);
     const render=()=>{
       const cols=visibleColumns(),rows=visibleRows();
-      popup.content.innerHTML=`<div class="staff-tool-controls"><label>Find student <input type="search" data-impact-student-search value="${escapeHtml(query)}" placeholder="ID, name or details"></label><span role="status">${rows.length} of ${students.length} students</span></div><div class="staff-table-wrap"><table class="timetable-student-impact-table"><thead><tr>${cols.map(([key,label])=>`<th scope="col" aria-sort="${key===sortKey?descending?'descending':'ascending':'none'}"><button type="button" data-student-impact-sort="${key}">${escapeHtml(label)} ${key===sortKey?descending?'\u25bc':'\u25b2':'\u2195'}</button></th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${cols.map(([key])=>`<td>${escapeHtml(value(row,key))}${key==='id'&&details.has(row.id)?`<br><button type="button" data-student-impact-details="${escapeHtml(row.id)}" aria-haspopup="dialog">Details</button>`:''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      popup.content.innerHTML=`<div class="staff-tool-controls"><label>Find student <input type="search" data-impact-student-search value="${escapeHtml(query)}" placeholder="ID, name or details"></label><span role="status">${rows.length} of ${students.length} students</span></div><div class="staff-table-wrap"><table class="timetable-student-impact-table"><thead><tr>${cols.map(([key,label])=>`<th scope="col" aria-sort="${key===sortKey?descending?'descending':'ascending':'none'}"><button type="button" data-student-impact-sort="${key}">${escapeHtml(label)} ${key===sortKey?descending?'\u25bc':'\u25b2':'\u2195'}</button></th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${cols.map(([key])=>`<td>${key==='id'&&details.has(row.id)?`<button type="button" class="timetable-student-details-link" data-student-impact-details="${escapeHtml(row.id)}" aria-haspopup="dialog">${escapeHtml(value(row,key))}</button>`:escapeHtml(value(row,key))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     };
-    popup.content.addEventListener('click',event=>{const detail=event.target.closest('[data-student-impact-details]');if(detail){const data=details.get(detail.dataset.studentImpactDetails);const view=summerPlannerPopup(`${detail.dataset.studentImpactDetails}: Student details`,data.html,'',()=>copyGraduationPanelContent(htmlToPlainText(data.html.replace(/<\/t[dh]>/gi,'\t').replace(/<\/(?:tr|div|li|h4|p)>/gi,'\n')),data.html));view.dialog.classList.add('timetable-student-details');return;}const button=event.target.closest('[data-student-impact-sort]');if(!button)return;const key=button.dataset.studentImpactSort;descending=key===sortKey?!descending:false;sortKey=key;render();});
+    popup.content.addEventListener('click',event=>{const detail=event.target.closest('[data-student-impact-details]');if(detail){const data=details.get(detail.dataset.studentImpactDetails);showTimetableStudentDetails(detail.dataset.studentImpactDetails,data);return;}const button=event.target.closest('[data-student-impact-sort]');if(!button)return;const key=button.dataset.studentImpactSort;descending=key===sortKey?!descending:false;sortKey=key;render();});
     popup.content.addEventListener('input',event=>{if(!event.target.matches('[data-impact-student-search]'))return;const caret=event.target.selectionStart;query=event.target.value.toLowerCase();render();const input=popup.content.querySelector('[data-impact-student-search]');input.focus();if(caret!=null)input.setSelectionRange(caret,caret);});
     const columnButton=document.createElement('button');columnButton.type='button';columnButton.textContent='Alter table columns';columnButton.setAttribute('aria-haspopup','dialog');
     columnButton.onclick=()=>{
