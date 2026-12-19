@@ -36708,6 +36708,17 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         add(`prompt-${index}`,rule.label,100000,issues);
         continue;
       }
+      if (rule.kind === 'separate_days') {
+        const group = codes(rule.codes), otherGroup = codes(rule.otherCodes);
+        const units = [...group,...otherGroup].map(code => byCode[code]).filter(Boolean);
+        const issues = [...missing([...group,...otherGroup]),...units.filter(invalid).map(unit => `${unit.code}: a valid day/time is required`)];
+        for (const code of group) for (const otherCode of otherGroup) {
+          const unit = byCode[code], other = byCode[otherCode];
+          if (unit && other && days.includes(unit.day) && unit.day === other.day) issues.push(`${code} / ${otherCode} must run on different weekdays (both on ${unit.day})`);
+        }
+        add(`prompt-${index}`,rule.label,100000,issues);
+        continue;
+      }
       if (rule.kind === 'stream_clashes') {
         const precedes = (target,code,seen=new Set()) => {
           if (seen.has(code)) return false;
@@ -37598,7 +37609,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         const check=initial.rules.find(item=>item.key===`prompt-${index}`);
         if(!check?.issues.length)return false;
         const direct=check.issues.some(issue=>issue.includes(code));
-        const group=rule.codes?.includes(code)||rule.candidates?.includes(code)||rule.kind==='stream_clashes'&&(semesterConfig.subjects[code]?.majorStreams||[]).some(stream=>rule.stream==='All'||rule.stream===stream);
+        const group=rule.codes?.includes(code)||rule.otherCodes?.includes(code)||rule.candidates?.includes(code)||rule.kind==='stream_clashes'&&(semesterConfig.subjects[code]?.majorStreams||[]).some(stream=>rule.stream==='All'||rule.stream===stream);
         if(finalAudit)return changed&&(direct||group)&&finalAudit.rules.find(item=>item.key===`prompt-${index}`)?.passed;
         return direct&&['fixed','prefer','unavailable','offering','replace'].includes(rule.kind);
       });
