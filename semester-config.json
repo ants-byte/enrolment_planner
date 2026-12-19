@@ -629,8 +629,8 @@
       "staffId": "DM"
     },
     "BIT215": {
-      "day": "Thursday",
-      "time": "AM",
+      "day": "Wednesday",
+      "time": "PM",
       "room": "TBA",
       "staffId": "YW"
     },
@@ -671,8 +671,8 @@
       "staffId": "YW"
     },
     "BIT318": {
-      "day": "Friday",
-      "time": "AM",
+      "day": "Thursday",
+      "time": "PM",
       "room": "TBA",
       "staffId": "NQ"
     }
