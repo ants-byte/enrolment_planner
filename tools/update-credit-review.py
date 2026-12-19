@@ -404,9 +404,11 @@ def prepare(source, roots, output, apply=False, review_path=None, credits_only=F
         # Discover columns by header so an inserted Links column cannot shift histories or destroy links.
         for column, label in zip(lookup, ['Review Student ID'] + labels):
             cells['CRT'][column+'7']={'value':label}
+        review_values = {}
         for number, (student_id, entry) in enumerate(sorted(review.items()), 8):
             proposed=entry['proposed'];amendments=entry['amendments']
             values = [student_id, ', '.join(proposed['codes']) if proposed else '', proposed['path'] if proposed else '', '\n'.join(doc['description'] for doc in amendments), '\n'.join(doc['path'] for doc in amendments), json.dumps(entry['uncertainty']) if entry.get('uncertainty') else '']
+            review_values[student_id] = values[1:]
             for column, value in zip(lookup, values):
                 cells['CRT'][column+str(number)]={'value':value}
         lookup_end=max(8,len(review)+7)
@@ -424,8 +426,8 @@ def prepare(source, roots, output, apply=False, review_path=None, credits_only=F
             if data:
                 matched.add(student_id)
             if re.fullmatch(r'\d{7}',student_id) and student_id!='0000000':
-                for column, source_column in zip(outputs,lookup[1:]):
-                    cells['CRT'][column+str(number)]={'formula':f'=IF(D{number}="","",_xlfn.XLOOKUP(TEXT(IFERROR(--D{number},0),"0000000"),${lookup[0]}$8:${lookup[0]}${lookup_end},${source_column}$8:${source_column}${lookup_end},"",0))'}
+                for column, source_column, cached_value in zip(outputs,lookup[1:],review_values.get(student_id,['']*len(labels))):
+                    cells['CRT'][column+str(number)]={'formula':f'=IF(D{number}="","",_xlfn.XLOOKUP(TEXT(IFERROR(--D{number},0),"0000000"),${lookup[0]}$8:${lookup[0]}${lookup_end},${source_column}$8:${source_column}${lookup_end},"",0))', 'value':cached_value}
         # Use the existing mailing semester: it already points to the previous regular term.
         graduate = 'RB_Mail_GraduatedLastSemester'
         recipient_formula = '=_xlfn.LET(_xlpm.keep,(ST_ID<>"")*(IFERROR(--ST_CPEarned,0)>=288)*(ST_LastSemester=MailingSemester)*ISNA(_xlfn.XMATCH(ST_ID,RB_ExcludedIDs,0)),_xlpm.raw,_xlfn.VSTACK(_xlfn._xlws.FILTER(_xlfn.ANCHORARRAY(StudentWorkings!$K$5),_xlpm.keep,""),_xlfn._xlws.FILTER(_xlfn.ANCHORARRAY(StudentWorkings!$J$5),_xlpm.keep,"")),_xlpm.mail,_xlfn.UNIQUE(UN_NormalizeMail(_xlpm.raw)),_xlfn._xlws.FILTER(_xlpm.mail,(_xlpm.mail<>"")*ISNUMBER(SEARCH("@",_xlpm.mail))*ISNA(_xlfn.XMATCH(_xlpm.mail,RB_ExcludedEmails,0)),""))'
@@ -500,6 +502,13 @@ def prepare(source, roots, output, apply=False, review_path=None, credits_only=F
                     if old is not None:
                         row.remove(old)
                     new = deepcopy(new)
+                    # Browsers read cached values without running Excel formulas.
+                    # Refresh calculates before this patch, so cache the scanned lookup result now.
+                    if name == 'CRT' and patch[address].get('formula'):
+                        new.set('t', 'str')
+                        for value_node in list(new.findall('m:v', NS)):
+                            new.remove(value_node)
+                        ET.SubElement(new, '{'+NS['m']+'}v').text = str(patch[address].get('value', ''))
                     # Reuse this workbook's existing dynamic-array metadata. Without
                     # it Excel treats the new recipient spill as a legacy formula.
                     if name=='EmailLists' and address in {'AD34','C34','D34','E34','F34'} and 'xl/metadata.xml' in archive.namelist():

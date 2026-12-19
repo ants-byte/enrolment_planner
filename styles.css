@@ -16620,14 +16620,14 @@ html:has(#container.planner-grid-popped-out) { overflow: hidden; scrollbar-gutte
 
 .timetable-student-details.student-details-wide { width: min(1600px,96vw); }
 .timetable-student-details.student-details-wide .student-details-columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: start; gap: 32px; }
-.student-details-overview > section, .student-details-history { margin: 14px 0; }
+.student-details-overview > section, .student-details-history { margin: 3pt 0 0; }
 .student-details-overview > :first-child, .student-details-wide .student-details-history { margin-top: 0; }
-.student-details-summary > * + div { margin-top: 8px; }
-.timetable-student-details .student-details-counts { width: auto; margin: 0; }
-.timetable-student-details .student-details-counts :is(th,td) { border: 0; padding: 0 20px 0 0; background: transparent; color: inherit; position: static; white-space: nowrap; }
-.timetable-student-details .student-details-counts tr + tr > * { padding-top: 8px; }
-.timetable-student-details .student-details-counts td { font-variant-numeric: tabular-nums; }
-.timetable-student-details section > h4, .timetable-student-details section > p { margin: 0; }
+.student-details-summary { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: 8px 24px; }
+.student-summary-line { display: contents; }
+.student-details-summary > .student-major-consideration { grid-column: 1 / -1; }
+.student-count-breakdown { display: grid; grid-template-columns: 18px 12px 70px 115px max-content; gap: 8px; font-variant-numeric: tabular-nums; }
+.timetable-student-details section > h4 { margin: 3pt 0 0; }
+.timetable-student-details section > p { margin: 0; }
 @media (max-width: 700px) { .timetable-student-details.student-details-wide .student-details-columns { grid-template-columns: minmax(0,1fr); gap: 14px; } }
 .timetable-student-details .impact-subject-unavailable { color: #777; font-style: italic; }
 .timetable-student-details .impact-subject-conflict { color: #b85c00; }
