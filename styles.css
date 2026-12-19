@@ -16607,9 +16607,31 @@ html:has(#container.planner-grid-popped-out) { overflow: hidden; scrollbar-gutte
 .timetable-student-impact-table th button { color: inherit !important; background: transparent !important; border: 0 !important; padding: 0 !important; text-align: left; font: inherit; font-weight: inherit; }
 .timetable-student-impact-table td { vertical-align: top; overflow-wrap: anywhere; }
 .timetable-student-details-link { padding: 0 !important; border: 0 !important; background: transparent !important; color: inherit !important; font: inherit; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.timetable-student-details { width: min(960px,90vw); }
+.timetable-student-details .student-details-header { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 12px; flex-shrink: 0; margin-bottom: 12px; }
+.timetable-student-details .student-details-header h3 { margin: 0; overflow-wrap: anywhere; }
+.student-details-header [data-student-heading-copy] { display: inline-block; cursor: copy; border-radius: 4px; }
+.student-details-header [data-student-heading-copy]:hover { text-decoration: underline dotted; text-underline-offset: 3px; }
+.student-details-navigation, .student-details-window-controls { display: flex; gap: 8px; }
+.student-details-window-controls { justify-self: end; }
+.student-details-window-controls button { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0 !important; }
+.timetable-student-details.is-maximized { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100dvh !important; max-width: none !important; max-height: none !important; margin: 0 !important; transform: none !important; border-radius: 0; }
+.timetable-student-details.is-maximized > .modal-resize-handle { display: none; }
+
+.timetable-student-details.student-details-wide { width: min(1600px,96vw); }
+.timetable-student-details.student-details-wide .student-details-columns { column-count: 2; column-gap: 32px; }
+.student-details-columns > section { break-inside: avoid; margin: 14px 0; }
+.student-details-summary > div + div { margin-top: 8px; }
+.timetable-student-details section > h4, .timetable-student-details section > p { margin: 0; }
+@media (max-width: 700px) { .timetable-student-details.student-details-wide .student-details-columns { column-count: 1; } }
 .timetable-student-details .impact-subject-unavailable { color: #777; font-style: italic; }
 .timetable-student-details .impact-subject-conflict { color: #b85c00; }
 .timetable-student-details .impact-history-current { font-weight: bold; }
+.student-history-columns label { display: inline-flex; align-items: center; gap: 4px; margin: 4px 12px 4px 0; }
+.timetable-student-details [data-student-history] th button { color: inherit; background: transparent; border: 0; padding: 0; text-align: left; font: inherit; font-weight: inherit; }
+.timetable-student-details [data-student-history] [hidden] { display: none; }
+.timetable-student-details .impact-current-enrolments > h4 { color: #b85c00; }
+.timetable-student-details .student-major-switch-error { color: #b91c1c; font-weight: 700; margin: 14px 0 0; }
 .summer-planner-popup > h3 { flex-shrink: 0; margin-top: 0; }
 .summer-planner-popup > .timetable-solution-title { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .summer-popup-content { min-height: 0; overflow: auto; flex: 1 1 auto; }
@@ -16674,7 +16696,6 @@ body:has(#student-id-input:not(:placeholder-shown)) #toggle-optional-timetable[a
 .impact-change-row :is(select,input) { min-width: 0; width: 100%; padding: 5px; box-sizing: border-box; }
 .impact-old-schedule { font-size: .85em; line-height: 1.3; }
 :is(#staff-workbook-modal, #planning-modal) :is(select,input).timetable-changed { color: #b45309; font-weight: 700; }
-#impact-results .timetable-delayed td:is([data-impact-cell="id"],[data-impact-cell="name"]) { color: #b91c1c; font-weight: 700; }
 #impact-vetting { position: sticky; left: 0; max-width: 100%; padding-top: 16px; }
 #impact-vetting > h3 { margin: 0 0 4px; }
 #impact-vetting p { font-size: .85rem; }
