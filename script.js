@@ -4106,7 +4106,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   refreshValidSubjectCodes();
   const passGrades = new Set(['CRT', 'PA', 'CR', 'D', 'HD', 'RPL', 'PS', 'SP', 'UP']);
   const creditGradeTokens = new Set(['CRT', 'RPL', 'CR']);
-  const failGrades = new Set(['W', 'WNA', 'N', 'WE', 'H', 'SC', 'SAH', 'CNI', 'WN']);
+  const failGrades = new Set(['W', 'WNA', 'N', 'NS', 'WE', 'H', 'SC', 'SAH', 'CNI', 'WN']);
   const currentEnrolmentGradeTokens = new Set(['H', 'XH']);
   const legacySubjectPairs = [];
   const previousCodeByNew = {};
@@ -34636,7 +34636,8 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   let staffToolsModal = toolsOverlay;
   const staffToolsDialog = staffToolsModal.querySelector('.staff-workbook-modal');
   staffToolTitles.demand = 'Next semester demand';
-  const planningTools = new Set(['semester','update','impact','summer','next','capstone','demand']);
+  staffToolTitles.failRepeats = 'Fail repeats';
+  const planningTools = new Set(['semester','update','impact','summer','next','capstone','demand','failRepeats']);
   const toolsTabs = staffToolsDialog.querySelector('.staff-workbook-tabs'), planningTabs = toolsTabs.cloneNode(false);
   planningTabs.setAttribute('aria-label','Planning');
   toolsTabs.querySelectorAll('[data-staff-tool]').forEach(button=>{if(planningTools.has(button.dataset.staffTool))planningTabs.append(button);});
@@ -35133,7 +35134,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     if (event.button !== 0) return;
     staffTableSelectionDragged = false;
     if (event.target.closest('button,input,textarea,select')) return;
-    const cell = event.target.closest('#staff-chaser-results td, #staff-triage-results td[data-triage-cell]:not(.is-editing), #impact-results td, #staff-graduate-results td');
+    const cell = event.target.closest('#staff-chaser-results td, #staff-triage-results td[data-triage-cell]:not(.is-editing), #impact-results td, #staff-graduate-results td, #staff-fail-results td');
     if (!cell) {
       staffToolsContent?.querySelectorAll('.is-cell-selected').forEach(td => td.classList.remove('is-cell-selected'));
       staffChaserSelectionAnchor = null;
@@ -35149,7 +35150,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     selectStaffChaserCells(cell);
   });
   staffToolsContent?.addEventListener('mouseover', event => {
-    const cell = event.target.closest('#staff-chaser-results td, #staff-triage-results td[data-triage-cell]:not(.is-editing), #impact-results td, #staff-graduate-results td');
+    const cell = event.target.closest('#staff-chaser-results td, #staff-triage-results td[data-triage-cell]:not(.is-editing), #impact-results td, #staff-graduate-results td, #staff-fail-results td');
     if (staffChaserSelecting && cell && cell.closest('table') === staffChaserSelectionAnchor?.closest('table')) {
       if (cell !== staffChaserSelectionAnchor) staffTableSelectionDragged = true;
       selectStaffChaserCells(cell);
@@ -35158,8 +35159,8 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   document.addEventListener('mouseup', () => { staffChaserSelecting = false; });
   document.addEventListener('click', event => { if (staffTableSelectionDragged) { staffTableSelectionDragged = false; event.preventDefault(); event.stopImmediatePropagation(); } }, true);
   document.addEventListener('copy', event => {
-    if (!['chaser','triage','impact','graduates'].includes(staffTool) || staffTriageEditor || event.target.closest('input,textarea') || !staffToolsModal?.classList.contains('show') || !staffChaserSelectionAnchor || !event.clipboardData) return;
-    const rows = Array.from(staffToolsContent.querySelectorAll(staffTool === 'triage' ? '#staff-triage-results tbody tr' : staffTool === 'impact' ? '#impact-results tbody tr' : staffTool === 'graduates' ? '#staff-graduate-results tbody tr' : '#staff-chaser-results tbody tr'))
+    if (!['chaser','triage','impact','graduates','failRepeats'].includes(staffTool) || staffTriageEditor || event.target.closest('input,textarea') || !staffToolsModal?.classList.contains('show') || !staffChaserSelectionAnchor || !event.clipboardData) return;
+    const rows = Array.from(staffToolsContent.querySelectorAll(staffTool === 'triage' ? '#staff-triage-results tbody tr' : staffTool === 'impact' ? '#impact-results tbody tr' : staffTool === 'graduates' ? '#staff-graduate-results tbody tr' : staffTool === 'failRepeats' ? '#staff-fail-results tbody tr' : '#staff-chaser-results tbody tr'))
       .map(row => Array.from(row.querySelectorAll('.is-cell-selected')).map(cell => (cell.querySelector('.staff-triage-value') || cell).textContent.trim()))
       .filter(row => row.length);
     if (!rows.length) return;
@@ -38069,6 +38070,52 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const format = date => date ? date.toLocaleDateString('en-AU') : 'No dated results available';
     return `<p>Latest subject result in the Results sheet: <strong>${escapeHtml(format(latest))}</strong>. Latest Strata result across the graduate cohort: <strong>${escapeHtml(format(cohort))}</strong>.</p>${cohort && cohort < cutoff ? '<p class="staff-graduate-warning" role="alert">The latest result across the graduate cohort is more than two months old. Results may not yet have been updated. Update the Results sheet before selecting award recipients.</p>' : !cohort ? '<p class="staff-graduate-warning" role="alert">No dated results are available for the graduate cohort. Check that the Results sheet has been updated.</p>' : ''}`;
   };
+  const buildStaffFailRepeatRows = records => records.flatMap(record => {
+    const history=record.Raw_History?.length?record.Raw_History.map(row=>({id:row['Enrolment Unit'],result:row['Result ID'],date:row['Result Date'],year:row.Year,period:row.CN})):
+      parseManualEntriesFromText(String(record.Results_List||'')).resultEntries||[];
+    const failed=new Map();
+    history.filter(row=>isFailGradeToken(row.result)).forEach(row=>{
+      const code=resolveLegacyCode(String(row.id||'').trim().toUpperCase()).mapped;
+      if(!code)return;
+      const entry=failed.get(code)||{count:0,dates:[],semesters:[]};entry.count++;entry.dates.push(row.date);
+      const date=getGradeDateValue(row.date),fallback=getStudySemesterInfoFromDate(date);
+      const period=String(row.period||'').trim().toUpperCase();
+      const semester=/^(SS|CS|SUMMER)$/.test(period)?'Summer':/^(S1|S2)$/.test(period)?`Sem ${period.slice(1)}`:fallback?`Sem ${fallback.semester}`:'';
+      const year=Number(row.year)||date?.getFullYear();
+      entry.semesters.push({label:year&&semester?`${year} ${semester}`:'Semester unknown',order:year?year*3+(semester==='Summer'?2:semester==='Sem 2'?1:0):-1});
+      failed.set(code,entry);
+    });
+    const current=deliveryImpactStudent(record,getCreditValidationSemester().index).current;
+    const subjects=[...failed].filter(([,entry])=>entry.count>=2).sort((a,b)=>b[1].count-a[1].count||a[0].localeCompare(b[0]));
+    if(!subjects.length)return [];
+    return [{id:getStudentRecordId(record),current,subjects,total:subjects.reduce((sum,[,entry])=>sum+entry.count,0),
+      values:[getStudentRecordId(record),[record.Family_Name,record.Given_Name].filter(Boolean).join(', ')||record.Full_Name||'',
+        subjects.map(([code,entry])=>`${entry.count} ${code}`).join(', '),
+        latestStaffResultDate(subjects.flatMap(([,entry])=>entry.dates))?.toLocaleDateString('en-AU')||'',current.join(', ')]
+    }];
+  });
+  const renderStaffFailRepeats = () => {
+    const headers=['Student ID','Name','Fails','Last failure date','Current enrolments'];
+    const rows=buildStaffFailRepeatRows(studentRecords).sort((a,b)=>b.total-a.total||a.id.localeCompare(b.id,undefined,{numeric:true}));
+    const currentStudents=new Set(rows.filter(row=>row.current.length).map(row=>row.id));
+    staffChaserSelectionAnchor=null;staffChaserSelecting=false;
+    staffToolsContent.innerHTML=`<p>Subjects failed two or more times, with one row per student. Click Fails to see counts and failed semesters. All loaded students are included, even if they later passed the subject.</p>${currentStudents.size?`<p class="staff-fail-current" role="status">Current enrolments: ${currentStudents.size} listed student${currentStudents.size===1?' has':'s have'} current enrolments. See the Current enrolments column.</p>`:''}<p>${rows.length} students with repeated failures.</p><details><summary>Columns</summary><div class="staff-graduate-columns">${headers.map((label,index)=>`<label><input type="checkbox" data-fail-column="${index}" checked> ${escapeHtml(label)}</label>`).join('')}</div></details><div id="staff-fail-results"><div class="staff-table-wrap" tabindex="0" aria-label="Repeated subject failures"><table data-summer-sort-table="Fail repeats"><thead><tr>${headers.map(label=>`<th scope="col" aria-sort="none"><button type="button" data-summer-sort data-column-label="${escapeHtml(label)}">${escapeHtml(label)}<span data-summer-sort-direction data-copy-exclude></span></button></th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.values.map((value,index)=>`<td${index===2?` data-fail-id="${escapeHtml(row.id)}"`:""} data-summer-sort-value="${escapeHtml(JSON.stringify(index===3?getGradeDateValue(value)?.getTime()??null:index===2?row.total:value))}">${index===2?`<button type="button" class="staff-fail-details" data-fail-id="${escapeHtml(row.id)}" aria-haspopup="dialog">${escapeHtml(String(value))}</button>`:escapeHtml(String(value))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${rows.length?'':'<p>No students have failed a subject two or more times.</p>'}</div>`;
+    const table=staffToolsContent.querySelector('table');sortSummerPlannerTable(table);
+    document.getElementById('staff-fail-results').onclick=event=>{
+      const button=event.target.closest('[data-fail-id]');if(!button)return;
+      const row=rows.find(row=>row.id===button.dataset.failId);if(!row)return;
+      const values=row.subjects.map(([code,entry])=>[code,getSubjectName(code),entry.count,entry.semesters.slice().sort((a,b)=>b.order-a.order).map(period=>period.label).join(', ')]);
+      summerPlannerPopup(`${row.id}: ${row.values[1]} — repeated failures`,staffTable(['Code','Name','Failed Count','Semesters'],values));
+    };
+    staffToolsContent.querySelectorAll('[data-fail-column]').forEach(input=>input.onchange=()=>{
+      if(!input.checked&&staffToolsContent.querySelectorAll('[data-fail-column]:checked').length===0){input.checked=true;return;}
+      const index=Number(input.dataset.failColumn);
+      Array.from(table.rows).forEach(row=>{row.cells[index].hidden=!input.checked;row.cells[index].toggleAttribute('data-copy-exclude',!input.checked);row.cells[index].classList.remove('is-cell-selected');});
+      const col=table.querySelectorAll('col')[index];if(col)col.style.visibility=input.checked?'':'collapse';
+      scheduleStaffEmptyColumns();
+    });
+    scheduleStaffEmptyColumns();
+  };
   const renderStaffGraduates = () => {
     staffGraduateRows = buildStaffGraduateRows(studentRecords);
     const choices=key=>[...new Set(staffGraduateRows.map(row=>row[key]))].sort((a,b)=>b.localeCompare(a)).map(value=>`<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join('');
@@ -38960,7 +39007,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         : '<p>Load Enrolment Data and Tracking.xlsx to use this page. You can use Update without loading a workbook.</p>';
       return;
     }
-    ({ chaser: renderStaffChaser, lists: renderStaffLists, impact: renderStaffDeliveryImpact, semester: renderStaffSemesterStart, update: renderStaffSemesterUpdate, credits: renderStaffCreditTransfers, triage: renderStaffTriage, refresh: renderStaffRefresh, stats: renderStaffStats, graduates: renderStaffGraduates, summer: renderStaffSummerPlanner, next: renderStaffNextSemester, demand: renderStaffSemesterDemand, capstone: renderStaffCapstone })[staffTool]();
+    ({ chaser: renderStaffChaser, lists: renderStaffLists, impact: renderStaffDeliveryImpact, semester: renderStaffSemesterStart, update: renderStaffSemesterUpdate, credits: renderStaffCreditTransfers, triage: renderStaffTriage, refresh: renderStaffRefresh, stats: renderStaffStats, graduates: renderStaffGraduates, summer: renderStaffSummerPlanner, next: renderStaffNextSemester, demand: renderStaffSemesterDemand, capstone: renderStaffCapstone, failRepeats: renderStaffFailRepeats })[staffTool]();
     if (staffTool === 'impact') staffToolsContent.prepend(titleHeader);
     syncOptionalTimetableButton();
     updateStaffButtonTooltips();

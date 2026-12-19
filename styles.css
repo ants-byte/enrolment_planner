@@ -16054,6 +16054,9 @@ button svg :is([stroke="#fff" i], [stroke="#ffffff" i], [stroke="white" i]) { st
 .staff-graduate-columns { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 8px 0; }
 #staff-graduate-count { position: sticky; top: 0; z-index: 5; flex-shrink: 0; margin: 0; padding: 8px 0; background: #fff; color: #111; }
 .staff-graduate-warning { padding: 8px; background: #fff0bf; color: #632e00; border: 1px solid #ba7b20; }
+.staff-fail-current { color: #b85c00; font-weight: bold; }
+.staff-fail-details { background: transparent !important; color: inherit !important; border: 0 !important; padding: 0 !important; text-align: left; text-decoration: underline; cursor: pointer; font: inherit; }
+#staff-fail-results td.is-cell-selected { background: #cfe5ff; color: #111; }
 #staff-graduate-results { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 #staff-graduate-results .staff-table-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; }
 #staff-graduate-results table { table-layout: fixed; border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; }
