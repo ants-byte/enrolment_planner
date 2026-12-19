@@ -2872,6 +2872,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     if (!dropZoneSpinner) return;
     dropZoneSpinner.classList.toggle('hidden-initial', !visible);
     updateCourseMapLoadFilesButtonVisibility();
+    if (!visible && staffToolsAwaitingWorkbook && staffToolsModal.classList.contains('show')) renderStaffTool();
   };
   let lastDroppedFileInfo = null;
   let emailScriptsInfo = null;
@@ -2898,9 +2899,9 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   const WORKER_BUFFER_COPY_MAX_BYTES = 5_000_000;
   const SOURCE_WORKER_URL = (() => {
     try {
-      return new URL('workbook-parser-worker.js', window.location.href).toString() + '?v=source-20261216-supps-holds';
+      return new URL('workbook-parser-worker.js', window.location.href).toString() + '?v=source-20261218-staff-data';
     } catch {
-      return 'workbook-parser-worker.js?v=source-20261216-supps-holds';
+      return 'workbook-parser-worker.js?v=source-20261218-staff-data';
     }
   })();
   const TRIAGE_WORKER_URL = (() => {
@@ -22486,17 +22487,15 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       worker.onerror = () => {
         finish(null);
       };
-      const shouldCopyBuffer =
-        typeof buffer.slice === 'function' &&
-        (buffer?.byteLength || 0) <= WORKER_BUFFER_COPY_MAX_BYTES;
-      const workerBuffer = shouldCopyBuffer ? buffer.slice(0) : buffer;
+      // Keep the original for fallback parsing and the subsequent Triage read.
+      const workerBuffer = typeof buffer.slice === 'function' ? buffer.slice(0) : buffer;
       const transfer = workerBuffer instanceof ArrayBuffer ? [workerBuffer] : [];
       worker.postMessage({ type: 'parseWorkbook', buffer: workerBuffer }, transfer);
     });
 
   const parseWorkbookDataAsync = async (buffer) => {
     const workerResult = await parseWorkbookInWorker(buffer);
-    if (workerResult && Array.isArray(workerResult.records) && workerResult.records.length > 0) {
+    if (workerResult?.staffData && Array.isArray(workerResult.records) && workerResult.records.length > 0) {
       staffWorkbookData = workerResult.staffData;
       return workerResult;
     }
