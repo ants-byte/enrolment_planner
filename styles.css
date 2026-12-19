@@ -16607,7 +16607,7 @@ html:has(#container.planner-grid-popped-out) { overflow: hidden; scrollbar-gutte
 .timetable-student-impact-table th button { color: inherit !important; background: transparent !important; border: 0 !important; padding: 0 !important; text-align: left; font: inherit; font-weight: inherit; }
 .timetable-student-impact-table td { vertical-align: top; overflow-wrap: anywhere; }
 .timetable-student-details-link { padding: 0 !important; border: 0 !important; background: transparent !important; color: inherit !important; font: inherit; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
-.timetable-student-details { width: min(960px,90vw); }
+.timetable-student-details { position: fixed; top: 24px; bottom: auto; margin: 0 auto; width: min(960px,90vw); max-height: calc(100dvh - 48px); }
 .timetable-student-details .student-details-header { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 12px; flex-shrink: 0; margin-bottom: 12px; }
 .timetable-student-details .student-details-header h3 { margin: 0; overflow-wrap: anywhere; }
 .student-details-header [data-student-heading-copy] { display: inline-block; cursor: copy; border-radius: 4px; }
@@ -16619,19 +16619,24 @@ html:has(#container.planner-grid-popped-out) { overflow: hidden; scrollbar-gutte
 .timetable-student-details.is-maximized > .modal-resize-handle { display: none; }
 
 .timetable-student-details.student-details-wide { width: min(1600px,96vw); }
-.timetable-student-details.student-details-wide .student-details-columns { column-count: 2; column-gap: 32px; }
-.student-details-columns > section { break-inside: avoid; margin: 14px 0; }
-.student-details-summary > div + div { margin-top: 8px; }
+.timetable-student-details.student-details-wide .student-details-columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: start; gap: 32px; }
+.student-details-overview > section, .student-details-history { margin: 14px 0; }
+.student-details-overview > :first-child, .student-details-wide .student-details-history { margin-top: 0; }
+.student-details-summary > * + div { margin-top: 8px; }
+.timetable-student-details .student-details-counts { width: auto; margin: 0; }
+.timetable-student-details .student-details-counts :is(th,td) { border: 0; padding: 0 20px 0 0; background: transparent; color: inherit; position: static; white-space: nowrap; }
+.timetable-student-details .student-details-counts tr + tr > * { padding-top: 8px; }
+.timetable-student-details .student-details-counts td { font-variant-numeric: tabular-nums; }
 .timetable-student-details section > h4, .timetable-student-details section > p { margin: 0; }
-@media (max-width: 700px) { .timetable-student-details.student-details-wide .student-details-columns { column-count: 1; } }
+@media (max-width: 700px) { .timetable-student-details.student-details-wide .student-details-columns { grid-template-columns: minmax(0,1fr); gap: 14px; } }
 .timetable-student-details .impact-subject-unavailable { color: #777; font-style: italic; }
 .timetable-student-details .impact-subject-conflict { color: #b85c00; }
 .timetable-student-details .impact-history-current { font-weight: bold; }
-.student-history-columns label { display: inline-flex; align-items: center; gap: 4px; margin: 4px 12px 4px 0; }
 .timetable-student-details [data-student-history] th button { color: inherit; background: transparent; border: 0; padding: 0; text-align: left; font: inherit; font-weight: inherit; }
-.timetable-student-details [data-student-history] [hidden] { display: none; }
 .timetable-student-details .impact-current-enrolments > h4 { color: #b85c00; }
 .timetable-student-details .student-major-switch-error { color: #b91c1c; font-weight: 700; margin: 14px 0 0; }
+.student-major-switch-notice { color: #b91c1c; font-weight: 700; }
+.timetable-student-details .major-consideration-orange { color: #c4510c; }
 .summer-planner-popup > h3 { flex-shrink: 0; margin-top: 0; }
 .summer-planner-popup > .timetable-solution-title { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .summer-popup-content { min-height: 0; overflow: auto; flex: 1 1 auto; }
