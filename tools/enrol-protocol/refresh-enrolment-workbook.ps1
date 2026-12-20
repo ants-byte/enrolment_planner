@@ -100,8 +100,14 @@ try {
   $scanner = Join-Path (Split-Path -Parent $PSScriptRoot) 'update-credit-review.py'
   $scanArguments = @($scanner,$copyPath,'--root',$CreditRoot,'--output',$stagingPath,'--apply','--credits-only')
   if ($TempRoot -and (Test-Path -LiteralPath $TempRoot -PathType Container)) { $scanArguments += @('--root',$TempRoot) }
-  $scanOutput = & $python @scanArguments 2>&1
-  if ($LASTEXITCODE -ne 0) { throw ('Credit scanning failed: '+($scanOutput -join ' ')) }
+  # Native stderr includes PDF diagnostics; only a nonzero scanner exit is fatal.
+  $previousErrorAction = $ErrorActionPreference
+  try {
+    $ErrorActionPreference = 'Continue'
+    $scanOutput = & $python @scanArguments 2>&1
+    $scanExitCode = $LASTEXITCODE
+  } finally { $ErrorActionPreference = $previousErrorAction }
+  if ($scanExitCode -ne 0) { throw ('Credit scanning failed: '+($scanOutput -join ' ')) }
   $scanSummary = ($scanOutput | Select-Object -Last 1) | ConvertFrom-Json
   if ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash -ne $ExpectedHash) { throw 'The workbook changed during refresh. The original was not replaced.' }
   if (Test-Path -LiteralPath (Join-Path $directory ('~$'+[IO.Path]::GetFileName($source)))) { throw 'The workbook was opened during refresh. Close it and try again.' }

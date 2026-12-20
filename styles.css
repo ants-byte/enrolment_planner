@@ -13539,7 +13539,7 @@ body.completed-mode .completed:hover::after {
 
 .semester-timetable-item.semester-timetable-original { border: 0; background: transparent; padding-left: 0; }
 .semester-timetable-original:first-child,
-.semester-timetable-item:not(.semester-timetable-original) + .semester-timetable-original { margin-top: auto; }
+.semester-timetable-item:not(.semester-timetable-original) + .semester-timetable-original { margin-top: 4px; }
 
 .semester-timetable-table .semester-timetable-item+.semester-timetable-item {
   border-top: 0;
@@ -14888,6 +14888,9 @@ body.completed-mode #clear-selections {
 #next-semester-confirm-dialog h2 { margin: 0 0 12px; font-size: 1.2rem; }
 #clear-search-history-dialog .modal-actions { flex-wrap: wrap; gap: 8px; }
 .next-semester-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+#next-semester-confirm-dialog { width: min(500px,calc(100vw - 32px)); height: auto; max-height: calc(100dvh - 32px); overflow-x: hidden; }
+#next-semester-confirm-dialog form { min-width: 0; margin: 0; }
+.next-semester-confirm-actions > button { min-width: 0; flex: 1; }
 #course-map-modal .course-map-student-search { padding-right: 32px; }
 #course-map-modal .student-search-recent {
   position: absolute;
@@ -16364,6 +16367,9 @@ body.student-mode #course-map-modal :is(#open-course-map-mode,#course-map-email-
 .credit-review-notice.is-error { color: #e35a52; }
 .credit-review-notice p { margin: 6px 0; }
 .credit-review-notice a { color: inherit; text-decoration: underline; overflow-wrap: anywhere; }
+:root[data-appearance="dark"] .credit-review-notice { color: #ffb45c; }
+.credit-review-subjects { display: flow-root; }
+.credit-review-subjects > button[data-add-credit-history], #student-data-preview .credit-review-subjects > button[data-add-credit-history] { float: right; display: inline-block; width: auto; min-width: 0; max-width: none; height: auto; min-height: 0; padding: 1px 6px; margin: 0 0 4px 8px; font-size: .78rem; line-height: 1.25; white-space: nowrap; }
 .folder-shortcuts-files .folder-shortcut-btn::before { display: none; }
 .shortcut-file-icon { display: inline-grid; place-items: center; width: 2.2em; height: 1.35em; flex: 0 0 2.2em; margin-right: .5em; border: 1px solid currentColor; border-radius: 3px; font-size: .7em; font-weight: 700; white-space: nowrap; line-height: 1; }
 #folder-shortcuts-modal .folder-shortcuts-forms [data-file-kind]::before { display: none; }
@@ -16451,6 +16457,7 @@ body.student-mode #course-map-modal :is(#open-course-map-mode,#course-map-email-
 #impact-results td.is-cell-selected { background: #cfe5ff; color: #111; }
 #impact-results .delivery-impact-email { white-space: normal; overflow-wrap: anywhere; }
 #impact-results td.subject-options-shortfall { color: #8b0000; }
+#impact-results td.subject-options-shortfall .staff-cell-preview { font-weight: 700; }
 #impact-results td[data-impact-cell="current"] { color: #b45309; font-weight: 700; }
 #staff-workbook-content:has(#impact-assume-pass:checked) #impact-results td[data-impact-cell="current"] { color: #15803d; font-weight: 400; }
 #impact-results .delivery-impact-table td[data-impact-cell="name"] { white-space: normal; overflow-wrap: normal; word-break: normal; }
@@ -16537,6 +16544,7 @@ html:has(#container.planner-grid-popped-out) { overflow: hidden; scrollbar-gutte
 #summer-subjects input[type=checkbox] { flex-shrink: 0; }
 #summer-category-filters:disabled { opacity: .45; }
 .summer-assumptions, .impact-assumptions { margin: 22px 0 26px; }
+.impact-assumptions { margin-bottom: 13px; }
 #summer-assume-row, #impact-assume-row, #impact-include-new-row { display: flex; align-items: flex-start; gap: 10px; margin: 6px 0; padding-left: 6px; }
 #summer-assume, #impact-assume-pass, #impact-include-new { flex: 0 0 18px; width: 18px; height: 18px; margin: 4px 0 0; }
 #summer-assumption-note, #impact-assumption-note, .impact-assumptions .semester-preparation-notice { margin: 8px 0 6px 34px; }
@@ -16546,6 +16554,14 @@ html:has(#container.planner-grid-popped-out) { overflow: hidden; scrollbar-gutte
 .staff-tool-separator { margin: 0 12px; }
 #impact-view-controls { flex-wrap: nowrap; overflow-x: auto; }
 #impact-view-controls > :is(button,label) { flex-shrink: 0; }
+.timetable-check-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#impact-student-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+#impact-student-filters > label { margin-left: 0; }
+#impact-path-analysis { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+#impact-extra-subjects, #impact-vetting, #impact-summary { display: flex; flex-direction: column; gap: 4px; margin: 0 0 4px; padding-bottom: 0; }
+:is(#impact-extra-subjects, #impact-vetting, #impact-summary):empty, #impact-view-controls:empty { display: none; }
+:is(#impact-extra-subjects, #impact-vetting, #impact-summary) > :is(p,h3,span) { margin: 0; min-height: 44px; align-content: center; }
+:is(#impact-extra-subjects, #impact-vetting, #impact-summary) > :is(p,h3) > button { vertical-align: middle; }
 .summer-calculation-controls { display: inline-flex; align-items: center; gap: 8px; }
 #summer-threshold { width: 65px; }
 #summer-subject-impact { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -16590,10 +16606,17 @@ html:has(#container.planner-grid-popped-out) { overflow: hidden; scrollbar-gutte
 :is(#staff-workbook-modal, #planning-modal) .summer-remaining-cell button { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; padding: 0; }
 .summer-planner-popup { width: min(1500px,90vw); max-height: 85vh; box-sizing: border-box; overflow: hidden; padding: 20px; border: 1px solid #8292a6; border-radius: 6px; background: #fff; color: #183047; }
 .summer-planner-popup[open] { display: flex; flex-direction: column; }
-.summer-planner-popup.validator-timetable-popup { width: min(620px,calc(100vw - 24px)); height: calc(100dvh - 48px); max-height: calc(100dvh - 48px); }
-.validator-timetable-popup table { table-layout: fixed; }
+.summer-planner-popup.validator-timetable-popup { width: min(1800px,calc(100vw - 24px)); height: calc(100dvh - 48px); max-height: calc(100dvh - 48px); }
+.validator-timetable-popup table { table-layout: auto; }
 .validator-timetable-popup th:first-child { width: 72px; }
 .validator-timetable-popup :is(td,th) { overflow-wrap: anywhere; }
+.validator-timetable-popup td > div { white-space: nowrap; }
+.validator-timetable-popup :is(td,th) { padding: 3px 6px; }
+.validator-timetable-popup .summer-popup-footer > label { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; }
+.timetable-column-picker { position: relative; }
+.timetable-column-picker > summary { cursor: pointer; padding: 8px; }
+#timetable-column-options { position: absolute; bottom: 100%; left: 0; z-index: 5; min-width: 160px; padding: 10px; border: 1px solid #888; border-radius: 4px; background: Canvas; color: CanvasText; }
+#timetable-column-options > label { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .staff-impact-popup { height: min(800px,75dvh); min-width: min(460px,calc(100vw - 16px)); min-height: 260px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
 .staff-impact-popup .staff-impact-header { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-bottom: 12px; padding: 0; }
 .staff-impact-header h3 { flex: 1; margin: 0; }
@@ -16642,6 +16665,8 @@ html:has(#container.planner-grid-popped-out) { overflow: hidden; scrollbar-gutte
 .summer-popup-content { min-height: 0; overflow: auto; flex: 1 1 auto; }
 .summer-popup-footer { flex-shrink: 0; justify-content: flex-start; margin-top: 10px; }
 .summer-popup-footer [data-implement-solution], #impact-optional-timetable { border-color: #79baff !important; box-shadow: inset 0 0 0 2px #79baff; outline: none !important; }
+#impact-optional-timetable, .summer-popup-footer [data-implement-solution] { border: 3px solid #79baff !important; font-weight: 700; }
+.summer-planner-popup.timetable-save-prompt { width: min(600px,calc(100vw - 32px)); }
 body:has(#student-id-input:not(:placeholder-shown)) #toggle-optional-timetable[aria-pressed="true"] {
   border: 3px solid #ff7900;
 }
@@ -16701,8 +16726,8 @@ body:has(#student-id-input:not(:placeholder-shown)) #toggle-optional-timetable[a
 .impact-change-row :is(select,input) { min-width: 0; width: 100%; padding: 5px; box-sizing: border-box; }
 .impact-old-schedule { font-size: .85em; line-height: 1.3; }
 :is(#staff-workbook-modal, #planning-modal) :is(select,input).timetable-changed { color: #b45309; font-weight: 700; }
-#impact-vetting { position: sticky; left: 0; max-width: 100%; padding-top: 16px; }
-#impact-vetting > h3 { margin: 0 0 4px; }
+#impact-vetting { position: sticky; left: 0; max-width: 100%; padding-top: 0; }
+#impact-vetting > h3 { margin: 0; }
 #impact-vetting p { font-size: .85rem; }
 :is(#staff-workbook-modal, #planning-modal) #impact-vetting-rules { border: 0; padding: 0; background: transparent; color: inherit; text-align: left; font: inherit; }
 :is(#staff-workbook-modal, #planning-modal) #impact-clashes[aria-pressed="true"] { background: #2466a4; color: #fff; }

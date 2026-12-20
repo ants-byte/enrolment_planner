@@ -425,7 +425,8 @@ def prepare(source, roots, output, apply=False, review_path=None, credits_only=F
             data = review.get(student_id)
             if data:
                 matched.add(student_id)
-            if re.fullmatch(r'\d{7}',student_id) and student_id!='0000000':
+            # Populate every student-ID row, including blank/uncached ID formulas.
+            if row.find(f"m:c[@r='D{number}']", NS) is not None:
                 for column, source_column, cached_value in zip(outputs,lookup[1:],review_values.get(student_id,['']*len(labels))):
                     cells['CRT'][column+str(number)]={'formula':f'=IF(D{number}="","",_xlfn.XLOOKUP(TEXT(IFERROR(--D{number},0),"0000000"),${lookup[0]}$8:${lookup[0]}${lookup_end},${source_column}$8:${source_column}${lookup_end},"",0))', 'value':cached_value}
         # Use the existing mailing semester: it already points to the previous regular term.

@@ -1,7 +1,7 @@
 import config from './semester-config.json' with { type: 'json' };
 import './associate-degree.js';
 import reference from './email-scripts-reference.json' with { type: 'json' };
-import rules from './enrolment-rules-reference.json' with { type: 'js
+import rules from './enrolment-rules-reference.json' with { type: 'json' };
 import guidance from './course-guidance-reference.json' with { type: 'json' };
 import outlines from './subject-outlines-reference.json' with { type: 'json' };
 
