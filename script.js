@@ -3891,6 +3891,16 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   const clipboardBlockedTitle = 'Copy to clipboard requires HTTPS (or localhost).';
   const clipboardAvailable = window.isSecureContext && !!navigator.clipboard;
   const sanitizeClipboardText = (value = '') => String(value ?? '').trim();
+  const formatClipboardHtml = (html, text = '') => {
+    const wrapper = document.createElement('div');
+    if (html) wrapper.innerHTML = html;
+    else { wrapper.textContent = text; wrapper.style.whiteSpace = 'pre-wrap'; }
+    [wrapper,...wrapper.querySelectorAll('*')].forEach(element => {
+      element.style.setProperty('font-family', 'Aptos, Arial, sans-serif', 'important');
+      if (!element.closest('h1,h2,h3,h4,h5,h6')) element.style.setProperty('font-size', '11pt', 'important');
+    });
+    return wrapper.outerHTML;
+  };
   let clipboardWritesPatched = false;
   const patchClipboardWrites = () => {
     if (!navigator.clipboard || clipboardWritesPatched) return;
@@ -3898,7 +3908,14 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const nativeWrite = navigator.clipboard.write?.bind(navigator.clipboard);
     try {
       if (nativeWriteText) {
-        navigator.clipboard.writeText = (value) => nativeWriteText(sanitizeClipboardText(value));
+        navigator.clipboard.writeText = (value) => {
+          const text = sanitizeClipboardText(value);
+          if (!nativeWrite || !window.ClipboardItem) return nativeWriteText(text);
+          return nativeWrite([new ClipboardItem({
+            'text/plain': new Blob([text], {type:'text/plain'}),
+            'text/html': new Blob([formatClipboardHtml('',text)], {type:'text/html'}),
+          })]).catch(() => nativeWriteText(text));
+        };
       }
       if (nativeWrite && window.ClipboardItem) {
         navigator.clipboard.write = (items) => {
@@ -3907,9 +3924,13 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
             item.types.forEach((type) => {
               next[type] = item.getType(type).then(async (blob) => {
                 if (!String(type).startsWith('text/')) return blob;
-                return new Blob([sanitizeClipboardText(await blob.text())], { type });
+                const text = sanitizeClipboardText(await blob.text());
+                return new Blob([type === 'text/html' ? formatClipboardHtml(text) : text], { type });
               });
             });
+            if (!item.types.includes('text/html') && item.types.includes('text/plain')) {
+              next['text/html'] = item.getType('text/plain').then(async blob => new Blob([formatClipboardHtml('',sanitizeClipboardText(await blob.text()))], {type:'text/html'}));
+            }
             return new ClipboardItem(next);
           });
           return nativeWrite(trimmedItems);
@@ -3921,6 +3942,29 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     }
   };
   patchClipboardWrites();
+  window.addEventListener('copy', event => {
+    if (!event.clipboardData) return;
+    let html = event.clipboardData.getData('text/html');
+    let text = event.clipboardData.getData('text/plain');
+    if (!event.defaultPrevented) {
+      const active = document.activeElement;
+      if (active?.matches('input,textarea')) {
+        if (active.type === 'password') return;
+        text = active.value.slice(active.selectionStart ?? 0, active.selectionEnd ?? 0);
+      } else {
+        const selection = window.getSelection();
+        if (!selection?.rangeCount || selection.isCollapsed) return;
+        text = selection.toString();
+        const fragment = document.createElement('div');
+        fragment.append(selection.getRangeAt(0).cloneContents());
+        html = fragment.innerHTML;
+      }
+    }
+    if (!html && !text) return;
+    event.clipboardData.setData('text/plain', text);
+    event.clipboardData.setData('text/html', formatClipboardHtml(html,text));
+    event.preventDefault();
+  });
   const setClipboardButtonState = (button, enabled) => {
     if (!button) return;
     button.disabled = !enabled;
@@ -36737,6 +36781,10 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const differentStreams=(a,b)=>!subjects[a.code].core&&!subjects[b.code].core&&(subjects[a.code].majorStreams||[]).length&&(subjects[b.code].majorStreams||[]).length&&!(subjects[a.code].majorStreams||[]).some(stream=>(subjects[b.code].majorStreams||[]).includes(stream));
     const rules=[],priorityIssues={'Mandatory':0,'High priority':0,'Preferred':0,'Low priority':0};
     const add=(key,label,priority,issues,uncertain=false,meta={})=>{
+      if ((config.timetableConstraints||[]).some(rule=>rule.kind==='background_override'&&rule.requirementKey===key)) {
+        rules.push({...meta,key,label,priority:'Approved exception',weight:0,issues:[...new Set(issues)],uncertain,advisory:true,passed:false});
+        return;
+      }
       priority=typeof priority==='number'?(priority>=100000?'Mandatory':'Preferred'):priority;
       const unique=[...new Set(issues)],weight=({'Mandatory':1e9,'High priority':1e6,'Preferred':1e3,'Low priority':1})[priority]||1;
       const penalty=(unique.length+(uncertain?1:0))*(meta.priorityWeight||1);priorityIssues[priority]=(priorityIssues[priority]||0)+penalty;
@@ -36784,6 +36832,10 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       add(spec.key,`${spec.sourceId||spec.id}: ${spec.label}`,spec.priority,issues,checks.length>0,{id:spec.id,sourceId:spec.sourceId||spec.id,priorityWeight:spec.priorityWeight||1,note:spec.note||'',checks});
     }
     for (const [index,rule] of (config.timetableConstraints || []).entries()) {
+      if (rule.kind === 'background_override') {
+        add(`prompt-${index}`,rule.label,'Preferred',[]);
+        continue;
+      }
       if (rule.kind === 'alternating') {
         const rotations=rule.codes.map(code=>all[code]?.rotation);
         add(`prompt-${index}`,rule.label,100000,rotations.includes('S1')&&rotations.includes('S2')?[]:[`${rule.codes.join(' / ')} must run in opposite semesters: one S1 only and one S2 only`]);
@@ -37027,7 +37079,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       }
     });
     const planningTerm=Number(config.timetablePlanningYear??config.semesterDetails?.year)*2+(semester==='S2'?1:0);
-    const background=(config.timetablePlanningRequirements?.rules||[]).filter(rule=>!rule.appliesThrough||planningTerm<=Number(rule.appliesThrough.year)*2+(rule.appliesThrough.semester==='S2'?1:0));
+    const background=(config.timetablePlanningRequirements?.rules||[]).filter(rule=>!promptRules.some(override=>override.kind==='background_override'&&override.requirementKey===rule.key)&&(!rule.appliesThrough||planningTerm<=Number(rule.appliesThrough.year)*2+(rule.appliesThrough.semester==='S2'?1:0)));
     const seed=(code,every=false)=>{code=resolve(code);if(!lockedOfferings.has(code))ensure(code,every);};
     for(const rule of background){
       if(rule.kind==='offerings')rule.codes.forEach(code=>seed(code,!!rule.everySemester));
@@ -37914,6 +37966,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     let revision = deliveryImpactRevision;
     const popup = summerPlannerPopup('AI timetable rules','<p role="status" class="update-in-progress">Interpreting your timetable rules...</p>');
     let controller = null;
+    let approvedOverrides = new Set();
     let handingOff = false;
     timetableSolutionsOpen = true;
     syncTimetableActionButtons();
@@ -37928,6 +37981,8 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       const editor=popup.content.querySelector('[data-ai-rule-editor]');editor.value=prompt;
       popup.content.querySelector('[data-ai-retry]').onclick=()=>{
         const revised=editor.value.trim();if(!revised){editor.required=true;editor.reportValidity();editor.focus();return;}
+        if(revised!==prompt)approvedOverrides.clear();
+        popup.content.querySelectorAll('[data-ai-override]:checked').forEach(box=>approvedOverrides.add(box.dataset.aiOverride));
         const confirmations=[...popup.content.querySelectorAll('[data-ai-confirm]:checked')].map(box=>`Clarification: ${questions[Number(box.dataset.aiConfirm)]} My answer: proceed with my requested change. I explicitly approve overriding the conflicting background requirement for this item; do not ask for this confirmation again.`);
         input.value=[revised,...confirmations].join('\n\n');
         void runInterpretation();
@@ -37942,7 +37997,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       const audit = vetTimetablePlan({...semesterConfig,timetablePlanningYear:year},manual,semester);
       popup.content.innerHTML=timetableAiSelectionsHtml(manual,[],semester)+'<p role="status" class="update-in-progress">Interpreting your timetable rules...</p>';
       const timetable = Object.fromEntries(Object.values(audit.all).map(unit => [unit.code,{day:unit.day,time:unit.time,rotation:unit.rotation,staffId:unit.staffId,room:unit.room}]));
-      const response = await fetch('/chat', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'timetable-rules',prompt,timetable,semester,year}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(90000)])});
+      const response = await fetch('/chat', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'timetable-rules',prompt,timetable,semester,year,...(approvedOverrides.size?{approvedOverrides:[...approvedOverrides]}:{})}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(90000)])});
       const responseText = await response.text();
       let result;
       try { result = JSON.parse(responseText); }
@@ -37954,10 +38009,11 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       }
       if (!popup.dialog.isConnected || !popup.dialog.open) return;
       updateTokenCounter(result);
+      if (response.status === 400 && prompt.length <= 6000 && result.error === 'Enter up to 6,000 characters of timetable rules.') throw new Error('The AI server rejected the request format, not the length of your rules. The hosted /chat backend must be updated to match this page, including support for approved overrides.');
       if (!response.ok) throw new Error(result.userMessage || result.error || 'AI could not interpret the rules.');
       if (revision !== deliveryImpactRevision || input.value.trim() !== prompt) throw new Error('The timetable or rules changed. Run AI again.');
       if (result.questions?.length) {
-        popup.content.innerHTML = timetableAiSelectionsHtml(manual,result.rules||[],semester)+`<p>Confirm any requested overrides below, or rewrite your rules, then retry here.</p><ul>${result.questions.map((question,index)=>`<li><p>${escapeHtml(question)}</p><label><input type="checkbox" data-ai-confirm="${index}"> Proceed with my requested change, overriding the conflicting background requirement</label></li>`).join('')}</ul>`;
+        popup.content.innerHTML = timetableAiSelectionsHtml(manual,result.rules||[],semester)+`<p>Tick each requirement you approve overriding for this plan, or edit your rules, then retry. These exceptions do not change the installed requirements.</p><ul>${result.questions.map((question,index)=>`<li><p>${escapeHtml(question)}</p>${result.overrideOptions?.[index]?.length?result.overrideOptions[index].map(option=>`<label style="display:block"><input type="checkbox" data-ai-override="${escapeHtml(option.key)}"> Override this entire requirement for this plan: ${escapeHtml(option.label)}</label>`).join(''):`<label><input type="checkbox" data-ai-confirm="${index}"> Proceed with my requested change, overriding the conflicting background requirement</label>`}</li>`).join('')}</ul>`;
         addRuleEditor(result.questions);
         return;
       }

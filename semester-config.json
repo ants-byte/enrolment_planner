@@ -503,21 +503,21 @@
   },
   "timetable": {
     "BIT121": {
-      "day": "Monday",
-      "time": "AM",
+      "day": "Thursday",
+      "time": "PM",
       "room": "TBA",
       "staffId": "DM"
     },
     "BIT315": {
-      "day": "Monday",
-      "time": "AM",
-      "room": "TBA",
+      "day": "Thursday",
+      "time": "PM",
+      "room": "PE226",
       "staffId": "YW"
     },
     "BIT371": {
       "day": "Monday",
       "time": "AM",
-      "room": "TBA",
+      "room": "PE110; PE302; PE308",
       "staffId": "CAPSTONE"
     },
     "BIT214": {
@@ -529,7 +529,7 @@
     "BIT372": {
       "day": "Monday",
       "time": "PM",
-      "room": "TBA",
+      "room": "PE110; PE302; PE308",
       "staffId": "CAPSTONE"
     },
     "BIT112": {
@@ -547,18 +547,18 @@
     "BIT317": {
       "day": "Tuesday",
       "time": "AM",
-      "room": "TBA",
+      "room": "PA113",
       "staffId": "AD"
     },
     "BIT353": {
-      "day": "Tuesday",
+      "day": "Thursday",
       "time": "AM",
       "room": "TBA",
       "staffId": "AO"
     },
     "BIT111": {
       "day": "Tuesday",
-      "time": "PM",
+      "time": "AM",
       "room": "TBA",
       "staffId": "AD"
     },
@@ -575,8 +575,8 @@
       "staffId": "DR"
     },
     "BIT105": {
-      "day": "Wednesday",
-      "time": "AM",
+      "day": "Tuesday",
+      "time": "PM",
       "room": "TBA",
       "staffId": "SN"
     },
@@ -587,20 +587,20 @@
       "staffId": "DM"
     },
     "BIT313": {
-      "day": "Wednesday",
-      "time": "AM",
+      "day": "Thursday",
+      "time": "PM",
       "room": "TBA",
       "staffId": "AO"
     },
     "BIT108": {
-      "day": "Wednesday",
-      "time": "PM",
+      "day": "Tuesday",
+      "time": "AM",
       "room": "TBA",
       "staffId": "SN"
     },
     "BIT213": {
-      "day": "Wednesday",
-      "time": "PM",
+      "day": "Friday",
+      "time": "AM",
       "room": "TBA",
       "staffId": "NW"
     },
@@ -611,21 +611,21 @@
       "staffId": "NW"
     },
     "BIT215": {
-      "day": "Thursday",
+      "day": "Friday",
       "time": "AM",
-      "room": "TBA",
+      "room": "PA113",
       "staffId": "YW"
     },
     "BIT352": {
-      "day": "Thursday",
+      "day": "Friday",
       "time": "AM",
-      "room": "TBA",
+      "room": "PE226",
       "staffId": "DR"
     },
     "BIT230": {
       "day": "Thursday",
       "time": "PM",
-      "room": "TBA",
+      "room": "PE227",
       "staffId": "SH"
     },
     "BIT318": {
@@ -635,16 +635,22 @@
       "staffId": "NQ"
     },
     "BIT231": {
-      "day": "Friday",
+      "day": "Thursday",
       "time": "AM",
-      "room": "TBA",
+      "room": "PE227",
       "staffId": "NQ"
     },
     "BIT355": {
-      "day": "Friday",
+      "day": "Thursday",
       "time": "AM",
       "room": "TBA",
       "staffId": "YW"
+    },
+    "BIT106": {
+      "day": "Thursday",
+      "time": "AM",
+      "room": "PA113",
+      "staffId": "SH"
     }
   },
   "subjectStaff": {
@@ -667,9 +673,9 @@
       "BIT235",
       "BIT216",
       "BIT356",
-      "BIT106",
       "BIT316",
-      "BIT319"
+      "BIT319",
+      "BIT112"
     ]
   },
   "timeSlots": {
@@ -1565,6 +1571,6 @@
     "roomConflicts": [],
     "feesProvisional": true,
     "calendarSource": "https://www.melbournepolytechnic.edu.au/students/academic-calendars/higher-education-calendar/",
-    "notice": "Semester 1 2027 timetable replaced with the course-owner schedule. All rooms are TBA. BIT217 has an unallocated teacher. Displayed fees remain provisional."
+    "notice": "Semester 1 2027 timetable replaced with the course-owner schedule. PDF rooms retained only where the subject day and time are unchanged; other rooms are TBA. BIT217 has an unallocated teacher. BIT111 and BIT317 clash for Antony Di Serio on Tuesday AM. Displayed fees remain provisional."
   }
 }
