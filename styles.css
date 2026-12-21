@@ -13690,6 +13690,7 @@ body.tooltips-esc-suppressed .semester-timetable-not-running-list li:hover .cour
   background: #f2f2f2;
   padding-left: 20px;
 }
+#semester-timetable-only-current { margin-top: 12px; }
 
 .semester-timetable-not-running-list {
   list-style: none;

@@ -15409,6 +15409,13 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       removedPanel.innerHTML=removedSections.length?formatCourseTimetableFollowingSections(removedSections).html:'';
       removedPanel.hidden=!removedSections.length;
     }
+    const onlyCurrentPanel=document.getElementById('semester-timetable-only-current');
+    if(onlyCurrentPanel){
+      onlyCurrentPanel.hidden=isOptionalSummerSemester();
+      const section=getCourseTimetableOnlyCurrentSection();
+      onlyCurrentPanel.innerHTML=`<div class="semester-timetable-subtitle">${escapeHtml(section.heading)}</div><ul class="semester-timetable-not-running-list">${section.codes.length?[...section.codes].sort().map(code=>`<li class="semester-timetable-not-running-item" data-only-subject="${escapeHtml(code)}"><span class="semester-timetable-code">${escapeHtml(code)}</span><span class="semester-timetable-name">${escapeHtml(getSubjectName(code))}</span></li>`).join(''):'<li>None.</li>'}</ul>`;
+      onlyCurrentPanel.querySelectorAll('[data-only-subject]').forEach(item=>{applyDisplayTypeClass(item,item.dataset.onlySubject);item.append(buildCourseTimetableTooltip(item.dataset.onlySubject));});
+    }
     const { dayNames, slotNames, grid } = buildCourseTimetableGridData();
     const isList = courseTimetableView === 'list';
     courseTimetableContent.classList.toggle('semester-timetable-list-mode', isList);
@@ -15687,7 +15694,17 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const html=`<div style="margin-top:12px;font-family:Calibri,Arial,sans-serif;font-size:11pt">${sections.map(section=>`<h4 style="margin:12px 0 6px;font-size:inherit">${section.removed?'<span style="color:#c00000">Removed</span>'+escapeHtml(section.heading.slice(7)):escapeHtml(section.heading)}</h4>${section.codes.length?`<ul style="margin:0 0 0 18px;padding:0">${[...section.codes].sort().map(code=>`<li><strong>${escapeHtml(code)}</strong> ${escapeHtml(getSubjectName(code))}</li>`).join('')}</ul>`:'<p style="margin:0">None</p>'}`).join('')}</div>`;
     return {text:'\n'+text,html};
   };
-  const buildCourseTimetableNotRunningClipboardSection = () => isOptionalSummerSemester()?{text:'',html:''}:formatCourseTimetableFollowingSections(getCourseTimetableFollowingSections());
+  const getCourseTimetableOnlyCurrentSection = () => {
+    const preview=courseTimetablePreview||temporaryTimetable||(optionalTimetableActive?optionalTimetable:null);
+    const start=preview?.start??(Number(semesterConfig.semesterDetails.year)*2+(semesterConfig.semesterDetails.semester_S1_S2_SS==='S2'?1:0)),semester=start%2===0?'S1':'S2';
+    const codes=preview?.thisSemesterOnlyIds||(preview?.all?Object.values(preview.all).filter(unit=>unit.rotation===semester).map(unit=>unit.code):semesterConfig.subjectsRunning[semester==='S1'?'semester1Only':'semester2Only']);
+    return {heading:`Subjects running only in Semester ${start%2+1} ${Math.floor(start/2)}`,codes:[...new Set(codes)]};
+  };
+  const buildCourseTimetableNotRunningClipboardSection = () => {
+    if(isOptionalSummerSemester())return {text:'',html:''};
+    const following=formatCourseTimetableFollowingSections(getCourseTimetableFollowingSections()),onlyCurrent=formatCourseTimetableFollowingSections([getCourseTimetableOnlyCurrentSection()]);
+    return {text:following.text+'\n'+onlyCurrent.text,html:following.html+`<div style="margin-top:12px;border:1px solid #bbb;border-radius:6px;padding:0 12px 12px">${onlyCurrent.html}</div>`};
+  };
 
   const buildCourseTimetableClipboardContent = (tableOnly=false,includeOriginal=true) => {
     const copyExplanations=getCourseTimetableCopyExplanations();
@@ -15816,6 +15833,61 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     }
     wrapper.insertAdjacentHTML('afterbegin',copyExplanations.html);
     const html = wrapper.innerHTML;
+    return {html,text};
+  };
+  const buildDisplayedCourseTimetableClipboardContent = () => {
+    const wrapper=document.createElement('div');
+    const properties=['color','background-color','font-family','font-size','font-weight','font-style','line-height','text-align','vertical-align','text-decoration','border-collapse','border-spacing','border-top','border-right','border-bottom','border-left','border-radius','padding','margin','white-space','list-style-type','gap'];
+    for(const source of [courseTimetableContent,document.getElementById('semester-timetable-not-running'),document.getElementById('semester-timetable-only-current')]){
+      if(!source||source.hidden||getComputedStyle(source).display==='none')continue;
+      const clone=source.cloneNode(true),originals=[source,...source.querySelectorAll('*')],copies=[clone,...clone.querySelectorAll('*')];
+      originals.forEach((node,index)=>{
+        const style=getComputedStyle(node);
+        properties.forEach(property=>copies[index].style.setProperty(property,style.getPropertyValue(property)));
+        if(node.matches('th,td')){
+          const width=node.closest('table')?.getBoundingClientRect().width;
+          if(width)copies[index].style.width=`${node.getBoundingClientRect().width/width*100}%`;
+        }
+        if(node.hidden||style.display==='none')copies[index].setAttribute('data-copy-exclude','');
+      });
+      clone.querySelectorAll('[data-copy-exclude],.course-tooltip,.subject-tooltip,[role="tooltip"],button,.timetable-planning-note,.semester-preparation-notice').forEach(node=>node.remove());
+      clone.querySelectorAll('.semester-timetable-code').forEach(code=>code.after(document.createTextNode(' ')));
+      if(source!==courseTimetableContent){
+        Object.assign(clone.style,{border:'0',padding:'0',marginTop:'0',backgroundColor:'transparent'});
+        clone.querySelectorAll('.semester-timetable-subtitle,h4').forEach(heading=>{
+          const spacer=document.createElement('p');spacer.style.cssText='margin:0;padding:0;line-height:1;';spacer.innerHTML='&nbsp;';heading.before(spacer);
+          heading.style.fontWeight='700';heading.style.margin='0 0 3pt';
+          heading.textContent=heading.textContent.replace(/^Subjects running only in (Semester \d \d{4})$/,'Subjects running $1 only').replace(/^(Subjects running Semester \d \d{4})$/,'$1 only');
+        });
+        clone.querySelectorAll('ul').forEach(list=>{
+          const lines=document.createElement('div');
+          [...list.children].forEach(item=>{
+            const line=document.createElement('p');line.style.cssText='margin:0;padding:0;font-weight:400;line-height:1.4;';
+            line.textContent=item.textContent.replace(/\s+/g,' ').trim();lines.append(line);
+          });
+          list.replaceWith(lines);
+        });
+      }
+      clone.querySelectorAll('.semester-timetable-item-row').forEach(row=>{
+        const label=document.createElement('strong');label.textContent=row.textContent.replace(/\s+/g,' ').trim();label.style.fontWeight='700';
+        const paragraph=document.createElement('p');paragraph.className=row.className;paragraph.style.cssText=row.style.cssText;paragraph.style.margin='0';paragraph.append(label);row.replaceWith(paragraph);
+      });
+      clone.querySelectorAll('.semester-timetable-meta').forEach(meta=>{meta.style.fontWeight='400';});
+      clone.querySelectorAll('.semester-timetable-list').forEach(list=>{
+        const block=document.createElement('div');block.style.cssText='margin:0;padding:0;';
+        [...list.children].forEach((item,index)=>{
+          const entry=document.createElement('div');entry.style.cssText=item.style.cssText;entry.style.margin='0';
+          const heading=item.querySelector('.semester-timetable-item-row');
+          if(heading){heading.style.marginTop=index?'6pt':'0';heading.style.setProperty('mso-margin-top-alt',index?'6pt':'0');}
+          entry.append(...item.childNodes);block.append(entry);
+        });
+        list.replaceWith(block);
+      });
+      clone.querySelectorAll('table').forEach(table=>{table.style.width='100%';table.style.tableLayout='fixed';});
+      clone.removeAttribute('id');wrapper.append(clone);
+    }
+    const html=wrapper.innerHTML;
+    const text=htmlToPlainText(html.replace(/<\/t[dh]>/gi,'\t').replace(/<\/(?:tr|div|p|h[1-6]|section)>/gi,'\n'));
     return {html,text};
   };
   const copyCourseTimetableToClipboard = () => {
@@ -18118,6 +18190,10 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     });
     updateRemainingColoursButton();
   }
+  document.getElementById('copy-semester-timetable-layout')?.addEventListener('click',async event=>{
+    const button=event.currentTarget,{html,text}=buildDisplayedCourseTimetableClipboardContent();
+    if(await copyGraduationPanelContent(text,html,true))flashCopyButton(button);
+  });
   if (copyCourseTimetableButton) {
     copyCourseTimetableButton.addEventListener('click', () => {
       flashCopyButton(copyCourseTimetableButton);
@@ -37570,13 +37646,14 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const baseline=originalTimetable?vetTimetablePlan({...originalTimetable.config,timetablePlanningYear:Math.floor(start/2)}, {},semester):saved;
     const previouslyOffered=new Set(trackRemovals?[...saved.active,...baseline.active].map(unit=>unit.code).concat(optionalTimetable?.removedSubjectIds||[],optionalTimetable?.removedUnscheduledIds||[]):[]);
     const opposite=semester==='S1'?'S2':'S1';
-    const rotation=code=>proposed.all[code]?.rotation||(semesterConfig.subjectsRunning.semester1Only.includes(code)?'S1':semesterConfig.subjectsRunning.semester2Only.includes(code)?'S2':'Any');
+    const rotation=code=>proposed.all[code]?.rotation||(planningConfig.subjectsRunning.semester1Only.includes(code)?'S1':planningConfig.subjectsRunning.semester2Only.includes(code)?'S2':'Any');
     const removed=[...previouslyOffered].filter(code=>!active.has(code));
     const removedSubjectIds=removed.filter(code=>rotation(code)===opposite),removedUnscheduledIds=removed.filter(code=>rotation(code)!==opposite);
     const nextSemesterSubjectIds=Object.keys(semesterConfig.subjects).filter(code=>/^BIT\d{3}$/.test(code)&&rotation(code)===opposite&&!removedSubjectIds.includes(code));
     const planningStudents=collectTimetablePlanningStudents(start);
     return {
       entries,start,removedSubjectIds,removedUnscheduledIds,nextSemesterSubjectIds,
+      thisSemesterOnlyIds:Object.keys(planningConfig.subjects).filter(code=>/^BIT\d{3}$/.test(code)&&rotation(code)===semester),
       notRunningIds: Object.keys(semesterConfig.subjects).filter(code => /^BIT\d{3}$/.test(code) && !active.has(code)),
       title: `New Timetable - ${deliveryImpactTerm(start)}`,
       assumptionNotes:timetablePlanningNotes(planningStudents,document.getElementById('impact-assume-pass')?.checked??false),
