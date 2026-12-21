@@ -503,9 +503,9 @@
   },
   "timetable": {
     "BIT121": {
-      "day": "Thursday",
+      "day": "Monday",
       "time": "PM",
-      "room": "TBA",
+      "room": "PE226",
       "staffId": "DM"
     },
     "BIT315": {
@@ -533,7 +533,7 @@
       "staffId": "CAPSTONE"
     },
     "BIT112": {
-      "day": "Monday",
+      "day": "Wednesday",
       "time": "PM",
       "room": "TBA",
       "staffId": "DM"
@@ -557,7 +557,7 @@
       "staffId": "AO"
     },
     "BIT111": {
-      "day": "Tuesday",
+      "day": "Wednesday",
       "time": "AM",
       "room": "TBA",
       "staffId": "AD"
@@ -645,12 +645,6 @@
       "time": "AM",
       "room": "TBA",
       "staffId": "YW"
-    },
-    "BIT106": {
-      "day": "Thursday",
-      "time": "AM",
-      "room": "PA113",
-      "staffId": "SH"
     }
   },
   "subjectStaff": {
@@ -661,6 +655,7 @@
   },
   "subjectsRunning": {
     "semester1Only": [
+      "BIT112",
       "BIT317",
       "BIT318",
       "BIT355",
@@ -674,8 +669,7 @@
       "BIT216",
       "BIT356",
       "BIT316",
-      "BIT319",
-      "BIT112"
+      "BIT319"
     ]
   },
   "timeSlots": {
@@ -1571,6 +1565,6 @@
     "roomConflicts": [],
     "feesProvisional": true,
     "calendarSource": "https://www.melbournepolytechnic.edu.au/students/academic-calendars/higher-education-calendar/",
-    "notice": "Semester 1 2027 timetable replaced with the course-owner schedule. PDF rooms retained only where the subject day and time are unchanged; other rooms are TBA. BIT217 has an unallocated teacher. BIT111 and BIT317 clash for Antony Di Serio on Tuesday AM. Displayed fees remain provisional."
+    "notice": "Semester 1 2027 timetable replaced with the course-owner schedule. PDF rooms retained only where the subject day and time are unchanged; other rooms are TBA. BIT217 has an unallocated teacher. Displayed fees remain provisional."
   }
 }
