@@ -37924,7 +37924,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       syncTimetableActionButtons();
     });
     const addRuleEditor = (questions=[]) => {
-      popup.content.insertAdjacentHTML('beforeend',`<label><strong>Edit your AI rules</strong><textarea data-ai-rule-editor rows="6" style="display:block;width:100%;box-sizing:border-box"></textarea></label><p><button type="button" data-ai-retry>Retry with these rules</button></p>`);
+      popup.content.insertAdjacentHTML('beforeend',`<label style="display:block;margin-top:1em"><strong>Edit your AI rules</strong><textarea data-ai-rule-editor rows="6" style="display:block;width:100%;box-sizing:border-box"></textarea></label><p><button type="button" data-ai-retry>Retry with these rules</button></p>`);
       const editor=popup.content.querySelector('[data-ai-rule-editor]');editor.value=prompt;
       popup.content.querySelector('[data-ai-retry]').onclick=()=>{
         const revised=editor.value.trim();if(!revised){editor.required=true;editor.reportValidity();editor.focus();return;}
@@ -37977,7 +37977,12 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         void offerTimetableSolutions(result.rules,prompt);
       });
     } catch (error) {
-      if (!controller.signal.aborted && popup.dialog.isConnected) {popup.content.textContent = error.message;addRuleEditor();}
+      if (!controller.signal.aborted && popup.dialog.isConnected) {
+        popup.content.textContent = error.name === 'TimeoutError'
+          ? 'The AI rule request exceeded the 90-second time limit. The AI service may be busy or the connection may be slow. Your rules are preserved below; retry with these rules or edit them first.'
+          : error.message;
+        addRuleEditor();
+      }
     }
     };
     await runInterpretation();
