@@ -58,8 +58,13 @@
       "displayName": "Anthony Overmars"
     },
     "CT": {
-      "displayName": "Tony, Sita, TBA",
-      "isTeam": true
+      "displayName": "Sazia Parvin, Sitalakshmi Venkatraman and Xiaodong Wang",
+      "isTeam": true,
+      "members": [
+        "SP",
+        "SITA",
+        "XW"
+      ]
     },
     "DM": {
       "displayName": "Dominic Mammone"
@@ -89,20 +94,21 @@
       "displayName": "Shzaa Niazi"
     },
     "XW": {
-      "displayName": "Xiaodong Wang (Tony)"
+      "displayName": "Xiaodong Wang"
     },
     "YW": {
-      "displayName": "Ye Wei (Silva)"
+      "displayName": "Ye Wei"
     },
     "TBA": {
       "displayName": "Unallocated"
     },
     "CAPSTONE": {
-      "displayName": "Tony Wang and Sita Venkat",
+      "displayName": "Sazia Parvin, Sitalakshmi Venkatraman and Xiaodong Wang",
       "isTeam": true,
       "members": [
-        "XW",
-        "SITA"
+        "SP",
+        "SITA",
+        "XW"
       ]
     },
     "YZ": {
@@ -110,6 +116,12 @@
     },
     "UE": {
       "displayName": "Uchenna Enwereonye"
+    },
+    "SP": {
+      "displayName": "Sazia Parvin"
+    },
+    "SITA": {
+      "displayName": "Sitalakshmi Venkatraman"
     }
   },
   "timetablePlanningRequirements": {
@@ -126,8 +138,7 @@
       "The CIV amendment allows any two weekdays, without a Monday requirement.",
       "The source repeats CR02 and ST03: each requirement is retained with a distinct internal ID.",
       "CS is represented internally by NS. BIT243 resolves to current BIT213 and BIT244 to BIT214; duplicate aliases count as one subject.",
-      "Clash-avoidance requirements do not change academic prerequisites, credit approval rules or graduation requirements.",
-      "Nikki Wan is no longer teaching; her former subject allocations are Unallocated."
+      "Clash-avoidance requirements do not change academic prerequisites, credit approval rules or graduation requirements."
     ],
     "rules": [
       {
@@ -501,7 +512,7 @@
       "day": "Monday",
       "time": "AM",
       "room": "TBA",
-      "staffId": "TBA"
+      "staffId": "YW"
     },
     "BIT371": {
       "day": "Monday",
@@ -522,8 +533,8 @@
       "staffId": "CAPSTONE"
     },
     "BIT112": {
-      "day": "Tuesday",
-      "time": "AM",
+      "day": "Monday",
+      "time": "PM",
       "room": "TBA",
       "staffId": "DM"
     },
@@ -591,13 +602,13 @@
       "day": "Wednesday",
       "time": "PM",
       "room": "TBA",
-      "staffId": "TBA"
+      "staffId": "NW"
     },
     "BIT362": {
       "day": "Wednesday",
       "time": "PM",
       "room": "TBA",
-      "staffId": "TBA"
+      "staffId": "NW"
     },
     "BIT215": {
       "day": "Thursday",
@@ -635,6 +646,12 @@
       "room": "TBA",
       "staffId": "YW"
     }
+  },
+  "subjectStaff": {
+    "BIT216": "AD",
+    "BIT233": "RA",
+    "BIT235": "MK",
+    "BIT106": "SH"
   },
   "subjectsRunning": {
     "semester1Only": [
@@ -1548,6 +1565,6 @@
     "roomConflicts": [],
     "feesProvisional": true,
     "calendarSource": "https://www.melbournepolytechnic.edu.au/students/academic-calendars/higher-education-calendar/",
-    "notice": "Semester 1 2027 timetable replaced with the course-owner schedule. All rooms are TBA. BIT217, BIT213 and BIT362 have unallocated teachers. Displayed fees remain provisional."
+    "notice": "Semester 1 2027 timetable replaced with the course-owner schedule. All rooms are TBA. BIT217 has an unallocated teacher. Displayed fees remain provisional."
   }
 }

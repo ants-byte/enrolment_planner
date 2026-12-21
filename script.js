@@ -16758,7 +16758,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   function getStaffReadingUnits() {
     if (!getCourseMapIsStaffMode()) return [];
     return Object.entries(semesterConfig?.readingUnits || {}).map(([code,unit]) => ({code,name:getSubjectName(code),day:unit.day || 'TBA',start:unit.start || 'TBA',end:unit.end || 'TBA',
-      teacher:['BIT371','BIT372'].includes(code) ? 'Tony Wang and Sita Venkat' : semesterConfig?.staff?.[unit.staffId]?.displayName || 'TBA',room:unit.room || 'TBA'}));
+      teacher:semesterConfig?.staff?.[['BIT371','BIT372'].includes(code)?'CAPSTONE':unit.staffId]?.displayName || 'TBA',room:unit.room || 'TBA'}));
   }
   function syncReadingUnitButton() {
     const button = document.getElementById('open-reading-units');
@@ -35449,7 +35449,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const options = (values,selected) => values.map(([value,label]) => `<option value="${escapeHtml(value)}"${value === selected ? ' selected' : ''}>${escapeHtml(label)}</option>`).join('');
     const days = [['','TBA'],...['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map(day => [day,day])];
     const times = [['','TBA'],...Array.from({length:48},(_,i) => { const hour=Math.floor(i/2),value=`${hour % 12 || 12}:${i % 2 ? '30' : '00'} ${hour < 12 ? 'am' : 'pm'}`; return [value,value]; })];
-    const roster = {...semesterConfig?.staff,...staffReadingUnitRoster,TBA:{displayName:'TBA'},CAPSTONE:{displayName:'Tony Wang and Sita Venkat'}};
+    const roster = {...semesterConfig?.staff,...staffReadingUnitRoster,TBA:{displayName:'TBA'},CAPSTONE:{displayName:semesterConfig?.staff?.CAPSTONE?.displayName || 'Capstone teaching team'}};
     const teachers = Object.entries(roster).map(([id,person]) => [id,person.displayName]).sort((a,b) => a[1].localeCompare(b[1]));
     box.innerHTML = readingUnitCodes(input.value).map(code => {
       const values = staffReadingUnitDraft.get(code) || staffDetectedReadingUnits[code] || semesterConfig?.readingUnits?.[code] || {};
@@ -36723,7 +36723,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const resolve=code=>{const seen=new Set();while(!subjects[code]&&config.oldCodes?.[code]&&!seen.has(code)){seen.add(code);code=config.oldCodes[code];}return code;};
     const codes=list=>[...new Set((list||[]).map(resolve))];
     const rotation=code=>config.subjectsRunning.semester1Only.includes(code)?'S1':config.subjectsRunning.semester2Only.includes(code)?'S2':'Any';
-    const all=Object.fromEntries([...new Set([...Object.keys(config.timetable),...Object.keys(changes)])].filter(code=>subjects[code]).map(code=>[code,{code,rotation:rotation(code),day:'',time:'',staffId:'TBA',room:'TBA',...config.timetable[code],...changes[code]}]));
+    const all=Object.fromEntries([...new Set([...Object.keys(config.timetable),...Object.keys(changes)])].filter(code=>subjects[code]).map(code=>[code,{code,rotation:rotation(code),day:'',time:'',staffId:config.subjectStaff?.[code]||'TBA',room:'TBA',...config.timetable[code],...changes[code]}]));
     const active=Object.values(all).filter(unit=>unit.rotation==='Any'||unit.rotation===semester),byCode=Object.fromEntries(active.map(unit=>[unit.code,unit]));
     const slot=unit=>unit?.day&&unit?.time?unit.day+' '+unit.time:'';
     const people=unit=>[...new Set([...(Array.isArray(unit.staffId)?unit.staffId:String(unit.staffId||'').split(/[;,/+&|]/)),...(Array.isArray(unit.staffIds)?unit.staffIds:String(unit.staffIds||'').split(/[;,/+&|]/))].flatMap(raw=>{
@@ -36979,7 +36979,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const deadline=Date.now()+timeLimitMs;let evaluated=0,timedOut=false;
     const base=vetTimetablePlan(config,{},semester),initial=vetTimetablePlan(config,changes,semester),plan=Object.fromEntries(Object.entries(initial.all).map(([code,unit])=>[code,{...unit}]));
     const resolve=code=>config.subjects[code]?code:config.oldCodes?.[code]||code;
-    const ensure=(code,every=false)=>{code=resolve(code);if(!config.subjects[code])return;plan[code]={code,day:'Monday',time:'AM',staffId:'TBA',room:'TBA',rotation:every?'Any':semester,...plan[code]};if(every)plan[code].rotation='Any';else if(plan[code].rotation!==semester&&plan[code].rotation!=='Any')plan[code].rotation=semester;};
+    const ensure=(code,every=false)=>{code=resolve(code);if(!config.subjects[code])return;plan[code]={code,day:'Monday',time:'AM',staffId:config.subjectStaff?.[code]||'TBA',room:'TBA',rotation:every?'Any':semester,...plan[code]};if(every)plan[code].rotation='Any';else if(plan[code].rotation!==semester&&plan[code].rotation!=='Any')plan[code].rotation=semester;};
     const prompted = Array.isArray(config.timetableConstraints);
     const promptRules = config.timetableConstraints || [];
     const activeOffering = unit => unit && (unit.rotation === 'Any' || unit.rotation === semester);
@@ -36988,7 +36988,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const countRules = promptRules.filter(rule => rule.kind === 'subject_count');
     const alternatingRules = promptRules.filter(rule => rule.kind === 'alternating');
     const lockedOfferings = new Set([...offeringRules,...replacementRules].map(rule => rule.code).concat(alternatingRules.flatMap(rule=>rule.codes)));
-    const subject = (next,code) => next[code] ||= {code,rotation:'None',day:'Monday',time:'AM',staffId:'TBA',room:'TBA'};
+    const subject = (next,code) => next[code] ||= {code,rotation:'None',day:'Monday',time:'AM',staffId:config.subjectStaff?.[code]||'TBA',room:'TBA'};
     const applyOfferingRules = next => offeringRules.forEach(rule => {
       const unit = subject(next,rule.code);
       unit.rotation = rule.rotation;
@@ -37805,13 +37805,17 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     return new Promise(resolve=>{
       const dialog=document.createElement('dialog');timetableExitPrompt=dialog;
       dialog.className='summer-planner-popup timetable-save-prompt';dialog.setAttribute('aria-label','Save temporary timetable');
-      dialog.innerHTML='<h3>Save temporary timetable?</h3><p>The timetable currently in use has unsaved changes. Save and activate these changes as the Alternate Timetable?</p><p>You can click <strong>Original timetable</strong> in the left sidebar whenever you want to revert. Cancel returns to Timetable Validator without saving.</p><p data-timetable-save-status role="status"></p><div class="modal-actions summer-popup-footer"><button type="button" data-timetable-save>Save</button><button type="button" data-timetable-cancel>Cancel</button></div>';
+      dialog.innerHTML='<h3>Save temporary timetable?</h3><p>The timetable currently in use has unsaved changes. Save and activate these changes as the Alternate Timetable?</p><p>You can click <strong>Original timetable</strong> in the left sidebar whenever you want to revert. Don&#39;t Save discards the temporary changes and continues. Cancel returns to Timetable Validator with your changes intact.</p><p data-timetable-save-status role="status"></p><div class="staff-tool-controls"><button type="button" data-timetable-save>Save</button><button type="button" data-timetable-discard>Don&#39;t Save</button></div><div class="modal-actions summer-popup-footer"><button type="button" data-timetable-cancel>Cancel</button></div>';
       dialog.querySelector('[data-timetable-save]').onclick=()=>{
         try{useAlternateTimetable(null,{rerender:false});dialog.close('save');}
         catch(error){dialog.querySelector('[data-timetable-save-status]').textContent=error.message;}
       };
+      dialog.querySelector('[data-timetable-discard]').onclick=()=>{
+        try{setAlternateTimetableActive(!!temporaryTimetable?.baseAlternateActive,{rerender:false});dialog.close('discard');}
+        catch(error){dialog.querySelector('[data-timetable-save-status]').textContent=error.message;}
+      };
       dialog.querySelector('[data-timetable-cancel]').onclick=()=>dialog.close('cancel');
-      dialog.addEventListener('close',()=>{const saved=dialog.returnValue==='save';timetableExitPrompt=null;dialog.remove();resolve(saved);});
+      dialog.addEventListener('close',()=>{const proceed=['save','discard'].includes(dialog.returnValue);timetableExitPrompt=null;dialog.remove();resolve(proceed);});
       document.body.append(dialog);dialog.showModal();configureStaffDialog(dialog);dialog.querySelector('[data-timetable-cancel]').focus();
     });
   };
@@ -37839,7 +37843,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     root.querySelectorAll('[data-impact-setting]').forEach(input=>input.addEventListener('change',()=>{
       try{
       if(input.hasAttribute('data-impact-subject')){
-        const index=Number(input.id.split('-').at(-1)),base=semesterConfig.timetable[input.value]||{};
+        const index=Number(input.id.split('-').at(-1)),base=semesterConfig.timetable[input.value]||{staffId:semesterConfig.subjectStaff?.[input.value]};
         document.getElementById(`impact-rotation-${index}`).value=timetableRuleRotation(input.value);document.getElementById(`impact-day-${index}`).value=base.day||'';document.getElementById(`impact-time-${index}`).value=base.time||'';
         document.getElementById(`impact-staffId-${index}`).value=base.staffId||'TBA';document.getElementById(`impact-room-${index}`).value=base.room||'TBA';
       }
@@ -37858,7 +37862,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const config=timetableValidatorBase||semesterConfig;
     for(let index=0;index<timetableChangeRows;index++){
       const code=document.getElementById(`impact-subject-${index}`).value;
-      const base=config.timetable[code]||{};
+      const base=config.timetable[code]||{staffId:config.subjectStaff?.[code]};
       const defaults={rotation:timetableRuleRotation(code,config),day:base.day||'',time:base.time||'',staffId:base.staffId||'TBA',room:base.room||'TBA'};
       const value={
         rotation:document.getElementById(`impact-rotation-${index}`).value,
@@ -37905,20 +37909,33 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   const interpretTimetableRules = async () => {
     if (!timetableValidation || deliveryImpactChecking || timetableSolutionsOpen) return;
     const input = document.getElementById('impact-ai-rules');
-    const prompt = input.value.trim();
+    let prompt = input.value.trim();
     if (!prompt) { input.reportValidity(); input.focus(); return; }
-    const revision = deliveryImpactRevision;
+    let revision = deliveryImpactRevision;
     const popup = summerPlannerPopup('AI timetable rules','<p role="status" class="update-in-progress">Interpreting your timetable rules...</p>');
-    const controller = new AbortController();
+    let controller = null;
     let handingOff = false;
     timetableSolutionsOpen = true;
     syncTimetableActionButtons();
     popup.dialog.addEventListener('close', () => {
-      controller.abort();
+      controller?.abort();
       if (handingOff) return;
       timetableSolutionsOpen = false;
       syncTimetableActionButtons();
     });
+    const addRuleEditor = (questions=[]) => {
+      popup.content.insertAdjacentHTML('beforeend',`<label><strong>Edit your AI rules</strong><textarea data-ai-rule-editor rows="6" style="display:block;width:100%;box-sizing:border-box"></textarea></label><p><button type="button" data-ai-retry>Retry with these rules</button></p>`);
+      const editor=popup.content.querySelector('[data-ai-rule-editor]');editor.value=prompt;
+      popup.content.querySelector('[data-ai-retry]').onclick=()=>{
+        const revised=editor.value.trim();if(!revised){editor.required=true;editor.reportValidity();editor.focus();return;}
+        const confirmations=[...popup.content.querySelectorAll('[data-ai-confirm]:checked')].map(box=>`Clarification: ${questions[Number(box.dataset.aiConfirm)]} My answer: proceed with my requested change. I explicitly approve overriding the conflicting background requirement for this item; do not ask for this confirmation again.`);
+        input.value=[revised,...confirmations].join('\n\n');
+        void runInterpretation();
+      };
+    };
+    const runInterpretation = async () => {
+      controller?.abort();controller=new AbortController();
+      prompt=input.value.trim();revision=deliveryImpactRevision;
     try {
       const start=Number(document.getElementById('impact-start').value),year=Math.floor(start/2),semester=start%2===0?'S1':'S2';
       const manual=readTimetableChanges().changes;
@@ -37940,12 +37957,15 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       if (!response.ok) throw new Error(result.userMessage || result.error || 'AI could not interpret the rules.');
       if (revision !== deliveryImpactRevision || input.value.trim() !== prompt) throw new Error('The timetable or rules changed. Run AI again.');
       if (result.questions?.length) {
-        popup.content.innerHTML = timetableAiSelectionsHtml(manual,result.rules||[],semester)+`<p>Update your rules to clarify the following, then run AI again.</p><ul>${result.questions.map(question=>`<li>${escapeHtml(question)}</li>`).join('')}</ul>`;
+        popup.content.innerHTML = timetableAiSelectionsHtml(manual,result.rules||[],semester)+`<p>Confirm any requested overrides below, or rewrite your rules, then retry here.</p><ul>${result.questions.map((question,index)=>`<li><p>${escapeHtml(question)}</p><label><input type="checkbox" data-ai-confirm="${index}"> Proceed with my requested change, overriding the conflicting background requirement</label></li>`).join('')}</ul>`;
+        addRuleEditor(result.questions);
         return;
       }
       if (!Array.isArray(result.rules) || !result.rules.length) throw new Error('AI returned no usable rules. Please rephrase them.');
-      popup.content.innerHTML = timetableAiSelectionsHtml(manual,result.rules,semester)+'<p>Review the interpreted rules. Edit the text box and run AI again to correct them.</p><button type="button" data-ai-search>Find solution with these rules</button>';
+      popup.content.innerHTML = timetableAiSelectionsHtml(manual,result.rules,semester)+'<p>Review the interpreted rules, or edit them below and retry.</p><button type="button" data-ai-search>Find solution with these rules</button>';
+      addRuleEditor();
       popup.content.querySelector('[data-ai-search]').addEventListener('click', () => {
+        if(popup.content.querySelector('[data-ai-rule-editor]').value.trim()!==prompt){popup.content.querySelector('[data-ai-retry]').onclick();return;}
         if (revision !== deliveryImpactRevision || input.value.trim() !== prompt) {
           popup.content.textContent = 'The timetable or rules changed. Run AI again.';
           return;
@@ -37957,8 +37977,10 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         void offerTimetableSolutions(result.rules,prompt);
       });
     } catch (error) {
-      if (!controller.signal.aborted && popup.dialog.isConnected) popup.content.textContent = error.message;
+      if (!controller.signal.aborted && popup.dialog.isConnected) {popup.content.textContent = error.message;addRuleEditor();}
     }
+    };
+    await runInterpretation();
   };
   const timetableProblemFreeCohortNote=(students,problems)=>{
     const group=student=>student.isNew||/^New\b/i.test(student.cohort||'')?'New':/delayed|returning/i.test(student.cohort||'')?'Delayed/returning':'Ongoing';
@@ -38611,48 +38633,73 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const format = date => date ? date.toLocaleDateString('en-AU') : 'No dated results available';
     return `<p>Latest subject result in the Results sheet: <strong>${escapeHtml(format(latest))}</strong>. Latest Strata result across the graduate cohort: <strong>${escapeHtml(format(cohort))}</strong>.</p>${cohort && cohort < cutoff ? '<p class="staff-graduate-warning" role="alert">The latest result across the graduate cohort is more than two months old. Results may not yet have been updated. Update the Results sheet before selecting award recipients.</p>' : !cohort ? '<p class="staff-graduate-warning" role="alert">No dated results are available for the graduate cohort. Check that the Results sheet has been updated.</p>' : ''}`;
   };
+  const staffFailurePeriod = row => {
+    const date=getGradeDateValue(row.date),fallback=getStudySemesterInfoFromDate(date);
+    const period=String(row.period||'').trim().toUpperCase();
+    const semester=/^(SS|CS|SUMMER)$/.test(period)?'Summer':/^(S1|S2)$/.test(period)?`Sem ${period.slice(1)}`:fallback?`Sem ${fallback.semester}`:'';
+    const year=Number(row.year)||date?.getFullYear();
+    return {label:year&&semester?`${year} ${semester}`:'Semester unknown',order:year&&semester?year*3+(semester==='Summer'?2:semester==='Sem 2'?1:0):-1};
+  };
+  const staffFailureHistory = record => record.Raw_History?.length?record.Raw_History.map(row=>({id:row['Enrolment Unit'],result:row['Result ID'],date:row['Result Date'],year:row.Year,period:row.CN})):
+    parseManualEntriesFromText(String(record.Results_List||'')).resultEntries||[];
   const buildStaffFailRepeatRows = records => records.flatMap(record => {
-    const history=record.Raw_History?.length?record.Raw_History.map(row=>({id:row['Enrolment Unit'],result:row['Result ID'],date:row['Result Date'],year:row.Year,period:row.CN})):
-      parseManualEntriesFromText(String(record.Results_List||'')).resultEntries||[];
-    const failed=new Map();
+    const history=staffFailureHistory(record),failed=new Map();
     history.filter(row=>isFailGradeToken(row.result)).forEach(row=>{
       const code=resolveLegacyCode(String(row.id||'').trim().toUpperCase()).mapped;
       if(!code)return;
-      const entry=failed.get(code)||{count:0,dates:[],semesters:[]};entry.count++;entry.dates.push(row.date);
-      const date=getGradeDateValue(row.date),fallback=getStudySemesterInfoFromDate(date);
-      const period=String(row.period||'').trim().toUpperCase();
-      const semester=/^(SS|CS|SUMMER)$/.test(period)?'Summer':/^(S1|S2)$/.test(period)?`Sem ${period.slice(1)}`:fallback?`Sem ${fallback.semester}`:'';
-      const year=Number(row.year)||date?.getFullYear();
-      entry.semesters.push({label:year&&semester?`${year} ${semester}`:'Semester unknown',order:year?year*3+(semester==='Summer'?2:semester==='Sem 2'?1:0):-1});
-      failed.set(code,entry);
+      const entry=failed.get(code)||{count:0,dates:[],semesters:[]};entry.count++;entry.dates.push(row.date);entry.semesters.push(staffFailurePeriod(row));failed.set(code,entry);
     });
     const current=deliveryImpactStudent(record,getCreditValidationSemester().index).current;
     const subjects=[...failed].filter(([,entry])=>entry.count>=2).sort((a,b)=>b[1].count-a[1].count||a[0].localeCompare(b[0]));
     if(!subjects.length)return [];
-    return [{id:getStudentRecordId(record),current,subjects,total:subjects.reduce((sum,[,entry])=>sum+entry.count,0),
-      values:[getStudentRecordId(record),[record.Family_Name,record.Given_Name].filter(Boolean).join(', ')||record.Full_Name||'',
-        subjects.map(([code,entry])=>`${entry.count} ${code}`).join(', '),
-        latestStaffResultDate(subjects.flatMap(([,entry])=>entry.dates))?.toLocaleDateString('en-AU')||'',current.join(', ')]
+    const currentLines=current.map(code=>{
+      const periods=[...new Set(history.filter(row=>resolveLegacyCode(String(row.id||'').trim().toUpperCase()).mapped===code&&(isCurrentEnrolmentGrade(row.result)||!String(row.result||'').trim())).map(row=>staffFailurePeriod(row).label))];
+      return `${code} (${periods.join(', ')||'Semester unknown'})`;
+    });
+    const latest=subjects.map(([code,entry])=>{
+      const term=entry.semesters.slice().sort((a,b)=>b.order-a.order)[0];
+      const date=latestStaffResultDate(entry.dates);
+      return `${code}: ${term.label}${date?` (${date.toLocaleDateString('en-AU')})`:''}`;
+    });
+    const statuses=subjects.map(([code,entry])=>{
+      const lastFail=latestStaffResultDate(entry.dates);
+      const passes=history.filter(row=>resolveLegacyCode(String(row.id||'').trim().toUpperCase()).mapped===code&&getGradeStatus(row.result)==='pass');
+      const passed=passes.some(row=>lastFail&&getGradeDateValue(row.date)>lastFail);
+      return `${code}: ${passed?'Passed since':current.includes(code)?'Currently enrolled':passes.some(row=>!lastFail||!getGradeDateValue(row.date))?'Pass recorded; dates need review':'Still outstanding'}`;
+    });
+    return [{id:getStudentRecordId(record),current,subjects,most:subjects[0][1].count,
+      values:[getStudentRecordId(record),[record.Family_Name,record.Given_Name].filter(Boolean).join(', ')||record.Full_Name||'',subjects[0][1].count,
+        subjects.map(([code,entry])=>`${entry.count} ${code}`).join(', '),latest.join('\n'),statuses.join('\n'),currentLines.join('\n'),'History']
     }];
   });
+  const staffFailSettings={recent:false,period:''};
   const renderStaffFailRepeats = () => {
-    const headers=['Student ID','Name','Fails','Last failure date','Current enrolments'];
-    const rows=buildStaffFailRepeatRows(studentRecords).sort((a,b)=>b.total-a.total||a.id.localeCompare(b.id,undefined,{numeric:true}));
-    const currentStudents=new Set(rows.filter(row=>row.current.length).map(row=>row.id));
+    const headers=['Student ID','Name','Most fails','Repeated failures','Latest failure per subject','Status now','Current enrolments','History'];
+    const all=buildStaffFailRepeatRows(studentRecords).sort((a,b)=>b.most-a.most||a.id.localeCompare(b.id,undefined,{numeric:true}));
+    const periods=new Map();
+    studentRecords.forEach(record=>staffFailureHistory(record).filter(row=>staffAcademicResultGrade(row.result)).forEach(row=>{const term=staffFailurePeriod(row);if(term.order>=0)periods.set(term.label,term.order);}));
+    const choices=[...periods].sort((a,b)=>b[1]-a[1]);
+    if(!periods.has(staffFailSettings.period))staffFailSettings.period=choices[0]?.[0]||'';
+    const rows=all.filter(row=>!staffFailSettings.recent||row.subjects.some(([,entry])=>entry.semesters.some(term=>term.label===staffFailSettings.period)));
+    const unmarked=new Map();
+    all.forEach(row=>row.values[6].split('\n').filter(Boolean).forEach(line=>{const term=line.slice(line.indexOf('(')+1,-1);const ids=unmarked.get(term)||new Set();ids.add(row.id);unmarked.set(term,ids);}));
     staffChaserSelectionAnchor=null;staffChaserSelecting=false;
-    staffToolsContent.innerHTML=`<p>Subjects failed two or more times, with one row per student. Click Fails to see counts and failed semesters. All loaded students are included, even if they later passed the subject.</p>${currentStudents.size?`<p class="staff-fail-current" role="status">Current enrolments: ${currentStudents.size} listed student${currentStudents.size===1?' has':'s have'} current enrolments. See the Current enrolments column.</p>`:''}<p>${rows.length} students with repeated failures.</p><details><summary>Columns</summary><div class="staff-graduate-columns">${headers.map((label,index)=>`<label><input type="checkbox" data-fail-column="${index}" checked> ${escapeHtml(label)}</label>`).join('')}</div></details><div id="staff-fail-results"><div class="staff-table-wrap" tabindex="0" aria-label="Repeated subject failures"><table data-summer-sort-table="Fail repeats"><thead><tr>${headers.map(label=>`<th scope="col" aria-sort="none"><button type="button" data-summer-sort data-column-label="${escapeHtml(label)}">${escapeHtml(label)}<span data-summer-sort-direction data-copy-exclude></span></button></th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.values.map((value,index)=>`<td${index===2?` data-fail-id="${escapeHtml(row.id)}"`:""} data-summer-sort-value="${escapeHtml(JSON.stringify(index===3?getGradeDateValue(value)?.getTime()??null:index===2?row.total:value))}">${index===2?`<button type="button" class="staff-fail-details" data-fail-id="${escapeHtml(row.id)}" aria-haspopup="dialog">${escapeHtml(String(value))}</button>`:escapeHtml(String(value))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${rows.length?'':'<p>No students have failed a subject two or more times.</p>'}</div>`;
+    staffToolsContent.innerHTML=`<p>Subjects failed two or more times, with one row per student. Most fails is the highest lifetime failure count in one subject, including subjects later passed. Click Repeated failures for all failed semesters.</p><div class="staff-tool-controls"><label><input type="checkbox" id="staff-fail-recent"${staffFailSettings.recent?' checked':''}> Repeated failures in latest results only</label><label>Results period <select id="staff-fail-period">${choices.map(([label])=>`<option${label===staffFailSettings.period?' selected':''}>${escapeHtml(label)}</option>`).join('')}</select></label></div>${unmarked.size?`<p class="staff-fail-current" role="status">Unmarked subjects / current enrolments among students with repeated failures: ${[...unmarked].map(([term,ids])=>`${escapeHtml(term)}: ${ids.size} student${ids.size===1?'':'s'}`).join('; ')}. See Current enrolments for subjects.</p>`:''}<p>${rows.length} of ${all.length} students with repeated failures.</p><details><summary>Columns</summary><div class="staff-graduate-columns">${headers.map((label,index)=>`<label><input type="checkbox" data-fail-column="${index}" checked> ${escapeHtml(label)}</label>`).join('')}</div></details><div id="staff-fail-results"><div class="staff-table-wrap" tabindex="0" aria-label="Repeated subject failures"><table data-summer-sort-table="Fail repeats"><thead><tr>${headers.map(label=>`<th scope="col" aria-sort="none"><button type="button" data-summer-sort data-column-label="${escapeHtml(label)}">${escapeHtml(label)}<span data-summer-sort-direction data-copy-exclude></span></button></th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.values.map((value,index)=>`<td style="white-space:pre-line" data-summer-sort-value="${escapeHtml(JSON.stringify(value))}">${index===3||index===7?`<button type="button" class="staff-fail-details" ${index===7?'data-fail-history':'data-fail-id'}="${escapeHtml(row.id)}" aria-haspopup="dialog">${escapeHtml(String(value))}</button>`:escapeHtml(String(value))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${rows.length?'':'<p>No students match this results period.</p>'}</div>`;
     const table=staffToolsContent.querySelector('table');sortSummerPlannerTable(table);
+    document.getElementById('staff-fail-recent').onchange=event=>{staffFailSettings.recent=event.target.checked;renderStaffFailRepeats();};
+    document.getElementById('staff-fail-period').onchange=event=>{staffFailSettings.period=event.target.value;renderStaffFailRepeats();};
     document.getElementById('staff-fail-results').onclick=event=>{
+      const history=event.target.closest('[data-fail-history]');
+      if(history){const record=findStudentRecordById(history.dataset.failHistory);if(record){applyStudentSearchSelection(record,{committed:false,skipReminder:true});showHistoryModal();}return;}
       const button=event.target.closest('[data-fail-id]');if(!button)return;
       const row=rows.find(row=>row.id===button.dataset.failId);if(!row)return;
       const values=row.subjects.map(([code,entry])=>[code,getSubjectName(code),entry.count,entry.semesters.slice().sort((a,b)=>b.order-a.order).map(period=>period.label).join(', ')]);
-      summerPlannerPopup(`${row.id}: ${row.values[1]} — repeated failures`,staffTable(['Code','Name','Failed Count','Semesters'],values));
+      summerPlannerPopup(`${row.id}: ${row.values[1]} ? repeated failures`,staffTable(['Code','Name','Failed Count','Semesters'],values));
     };
     staffToolsContent.querySelectorAll('[data-fail-column]').forEach(input=>input.onchange=()=>{
       if(!input.checked&&staffToolsContent.querySelectorAll('[data-fail-column]:checked').length===0){input.checked=true;return;}
       const index=Number(input.dataset.failColumn);
       Array.from(table.rows).forEach(row=>{row.cells[index].hidden=!input.checked;row.cells[index].toggleAttribute('data-copy-exclude',!input.checked);row.cells[index].classList.remove('is-cell-selected');});
-      const col=table.querySelectorAll('col')[index];if(col)col.style.visibility=input.checked?'':'collapse';
       scheduleStaffEmptyColumns();
     });
     scheduleStaffEmptyColumns();
