@@ -12775,6 +12775,7 @@ body.completed-mode .completed:hover::after {
   gap: 8px;
   margin-right: auto;
 }
+.course-map-subject-reference-actions { display: flex; flex-direction: column; gap: 4px; }
 
 #course-map-modal .modal-actions .course-map-mode-actions {
   margin-left: 0;
@@ -13704,13 +13705,10 @@ body.tooltips-esc-suppressed .semester-timetable-not-running-list li:hover .cour
 #semester-timetable-only-current { margin-top: 12px; }
 
 .semester-timetable-not-running-list {
-  list-style: none;
-  padding: 6px;
+  list-style: disc;
+  padding: 6px 6px 6px 24px;
   margin: 1.8px 0 0 0px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 4px 12px;
+  display: block;
   box-sizing: border-box;
   min-width: 0;
 }
@@ -13743,6 +13741,15 @@ body.tooltips-esc-suppressed .semester-timetable-not-running-list li:hover .cour
 
 .semester-timetable-not-running-item .semester-timetable-code {
   margin-right: 12px;
+}
+#semester-timetable-modal .semester-timetable-not-running-list > li.semester-timetable-not-running-item {
+  display: list-item;
+  width: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  margin-bottom: 6px;
 }
 
 .semester-timetable-not-running-item.core {
@@ -16058,6 +16065,7 @@ button svg :is([stroke="#fff" i], [stroke="#ffffff" i], [stroke="white" i]) { st
 .staff-workbook-modal.is-maximized { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100dvh !important; min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important; margin: 0 !important; transform: none !important; border-radius: 0; box-sizing: border-box; }
 .staff-workbook-modal.is-maximized > .modal-resize-handle { display: none; }
 .staff-workbook-modal.is-maximized .modal-header { cursor: default; }
+.staff-workbook-modal.is-draggable:not(.is-maximized) .staff-workbook-tabs { cursor: move; }
 #maximize-staff-workbook { position: absolute; top: 16px; right: 48px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; padding: 0; margin: 0; background: #e8e8e8; color: #333; border: 1px solid #b5b5b5; border-radius: 6px; }
 #maximize-staff-workbook .dialog-restore-icon, #maximize-staff-workbook[aria-pressed="true"] .dialog-maximise-icon { display: none; }
 #maximize-staff-workbook[aria-pressed="true"] .dialog-restore-icon { display: inline; }
@@ -16644,6 +16652,15 @@ html:has(#container.planner-grid-popped-out) { overflow: hidden; scrollbar-gutte
 .timetable-student-impact-table th button { color: inherit !important; background: transparent !important; border: 0 !important; padding: 0 !important; text-align: left; font: inherit; font-weight: inherit; }
 .timetable-student-impact-table td { vertical-align: top; overflow-wrap: anywhere; }
 .timetable-student-details-link { padding: 0 !important; border: 0 !important; background: transparent !important; color: inherit !important; font: inherit; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+#impact-results button.timetable-suggested-plan { display: block; width: fit-content; height: 14px; min-height: 0; padding: 0 3px; margin: 0; font-size: 10px; line-height: 12px; }
+#impact-results .timetable-suggested-plan-space { position: absolute; inset: calc(1.4em + 4px) 6px 4px; display: flex; align-items: center; }
+.student-details-plan { margin-left: 24px; }
+.student-details-plan section { margin-bottom: 10px; }
+.student-details-plan section > p { margin-bottom: 2px; }
+.timetable-student-details .student-details-plan .student-plan-major { margin: 14px 0 4px; font-size: inherit; }
+.student-plan-major [data-major="NS"] { color: var(--network-text); }
+.student-plan-major [data-major="BA"] { color: var(--ba-text); }
+.student-plan-major [data-major="SD"] { color: var(--sd-text); }
 .timetable-student-details { position: fixed; top: 24px; bottom: auto; margin: 0 auto; width: min(960px,90vw); max-height: calc(100dvh - 48px); }
 .timetable-student-details .student-details-header { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 12px; flex-shrink: 0; margin-bottom: 12px; }
 .timetable-student-details .student-details-header h3 { margin: 0; overflow-wrap: anywhere; }

@@ -324,6 +324,7 @@ Last Modified: 11/07/2026
             <br>It's not interactive.
             <br>It may give you a clearer understanding of what's needed and where your history fits in.">Course
               Map</button>
+            <button id="open-alternating-subjects" class="clear-button secondary dim-when-complete" type="button" aria-haspopup="dialog">Alternating subjects</button>
             <button id="open-old-codes" class="clear-button secondary dim-when-complete" type="button">Old codes and names</button>
 
           </div>
@@ -1840,8 +1841,11 @@ Last Modified: 11/07/2026
           data-tooltip-html="Create and open this student's folder in the teacher temp folder. If a folder for this student ID already exists in any teacher temp folder, creation is blocked and that existing folder is opened instead. Folder name: Student ID FAMILY NAME, Given Name.">Temp
           Create</button>
         <div class="course-map-information-actions">
+          <div class="course-map-subject-reference-actions">
+          <button id="course-map-alternating-subjects" class="clear-button secondary" type="button" aria-haspopup="dialog">Alternating subjects</button>
           <button id="course-map-old-codes" class="clear-button secondary course-map-old-codes" type="button"
             data-tooltip-html="Show old subject codes, names and stream names with their current replacements.">Old codes and names</button>
+          </div>
           <button id="course-map-full-semester-timetable"
             class="clear-button secondary course-map-full-semester-timetable" type="button"
             data-tooltip-html="Open the full semester timetable, not just the selected subjects.">Semester

@@ -13,7 +13,7 @@ const publicSection = section => {
   const cspEmail = ['email-33f9a2356a35', 'email-aad08514d84e', 'email-f10541362eb3'].includes(section.id);
   let correctedText = cspEmail
     ? ownerCorrections.filter(decision => ['csp-availability', 'csp-priority', 'historical-fees'].includes(decision.id)).map(decision => decision.preferredText).join('\n')
-    : section.text;
+    : section.and text;
   const reviewNotes = [...(section.reviewNotes || [])];
   if (['rule-df3477b94341', 'rule-323b41afb157'].includes(section.id)) {
     correctedText = correctedText.replace('The subjects can be taken concurrently or together.', 'Email Scripts takes precedence: BIT371 and BIT372 are sequential subjects forming a one-year project; BIT372 follows BIT371.');
