@@ -1,4 +1,5 @@
 import { plannerInstructions } from './planner-instructions.mjs';
+import './academic-progress.js';
 import config from './semester-config.json' with { type: 'json' };
 export { ChatUsage } from './chat-usage.mjs';
 import { handleChat } from './planner-chat.mjs';
@@ -17,6 +18,7 @@ const tool = {
       major: { type: 'string', enum: ['NS', 'BA', 'SD'] },
       proposed: { type: 'array', maxItems: 8, items: { type: 'string' }, description: 'Optional subjects the student wants to study, as BIT codes, separate from completed history. Use to check prospective excess electives and compare majors.' },
       semester: { type: 'string', enum: ['S1', 'S2', 'SS'], description: 'Target semester; defaults to the configured current semester.' },
+      academicProgress: { type:'array', maxItems:50, items:{type:'object'}, description:'Recorded APP mandatory directions and APR recommendations, including type, year, semester, limit, required and forbidden subject codes, comment, notes and unresolved status. Preserve the supplied directions; never invent approval or remove a direction to satisfy a request.' },
       unspecifiedElectiveCredits: { type: 'integer', minimum: 0, maximum: 5, description: 'Approved unspecified elective credits. USE codes describe these same credits; do not count them twice.' },
     },
   },
@@ -28,6 +30,7 @@ export function planSubjects(args) {
       args.completed.some(code => typeof code !== 'string') || !['NS', 'BA', 'SD'].includes(args.major) ||
       (args.proposed !== undefined && (!Array.isArray(args.proposed) || args.proposed.length > 8 || args.proposed.some(code => typeof code !== 'string'))) ||
       (args.semester !== undefined && !['S1', 'S2', 'SS'].includes(args.semester)) ||
+      (args.academicProgress !== undefined && !globalThis.SubjectPlannerProgress.valid(args.academicProgress,subjects)) ||
       (args.unspecifiedElectiveCredits !== undefined && (!Number.isInteger(args.unspecifiedElectiveCredits) || args.unspecifiedElectiveCredits < 0 || args.unspecifiedElectiveCredits > 5)) ||
       Object.keys(args).some(key => !Object.hasOwn(tool.inputSchema.properties, key))) {
     throw new Error('Provide completed as an array of subject codes, major as NS/BA/SD, optional proposed subjects, optional semester as S1/S2/SS, and optional unspecifiedElectiveCredits as 0–5.');
@@ -39,6 +42,10 @@ export function planSubjects(args) {
   if (unknown.length) throw new Error(`Unknown subject codes: ${unknown.join(', ')}. Use unspecifiedElectiveCredits for approved unnamed electives.`);
   const current = config.semesterDetails.semester_S1_S2_SS;
   const semester = args.semester || current;
+  const progressTerm={year:Number(config.semesterDetails.year),semester};
+  const academicProgress=args.academicProgress||[];
+  const restrictions=globalThis.SubjectPlannerProgress.forTerm(academicProgress,progressTerm,false);
+  const recommendations=globalThis.SubjectPlannerProgress.forTerm(academicProgress.filter(rule=>rule.type==='APR'),progressTerm,true);
   const isMajor = code => subjects[code].majorStreams?.includes(args.major);
   const proposed = [...new Set((args.proposed || []).map(resolveSubjectCode))];
   if (proposed.some(code => !subjects[code])) throw new Error('Unknown proposed subject code');
@@ -59,6 +66,7 @@ export function planSubjects(args) {
   const candidates = [...required, ...electiveOptions];
   // Resolve corequisite dependencies together; prerequisites must already be passed.
   let eligible = new Set(candidates.filter(code => running(code) &&
+    restrictions.limit!==0 && !restrictions.forbidden.includes(code) &&
     (subjects[code].prerequisites || []).every(pre => completed.has(pre)) &&
     (!subjects[code].majorSubjectRequirement || majorCount >= subjects[code].majorSubjectRequirement.minimumCompletedMajorSubjects)));
   let changed;
@@ -89,6 +97,8 @@ export function planSubjects(args) {
   const alternatingMajorOptions = [...eligible].filter(code => isMajor(code) &&
     (config.subjectsRunning.semester1Only.includes(code) || config.subjectsRunning.semester2Only.includes(code)));
   return {
+    academicProgress,
+    academicProgressAssessment:{mandatory:restrictions,recommendations,proposedIssues:globalThis.SubjectPlannerProgress.check(academicProgress,progressTerm,proposed,[...completed]),recommendationDepartures:globalThis.SubjectPlannerProgress.check(academicProgress.filter(rule=>rule.type==='APR'),progressTerm,proposed,[...completed],true),provisional:restrictions.review||recommendations.review},
     major: args.major, semester, configuredSemester: studentSemesterDetails(),
     completed: [...completed], unspecifiedElectiveCredits: args.unspecifiedElectiveCredits,
     majorComparisons,
@@ -102,7 +112,7 @@ export function planSubjects(args) {
       majorSubjectsStillNeededForTarget: Math.max(0, (code === 'BIT371' ? 3 : 5) - majorCount),
       minimumFurtherRegularSemesters: completed.has('BIT372') ? 0 : completed.has('BIT371') ? 1 : 2,
       timingAdvice: 'BIT371 and BIT372 form a sequential one-year project. Plan BIT371 for the second-last regular semester. A late start can delay graduation; a load-only estimate is not a graduation date.' })),
-    semesterStudyLoad: semester === 'SS' ? { maximumSubjects: config.summerSchool.maximumSubjects } : { standardSubjects: config.planningGuidance.earlyCompletion.standardSemesterLoad },
+    semesterStudyLoad: semester === 'SS' ? { maximumSubjects: config.summerSchool.maximumSubjects } : { standardSubjects: config.planningGuidance.earlyCompletion.standardSemesterLoad,mandatoryMaximumSubjects:restrictions.limit,recommendedMaximumSubjects:recommendations.limit },
     guidance: 'For explanatory advice, summer procedures, credit transfers and contacts, use search_enrolment_rules and its recorded source-precedence decisions. Full prerequisites and corequisites are included for every returned subject. Timetable details apply only to timetableAppliesTo, not automatically to the requested future semester.',
     remainingCore: required.filter(code => subjects[code].core).map(describe),
     remainingMajor: required.filter(isMajor).map(describe),
@@ -113,7 +123,7 @@ export function planSubjects(args) {
       remainingSubjects: remainingSubjectCount,
       excessElectiveSubjects: excessElectiveCount,
       minimumTotalSubjectsIncludingExcess: config.programRequirements.total + excessElectiveCount,
-      standardLoadSemesterLowerBound: Math.ceil(remainingSubjectCount / config.planningGuidance.earlyCompletion.standardSemesterLoad),
+      standardLoadSemesterLowerBound: globalThis.SubjectPlannerProgress.minimumSemesters(academicProgress,progressTerm,remainingSubjectCount),
       estimateCaveat: 'Load-only lower bound, not a graduation forecast. Prerequisite chains, Capstone sequencing, alternating offerings and approvals can extend study; summer or approved overload may change the load calculation.',
     },
     planningWarnings: [
@@ -137,6 +147,7 @@ export function planSubjects(args) {
     })),
     blockedOptions: candidates.filter(code => !eligible.has(code)).map(code => ({
       ...describe(code), offered: running(code),
+      academicProgressReasons:restrictions.limit===0?['APP excludes enrolment in this semester.']:restrictions.forbidden.includes(code)?['APP directions prohibit this subject in this semester.']:[],
       missingPrerequisites: (subjects[code].prerequisites || []).filter(pre => !completed.has(pre)),
       missingCorequisites: (subjects[code].corequisites || []).filter(co => !completed.has(co)),
       majorRequirement: subjects[code].majorSubjectRequirement || null,

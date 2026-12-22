@@ -4968,14 +4968,68 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   const buildCourseMapAprTooltipHtml = (record) => {
     if (!record) return '';
     const aprApp = String(record.APR_APP || '').trim();
-    if (!aprApp) return '';
+    if (!aprApp) return buildAcademicProgressHtml(getStudentAcademicProgress(record));
     const aprAppCondition = String(record.APR_APP_Condition || '').trim();
     const aprAppAttended = String(record.APR_APP_Attended || '').trim();
     const detailLines = [];
     if (aprAppCondition) detailLines.push(`<div><strong>Condition:</strong> ${escapeHtml(aprAppCondition)}</div>`);
     if (aprAppAttended) detailLines.push(`<div><strong>Attended:</strong> ${escapeHtml(aprAppAttended)}</div>`);
-    return `<div><strong>APR/APP:</strong> ${escapeHtml(aprApp)}</div>${detailLines.length ? `<div class="tooltip-gap"></div>${detailLines.join('')}` : ''}`;
+    return buildAcademicProgressHtml(getStudentAcademicProgress(record)) || `<div><strong>APR/APP:</strong> ${escapeHtml(aprApp)}</div>${detailLines.length ? `<div class="tooltip-gap"></div>${detailLines.join('')}` : ''}`;
   };
+
+  // Resolve current-sheet periods from regular-semester results, never Summer enrolments.
+  const academicProgressWorkerSource = () => `globalThis.SubjectPlannerProgress=(${globalThis.SubjectPlannerProgress.create.toString()})();`;
+  let academicProgressPeriodCache=null;
+  const getAcademicProgressSheetTerm = () => {
+    const identity = getConfiguredSemesterIdentity();
+    const current = {year:Number(identity.year),semester:identity.semester==='SS'?'S2':identity.semester};
+    const key=`${current.year}:${current.semester}:${studentRecords.length}`;
+    if(academicProgressPeriodCache?.records===studentRecords&&academicProgressPeriodCache.key===key)return academicProgressPeriodCache.term;
+    const previous = current.semester==='S1'?{year:current.year-1,semester:'S2'}:{year:current.year,semester:'S1'};
+    const pendingPrevious = identity.semester!=='SS'&&studentRecords.some(record => {
+      const rows = record.Raw_History || [];
+      if(rows.some(row=>Number(row.Year)===previous.year&&String(row.CN).toUpperCase()===previous.semester&&(!String(row['Result ID']||'').trim()||isCurrentEnrolmentGrade(row['Result ID']))))return true;
+      if(rows.length)return false; // CN distinguishes Summer; date-only inference cannot.
+      const parsed=parseManualEntriesFromText(String(record.Results_List||''));
+      return [...(parsed.currentEntries||[])].some(([,meta])=>{
+        const info=getStudySemesterInfoFromDate(getGradeDateValue(meta.date));
+        return info?.index===previous.year*2+(previous.semester==='S2'?1:0);
+      });
+    });
+    const term=pendingPrevious?previous:current;
+    academicProgressPeriodCache={records:studentRecords,key,term};
+    return term;
+  };
+  const getStudentAcademicProgress = record => {
+    if(!record)return [];
+    const api=globalThis.SubjectPlannerProgress,fallback=getAcademicProgressSheetTerm();
+    const current=record.Academic_Progress_Rows||[],history=record.Academic_Progress_History||[];
+    const rows=[...history.map(row=>api.parse(row,fallback,'APP APR History')),...current.map(row=>api.parse(row,fallback))].filter(Boolean);
+    if(!current.length&&record.APR_APP)rows.push(api.parse(record,fallback));
+    // The current sheet supersedes history for the same type and regular semester.
+    return rows.filter(Boolean).filter((rule,index,all)=>!all.slice(index+1).some(next=>next.type===rule.type&&next.year===rule.year&&next.semester===rule.semester));
+  };
+  const getActiveAcademicProgress = () => getStudentAcademicProgress(getActiveStudentRecord());
+  const getPlanningProgressTerm = () => isOptionalSummerSemester()?getConfiguredSemesterIdentity():getSemesterIdentityAfterOffset(planningSemesterOffset);
+  const progressMinimumSemesters = remaining => globalThis.SubjectPlannerProgress.minimumSemesters(getActiveAcademicProgress(),getPlanningProgressTerm(),remaining,Math.max(1,fullLoadCap||4));
+  const alignDistanceToAcademicProgress = (code,distance,withOfferings=false) => {
+    const rules=getActiveAcademicProgress();
+    for(let attempts=0;attempts<100&&Number.isFinite(distance);attempts++,distance++){
+      if(withOfferings)distance=alignDistanceToAvailability(code,distance);
+      if(!Number.isFinite(distance))return distance;
+      const progress=globalThis.SubjectPlannerProgress.forTerm(rules,getSemesterIdentityAfterOffset(planningSemesterOffset+distance-1),true);
+      if(progress.limit!==0&&!progress.forbidden.includes(code))return distance;
+    }
+    return Infinity;
+  };
+  const academicProgressSelectionBlocked = code => {
+    const state=subjectState.get(code);
+    if(state?.completed||state?.toggled)return false;
+    const rules=getActiveAcademicProgress(),term=getPlanningProgressTerm(),progress=globalThis.SubjectPlannerProgress.forTerm(rules,term,false);
+    const chosen=[...subjectState].filter(([,value])=>value.toggled&&!value.completed).map(([id])=>id);
+    return progress.forbidden.includes(code)||progress.limit!==null&&chosen.length>=progress.limit;
+  };
+  const buildAcademicProgressHtml = rules => rules.length?`<div class="academic-progress-notes">${rules.map(rule=>`<p><strong>${rule.type==='APP'?'APP — mandatory Academic Progress Panel directions':'APR — Academic Progress Review recommendations'} (${rule.year} Semester ${rule.semester.slice(1)})</strong><br>${escapeHtml(rule.comment||'Conditions not recorded')}${rule.limit!==null?`<br>Subject limit: <strong>${rule.limit}</strong>${rule.inferred?' <strong>[interpreted from Conditions Set]</strong>':''}`:''}${rule.notes.map(note=>`<br><em>${escapeHtml(note)}</em>`).join('')}</p>`).join('')}</div>`:'';
 
   const buildCourseMapVisaTooltipHtml = (record) => {
     if (!record) return '';
@@ -5423,7 +5477,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const plannedCount = getPlannedCount();
     const currentSemesterUsed = plannedCount >= loadThreshold;
     const fallback = Math.max(1,
-      Math.ceil((remainingTotal + plannedCount) / loadThreshold) - (currentSemesterUsed ? 1 : 0)
+      progressMinimumSemesters(remainingTotal + plannedCount) - (currentSemesterUsed ? 1 : 0)
     );
     const hasHistory = (() => {
       try {
@@ -7619,7 +7673,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const prereqs = prerequisites[id] || [];
     if (!prereqs.length && !(corequisites[id] || []).length) {
       const base = lockCurrentSemester ? 2 : 1;
-      const result = alignDistanceToAvailability(id, base);
+      const result = alignDistanceToAcademicProgress(id, base, true);
       memo.set(id, result);
       stack.delete(id);
       return result;
@@ -7668,7 +7722,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         coreq, completedSet, plannedSet, treatPlannedComplete, lockCurrentSemester, new Map(), stack
       ));
     }
-    const result = alignDistanceToAvailability(id, base);
+    const result = alignDistanceToAcademicProgress(id, base, true);
     memo.set(id, result);
     stack.delete(id);
     return result;
@@ -7692,7 +7746,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     stack.add(id);
     const prereqs = prerequisites[id] || [];
     if (!prereqs.length && !(corequisites[id] || []).length) {
-      const result = lockCurrentSemester ? 2 : 1;
+      const result = alignDistanceToAcademicProgress(id, lockCurrentSemester ? 2 : 1);
       memo.set(id, result);
       stack.delete(id);
       return result;
@@ -7741,6 +7795,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         coreq, completedSet, plannedSet, treatPlannedComplete, lockCurrentSemester, new Map(), stack
       ));
     }
+    result=alignDistanceToAcademicProgress(id,result);
     memo.set(id, result);
     stack.delete(id);
     return result;
@@ -7977,7 +8032,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     finalSemWarning = null;
     const remaining = getRemainingSubjectsCount();
     const applyDelayHighlight = !completedMode && !isOptionalSummerSemester();
-    const optimalSemesters = Math.max(1, Math.ceil(remaining / Math.max(1, loadThreshold)));
+    const optimalSemesters = Math.max(1, progressMinimumSemesters(remaining));
     chainDelayError = null;
     if (applyDelayHighlight && !initialLoad) {
       const chainSet = new Set();
@@ -7986,7 +8041,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       const chainMemoWithDelay = new Map();
       const plannedSetForChain = plannedSetActual;
       const chainRemaining = getRemainingSubjectsCount();
-      const chainOptimalSemesters = Math.max(1, Math.ceil(chainRemaining / Math.max(1, loadThreshold)));
+      const chainOptimalSemesters = Math.max(1, progressMinimumSemesters(chainRemaining));
       const fullLoadSelected = lockCurrentSemester;
       const chainTreatPlannedComplete = fullLoadSelected;
       const chainLockCurrentSemester = fullLoadSelected;
@@ -8251,7 +8306,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         const targets = distanceData.filter((d) => d.dist === maxDist);
         targets.forEach(({ el }) => el?.classList.add('final-sem-pill'));
         if ((targets.length > 4 || warningMaxDist >= 5) && !completedMode && plannedCount >= loadThreshold && !chainDelayError) {
-          const completionSemesters = Math.max(1, Math.ceil(remaining / Math.max(1, loadThreshold)));
+          const completionSemesters = Math.max(1, progressMinimumSemesters(remaining));
           const hasAvailabilityDelay = targets.some(
             ({ dist, distNoDelay }) =>
               Number.isFinite(distNoDelay) && Number.isFinite(dist) && distNoDelay > 0 && dist > distNoDelay
@@ -8877,7 +8932,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       if (count === 2) {
         warnings.push({
           title: `Fail Subject Twice: ${label}`,
-          html: `<p><strong class="alert-inline-title alert-title-warning">Fail Subject Twice: ${label}</strong> <span class="alert-inline-text">Subject ${label} has been failed 2 times and not yet passed. This doesn’t affect this semester’s enrolment, but note:</span></p><ul class="alert-inline-list"><li>Upon 3rd fail a student will attend an APR (Academic Progress Panel) meeting where a decision is made about conditions/limits to the student’s next semester enrolment.</li><li>Upon a 4th fail students are excluded from the course.</li></ul>`,
+          html: `<p><strong class="alert-inline-title alert-title-warning">Fail Subject Twice: ${label}</strong> <span class="alert-inline-text">Subject ${label} has been failed 2 times and not yet passed. This doesn’t affect this semester’s enrolment, but note:</span></p><ul class="alert-inline-list"><li>Upon 3rd fail a student will attend an APP (Academic Progress Panel) meeting where a decision is made about conditions/limits to the student’s next semester enrolment.</li><li>Upon a 4th fail students are excluded from the course.</li></ul>`,
         });
         summary.push({ code, count, level: 'warning' });
         return;
@@ -8885,7 +8940,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       if (count === 3) {
         errors.push({
           title: `Fail Subject 3 times: ${label}`,
-          html: `<p><strong class="alert-inline-title alert-title-error">Fail Subject 3 times: ${label}</strong> <span class="alert-inline-text">Subject ${label} has been failed 3 times and not yet passed.</span></p><ul class="alert-inline-list"><li>Upon 3rd fail a student will attend an APR (Academic Progress Panel) meeting where a decision is made about conditions/limits to the student’s next semester enrolment.</li><li><strong>Upon a 4th fail students are excluded from the course.</strong></li></ul>`,
+          html: `<p><strong class="alert-inline-title alert-title-error">Fail Subject 3 times: ${label}</strong> <span class="alert-inline-text">Subject ${label} has been failed 3 times and not yet passed.</span></p><ul class="alert-inline-list"><li>Upon 3rd fail a student will attend an APP (Academic Progress Panel) meeting where a decision is made about conditions/limits to the student’s next semester enrolment.</li><li><strong>Upon a 4th fail students are excluded from the course.</strong></li></ul>`,
         });
         summary.push({ code, count: 3, level: 'error' });
         return;
@@ -9043,12 +9098,14 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         for (const state of states) {
           if (state.overloadYear !== null && term.year > state.overloadYear) continue;
           const summer = term.semester === 'SS';
+          const progress = globalThis.SubjectPlannerProgress.forTerm(input.academicProgress,term,input.followApr!==false);
           const room = Math.max(0, electiveLimit - electiveCount(state.done));
           const mandatory = term.index === 0 ? current.filter(code => !state.done.has(code)) : [];
           const summerAllowed = mode === 'civil';
           let eligible = Object.keys(subjects).filter(code => {
             const subject = subjects[code];
             if (state.done.has(code) || (!required.has(code) && room <= 0)) return false;
+            if (progress.forbidden.includes(code)) return false;
             if(input.enforceCurrentTimetable&&term.index===0&&!subject.currentAvailable)return false;
             if (!subject.prerequisites.every(pre => state.done.has(pre))) return false;
             if (summer) {
@@ -9079,13 +9136,13 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
           if (summer && !summerAllowed) eligible = mandatory;
           const load = input.standardLoad || 4;
           const allowOverload = !input.finalOverloadOnly || ((mode === 'overload' || mode === 'civil') && load === 4);
-          const caps = summer ? [2] : input.finalOverloadOnly && mandatory.length === 5 ? [5]
-            : mode !== 'baseline' && allowOverload && state.overloadYear === null ? [load, 5] : [load];
+          const caps = [...new Set((summer ? [2] : input.finalOverloadOnly && mandatory.length === 5 ? [5]
+            : mode !== 'baseline' && allowOverload && state.overloadYear === null ? [load, 5] : [load]).map(cap=>progress.limit===null?cap:Math.min(cap,progress.limit)))];
           for (const cap of caps) {
             if (mandatory.length > cap) continue;
             const ordered = eligible.filter(code => !mandatory.includes(code)).sort((a, b) => priority(b) - priority(a) || a.localeCompare(b));
             // Retain alternatives that preserve USE capacity and prerequisite chains.
-            const pool = [...new Set([...ordered.slice(0, 8), ...ordered.filter(code => !required.has(code)).slice(0, 2),
+            const pool = [...new Set([...progress.required.filter(code=>eligible.includes(code)),...ordered.slice(0, 8), ...ordered.filter(code => !required.has(code)).slice(0, 2),
             ...ordered.filter(code => code.startsWith('USE:'))])];
             const mandatoryElectives = mandatory.filter(code => !required.has(code)).length;
             const selectable = pool.filter(code => required.has(code)).length +
@@ -9096,6 +9153,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
                 ? [...new Set([size, Math.max(0, size - 1)])] : [size];
             for (const n of sizes) for (const choice of combinations(pool, n)) {
               const chosen = [...mandatory, ...choice];
+              if(globalThis.SubjectPlannerProgress.check(input.academicProgress,term,chosen,[...state.done],input.followApr!==false).length)continue;
               if(input.enforceCurrentTimetable&&term.index===0&&chosen.some((a,i)=>chosen.slice(i+1).some(b=>subjects[a]?.slot&&subjects[a].slot===subjects[b]?.slot)))continue;
               if (!allowNetworkPair && chosen.includes('BIT121') && chosen.includes('BIT213') &&
                 !(mandatory.includes('BIT121') && mandatory.includes('BIT213'))) continue;
@@ -9222,6 +9280,11 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         majorSwitchPlans[major]=calculateEarlyGradPlans({...input,major,majorOptions:[major],planningModes:[],compareMajorSwitches:false}).baseline;
       }
     }
+    if(!baseline&&input.followApr!==false&&(input.academicProgress||[]).some(rule=>rule.type==='APR')){
+      const alternative=calculateEarlyGradPlans({...input,followApr:false});
+      if(alternative.baseline)alternative.baseline.aprDeparture=true;
+      return alternative;
+    }
     if (!baseline || (start.semester === 'S1' && !(input.hasPriorHistory ?? (completed.length + useCredits > 0)))) {
       return { baseline, options: [], majorSwitchPlans };
     }
@@ -9262,6 +9325,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       }
       if(index>=periods.length||best&&index>best.finish)return;
       const period=periods[index],summer=period.semester==='SS';
+      const progress=globalThis.SubjectPlannerProgress.forTerm(input.academicProgress,period,input.followApr!==false);
       const availablePeriods=periods.slice(index,best?best.finish+1:undefined).filter(t=>t.semester!=='SS').length;
       const summerCapacity=periods.slice(index).filter(t=>t.semester==='SS'&&input.summerOfferings?.[t.year]?.length).length*2;
       if(remaining(done)>availablePeriods*4+(input.allowOverload?1:0)+(index===0&&summer?current.length:0)+summerCapacity)return;
@@ -9273,6 +9337,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       let eligible=Object.keys(subjects).filter(code=>{
         const subject=subjects[code];
         if(done.has(code)||!required.has(code)&&electives(done)>=electiveLimit)return false;
+        if(progress.forbidden.includes(code))return false;
         if(!(subject.prerequisites||[]).every(pre=>done.has(pre)))return false;
         if(summer)return (index===0?mandatory.includes(code):(input.summerOfferings?.[period.year]||[]).includes(code))&&code!==capstone.start&&code!==capstone.end;
         if(input.enforceCurrentTimetable&&index===0&&!subject.currentAvailable)return false;
@@ -9282,9 +9347,10 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       if(mandatory.some(code=>!eligible.includes(code)))return;
       if(summer&&index===0)eligible=mandatory;
       eligible.sort((a,b)=>Number(required.has(b))-Number(required.has(a))||a.localeCompare(b));
-      const optional=eligible.filter(code=>!mandatory.includes(code)),cap=summer?2:input.allowOverload?5:4;
+      const optional=eligible.filter(code=>!mandatory.includes(code)),cap=Math.min(summer?2:input.allowOverload?5:4,progress.limit??Infinity);
       const evaluate=choice=>{
         const chosen=[...mandatory,...choice];if(chosen.length>cap)return;
+        if(globalThis.SubjectPlannerProgress.check(input.academicProgress,period,chosen,[...done],input.followApr!==false).length)return;
         if(summer&&input.requiredSummerLoad?.[period.year]!=null&&chosen.length!==input.requiredSummerLoad[period.year])return;
         if(summer&&input.summerChoiceAllowed&&!input.summerChoiceAllowed(chosen))return;
         const after=new Set([...done,...chosen]);
@@ -9365,7 +9431,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     };
     try {
       const url = URL.createObjectURL(new Blob([
-        `onmessage = ({ data }) => postMessage((${calculateEarlyGradPlans.toString()})(data));`,
+        `${academicProgressWorkerSource()}onmessage = ({ data }) => postMessage((${calculateEarlyGradPlans.toString()})(data));`,
       ], { type: 'text/javascript' }));
       try { cache.worker = new Worker(url); }
       finally { URL.revokeObjectURL(url); }
@@ -9395,6 +9461,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       return null;
     }
     const input = {
+      academicProgress: getActiveAcademicProgress(),
       subjects: Object.fromEntries([...validSubjectCodes].map(code => [code, {
         prerequisites: prerequisites[code] || [], corequisites: corequisites[code] || [], availability: getSemesterAvailability(code),
         currentSummer: !!timetable[code], slot: timetable[code] ? `${timetable[code].day}:${timetable[code].time}` : '',
@@ -9524,7 +9591,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     ) return null;
     const anticipatedCompletionSemesters = Math.max(
       1,
-      Math.ceil(remainingBeforeCurrent / Math.max(1, getLoadThreshold()))
+      progressMinimumSemesters(remainingBeforeCurrent)
     );
     const anticipatedGraduationSemester = formatLongSemesterIdentity(
       getSemesterIdentityAfterOffset(
@@ -11095,6 +11162,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         }
       }
     });
+    subjects.forEach(cell=>{if(academicProgressSelectionBlocked(cell.dataset.subject)){cell.classList.remove('satisfied','can-select-now','coreq-selectable');cell.classList.add('locked');}});
     updateSemesterCounts(completed, planned);
 
     if (majorHeading) {
@@ -11249,8 +11317,8 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       const concurrent = baseline?.concurrentGroups?.some(group => group.includes(code));
       return `${concurrent ? `<strong class="graduation-concurrent" style="color:#c00000">${escapeHtml(code)}</strong>` : lockedCodes.includes(code) ? `<strong>${escapeHtml(code)}</strong>` : escapeHtml(code)} ${escapeHtml(getSubjectName(code))} (${type})`;
     };
-    const wrap = content => `<div class="course-structure-explanation graduation-guidance">${content}${includeCopyHint ? '<p data-copy-exclude><svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align: -0.125em" focusable="false"><path fill="currentColor" d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"/></svg> To copy this message to clipboard, middle-click or Ctrl-click the summary box or whatever creates this tooltip.</p>' : ''}</div>`;
-    const renderPlan = plan => plan.plan.filter(term => term.codes.length || term.semester !== 'SS').map(term =>
+    const wrap = content => `<div class="course-structure-explanation graduation-guidance">${buildAcademicProgressHtml(getActiveAcademicProgress())}${content}${includeCopyHint ? '<p data-copy-exclude><svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align: -0.125em" focusable="false"><path fill="currentColor" d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"/></svg> To copy this message to clipboard, middle-click or Ctrl-click the summary box or whatever creates this tooltip.</p>' : ''}</div>`;
+    const renderPlan = plan => (plan.aprDeparture?'<p><strong>This alternative departs from APR recommendations; discuss it with staff.</strong></p>':'')+plan.plan.filter(term => term.codes.length || term.semester !== 'SS').map(term =>
       `<section class="graduation-plan-semester"><p><strong>${escapeHtml(formatLongSemesterIdentity(term))}</strong></p>${term.codes.length
         ? `<ul>${term.codes.map(code => `<li>${subjectLine(code, plan.lockedCodes)}</li>`).join('')}</ul>`
         : '<p>No subjects can be added in this example while waiting for prerequisites or the next offering.</p>'}${term.codes.includes('BIT121') && term.codes.includes('BIT213')
@@ -11482,7 +11550,8 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   };
 
   const getLoadThreshold = () => {
-    const base = isOptionalSummerSemester() ? summerLoadCap : Math.max(1, fullLoadCap || 4);
+    const progress = globalThis.SubjectPlannerProgress.forTerm(getActiveAcademicProgress(),getPlanningProgressTerm(),true);
+    const base = Math.min(isOptionalSummerSemester() ? summerLoadCap : Math.max(1, fullLoadCap || 4),progress.limit??Infinity);
     const remaining = getRemainingSubjectsNotPlanned();
     if (remaining > 0 && remaining < base) return remaining;
     return base;
@@ -11532,7 +11601,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const capstonesRemaining = areCapstonesBothRemaining();
     const expectedSemesters = Math.max(
       1,
-      Math.ceil(remainingNotPlanned / Math.max(1, loadThreshold))
+      progressMinimumSemesters(remainingNotPlanned)
     );
     if (
       remainingNotPlanned > 0 &&
@@ -11967,6 +12036,8 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   };
 
   const buildLoadOptions = (type, exceptional, remaining, confirmRemaining) => {
+    const limit=globalThis.SubjectPlannerProgress.forTerm(getActiveAcademicProgress(),getPlanningProgressTerm(),false).limit;
+    if(limit!==null)return Array.from({length:Math.min(5,limit)+1},(_,index)=>index).filter(value=>value>0||limit===0);
     const effectiveType = domesticLoad ? type : 'international';
     const canOfferFive = confirmRemaining || remaining <= 9;
     if (effectiveType === 'international' && !exceptional) {
@@ -12614,8 +12685,16 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   };
 
   const refreshErrorAlerts = () => {
+    const progressRules=getActiveAcademicProgress(),progressTerm=getPlanningProgressTerm();
+    const progressActive=globalThis.SubjectPlannerProgress.forTerm(progressRules,progressTerm,false).active;
+    const selectedProgress=[...subjectState].filter(([,state])=>state.toggled&&!state.completed).map(([code])=>code);
+    const progressCompleted=[...subjectState].filter(([,state])=>state.completed).map(([code])=>code);
+    const progressIssues=globalThis.SubjectPlannerProgress.check(progressRules,progressTerm,selectedProgress,progressCompleted);
+    const aprIssues=globalThis.SubjectPlannerProgress.check(progressRules.filter(rule=>rule.type==='APR'),progressTerm,selectedProgress,progressCompleted,true);
+    aprAppError=progressActive.some(rule=>rule.type==='APP')?{title:'APP directions',html:buildAcademicProgressHtml(progressActive.filter(rule=>rule.type==='APP'))+progressIssues.map(issue=>`<p>${escapeHtml(issue)}</p>`).join('')}:null;
     const errorPayloads = [];
     const warningList = [...warningPayloads];
+    if(progressActive.some(rule=>rule.type==='APR'))warningList.push({title:'APR recommendations',html:buildAcademicProgressHtml(progressActive.filter(rule=>rule.type==='APR'))+aprIssues.map(issue=>`<p>${escapeHtml(issue)}</p>`).join('')});
     const activeRecord = getActiveStudentRecord();
     const activeStudentId = normalizeStudentId(activeRecord?.Student_IDs_Unique || '');
     const allowEnrol = (activeRecord?.['Allow_Enrol?'] || '').toString().trim().toUpperCase();
@@ -16872,7 +16951,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       pendingSemester2Results: comparison.summerTransition
         ? comparison.sourceCurrentCodes.filter(code => !comparison.triageCurrentCodes.includes(code)) : [],
     };
-    const history = { passed, credited, enrolmentSources, repeatFailureCounts: Object.fromEntries(getRepeatFailCounts().map(item => [item.code, item.count])), current, currentTreatedAsPassed: current.filter(code => passForEnrolmentsOverrides.has(code)), failed, unspecifiedElectiveCredits: electivePlaceholderState.filter(Boolean).length, major: getSelectedMajorKey().toUpperCase() || 'undecided', selected };
+    const history = { academicProgress:getActiveAcademicProgress(), passed, credited, enrolmentSources, repeatFailureCounts: Object.fromEntries(getRepeatFailCounts().map(item => [item.code, item.count])), current, currentTreatedAsPassed: current.filter(code => passForEnrolmentsOverrides.has(code)), failed, unspecifiedElectiveCredits: electivePlaceholderState.filter(Boolean).length, major: getSelectedMajorKey().toUpperCase() || 'undecided', selected };
     return { ...history, semester: getSemesterKeyForOffset(0), summerStudyAdvice, earlyCompletion: getEarlyGradChatContext(), associateDegree: getAssociateDegreePlannerContext(),
       ...(getCourseMapIsStaffMode() ? {readingUnits: getStaffReadingUnits(),readingUnitsSemester:{year:semesterConfig?.semesterDetails?.year,semester:semesterConfig?.semesterDetails?.semester_S1_S2_SS}} : {}) };
   }
@@ -17330,6 +17409,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const notThisSem = !isRunningThisSemester(id);
     const isCurrentRecord = currentEnrolmentStudentRecord.has(id);
     if (!completedMode && notThisSem) return;
+    if(!completedMode&&academicProgressSelectionBlocked(id)){showOneOffAlertModal('APP directions',buildAcademicProgressHtml(getActiveAcademicProgress()));return;}
     if (areElectivesFull() && !placeholder && isElectivesGridCell(cell)) {
       const st = subjectState.get(id);
       if (!(st?.completed || st?.toggled)) return;
@@ -21557,28 +21637,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     if (allowEnrol === 'N') {
       lines.push('<span class="allow-enrol-blocked">Allow Enrol? N</span>');
     }
-    if (aprApp) {
-      const aprToken = /\bAPR\b/i.test(aprApp) ? 'APR' : /\bAPP\b/i.test(aprApp) ? 'APP' : 'APR';
-      const condition = aprAppCondition || '';
-      const hasExcluded = /excluded/i.test(condition);
-      const conditionHtml = hasExcluded
-        ? `<span class="apr-excluded">${escapeHtml(condition)}</span>`
-        : escapeHtml(condition);
-      let attendanceLabel = '';
-      if (aprAppAttended) {
-        const attendedValue = aprAppAttended.toLowerCase();
-        if (attendedValue.includes('no') || attendedValue.includes('not')) {
-          attendanceLabel = "Didn't attend";
-        } else {
-          attendanceLabel = 'Did attend';
-        }
-      }
-      const detailParts = [conditionHtml, attendanceLabel].filter(Boolean);
-      const detailText = detailParts.join('. ');
-      const aprLabel = `<span class="apr-app-tag">${aprToken}</span>`;
-      const mainText = detailText ? `${escapeHtml(aprApp)} - ${detailText}` : escapeHtml(aprApp);
-      lines.push(`${aprLabel} ${mainText}`);
-    }
+    lines.push(buildAcademicProgressHtml(getStudentAcademicProgress(record)));
     if (failedCount) {
       lines.push(`<span class="student-summary-lead">Failed (N) count:</span> ${escapeHtml(failedCount)}`);
     }
@@ -23318,20 +23377,11 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       intakeStartError = null;
     }
 
-    if (aprApp) {
-      const detailParts = [];
-      if (aprAppCondition) detailParts.push(`Condition: ${escapeHtml(aprAppCondition)}`);
-      if (aprAppAttended) detailParts.push(`Attended: ${escapeHtml(aprAppAttended)}`);
-      const detailHtml = detailParts.length ? `<div class="tight-lead">${detailParts.join('<br>')}</div>` : '';
-      aprAppError = {
-        title: `APR/APP: ${aprApp}`,
-        html: `<p><strong class="alert-inline-title alert-title-error">APR/APP: ${escapeHtml(
-          aprApp
-        )}</strong>${detailHtml}</p>`,
-      };
-    } else {
-      aprAppError = null;
-    }
+    const progressRules=getStudentAcademicProgress(record);
+    const activeProgress=globalThis.SubjectPlannerProgress.forTerm(progressRules,getPlanningProgressTerm(),false);
+    const selectedProgress=[...subjectState].filter(([,state])=>state.toggled&&!state.completed).map(([code])=>code);
+    const progressIssues=globalThis.SubjectPlannerProgress.check(progressRules,getPlanningProgressTerm(),selectedProgress,[...subjectState].filter(([,state])=>state.completed).map(([code])=>code));
+    aprAppError=activeProgress.active.length?{title:'Academic progress directions',html:buildAcademicProgressHtml(activeProgress.active)+progressIssues.map(issue=>`<p>${escapeHtml(issue)}</p>`).join('')}:null;
     infoNotes = notes || null;
     const infoMessages = buildInfoMessages(record, feeDetails);
     updateCreditTransferWarning();
@@ -24051,6 +24101,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   }
 
   function enrichStudentRecords(workbook, records) {
+    academicProgressPeriodCache=null;
     const byId = new Map(records.map(record => [normalizeStudentId(record.Student_IDs_Unique), record]));
     const byEmail = new Map(records.flatMap(record => [record.Institute_Email,record.Primary_Email,record.Secondary_Email].filter(Boolean).map(email => [email.trim().toLowerCase(),record])));
     const keyMap = buildStudentColumnKeyMap();
@@ -24087,6 +24138,10 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
           if (key && !record[key]) record[key] = value;
         });
         record.Detail_Sources ||= {};
+        if (name === 'APP APR' || name === 'APP APR History') {
+          const progressKey = name === 'APP APR' ? 'Academic_Progress_Rows' : 'Academic_Progress_History';
+          (record[progressKey] ||= []).push({...fields});
+        }
         // Repeated Results and Strata rows belong in tables, not flattened personal data.
         if (name === 'Results' || name === 'StrataEnrolments') {
           const key = name === 'Results' ? 'Raw_History' : 'Raw_Enrolments';
@@ -26559,7 +26614,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         setTimeout(() => { try { resolve(calculateEarlyGradPlans(input)); } catch (error) { reject(error); } },0);
       };
       try {
-        const url = URL.createObjectURL(new Blob([`onmessage = ({data}) => postMessage((${calculateEarlyGradPlans.toString()})(data));`],{type:'text/javascript'}));
+        const url = URL.createObjectURL(new Blob([`${academicProgressWorkerSource()}onmessage = ({data}) => postMessage((${calculateEarlyGradPlans.toString()})(data));`],{type:'text/javascript'}));
         try { worker = new Worker(url); } finally { URL.revokeObjectURL(url); }
         worker.onmessage = event => { worker.terminate(); resolve(event.data); };
         worker.onerror = fallback;
@@ -29617,6 +29672,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     }
     if (completedMode) return false;
     const st = subjectState.get(id);
+    if(academicProgressSelectionBlocked(id)){showOneOffAlertModal('APP directions',buildAcademicProgressHtml(getActiveAcademicProgress()));return false;}
     if (!st || st.completed) return false;
     if (!isRunningThisSemester(id) && !st.toggled) return false;
     if (!courseMapCells.get(id)?.classList.contains('course-map-staff-clickable')) return false;
@@ -34106,6 +34162,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       currentKey,
       completedSignature,
       selectedSignature,
+      JSON.stringify(getActiveAcademicProgress()),
     ].join('|');
   };
 
@@ -34131,7 +34188,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   };
 
   const getAvailableRowsForDisplay = () =>
-    getAvailableRowsSnapshot().map((item) => ({
+    getAvailableRowsSnapshot().filter(item=>!academicProgressSelectionBlocked(item.id)).map((item) => ({
       ...item,
       isChosen: !!subjectState.get(item.id)?.toggled,
     }));
@@ -34154,6 +34211,8 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         if (!id || isPlaceholder(cell)) return false;
         if (completedSet.has(id) || plannedSet.has(id)) return false;
         if (!isRunningNextSemester(id)) return false;
+        const progress=globalThis.SubjectPlannerProgress.forTerm(getActiveAcademicProgress(),getSemesterIdentityAfterOffset(planningSemesterOffset+1),false);
+        if(progress.limit===0||progress.forbidden.includes(id))return false;
         // Use requisite check to decide availability for next sem
         const { prereqMetPlanned, prereqMetNow, coreqMetPlanned, coreqMetNow } = getRequisiteStatus({
           id,
@@ -36613,7 +36672,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const previous = getCreditValidationSemester().index;
     const recent = isCreditValidationStudent(record, previous) || parseInStrataCodes(record.Strata_Enrolment_Subjects).length>0 || [...current.values()].some(meta=>{const index=currentPeriod(meta);return index>=previous&&index<=start;});
     return { id: getStudentRecordId(record), name: [record.Family_Name, record.Given_Name].filter(Boolean).join(', ') || record.Full_Name || '',
-      major, rawMajor, majorSwitch:detectStudentMajorSwitch(record,semesterConfig), completed, pendingBeforeStart, recent, hasHistory: history.length > 0 || completed.size > 0,
+      academicProgress:getStudentAcademicProgress(record), start, major, rawMajor, majorSwitch:detectStudentMajorSwitch(record,semesterConfig), completed, pendingBeforeStart, recent, hasHistory: history.length > 0 || completed.size > 0,
       current: [...new Set([...current.keys(),...parseInStrataCodes(record.Strata_Enrolment_Subjects).filter(code=>!completed.has(code))])], currentAtStart: [...current].filter(([,meta]) => currentPeriod(meta) === start).map(([code])=>code),
       email: [...new Set([record.Institute_Email, record.Primary_Email].flatMap(value=>staffEmails(value || '')))].join('; '), proposedCredits: creditReviewDetails(record).unprocessed };
   };
@@ -36938,9 +36997,11 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   }
   function analyseTimetableStudent(student,config,validation,semester,loadOnly=false,profile=deliveryImpactMajorProfile(student,config)) {
     const done=new Set(student.completed),units=validation.active;
+    const progressTerm={year:Math.floor((student.start??Number(config.timetablePlanningYear??config.semesterDetails.year)*2)/2),semester};
+    const progress=globalThis.SubjectPlannerProgress.forTerm(student.academicProgress,progressTerm,true),loadCap=Math.min(4,progress.limit??4);
     const validSlot=unit=>unit&&['Monday','Tuesday','Wednesday','Thursday','Friday'].includes(unit.day)&&['AM','PM'].includes(unit.time);
     const teacherClashes=new Set(validation.teacherClashCodes||[]),slot=unit=>unit.day+' '+unit.time;
-    const readyFor=major=>units.filter(unit=>validSlot(unit)&&!done.has(unit.code)&&(config.subjects[unit.code].prerequisites||[]).every(pre=>done.has(pre)));
+    const readyFor=major=>units.filter(unit=>validSlot(unit)&&loadCap>0&&!progress.forbidden.includes(unit.code)&&!done.has(unit.code)&&(config.subjects[unit.code].prerequisites||[]).every(pre=>done.has(pre)));
     const streams=(profile.leading||profile.possible).map(major=>{
       const required=new Set([...profile.core,...profile.majors[major]]),room=Math.max(0,config.programRequirements.elective-profile.useCount-[...done].filter(code=>config.subjects[code]&&!required.has(code)).length);
       let eligible=readyFor(major).filter(unit=>required.has(unit.code)||room>0),changed;
@@ -36950,12 +37011,12 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       const capstoneRequirement=config.subjects[config.capstone.subjects[0]]?.majorSubjectRequirement||{};
       const selectable=new Set();let maxLoad=0,maxTeacherClashFreeLoad=0;
       const choose=(at,chosen,electives)=>{
-        if(loadOnly&&maxTeacherClashFreeLoad>=Math.min(4,profile.remaining[major]))return;
+        if(loadOnly&&maxTeacherClashFreeLoad>=Math.min(loadCap,profile.remaining[major]))return;
         const codes=chosen.map(unit=>unit.code),after=new Set([...done,...codes]);
         const corequisites=codes.every(code=>(config.subjects[code].corequisites||[]).every(pre=>after.has(pre)));
         const capstone=!codes.includes(config.capstone.subjects[0])||profile.counts[major]>=(capstoneRequirement.minimumCompletedMajorSubjects??Infinity)&&profile.counts[major]+codes.filter(code=>profile.majors[major].includes(code)).length>=(capstoneRequirement.minimumCompletedOrConcurrentMajorSubjects??Infinity);
-        if(corequisites&&capstone){codes.forEach(code=>selectable.add(code));maxLoad=Math.max(maxLoad,codes.length);if(chosen.every(unit=>!teacherClashes.has(unit.code)))maxTeacherClashFreeLoad=Math.max(maxTeacherClashFreeLoad,codes.length);}
-        if(chosen.length===4)return;
+        if(corequisites&&capstone&&!globalThis.SubjectPlannerProgress.check(student.academicProgress,progressTerm,codes,[...done],true).length){codes.forEach(code=>selectable.add(code));maxLoad=Math.max(maxLoad,codes.length);if(chosen.every(unit=>!teacherClashes.has(unit.code)))maxTeacherClashFreeLoad=Math.max(maxTeacherClashFreeLoad,codes.length);}
+        if(chosen.length===loadCap)return;
         for(let i=at;i<eligible.length;i++){
           const unit=eligible[i],extra=Number(!required.has(unit.code));
           if(electives+extra>room||chosen.some(other=>slot(other)===slot(unit)))continue;
@@ -36963,17 +37024,17 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         }
       };
       choose(0,[],0);eligible=eligible.filter(unit=>selectable.has(unit.code));
-      if(loadOnly)return {major,maxTeacherClashFreeLoad,target:profile.remaining[major]>0?(profile.remaining[major]-1)%4+1:0};
+      if(loadOnly)return {major,maxTeacherClashFreeLoad,target:Math.min(loadCap,profile.remaining[major]>0?(profile.remaining[major]-1)%4+1:0)};
       const core=eligible.filter(unit=>profile.core.includes(unit.code)),majorUnits=eligible.filter(unit=>profile.majors[major].includes(unit.code)&&!profile.core.includes(unit.code)),electives=eligible.filter(unit=>!required.has(unit.code));
       const clashes=[...corequisiteClashPairs.map(([a,b])=>`${a} / ${b} (${slot(units.find(unit=>unit.code===a))})`),...eligible.flatMap((a,i)=>eligible.slice(i+1).filter(b=>a.day&&a.time&&a.day===b.day&&a.time===b.time&&(required.has(a.code)&&required.has(b.code)||room>=2||room>0&&(required.has(a.code)||required.has(b.code)))).map(b=>`${a.code} / ${b.code} (${a.day} ${a.time})`))];
       const clashFor=list=>clashes.filter(text=>list.some(unit=>text.includes(unit.code)));
       const unavailable=[...required].filter(code=>!done.has(code)&&!selectable.has(code)),risks=[];
       for(const code of unavailable){
         const subject=config.subjects[code],rotation=config.subjectsRunning.semester1Only.includes(code)?'S1':config.subjectsRunning.semester2Only.includes(code)?'S2':'Any';
-        if(rotation===semester&&(subject.prerequisites||[]).every(pre=>done.has(pre)))risks.push(`${code} is an annual required subject with no valid selection this semester; missing it can mean waiting until the same semester next year`);
+        if(loadCap>0&&!progress.forbidden.includes(code)&&rotation===semester&&(subject.prerequisites||[]).every(pre=>done.has(pre)))risks.push(`${code} is an annual required subject with no valid selection this semester; missing it can mean waiting until the same semester next year`);
       }
       const [firstCapstone,lastCapstone]=config.capstone.subjects;
-      if(done.has(firstCapstone)&&!done.has(lastCapstone)&&!selectable.has(lastCapstone))risks.push(`${lastCapstone} cannot be selected now although ${firstCapstone} is completed; check the consecutive-semester capstone requirement`);
+      if(loadCap>0&&!progress.forbidden.includes(lastCapstone)&&done.has(firstCapstone)&&!done.has(lastCapstone)&&!selectable.has(lastCapstone))risks.push(`${lastCapstone} cannot be selected now although ${firstCapstone} is completed; check the consecutive-semester capstone requirement`);
       const inspect=(code,path=[])=>{
         if(done.has(code))return '';
         if(path.includes(code))return `Prerequisite cycle: ${[...path,code].join(' -> ')}`;
@@ -36992,7 +37053,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const combine=key=>[...new Set(streams.flatMap(stream=>stream[key]))];
     const depth=(code,path=new Set())=>{if(done.has(code)||path.has(code))return 0;const next=new Set(path);next.add(code);return 1+Math.max(0,...(config.subjects[code]?.prerequisites||[]).map(pre=>depth(pre,next)));};
     const remaining=profile.possible.length?Math.min(...profile.possible.map(major=>profile.remaining[major])):null;
-    const options=[...new Set([...combine('core'),...combine('majorCodes'),...combine('electives')])],maxLoad=Math.max(0,...streams.map(s=>s.maxLoad)),maxTeacherClashFreeLoad=Math.max(0,...streams.map(s=>s.maxTeacherClashFreeLoad)),target=remaining==null?4:remaining>0?(remaining-1)%4+1:0,problems=[];
+    const options=[...new Set([...combine('core'),...combine('majorCodes'),...combine('electives')])],maxLoad=Math.max(0,...streams.map(s=>s.maxLoad)),maxTeacherClashFreeLoad=Math.max(0,...streams.map(s=>s.maxTeacherClashFreeLoad)),target=Math.min(loadCap,remaining==null?4:remaining>0?(remaining-1)%4+1:0),problems=[];
     if(profile.warning&&!profile.majorCheck)problems.push(profile.warning);
     if(remaining>0&&options.length<target)problems.push(`Only ${options.length} Semester Options for ${remaining} subjects remaining; at least ${target} are needed this semester to avoid an extra semester`);
     if(remaining>0&&maxLoad<target)problems.push(`The largest valid clash-free selection is ${maxLoad} of ${target} needed this semester. Clashes, corequisites, capstone entry rules and elective capacity are included`);
@@ -37001,12 +37062,14 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const relevant=streams;
     if(relevant.length&&relevant.every(s=>s.risks.length))relevant.forEach(s=>problems.push(...s.risks.map(reason=>`${s.major}: ${reason}`)));
     const current=(student.currentAtStart||[]).filter(code=>!done.has(code));
+    if(current.length)problems.push(...globalThis.SubjectPlannerProgress.check(student.academicProgress,progressTerm,current,[...done]));
+    if(progress.review)problems.push('APP/APR conditions require staff interpretation; this assessment is provisional.');
     for(const code of current)if(!options.includes(code))problems.push(`Current enrolment ${code} is not a valid timetable option for the effective semester; review its offering, prerequisites, corequisites and degree fit`);
     current.forEach((code,i)=>current.slice(i+1).forEach(other=>{const a=units.find(u=>u.code===code),b=units.find(u=>u.code===other);if(validSlot(a)&&validSlot(b)&&slot(a)===slot(b))problems.push(`Current enrolments ${code} and ${other} clash (${slot(a)})`);}));
-    return {streams,semesterOptions:options.length,options,maxLoad,maxTeacherClashFreeLoad,problems:[...new Set(problems)],coreAvailable:combine('core'),majorAvailable:combine('majorCodes'),electivesAvailable:combine('electives'),coreClashes:combine('coreClashes'),majorClashes:combine('majorClashes'),electiveClashes:combine('electiveClashes'),clashes:combine('clashes'),minimumSemesters:remaining===null?null:Math.ceil(remaining/4),coreChain:Math.max(0,...profile.core.map(code=>depth(code))),majorChain:Math.max(0,...profile.possible.flatMap(major=>profile.majors[major]).map(code=>depth(code)))};
+    return {streams,semesterOptions:options.length,options,maxLoad,maxTeacherClashFreeLoad,problems:[...new Set(problems)],coreAvailable:combine('core'),majorAvailable:combine('majorCodes'),electivesAvailable:combine('electives'),coreClashes:combine('coreClashes'),majorClashes:combine('majorClashes'),electiveClashes:combine('electiveClashes'),clashes:combine('clashes'),minimumSemesters:remaining===null?null:globalThis.SubjectPlannerProgress.minimumSemesters(student.academicProgress,progressTerm,remaining),coreChain:Math.max(0,...profile.core.map(code=>depth(code))),majorChain:Math.max(0,...profile.possible.flatMap(major=>profile.majors[major]).map(code=>depth(code)))};
   }
   function timetableGraduationCohortSignature(students) {
-    return JSON.stringify(students.map(student=>[student.id,[...student.completed].sort(),[...(student.current||[])].sort(),[...(student.currentAtStart||[])].sort(),student.major||'',student.majorSwitch||null,!!student.hasHistory,student.remainingCreditOptions||[]]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))));
+    return JSON.stringify(students.map(student=>[student.id,[...student.completed].sort(),[...(student.current||[])].sort(),[...(student.currentAtStart||[])].sort(),student.major||'',student.majorSwitch||null,student.academicProgress||[],!!student.hasHistory,student.remainingCreditOptions||[]]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))));
   }
   function findTimetableMoveWithoutDelay(config,changes,semester,students,timeLimitMs=45000,onHeartbeat=null) {
     const deadline=Date.now()+timeLimitMs,base=vetTimetablePlan(config,changes,semester);
@@ -37256,7 +37319,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       }]));
       const current=validator?[]:(student.currentAtStart||[]).filter(code=>subjects[code]&&!student.completed.has(code)&&(subjects[code].availability==='Any'||subjects[code].availability===semester)&&subjects[code].prerequisites.every(pre=>student.completed.has(pre)));
       const requirement=config.subjects[config.capstone.subjects[0]].majorSubjectRequirement;
-      const input={subjects,majors:profile.majors,major,core:profile.core,completed,current,start:{year:Math.floor(start/2),semester},electiveLimit:config.programRequirements.elective,useCredits:profile.useCount,standardLoad:4,finalOverloadOnly:true,planningModes:[],majorOptions:[major],hasPriorHistory:student.hasHistory,concurrentRetry:true,enforceCurrentTimetable:!!validator&&side!=='ideal'&&side!=='semesterReference',capstone:{start:config.capstone.subjects[0],end:config.capstone.subjects[1],minimumCompleted:requirement.minimumCompletedMajorSubjects,minimumConcurrent:requirement.minimumCompletedOrConcurrentMajorSubjects}};
+      const input={academicProgress:student.academicProgress,subjects,majors:profile.majors,major,core:profile.core,completed,current,start:{year:Math.floor(start/2),semester},electiveLimit:config.programRequirements.elective,useCredits:profile.useCount,standardLoad:4,finalOverloadOnly:true,planningModes:[],majorOptions:[major],hasPriorHistory:student.hasHistory,concurrentRetry:true,enforceCurrentTimetable:!!validator&&side!=='ideal'&&side!=='semesterReference',capstone:{start:config.capstone.subjects[0],end:config.capstone.subjects[1],minimumCompleted:requirement.minimumCompletedMajorSubjects,minimumConcurrent:requirement.minimumCompletedOrConcurrentMajorSubjects}};
       const signature=JSON.stringify(input);
       if(memo.has(signature)){destination[major]=memo.get(signature);continue;}
       const preview=calculateEarlyGradPlans(input).baseline;
@@ -37398,7 +37461,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       return actual?.index!=null&&reference?.index!=null&&actual.index<=reference.index;
     });
     if(row.majorSwitch||row.profile.extraSubjects&&majors.length){
-      const remaining=row.majorSwitch?row.profile.remaining[row.majorSwitch.to]:Math.min(...majors.map(major=>row.profile.remaining[major])),target=remaining>0?(remaining-1)%4+1:0,available=row.validation?.maxTeacherClashFreeLoad??0;
+      const remaining=row.majorSwitch?row.profile.remaining[row.majorSwitch.to]:Math.min(...majors.map(major=>row.profile.remaining[major])),target=Math.min(globalThis.SubjectPlannerProgress.forTerm(row.academicProgress,{year:Math.floor(row.start/2),semester:row.start%2===0?'S1':'S2'},true).limit??4,remaining>0?(remaining-1)%4+1:0),available=row.validation?.maxTeacherClashFreeLoad??0;
       return onTime||available>=target?[]:[`The largest valid clash-free selection is ${available} of ${target} needed this semester.`];
     }
     const problems=(row.validation?.problems||[]).filter(problem=>!onTime||!/^(Only \d+ Semester Options|The largest valid clash-free selection|A \d+-subject selection depends on classes with teacher clashes)/.test(problem));
@@ -37612,7 +37675,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const contextKey=await timetableDataHash({version:3,config,start,proposed,verify});
     for(let index=0;index<rows.length;index++){
       const row=rows[index];
-      const key=timetableStudentToken(row.id)+':'+await timetableDataHash({contextKey,completed:row.completed,remainingCreditOptions:row.remainingCreditOptions,current:row.current,currentAtStart:row.currentAtStart,major:row.major,majorSwitch:row.majorSwitch,hasHistory:row.hasHistory,planningWarning:row.planningWarning});
+      const key=timetableStudentToken(row.id)+':'+await timetableDataHash({contextKey,academicProgress:row.academicProgress,completed:row.completed,remainingCreditOptions:row.remainingCreditOptions,current:row.current,currentAtStart:row.currentAtStart,major:row.major,majorSwitch:row.majorSwitch,hasHistory:row.hasHistory,planningWarning:row.planningWarning});
       if(revision!==deliveryImpactRevision)return;
       const cached=key&&!force?timetableCompletionCache.entries[key]?.completion:null;
       if(cached&&!cached.error)row.completion=cached;else pending.push({index,key,row});
@@ -37644,7 +37707,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       refresh(true);
     };
     try{
-      const code=`const calculateEarlyGradPlans=${calculateEarlyGradPlans.toString()};const verifyGraduationPlan=${verifyGraduationPlan.toString()};const deliveryImpactMajorProfile=${deliveryImpactMajorProfile.toString()};const calculateDeliveryCompletion=${calculateDeliveryCompletion.toString()};onmessage=({data})=>{const deadline=Date.now()+20000;for(let i=0;i<data.students.length;i++){let completion;try{completion=calculateDeliveryCompletion(data.students[i],data.config,data.start,data.proposed,data.verify,Math.min(deadline,Date.now()+1000));}catch(error){completion={before:{},after:{},error:String(error?.message||error)};}postMessage({index:i,completion});}postMessage({done:true});};`;
+      const code=`${academicProgressWorkerSource()}const calculateEarlyGradPlans=${calculateEarlyGradPlans.toString()};const verifyGraduationPlan=${verifyGraduationPlan.toString()};const deliveryImpactMajorProfile=${deliveryImpactMajorProfile.toString()};const calculateDeliveryCompletion=${calculateDeliveryCompletion.toString()};onmessage=({data})=>{const deadline=Date.now()+20000;for(let i=0;i<data.students.length;i++){let completion;try{completion=calculateDeliveryCompletion(data.students[i],data.config,data.start,data.proposed,data.verify,Math.min(deadline,Date.now()+1000));}catch(error){completion={before:{},after:{},error:String(error?.message||error)};}postMessage({index:i,completion});}postMessage({done:true});};`;
       const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
       try{deliveryImpactWorker=new Worker(url);}finally{URL.revokeObjectURL(url);}
       deliveryImpactWorker.onmessage=({data})=>{
@@ -38268,7 +38331,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         }).join('')||'<p>Confirm the major and credit allocation before preparing a sample path.</p>';
       }catch{html='<p>The sample path could not be calculated. Review the student requirements and try again.</p>';}
       const plan=view.content.querySelector('.student-details-plan');
-      if(plan)plan.innerHTML=html+'<section class="student-plan-corequisite-options"><p class="update-in-progress" role="status">Checking conditional corequisite options...</p></section><p>Future class times are unconfirmed. This plan assumes subjects are passed and future offerings proceed.</p>';
+      if(plan)plan.innerHTML=buildAcademicProgressHtml(student.academicProgress||[])+html+'<section class="student-plan-corequisite-options"><p class="update-in-progress" role="status">Checking conditional corequisite options...</p></section><p>Future class times are unconfirmed. This plan assumes subjects are passed and future offerings proceed.</p>';
       fitTimetableStudentDetails(view);
       const isCurrent=()=>view.dialog.isConnected&&view.graduationPlanContext===context;
       try{
@@ -38479,7 +38542,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       updateProgress();
       const result=await new Promise((resolve,reject)=>{
         timetableSolutionReject=reject;rejectJob=reject;
-        const source=`const deliveryImpactMajorProfile=${deliveryImpactMajorProfile.toString()};const vetTimetablePlan=${vetTimetablePlan.toString()};const analyseTimetableStudent=${analyseTimetableStudent.toString()};const timetableGraduationCohortSignature=${timetableGraduationCohortSignature.toString()};const findTimetableMoveWithoutDelay=${findTimetableMoveWithoutDelay.toString()};const suggestTimetablePlan=${suggestTimetablePlan.toString()};const calculateEarlyGradPlans=${calculateEarlyGradPlans.toString()};const verifyGraduationPlan=${verifyGraduationPlan.toString()};const calculateDeliveryCompletion=${calculateDeliveryCompletion.toString()};const assessTimetableSolutionStudents=${assessTimetableSolutionStudents.toString()};onmessage=({data})=>{try{let lastHeartbeat=0;const heartbeat=()=>{const now=Date.now();if(now-lastHeartbeat>=200){lastHeartbeat=now;postMessage({heartbeat:true});}};const result=suggestTimetablePlan(data.config,data.changes,data.semester,data.students,7000,heartbeat);const progress=(checked,total)=>postMessage({progress:'Checking student loads and potential capstone or graduation delays...',checked,total});progress(0,data.students.length);if(result.implementable!==false)result.studentImpact=assessTimetableSolutionStudents(data.config,result,data.students,data.start,progress,heartbeat);postMessage({result});}catch(error){postMessage({error:error.message});}};`;
+        const source=`${academicProgressWorkerSource()}const deliveryImpactMajorProfile=${deliveryImpactMajorProfile.toString()};const vetTimetablePlan=${vetTimetablePlan.toString()};const analyseTimetableStudent=${analyseTimetableStudent.toString()};const timetableGraduationCohortSignature=${timetableGraduationCohortSignature.toString()};const findTimetableMoveWithoutDelay=${findTimetableMoveWithoutDelay.toString()};const suggestTimetablePlan=${suggestTimetablePlan.toString()};const calculateEarlyGradPlans=${calculateEarlyGradPlans.toString()};const verifyGraduationPlan=${verifyGraduationPlan.toString()};const calculateDeliveryCompletion=${calculateDeliveryCompletion.toString()};const assessTimetableSolutionStudents=${assessTimetableSolutionStudents.toString()};onmessage=({data})=>{try{let lastHeartbeat=0;const heartbeat=()=>{const now=Date.now();if(now-lastHeartbeat>=200){lastHeartbeat=now;postMessage({heartbeat:true});}};const result=suggestTimetablePlan(data.config,data.changes,data.semester,data.students,7000,heartbeat);const progress=(checked,total)=>postMessage({progress:'Checking student loads and potential capstone or graduation delays...',checked,total});progress(0,data.students.length);if(result.implementable!==false)result.studentImpact=assessTimetableSolutionStudents(data.config,result,data.students,data.start,progress,heartbeat);postMessage({result});}catch(error){postMessage({error:error.message});}};`;
         const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));try{timetableSolutionWorker=new Worker(url);job=timetableSolutionWorker;}finally{URL.revokeObjectURL(url);}
         timetableSolutionWorker.onmessage=({data})=>{if(data.heartbeat||data.progress)noteWorkerProgress();if(data.heartbeat)return;if(data.progress){progressMessage=data.progress;const now=Date.now();assessmentStarted??=now;if(data.checked>0)estimatedEnd=now+(now-assessmentStarted)/data.checked*(data.total-data.checked);else estimatedEnd=timetableSolutionTiming.studentMs==null?null:now+timetableSolutionTiming.studentMs*data.total;updateProgress();return;}timetableSolutionWorker?.terminate();timetableSolutionWorker=null;timetableSolutionReject=null;job=null;rejectJob=null;if(data.error)reject(new Error(data.error));else resolve(data.result);};
         timetableSolutionWorker.onerror=event=>{timetableSolutionWorker?.terminate();timetableSolutionWorker=null;timetableSolutionReject=null;job=null;rejectJob=null;reject(new Error(event.message||'Solution search failed.'));};
@@ -38992,7 +39055,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       const electives=Object.keys(subjects).filter(code=>!completed.has(code)&&!required.has(code));
       let ready=[...core,...majorCodes].filter(code=>subjects[code].prerequisites.every(pre=>completed.has(pre))),changed;
       do {const before=ready.length;ready=ready.filter(code=>subjects[code].corequisites.every(pre=>completed.has(pre)||ready.includes(pre)));changed=ready.length!==before;}while(changed);
-      const input={subjects,core:profile.core,majors:profile.majors,major,completed:[...completed].filter(code=>subjects[code]),current:[],start:term,electiveLimit:config.programRequirements.elective,useCredits:profile.useCount,capstone:{start:capstones[0],end:capstones[1],minimumCompleted:gate.minimumCompletedMajorSubjects??Infinity,minimumConcurrent:gate.minimumCompletedOrConcurrentMajorSubjects??Infinity},allowOverload:true,qualifyOverload:overloadEvidence};
+      const input={academicProgress:student.academicProgress,subjects,core:profile.core,majors:profile.majors,major,completed:[...completed].filter(code=>subjects[code]),current:[],start:term,electiveLimit:config.programRequirements.elective,useCredits:profile.useCount,capstone:{start:capstones[0],end:capstones[1],minimumCompleted:gate.minimumCompletedMajorSubjects??Infinity,minimumConcurrent:gate.minimumCompletedOrConcurrentMajorSubjects??Infinity},allowOverload:true,qualifyOverload:overloadEvidence};
       const solve=(horizon,openCurrentOfferings=false,summer=false)=>{
         if(Date.now()>=deadline)return {best:null,complete:false,reason:'Time limit reached; further verification required'};
         const summerPool=[...electives,...['BIT352','BIT241'].filter(code=>required.has(code)&&!completed.has(code))].filter(code=>subjects[code]&&!capstones.includes(code));
@@ -39014,13 +39077,14 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       }
       const target=remaining>=1&&remaining<=5?planningCheck(1):null;
       const window=[5,6,7,8,9].includes(remaining)?planningCheck(term.semester==='S1'?2:3):null;
-      const plan=target?.best||window?.best,offers=plan?.plan[0]?.codes||ready;
+      const progress=globalThis.SubjectPlannerProgress.forTerm(student.academicProgress,term,true);
+      const plan=target?.best||window?.best,offers=plan?.plan[0]?.codes||(progress.limit===0?[]:ready.filter(code=>!progress.forbidden.includes(code)));
       const chains=[...core,...majorCodes].filter(code=>subjects[code].prerequisites.some(pre=>!completed.has(pre))).map(code=>`${code} needs ${subjects[code].prerequisites.filter(pre=>!completed.has(pre)).join(' + ')}`);
       const problems=!window?'Not applicable':window.best?window.offeringChanges.length?`Offer ${window.offeringChanges.join(', ')} in ${term.year} ${term.semester} to avoid the later-semester restriction`:`Path found${window.best.overload?'; five-subject final semester needs CR and approval':''}${window.best.conditional?'; future grades are conditional':''}`:window.complete?`No two-regular-semester finish under these prerequisite, rotation and load rules${chains.length?': '+chains.join('; '):''}`:`Unverified: search time limit reached${chains.length?'; '+chains.join('; '):''}`;
       const targetProblems=!target?'Not applicable':target.best?target.offeringChanges.length?`Offer ${target.offeringChanges.join(', ')} outside the saved rotation to finish this semester`:`Path found${target.best.overload?'; five subjects require CR and approval':''}`:target.complete?`Cannot finish this semester under the prerequisite, corequisite, capstone and load rules${remaining===5&&average===null?'; CR evidence is missing':''}${chains.length?'; '+chains.join('; '):''}`:'Unverified: search time limit reached';
       return {major,remaining,core,majorCodes,electiveRoom,electives,summerEligible,target,window,offers,chains,problems,targetProblems,targetRisk:!!target&&(!target.best||target.offeringChanges.length>0||target.best.overload||target.best.conditional),risk:!!window&&(!window.best||window.offeringChanges.length>0||window.best.overload||window.best.conditional)};
     });
-    return {id:student.id,given:student.given||'',family:student.family||'',name:student.name,current:student.current||[],pending:student.pendingBeforeStart||[],failed:student.failed??0,average,majorConfirmed:!profile.warning&&!!(profile.locked||student.major&&majors.includes(student.major)),majorWarning:profile.warning||(student.major&&!majors.includes(student.major)?'Recorded major is incompatible with the study record; staff review required.':''),possibleMajors:majors,variants};
+    return {id:student.id,given:student.given||'',family:student.family||'',name:student.name,current:student.current||[],pending:student.pendingBeforeStart||[],failed:student.failed??0,average,majorConfirmed:!profile.warning&&!!(profile.locked||student.major&&majors.includes(student.major)),academicProgress:student.academicProgress,majorWarning:[...(student.academicProgress||[]).filter(rule=>rule.year===term.year&&rule.semester===term.semester).map(rule=>`${rule.type}: ${rule.comment}${rule.limit!==null?'; subject limit '+rule.limit:''}${rule.inferred?' [interpreted from Conditions Set]':''}${rule.notes?.length?'; '+rule.notes.join(' '):''}`),profile.warning||(student.major&&!majors.includes(student.major)?'Recorded major is incompatible with the study record; staff review required.':'')].filter(Boolean).join('; '),possibleMajors:majors,variants};
   }
   // Pure, worker-owned Summer analysis; never mutates recorded completions.
   function createSummerPlannerEngine(data) {
@@ -39069,7 +39133,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
           prerequisites:subject.prerequisites||[],corequisites:subject.corequisites||[],availability:config.subjectsRunning.semester1Only.includes(c)?'S1':config.subjectsRunning.semester2Only.includes(c)?'S2':'Any',currentSummer:chosen.includes(c),futureSummer:false,slot:''
         }]));
         const req=catalogue[capstones[0]]?.majorSubjectRequirement||{};
-        const input={subjects,majors:s.profile.majors,major,core:s.profile.core,completed:[...s.completed].filter(c=>subjects[c]),current:chosen,start:{year,semester:'SS'},electiveLimit:config.programRequirements.elective,useCredits:s.profile.useCount,standardLoad:4,finalOverloadOnly:true,concurrentRetry:true,hasPriorHistory:true,majorOptions:[major],planningModes:['overload'],capstone:{start:capstones[0],end:capstones[1],minimumCompleted:req.minimumCompletedMajorSubjects??Infinity,minimumConcurrent:req.minimumCompletedOrConcurrentMajorSubjects??Infinity}};
+        const input={academicProgress:s.academicProgress,subjects,majors:s.profile.majors,major,core:s.profile.core,completed:[...s.completed].filter(c=>subjects[c]),current:chosen,start:{year,semester:'SS'},electiveLimit:config.programRequirements.elective,useCredits:s.profile.useCount,standardLoad:4,finalOverloadOnly:true,concurrentRetry:true,hasPriorHistory:true,majorOptions:[major],planningModes:['overload'],capstone:{start:capstones[0],end:capstones[1],minimumCompleted:req.minimumCompletedMajorSubjects??Infinity,minimumConcurrent:req.minimumCompletedOrConcurrentMajorSubjects??Infinity}};
         let checked=s.verifiedChoices.get(planKey),saved=s.choiceCache.get(planKey);
         if(!checked&&!saved&&(!verify||Date.now()<deadline)){
           const result=calculateEarlyGradPlans(input);saved=[];
@@ -39378,7 +39442,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       : `Semester 2 results are incomplete or unconfirmed. ${pending} students have pending results in Results. Strata-only Summer enrolments are kept separate.${!latest||latest<old?' Results may be out of date: the latest subject result is missing or more than two months old.':''}`;
     if(missing&&!summerPlannerSettings.assume){root.innerHTML='<p role="alert">Calculations are paused. Load Semester 2 results, or select &quot;Assume current enrolments pass&quot; to continue with an explicit forecast.</p>';document.getElementById('summer-subject-impact').replaceChildren();return;}
     root.innerHTML='<p role="status" class="update-in-progress">Calculating prerequisite-aware summer pathways...</p>';
-    const workerCode=`const calculateEarlyGradPlans=${calculateEarlyGradPlans.toString()};const verifyGraduationPlan=${verifyGraduationPlan.toString()};const deliveryImpactMajorProfile=${deliveryImpactMajorProfile.toString()};const createSummerPlannerEngine=${createSummerPlannerEngine.toString()};let engine;onmessage=({data})=>{try{if(data.type==='init'){engine=createSummerPlannerEngine(data.context);postMessage({id:data.id,result:true});return;}const progress=(...values)=>postMessage({progress:values});const result=data.type==='options'?engine.options(progress):data.type==='demand'?engine.demand(data.selection,data.filters):engine.report(data.selection,progress,data.type==='verify');postMessage({id:data.id,result});}catch(error){postMessage({id:data.id,error:error.message});}};`;
+    const workerCode=`${academicProgressWorkerSource()}const calculateEarlyGradPlans=${calculateEarlyGradPlans.toString()};const verifyGraduationPlan=${verifyGraduationPlan.toString()};const deliveryImpactMajorProfile=${deliveryImpactMajorProfile.toString()};const createSummerPlannerEngine=${createSummerPlannerEngine.toString()};let engine;onmessage=({data})=>{try{if(data.type==='init'){engine=createSummerPlannerEngine(data.context);postMessage({id:data.id,result:true});return;}const progress=(...values)=>postMessage({progress:values});const result=data.type==='options'?engine.options(progress):data.type==='demand'?engine.demand(data.selection,data.filters):engine.report(data.selection,progress,data.type==='verify');postMessage({id:data.id,result});}catch(error){postMessage({id:data.id,error:error.message});}};`;
     const url=URL.createObjectURL(new Blob([workerCode],{type:'text/javascript'}));try{summerPlannerWorker=new Worker(url);}finally{URL.revokeObjectURL(url);}
     summerPlannerWorker.onmessage=({data})=>{
       if(revision!==summerPlannerRevision)return;
@@ -39453,13 +39517,13 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       const completed=new Set([...student.completed,...(assume?student.pendingBeforeStart:[])]);
       const profile=deliveryImpactMajorProfile({...student,completed,current:[]},config);
       const remaining=profile.possible.length?Math.min(...profile.possible.map(major=>profile.remaining[major])):null;
-      return {completed,profile,remaining};
+      return {completed,profile,remaining,progress:globalThis.SubjectPlannerProgress.forTerm(student.academicProgress,{year:Math.floor(student.start/2),semester:student.start%2===0?'S1':'S2'},true)};
     });
     const selected=profiles.filter(row=>all||counts.includes(row.remaining));
     const rows=Object.entries(config.subjects).map(([code,subject])=>{
       let core=0,major=0,elective=0,total=0;
       for(const row of selected){
-        if(row.completed.has(code))continue;
+        if(row.completed.has(code)||row.progress.limit===0||row.progress.forbidden.includes(code))continue;
         const required=!!subject.core;
         const majorOption=!required&&row.profile.possible.some(stream=>row.profile.majors[stream].includes(code));
         const electiveOption=!required&&row.profile.possible.some(stream=>{
@@ -39573,7 +39637,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     updateStaffButtonTooltips();scheduleStaffEmptyColumns();
   };
   const startNextSemesterWorker=(context,summer,onRow,onDone,onError)=>{
-    const code=`const deliveryImpactMajorProfile=${deliveryImpactMajorProfile.toString()};const verifyGraduationPlan=${verifyGraduationPlan.toString()};const analyseNextSemesterStudent=${analyseNextSemesterStudent.toString()};onmessage=({data})=>{for(let index=0;index<data.context.students.length;index++){try{postMessage({row:analyseNextSemesterStudent(data.context.students[index],data.context.config,data.context.term,{assumePass:data.context.assumePass,summer:data.summer,summerHorizon:4,deadline:Date.now()+900}),index,total:data.context.students.length});}catch(error){postMessage({error:String(error.message||error)});return;}}postMessage({done:true});};`;
+    const code=`${academicProgressWorkerSource()}const deliveryImpactMajorProfile=${deliveryImpactMajorProfile.toString()};const verifyGraduationPlan=${verifyGraduationPlan.toString()};const analyseNextSemesterStudent=${analyseNextSemesterStudent.toString()};onmessage=({data})=>{for(let index=0;index<data.context.students.length;index++){try{postMessage({row:analyseNextSemesterStudent(data.context.students[index],data.context.config,data.context.term,{assumePass:data.context.assumePass,summer:data.summer,summerHorizon:4,deadline:Date.now()+900}),index,total:data.context.students.length});}catch(error){postMessage({error:String(error.message||error)});return;}}postMessage({done:true});};`;
     const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));let worker;
     try{worker=new Worker(url);}finally{URL.revokeObjectURL(url);}
     nextSemesterJobs.add(worker);
@@ -39653,6 +39717,8 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   });
   // Workbook BIT371 checks, using the same normalised catalogue as the other planning tools.
   function analyseBit371Candidate(student, config, options = {}) {
+    const progressTerm={year:Math.floor((student.start??Number(config.semesterDetails.year)*2)/2),semester:student.start%2===1?'S2':'S1'};
+    const progress=globalThis.SubjectPlannerProgress.forTerm(student.academicProgress,progressTerm,true),loadCap=Math.min(4,progress.limit??4);
     const confirmed = new Set(student.completed), done = new Set([...confirmed,...(options.assume ? student.pendingBeforeStart || [] : [])]);
     const subjects = config.subjects, streams = ['NS','BA','SD'];
     const core = Object.keys(subjects).filter(code=>subjects[code].core);
@@ -39669,17 +39735,17 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const choices = majors[major].filter(code=>!done.has(code)&&preOK(code));
     // Count options only where a compatible set, including required corequisites, fits with BIT371.
     const compatible = [];
-    const pool = Object.keys(subjects).filter(code=>!done.has(code)&&code!=='BIT371'&&preOK(code));
+    const pool = Object.keys(subjects).filter(code=>!done.has(code)&&code!=='BIT371'&&!progress.forbidden.includes(code)&&preOK(code));
     const combinations = (from,chosen)=>{
       const group=['BIT371',...chosen];
-      if(chosen.filter(code=>majors[major].includes(code)).length>=needs&&group.every(code=>coOK(code,group))){compatible.push([...chosen]);return;}
-      if(chosen.length===3)return;
+      if(group.length<=loadCap&&!globalThis.SubjectPlannerProgress.check(student.academicProgress,progressTerm,group,[...done],true).length&&chosen.filter(code=>majors[major].includes(code)).length>=needs&&group.every(code=>coOK(code,group))){compatible.push([...chosen]);return;}
+      if(chosen.length>=Math.max(0,loadCap-1))return;
       for(let i=from;i<pool.length;i++)combinations(i+1,[...chosen,pool[i]]);
     };
     if(counts[major]>=minimum&&preOK('BIT371'))combinations(0,[]);
     const eligibleChoices = [...new Set(compatible.flat().filter(code=>choices.includes(code)))];
     const plannedGroup=['BIT371',...planned], plannedCount=counts[major]+planned.filter(code=>majors[major].includes(code)).length;
-    const satisfied=counts[major]>=minimum&&plannedCount>=combined&&plannedGroup.length<=4&&plannedGroup.every(code=>preOK(code)&&coOK(code,plannedGroup));
+    const satisfied=counts[major]>=minimum&&plannedCount>=combined&&plannedGroup.length<=loadCap&&!globalThis.SubjectPlannerProgress.check(student.academicProgress,progressTerm,plannedGroup,[...done],true).length&&plannedGroup.every(code=>preOK(code)&&coOK(code,plannedGroup));
     const outside = (set,stream)=>[...set].filter(code=>!core.includes(code)&&!majors[stream].includes(code)).length;
     const required = new Set([...core,...majors[major]]);
     const remaining = [...required].filter(code=>!done.has(code)).length+Math.max(0,config.programRequirements.elective-outside(done,major));
@@ -39694,6 +39760,8 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const excess=plausible.map(stream=>electiveCounts[stream]>config.programRequirements.elective);
     const overflow=excess.every(Boolean)?'Y':excess.some(Boolean)?'Depends on major':'N';
     const gaps=[];
+    gaps.push(...globalThis.SubjectPlannerProgress.check(student.academicProgress,progressTerm,plannedGroup,[...done],true));
+    if(progress.review)gaps.push('APP/APR conditions require staff interpretation; this assessment is provisional');
     if(status.startsWith('BIT371 '))gaps.push('Not a new BIT371 enrolment');
     else {
       if(!done.has('BIT242'))gaps.push('Complete BIT242');
@@ -39705,7 +39773,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       if(planned.length&&!satisfied)gaps.push('Current concurrent plan does not satisfy all entry requirements within a four-subject load');
     }
     if(electiveCounts[major]>config.programRequirements.elective&&status==='Satisfied')status='Major uncertain';
-    return {...student,done,counts,major,inferred,planned,remaining,semesters:Math.ceil(remaining/4),status,needs,choices:eligibleChoices,compatible,viable,overflow,gaps:gaps.join('; ')};
+    return {...student,done,counts,major,inferred,planned,remaining,semesters:globalThis.SubjectPlannerProgress.minimumSemesters(student.academicProgress,progressTerm,remaining),status,needs,choices:eligibleChoices,compatible,viable,overflow,gaps:gaps.join('; ')};
   }
   const bit371Settings={assume:true,show:'all',hideCompleted:false,search:''}, bit371Overrides=new Map();
   let bit371Students=[],bit371HeadingObserver=null;

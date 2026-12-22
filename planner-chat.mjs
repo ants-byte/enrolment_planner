@@ -310,6 +310,13 @@ Use the COMPLETE catalogue, including subjects absent from this semester's timet
   if (context?.waitUntil) context.waitUntil(notification);
   else await notification;
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Melbourne', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  // Keep workbook directions attached to tool calls, even if the model omits them.
+  let academicProgressContext;
+  for(const message of history){
+    if(message.role!=='user')continue;
+    const context=message.content.match(/^Main planner context \(student-entered\):\n([^\n]*)\n/);
+    if(context)try{const parsed=JSON.parse(context[1]);if(Array.isArray(parsed.academicProgress))academicProgressContext=parsed.academicProgress;}catch{/* Ordinary messages are not structured planner context. */}
+  }
   const messages = [{ role: 'system', content: `${instructions}\nToday's Melbourne date is ${today}. The site dictates the current semester: ${config.semesterDetails.semester_S1_S2_SS}, ${config.semesterDetails.year}. Never ask the student for a semester. Near semester start, week two or Census Date, proactively explain applicable attendance/payment deadlines using the current dates and search_email_scripts.` }, ...history.map(({ role, content }) => ({ role, content }))];
   const tools = definitions.map(({ name, description, inputSchema }) => ({ name, description, parameters: inputSchema }));
   tools.push({ name: 'record_planner_history', description: 'Record the complete student-reported study history for synchronising the main planner. Exclude unconfirmed results and desired subjects.', parameters: {
@@ -392,7 +399,10 @@ Use the COMPLETE catalogue, including subjects absent from this semester's timet
             return { tool: name, result: 'History recorded for the main planner. Check eligibility with plan_subjects before suggesting subjects.' };
           }
           if (!Object.hasOwn(handlers, name)) throw new Error('Unknown tool');
-          if (name === 'plan_subjects') parsedArgs.semester = config.semesterDetails.semester_S1_S2_SS;
+          if (name === 'plan_subjects') {
+            parsedArgs.semester = config.semesterDetails.semester_S1_S2_SS;
+            if(academicProgressContext)parsedArgs.academicProgress=academicProgressContext;
+          }
           let value = handlers[name](parsedArgs);
           if(name==='check_associate_degree_exit')checkedAssociateExits.push(value);
           if (name === 'plan_subjects') {
@@ -405,6 +415,7 @@ Use the COMPLETE catalogue, including subjects absent from this semester's timet
               electiveOptions: electiveOptions.map(brief), blockedOptions: blockedOptions.map(subject => ({
                 ...brief(subject), offered: subject.offered, missingPrerequisites: subject.missingPrerequisites,
                 missingCorequisites: subject.missingCorequisites, majorRequirement: subject.majorRequirement,
+                academicProgressReasons:subject.academicProgressReasons,
               })) };
           }
           return { tool: name, result: value };
