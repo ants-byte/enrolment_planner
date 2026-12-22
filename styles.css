@@ -3268,7 +3268,7 @@ body.next-semester-planning-mode #btn-codes {
   transform: translateX(-50%) scale(0.99);
 }
 
-.clear-button.copy-flash {
+.copy-flash {
   animation: copyFlash 0.55s ease;
 }
 
@@ -8385,37 +8385,37 @@ body.history-graduated #btn-codes {
   background: #fff;
 }
 
-:root[data-card-theme="clear-cards"] #remaining-modal:not(.remaining-colours-off) .subject-table tbody tr.core td.subject-table-col-stream,
+:root[data-card-theme="clear-cards"] #remaining-modal:not(.remaining-colours-off) .subject-table tbody tr.core td,
 :root[data-card-theme="clear-cards"] #history-modal:not(.history-colours-off) .subject-table tbody tr.core td.subject-table-col-stream {
   background: var(--core-body-coloured-ui);
 }
 
-:root[data-card-theme="clear-cards"] #remaining-modal:not(.remaining-colours-off) .subject-table tbody tr.network td.subject-table-col-stream,
+:root[data-card-theme="clear-cards"] #remaining-modal:not(.remaining-colours-off) .subject-table tbody tr.network td,
 :root[data-card-theme="clear-cards"] #history-modal:not(.history-colours-off) .subject-table tbody tr.network td.subject-table-col-stream {
   background: var(--network-body-coloured-ui);
 }
 
-:root[data-card-theme="clear-cards"] #remaining-modal:not(.remaining-colours-off) .subject-table tbody tr.software td.subject-table-col-stream,
+:root[data-card-theme="clear-cards"] #remaining-modal:not(.remaining-colours-off) .subject-table tbody tr.software td,
 :root[data-card-theme="clear-cards"] #history-modal:not(.history-colours-off) .subject-table tbody tr.software td.subject-table-col-stream {
   background: var(--software-body-coloured-ui);
 }
 
-:root[data-card-theme="clear-cards"] #remaining-modal:not(.remaining-colours-off) .subject-table tbody tr.ba td.subject-table-col-stream,
+:root[data-card-theme="clear-cards"] #remaining-modal:not(.remaining-colours-off) .subject-table tbody tr.ba td,
 :root[data-card-theme="clear-cards"] #history-modal:not(.history-colours-off) .subject-table tbody tr.ba td.subject-table-col-stream {
   background: var(--ba-body-coloured-ui);
 }
 
-:root[data-card-theme="clear-cards"] #remaining-modal:not(.remaining-colours-off) .subject-table tbody tr.dual td.subject-table-col-stream,
+:root[data-card-theme="clear-cards"] #remaining-modal:not(.remaining-colours-off) .subject-table tbody tr.dual td,
 :root[data-card-theme="clear-cards"] #history-modal:not(.history-colours-off) .subject-table tbody tr.dual td.subject-table-col-stream {
   background: var(--dual-body-coloured-ui);
 }
 
-:root[data-card-theme="clear-cards"] #remaining-modal:not(.remaining-colours-off) .subject-table tbody tr.elective td.subject-table-col-stream,
+:root[data-card-theme="clear-cards"] #remaining-modal:not(.remaining-colours-off) .subject-table tbody tr.elective td,
 :root[data-card-theme="clear-cards"] #history-modal:not(.history-colours-off) .subject-table tbody tr.elective td.subject-table-col-stream {
   background: var(--elective-body-coloured-ui);
 }
 
-:root[data-card-theme="clear-cards"] #remaining-modal:not(.remaining-colours-off) .subject-table tbody tr.dual-split td.subject-table-col-stream,
+:root[data-card-theme="clear-cards"] #remaining-modal:not(.remaining-colours-off) .subject-table tbody tr.dual-split td,
 :root[data-card-theme="clear-cards"] #history-modal:not(.history-colours-off) .subject-table tbody tr.dual-split td.subject-table-col-stream {
   background: linear-gradient(165deg,
       var(--ba-body-coloured-ui) 0,
@@ -13330,13 +13330,14 @@ body.completed-mode .completed:hover::after {
 
 #semester-timetable-modal .semester-timetable-modal {
   box-sizing: border-box;
-  width: min(980px, 96vw);
+  width: max-content;
+  max-width: 96vw;
   max-height: calc(100dvh - 16px);
   display: flex;
   flex-direction: column;
   padding: 14.4px;
   overflow: hidden;
-  min-width: 520px;
+  min-width: min(520px, 96vw);
   min-height: min(600px, calc(100dvh - 16px));
 }
 
@@ -13379,6 +13380,16 @@ body.completed-mode .completed:hover::after {
   min-width: 0;
   border-collapse: collapse;
   table-layout: fixed;
+}
+
+#semester-timetable-modal .semester-timetable-table {
+  width: max-content;
+  min-width: 100%;
+  table-layout: auto;
+}
+
+#semester-timetable-modal .semester-timetable-item-row {
+  white-space: nowrap;
 }
 
 .semester-timetable-content .semester-timetable-table th,
@@ -16052,7 +16063,7 @@ button svg :is([stroke="#fff" i], [stroke="#ffffff" i], [stroke="white" i]) { st
 #maximize-staff-workbook[aria-pressed="true"] .dialog-restore-icon { display: inline; }
 .staff-workbook-tabs, .staff-tool-controls, .staff-tool-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .staff-workbook-tabs { padding-right: 140px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #aaa; }
-.staff-workbook-tab-divider { margin-inline: 8px; }
+.staff-workbook-tab-divider { display: inline-flex; align-items: center; align-self: center; margin-inline: 8px; padding-inline: 4px; font-size: 1.4em; line-height: 1; }
 #staff-workbook-content:has(#staff-graduate-results) { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 #staff-workbook-content:has(#staff-graduate-results) > :not(#staff-graduate-results) { flex-shrink: 0; }
 .staff-graduate-columns { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 8px 0; }
@@ -16466,6 +16477,8 @@ body.student-mode #course-map-modal :is(#open-course-map-mode,#course-map-email-
 #impact-results .delivery-impact-table th { padding-right: 12px; }
 #impact-results [data-impact-sort] { display: block; width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; padding: 0; line-height: 1.2; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 #impact-results [data-impact-sort]:focus-visible { outline: 2px solid #376a9b; outline-offset: 2px; }
+#impact-results :is([data-impact-cell="minimumSemesters"], [data-impact-cell="coreChain"], [data-impact-cell="majorChain"], [data-impact-cell="timetableDelay"], [data-impact-sort="minimumSemesters"], [data-impact-sort="coreChain"], [data-impact-sort="majorChain"], [data-impact-sort="timetableDelay"]) { text-align: center; }
+#impact-results th:has(:is([data-impact-sort="minimumSemesters"], [data-impact-sort="coreChain"], [data-impact-sort="majorChain"], [data-impact-sort="timetableDelay"])) { padding-inline: 4px; }
 .staff-workbook-modal:has(#impact-results) { height: calc(100dvh - 32px); }
 #staff-workbook-content:has(#impact-results) { display: block; overflow: auto; min-height: 0; position: relative; }
 #staff-workbook-content:has(#impact-results) > .modal-header { position: sticky; left: 0; padding-bottom: 6px; margin-bottom: 8px; }
@@ -16721,6 +16734,7 @@ body:has(#student-id-input:not(:placeholder-shown)) #toggle-optional-timetable[a
 /* Timetable validator preview controls. */
 #impact-change-settings { margin: 12px 0; }
 #impact-change-settings > summary { cursor: pointer; font-weight: 700; margin-bottom: 8px; }
+#impact-change-settings > button { display: flex; width: fit-content; margin: 6px 0 0 20px; }
 #impact-change-settings { overflow-x: auto; }
 .impact-change-heading, .impact-change-row { display: grid; grid-template-columns: 75px minmax(220px,1fr) 170px 130px 90px minmax(160px,1fr) 110px minmax(180px,1fr); gap: 8px; align-items: center; margin-bottom: 5px; }
 .impact-change-heading { font-weight: 700; }

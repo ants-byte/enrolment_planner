@@ -7340,7 +7340,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     target.tabIndex = 0;
     target.setAttribute('aria-describedby', 'subject-detail-tooltip');
     target.setAttribute('role', 'button');
-    target.setAttribute('aria-label', `${target.getAttribute('aria-label') || 'Subject details'}. Click to copy tooltip.`);
+    target.setAttribute('aria-label', `${target.getAttribute('aria-label') || 'Subject details'}. Middle-click or Ctrl-click to copy tooltip.`);
     const show = (event) => {
       hideSubjectDetailTooltip();
       const generation = semTooltipGeneration;
@@ -7386,6 +7386,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       const text = htmlToPlainText(html.replace(/<\/?(?:div|p|section|li|h[1-6])\b[^>]*>/gi, '\n'));
       if (await copyGraduationPanelContent(text, html)) flashCopyButton(target);
     };
+    target.setAttribute('data-clipboard-copy', '');
     target.addEventListener('click', copy);
     target.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ' ') void copy(event);
@@ -9061,6 +9062,12 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
               eligible = eligible.filter(code => code !== capstone.start);
             }
           }
+          // A corequisite must already be passed or itself be eligible this term.
+          let previousEligibleCount;
+          do {
+            previousEligibleCount = eligible.length;
+            eligible = eligible.filter(code => (subjects[code]?.corequisites || []).every(pre => state.done.has(pre) || eligible.includes(pre)));
+          } while (eligible.length !== previousEligibleCount);
           // Current enrolments/selections are commitments, not extra completions.
           if (mandatory.some(code => !eligible.includes(code))) continue;
           if (summer && !summerAllowed) eligible = mandatory;
@@ -9141,7 +9148,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     };
     let baseline = findPlan(input.major, 'baseline');
     if (!input.concurrentRetry && baseline?.plan.at(-1)?.codes.length === 1 && baseline.plan.at(-1).codes[0] === capstone.end) {
-      const preferredGroups = [['BIT230','BIT242'], ['BIT111','BIT230'], ['BIT106','BIT230'], ['BIT242','BIT371'], ['BIT111','BIT106','BIT230']];
+      const preferredGroups = [['BIT106','BIT230'], ['BIT111','BIT230'], ['BIT230','BIT242'], ['BIT242','BIT371']];
       for (const group of preferredGroups) {
         if (group.some(code => completed.includes(code) || !subjects[code])) continue;
         const concurrentSubjects = Object.fromEntries(Object.entries(subjects).map(([code, subject]) => [code, {
@@ -9155,6 +9162,9 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         if (!candidate || candidate.finish >= baseline.finish || !(after(capstone.start) < before(capstone.start)) ||
           !candidate.plan.some(term => group.every(code => term.codes.includes(code)))) continue;
         candidate.concurrentGroups = [group];
+        if (group.includes('BIT242') && group.includes(capstone.start)) {
+          candidate.concurrentWarning = 'EMERGENCY EXCEPTION: Studying BIT242 and BIT371 together is not generally allowed. Do not enrol in this pairing without explicit course approval. Consider it only when the earlier preferred pairings cannot avoid delaying graduation.';
+        }
         candidate.lockedCodes = [...new Set([...(candidate.lockedCodes || []), ...group])];
         baseline = candidate;
         break;
@@ -9408,6 +9418,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const pack = plan => ({
       major: plan.major.toUpperCase(), source: plan.mode,
       concurrentGroups: plan.concurrentGroups || [],
+      concurrentWarning: plan.concurrentWarning || null,
       overloadYear: plan.overloadYear,
       periods: plan.plan.filter(term => term.codes.length).map(term => [term.year, term.semester, term.codes]),
     });
@@ -9417,9 +9428,9 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       remainingCount: baseline.plan.reduce((sum, term) => sum + term.codes.length, 0),
       civilPreviouslyCredited: input.civilUsed ? true : null,
       baseline: pack(baseline), examples: examples.map(pack),
-      preferredConcurrentOrder: [['BIT230','BIT242'], ['BIT111','BIT230'], ['BIT106','BIT230'], ['BIT242','BIT371'], ['BIT111','BIT106','BIT230']]
+      preferredConcurrentOrder: [['BIT106','BIT230'], ['BIT111','BIT230'], ['BIT230','BIT242'], ['BIT242','BIT371']]
         .filter(group => group.every(code => !input.completed.includes(code))),
-      concurrentAdvice: 'Only suggest a listed pairing as corequisites, subject to approval, when a validated plan brings BIT371 and BIT372 forward and avoids a final semester solely for BIT372. Try pairings in the preferred order. Do not mention subjects already passed or credited. Red bold codes and text identify the approved-corequisite assumption.',
+      concurrentAdvice: 'Only suggest a listed pairing as corequisites, subject to approval, when a validated plan brings BIT371 and BIT372 forward and avoids a final semester solely for BIT372. First try BIT106 with BIT230, then BIT111 with BIT230, then BIT230 with BIT242. BIT242 with BIT371 is an emergency exception only if all earlier pairings fail to avoid the delay: warn strongly that it is not generally allowed and requires explicit course approval before enrolment. Do not mention subjects already passed or credited. Red bold codes and text identify the conditional corequisite assumption.',
       assumptions: 'Passes, actual offerings, place and credit/load approvals required. Summer examples require exactly two BIT core subjects, one USE elective from the Bachelor of Engineering Technology (Civil) and five subjects in the final semester. Future Summers are unconfirmed and increasingly unlikely because of insufficient student interest. USE:CIVIL means BET207 Engineering Management 1, once per degree. Existing USE sources must be checked. At most two subjects per Summer across all schools. A bounded search supplies examples, not proof of impossibility.',
     };
   };
@@ -11209,7 +11220,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       const concurrent = baseline?.concurrentGroups?.some(group => group.includes(code));
       return `${concurrent ? `<strong class="graduation-concurrent" style="color:#c00000">${escapeHtml(code)}</strong>` : lockedCodes.includes(code) ? `<strong>${escapeHtml(code)}</strong>` : escapeHtml(code)} ${escapeHtml(getSubjectName(code))} (${type})`;
     };
-    const wrap = content => `<div class="course-structure-explanation graduation-guidance">${content}${includeCopyHint ? '<p data-copy-exclude><svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align: -0.125em" focusable="false"><path fill="currentColor" d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"/></svg> To copy this message to clipboard, left-click the summary box, or, as per all tooltips, middle click on whatever creates this tooltip.</p>' : ''}</div>`;
+    const wrap = content => `<div class="course-structure-explanation graduation-guidance">${content}${includeCopyHint ? '<p data-copy-exclude><svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align: -0.125em" focusable="false"><path fill="currentColor" d="M9 2h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2zm0 2a1 1 0 0 0-1 1v3h8V5a1 1 0 0 0-1-1H9z"/></svg> To copy this message to clipboard, middle-click or Ctrl-click the summary box or whatever creates this tooltip.</p>' : ''}</div>`;
     const renderPlan = plan => plan.plan.filter(term => term.codes.length || term.semester !== 'SS').map(term =>
       `<section class="graduation-plan-semester"><p><strong>${escapeHtml(formatLongSemesterIdentity(term))}</strong></p>${term.codes.length
         ? `<ul>${term.codes.map(code => `<li>${subjectLine(code, plan.lockedCodes)}</li>`).join('')}</ul>`
@@ -11254,7 +11265,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     }
     const hasCurrentEnrolments = hasCurrentHistoryHoldOrUngradedSubject();
     html += `<div class="suggested-completion-plan"><p><strong>A sample path to graduation</strong></p>${hasCurrentEnrolments ? '<p>This includes your current selections/enrolments and assumes you pass each subject.</p>' : ''}${renderPlan(baseline)}`;
-    if (baseline.concurrentGroups?.length) html += `<p class="graduation-concurrent" style="color:#c00000"><strong>${baseline.concurrentGroups.map(group => group.join(' and ')).join('; ')} are suggested in the same semester, with approval to study them as corequisites. This is the preferred available pairing to bring BIT371 and BIT372 forward and avoid an extra semester for BIT372.</strong></p>`;
+    if (baseline.concurrentGroups?.length) html += `<p class="graduation-concurrent" style="color:#c00000"><strong>${baseline.concurrentWarning ? escapeHtml(baseline.concurrentWarning) : `${baseline.concurrentGroups.map(group => group.join(' and ')).join('; ')} are suggested in the same semester, subject to approval to study them as corequisites. This is the preferred available pairing to bring BIT371 and BIT372 forward and avoid an extra semester for BIT372.`}</strong></p>`;
     if (baseline.lockedCodes?.length) html += baseline.prerequisiteOnlyLocks
       ? '<p>Bold subject codes – these subjects cannot be shifted to another semester because of prerequisite requirements. You may be able to move the other subjects around.</p>'
       : '<p>Bold subject codes cannot be shifted to another semester because of prerequisite requirements, committed current enrolments, or because shifting them would delay course completion.</p>';
@@ -11337,7 +11348,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         ? `${code} ${useDisplayNames[code] || 'Unspecified Elective (USE)'}`
         : `${formatHistoryCode(code)} ${getSubjectName(code)}`).sort((a, b) => a.localeCompare(b));
       return `<div class="course-structure-explanation graduation-guidance"><p><strong>${escapeHtml(title)}</strong></p>${lines.length
-        ? `<ul>${lines.map(line => `<li>${escapeHtml(line)}</li>`).join('')}</ul>` : '<p>None.</p>'}${notes}<p>Click this summary item to copy its tooltip.</p></div>`;
+        ? `<ul>${lines.map(line => `<li>${escapeHtml(line)}</li>`).join('')}</ul>` : '<p>None.</p>'}${notes}<p>Middle-click or Ctrl-click this summary item to copy its tooltip.</p></div>`;
     };
     const completedNotes = `${useCredits ? '<p>Your Unspecified Elective (USE) credits fill Elective boxes for previous study that does not map directly to a named subject in this course.</p>' : ''}${excessCompletedElectives
       ? `<p>${excessCompletedElectives} completed Elective${excessCompletedElectives === 1 ? '' : 's'} cannot count toward graduation because only ${programRequirements.elective} Electives are allowed.</p>` : ''}`;
@@ -14446,7 +14457,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       text.setAttribute('role', 'button');
       text.setAttribute('aria-disabled', String(disabled));
       text.tabIndex = disabled ? -1 : 0;
-      text.title = `Left click to copy to clipboard\n${text.textContent.trim()}`;
+      text.title = `Middle-click or Ctrl-click to copy to clipboard\n${text.textContent.trim()}`;
     });
     emailScriptsAccessModal.classList.add('show');
     emailScriptsAccessModal.setAttribute('aria-hidden', 'false');
@@ -17791,15 +17802,6 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     toggleTriageComment(triageComment);
   };
   if (studentDataPreview) {
-    studentDataPreview.addEventListener('dblclick', (event) => {
-      const target = event.target?.closest?.('.student-summary-id');
-      if (!target) return;
-      const text = target.getAttribute('data-copy') || '';
-      if (!text || !clipboardAvailable) return;
-      navigator.clipboard.writeText(text).then(() => {
-        triggerFlash(target);
-      }).catch(() => { });
-    });
     studentDataPreview.addEventListener('click', handleStudentDetailsClick);
     studentDataPreview.addEventListener('keydown', handleStudentDetailsKeydown);
     document.addEventListener('click', (event) => {
@@ -34746,18 +34748,23 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     }
     return copyPlainText(plainText);
   };
-  const staffToolTitles = { chaser: 'Email & Phone Chaser', lists: 'Email Lists', impact: 'Timetable validator', semester: 'Invitation emails', update: 'Update', credits: 'Validate credit transfers', triage: 'Triage', refresh: 'Refresh Workbook and Strata Enrolments', stats: 'Stats', graduates: 'Graduate Results', summer: 'Summer planner', next: 'Next Semester', capstone: 'BIT371 - next semester candidates' };
+  const staffToolTitles = { chaser: 'Email & Phone Chaser', lists: 'Email Lists', impact: 'Timetable validator', semester: 'Invitation emails', update: 'Update', credits: 'Validate credit transfers', triage: 'Triage', refresh: 'Refresh Workbook and Strata Enrolments', stats: 'Stats', graduates: 'Graduate Results', summer: 'Summer planner', next: 'Next semester students', capstone: 'BIT371 - next semester candidates' };
   const toolsOverlay = document.getElementById('staff-workbook-modal'), planningOverlay = document.getElementById('planning-modal');
   let staffToolsModal = toolsOverlay;
   const staffToolsDialog = staffToolsModal.querySelector('.staff-workbook-modal');
-  staffToolTitles.demand = 'Next semester demand';
+  staffToolTitles.demand = 'Next semester subjects';
   staffToolTitles.failRepeats = 'Fail repeats';
-  const planningTools = new Set(['semester','update','impact','summer','next','capstone','demand','failRepeats']);
+  const planningTools = new Set(['update','capstone','failRepeats','demand','next','impact','summer','semester']);
   const toolsTabs = staffToolsDialog.querySelector('.staff-workbook-tabs'), planningTabs = toolsTabs.cloneNode(false);
   planningTabs.setAttribute('aria-label','Planning');
-  toolsTabs.querySelectorAll('[data-staff-tool]').forEach(button=>{if(planningTools.has(button.dataset.staffTool))planningTabs.append(button);});
+  planningTools.forEach(tool=>{
+    if(['capstone','demand','semester'].includes(tool)){
+      const divider=document.createElement('span');divider.className='staff-workbook-tab-divider';divider.setAttribute('aria-hidden','true');divider.textContent='|';planningTabs.append(divider);
+    }
+    planningTabs.append(toolsTabs.querySelector(`[data-staff-tool="${tool}"]`));
+  });
   toolsTabs.querySelectorAll('.staff-workbook-tab-divider').forEach(divider=>divider.remove());
-  const lastStaffTool = {tools:'chaser',planning:'next'};
+  const lastStaffTool = {tools:'chaser',planning:'impact'};
   const staffToolsContent = document.getElementById('staff-workbook-content');
   document.getElementById('maximize-staff-workbook')?.addEventListener('click', event => {
     const modal = staffToolsModal.querySelector('.staff-workbook-modal');
@@ -35642,7 +35649,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         report = await runSemesterUpdate('apply'); applied = true;
       }
     } catch (error) { errorText = error.message; staffToolStatus(errorText,true); }
-    finally { showSemesterStillToUpdate(report,errorText,applied); }
+    finally { showSemesterStillToUpdate(report,errorText,applied);if(applied)showStaffRepeatFailureAlert(); }
   };
   const runSemesterUpdate = async mode => {
     if (staffToolsBusy) return;
@@ -36811,7 +36818,11 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         checks=active.filter(invalid).map(unit=>`${unit.code}: teacher conflict check needs valid day/time`);
       }else if(spec.kind==='year_clashes')issues=pairs.filter(([a,b])=>a.code[3]===b.code[3]&&!differentStreams(a,b)).map(pairText);
       else if(spec.kind==='fixed_day')issues=[...missing(spec.codes),...codes(spec.codes).filter(code=>byCode[code]&&byCode[code].day!==spec.day).map(code=>`${code} must run on ${spec.day}`)];
-      else if(spec.kind==='offerings')issues=codes(spec.codes).flatMap(code=>[!byCode[code]?`${code} is not offered in ${semester}`:'',spec.everySemester&&all[code]?.rotation!=='Any'?`${code} is not offered every semester`:''].filter(Boolean));
+      else if(spec.kind==='offerings'){
+        issues=codes(spec.codes).flatMap(code=>spec.rotations?.[code]?[]:[!byCode[code]?`${code} is not offered in ${semester}`:'',spec.everySemester&&all[code]?.rotation!=='Any'?`${code} is not offered every semester`:''].filter(Boolean));
+        issues.push(...Object.entries(spec.rotations||{}).filter(([code,required])=>required===semester&&!byCode[code]).map(([code])=>`${code} is not offered in ${semester}`));
+        issues.push(...Object.entries(spec.rotations||{}).filter(([code,required])=>(all[code]?.rotation||rotation(code))!==required).map(([code,required])=>`${code} must run in ${required} only`));
+      }
       else if(spec.kind==='avoid_pairs')issues=avoidPairs(spec.pairs);
       else if(spec.kind==='min_offerings')issues=spec.groups.flatMap(group=>{const count=codes(group.codes).filter(code=>byCode[code]).length;return count<group.minimum?[`${group.stream==='NS'?'CS':group.stream}: ${count} offered from ${codes(group.codes).join(', ')}; at least ${group.minimum} required`]:[];});
       else if(spec.kind==='two_days'){
@@ -37080,8 +37091,10 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     });
     const planningTerm=Number(config.timetablePlanningYear??config.semesterDetails?.year)*2+(semester==='S2'?1:0);
     const background=(config.timetablePlanningRequirements?.rules||[]).filter(rule=>!promptRules.some(override=>override.kind==='background_override'&&override.requirementKey===rule.key)&&(!rule.appliesThrough||planningTerm<=Number(rule.appliesThrough.year)*2+(rule.appliesThrough.semester==='S2'?1:0)));
-    const seed=(code,every=false)=>{code=resolve(code);if(!lockedOfferings.has(code))ensure(code,every);};
+    const backgroundRotations=Object.assign({},...background.map(rule=>rule.rotations||{}));
+    const seed=(code,every=false)=>{code=resolve(code);if(!lockedOfferings.has(code)){ensure(code,every&&!backgroundRotations[code]);if(backgroundRotations[code])plan[code].rotation=backgroundRotations[code];}};
     for(const rule of background){
+      Object.keys(rule.rotations||{}).forEach(code=>seed(code));
       if(rule.kind==='offerings')rule.codes.forEach(code=>seed(code,!!rule.everySemester));
       if(rule.kind==='fixed_day'||rule.kind==='two_days'||rule.kind==='cohort_options')rule.codes.forEach(code=>seed(code));
       const groups=rule.kind==='min_offerings'?rule.groups:rule.kind==='cohort_options'?[{codes:rule.options||Object.keys(config.subjects).filter(code=>config.subjects[code].majorStreams?.includes(rule.stream)),minimum:rule.minimum||1}]:[];
@@ -37325,7 +37338,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   const deliveryImpactHiddenColumns = new Set();
   const stopDeliveryImpact = () => { deliveryImpactRevision++; syncTimetableActionButtons(false); deliveryImpactWorker?.terminate(); deliveryImpactWorker=null; timetableSolutionWorker?.terminate();timetableSolutionWorker=null;if(timetableSolutionReject){timetableSolutionReject(new Error('Timetable changed; run Offer solutions again.'));timetableSolutionReject=null;} };
   const deliveryImpactTerm = index => index == null ? 'No validated date' : index < 0 ? 'Completed / credited' : `${Math.floor(index/2)} S${index%2+1}`;
-  const deliveryImpactColumnWidth = key => ({problem:85,id:90,name:150,semesterOptions:110,major:110,complete:76,current:170,remaining:100,NS:52,BA:52,SD:52,locked:76,possible:95,finishBefore:125,finishAfter:125,delayed:86,quicker:86,impact:130,downstream:180,notes:220,email:225}[key] || 130);
+  const deliveryImpactColumnWidth = key => ({problem:85,id:90,name:150,semesterOptions:110,major:110,complete:76,current:170,remaining:100,NS:52,BA:52,SD:52,locked:76,possible:95,finishBefore:125,finishAfter:125,delayed:86,quicker:86,impact:130,downstream:180,minimumSemesters:64,coreChain:64,majorChain:64,timetableDelay:68,notes:220,email:225}[key] || 130);
   const deliveryImpactColumns = () => [
     ['problem','Problem'],['id','Student ID'],['name','Name'],...(timetableIncludeProspective?[['cohort','Ongoing/New']]:[]),['remaining','Subjects remaining'],['current','Current enrolment'],['semesterOptions','Subject options this sem'],['locked','Major'],
     ['NS','NS'],['BA','BA'],['SD','SD'],
@@ -37900,7 +37913,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         document.getElementById(`impact-staffId-${index}`).value=base.staffId||'TBA';document.getElementById(`impact-room-${index}`).value=base.room||'TBA';
       }
       readTimetableChanges();syncTimetableActionButtons();
-      if(/^impact-(day|time)-\d+$/.test(input.id)){
+      if(/^impact-(rotation|day|time)-\d+$/.test(input.id)){
         stageTemporaryTimetable(readTimetableChanges().changes);
         void runStaffDeliveryImpact();
       }
@@ -38162,17 +38175,19 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       if(profile.majors[profile.locked].includes(code))return {rank:1,label:`Major ${streamLabel(profile.locked)}`};
       return {rank:2,label:`Elective${streams?' '+streams:''}`};
     };
-    const wantedHtml=wanted.slice().sort((a,b)=>subjectCategory(a).rank-subjectCategory(b).rank||a.localeCompare(b)).map(code=>{
+    const showRemaining=typeof remaining==='number'&&remaining<=10;
+    const listedSubjects=showRemaining?Object.keys(config.subjects).filter(code=>!completed.has(code)&&majors.some(major=>profile.core.includes(code)||profile.majors[major].includes(code)||electivesRemaining(major)>0)):wanted;
+    const wantedHtml=listedSubjects.slice().sort((a,b)=>subjectCategory(a).rank-subjectCategory(b).rank||a.localeCompare(b)).map(code=>{
       const unit=offered[code];
-      const conflicts=unit?.day&&unit.time?wanted.filter(other=>other!==code&&offered[other]?.day===unit.day&&offered[other]?.time===unit.time):[];
-      return `<div class="${conflicts.length?'impact-subject-conflict':''}">${escapeHtml(' - '+subjectCategory(code).label+' ')}${line(code)}${conflicts.length?escapeHtml(` conflicting with ${conflicts.join(', ')}`):''}</div>`;
+      const conflicts=unit?.day&&unit.time?listedSubjects.filter(other=>other!==code&&offered[other]?.day===unit.day&&offered[other]?.time===unit.time):[];
+      return `<div class="${conflicts.length?'impact-subject-conflict':''}">${escapeHtml(subjectCategory(code).label+' ')}${line(code)}${conflicts.length?escapeHtml(` conflicting with ${conflicts.join(', ')}`):''}</div>`;
     }).join('');
     const rows=history.map(row=>({...row,current:current.includes(resolveLegacyCode(row.id).mapped)&&(!String(row.result||'').trim()||isCurrentEnrolmentGrade(row.result))}));
     current.filter(code=>!rows.some(row=>row.current&&resolveLegacyCode(row.id).mapped===code)).forEach(id=>rows.push({id,current:true}));
     const historyHeaders=['Code','Name','Result','Result date'];
     const historyHtml=rows.length?`<table data-student-history data-summer-sort-table="Student details history"><thead><tr>${historyHeaders.map(label=>`<th scope="col" aria-sort="none"><button type="button" data-summer-sort data-column-label="${escapeHtml(label)}">${escapeHtml(label)}<span data-summer-sort-direction data-copy-exclude></span></button></th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr${row.current?' class="impact-history-current"':''}>${[row.id,detailSubjectName(row.id),row.result||'',row.current?'pending':row.date||''].map((value,index)=>`<td data-summer-sort-value="${escapeHtml(JSON.stringify(index===3?(row.current?null:getGradeDateValue(value)?.getTime()??null):value))}">${escapeHtml(String(value))}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'';
     const recorded=record.Student_IDs_Unique?deliveryImpactStudent(record,0).completed:student.completed;
-    return {majorConsiderationContext:majors.length>1&&!profile.locked?{student:{...assumed,completion:current.some(code=>!student.completed.has(code))?null:student.completion},profile,config,audit,semester}:null,name:student.name||[record.Family_Name,record.Given_Name].filter(Boolean).join(', '),available:wanted.length,completed:deliveryImpactMajorProfile({...student,completed:new Set([...recorded,...(student.planningCredits||[])])},config).completeCount,html:summary+section('Subjects wanted this semester',wantedHtml,'student-details-wanted')+section('Conflicting subjects',clashes.map(issue=>`<div>${escapeHtml(issue)}</div>`).join(''))+section('Failed subjects',[...failures].map(([code,count])=>`<div>${line(code)} — failed ${count} time${count===1?'':'s'}</div>`).join(''))+section('Credits provided',list(credits))+(current.length?section('Current enrolment — pass assumed',list(current),'impact-current-enrolments'):'<section><strong>Current Enrolments:</strong> None</section>')+section('Student history',historyHtml,'student-details-history')};
+    return {majorConsiderationContext:majors.length>1&&!profile.locked?{student:{...assumed,completion:current.some(code=>!student.completed.has(code))?null:student.completion},profile,config,audit,semester}:null,name:student.name||[record.Family_Name,record.Given_Name].filter(Boolean).join(', '),available:wanted.length,completed:deliveryImpactMajorProfile({...student,completed:new Set([...recorded,...(student.planningCredits||[])])},config).completeCount,html:summary+section(showRemaining?'Subjects remaining':'Subjects wanted this semester',wantedHtml,'student-details-wanted')+section('Conflicting subjects',clashes.map(issue=>`<div>${escapeHtml(issue)}</div>`).join(''))+section('Failed subjects',[...failures].map(([code,count])=>`<div>${line(code)} — failed ${count} time${count===1?'':'s'}</div>`).join(''))+section('Credits provided',list(credits))+(current.length?section('Current enrolment — pass assumed',list(current),'impact-current-enrolments'):'<section><strong>Current Enrolments:</strong> None</section>')+section('Student history',historyHtml,'student-details-history')};
   };
   const updateStudentHistory=({content})=>{
     const table=content.querySelector('[data-student-history]');if(table)sortSummerPlannerTable(table);
@@ -38193,7 +38208,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   };
   const setStudentDetailsHeading=(view,id,name='')=>{
     const fullText=[id,name].filter(Boolean).join(' ');
-    view.dialog.querySelector('h3').innerHTML=`<span class="student-summary-id-value" data-student-heading-copy="${escapeHtml(id)}" role="button" tabindex="0" title="Double-click to copy student ID">${escapeHtml(id)}</span>${name?` <span class="student-summary-id" data-student-heading-copy="${escapeHtml(fullText)}" role="button" tabindex="0" title="Double-click to copy student ID and name">${escapeHtml(name)}</span>`:''}: Student details`;
+    view.dialog.querySelector('h3').innerHTML=`<span class="student-summary-id-value" data-student-heading-copy="${escapeHtml(id)}" role="button" tabindex="0" title="Middle-click or Ctrl-click to copy student ID">${escapeHtml(id)}</span>${name?` <span class="student-summary-id" data-student-heading-copy="${escapeHtml(fullText)}" role="button" tabindex="0" title="Middle-click or Ctrl-click to copy student ID and name">${escapeHtml(name)}</span>`:''}: Student details`;
   };
   const copyFormattedTimetableDetails=async(text,html)=>{
     const preview=document.createElement('div');preview.className='summer-planner-popup timetable-student-details';
@@ -38265,7 +38280,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       event.preventDefault();event.stopPropagation();
       if(await copyPlainText(target.dataset.studentHeadingCopy))triggerFlash(target);
     };
-    heading.addEventListener('dblclick',copyHeading);
+    heading.addEventListener('click',copyHeading);
     heading.addEventListener('keydown',copyHeading);
     const navigation=document.createElement('div');navigation.className='student-details-navigation';header.append(navigation);
     view.dialog.addEventListener('keydown',event=>{
@@ -38518,7 +38533,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     }
     syncOptionalTimetableButton();
     staffToolsContent.querySelector('.impact-settings').append(document.getElementById('impact-change-settings'));
-    staffToolsContent.querySelector('.impact-settings').insertAdjacentHTML('beforeend','<details id="impact-ai-settings" open><summary>AI timetable rules</summary><div class="impact-ai-controls"><textarea id="impact-ai-rules" aria-label="AI timetable rules" rows="3" maxlength="6000" required placeholder="Enter your desired rules here e.g., Run one less Business Analytics subject this semester and shift it to next semester"></textarea><button type="button" id="impact-ai-solutions">AI - Find solution</button></div></details>');
+    staffToolsContent.querySelector('.impact-settings').insertAdjacentHTML('beforeend','<details id="impact-ai-settings"><summary>AI timetable rules</summary><div class="impact-ai-controls"><textarea id="impact-ai-rules" aria-label="AI timetable rules" rows="3" maxlength="6000" required placeholder="Enter your desired rules here e.g., Run one less Business Analytics subject this semester and shift it to next semester"></textarea><button type="button" id="impact-ai-solutions">AI - Find solution</button></div></details>');
     const clearChanges=document.getElementById('impact-reset');clearChanges.textContent='Clear';
     document.getElementById('impact-change-settings').append(clearChanges);
     const rulesInput = document.getElementById('impact-ai-rules');
@@ -38704,13 +38719,16 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
   const staffFailureHistory = record => record.Raw_History?.length?record.Raw_History.map(row=>({id:row['Enrolment Unit'],result:row['Result ID'],date:row['Result Date'],year:row.Year,period:row.CN})):
     parseManualEntriesFromText(String(record.Results_List||'')).resultEntries||[];
   const buildStaffFailRepeatRows = records => records.flatMap(record => {
+    if(isGraduatedStudentRecord(record))return [];
+    const student=deliveryImpactStudent(record,getCurrentStudySemesterIndex());
+    if(!student.recent)return [];
     const history=staffFailureHistory(record),failed=new Map();
     history.filter(row=>isFailGradeToken(row.result)).forEach(row=>{
       const code=resolveLegacyCode(String(row.id||'').trim().toUpperCase()).mapped;
       if(!code)return;
       const entry=failed.get(code)||{count:0,dates:[],semesters:[]};entry.count++;entry.dates.push(row.date);entry.semesters.push(staffFailurePeriod(row));failed.set(code,entry);
     });
-    const current=deliveryImpactStudent(record,getCreditValidationSemester().index).current;
+    const current=student.current;
     const subjects=[...failed].filter(([,entry])=>entry.count>=2).sort((a,b)=>b[1].count-a[1].count||a[0].localeCompare(b[0]));
     if(!subjects.length)return [];
     const currentLines=current.map(code=>{
@@ -38733,25 +38751,78 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
         subjects.map(([code,entry])=>`${entry.count} ${code}`).join(', '),latest.join('\n'),statuses.join('\n'),currentLines.join('\n'),'History']
     }];
   });
-  const staffFailSettings={recent:false,period:''};
+  const staffFailSettings={recent:true,period:''};
+  const staffFailPeriodChoices = (identity=getConfiguredSemesterIdentity(),date=new Date()) => {
+    const periods=['S1','S2','SS'];
+    const calendar=date.getFullYear()*3+periods.indexOf(getCurrentSemesterKey(date));
+    const configured=identity?Number(identity.year)*3+periods.indexOf(identity.semester):calendar;
+    const latest=Math.max(calendar,configured);
+    return Array.from({length:7},(_,offset)=>{
+      const order=latest-offset,year=Math.floor(order/3),period=order%3;
+      return [`${year} ${['Sem 1','Sem 2','Summer'][period]}`,order];
+    });
+  };
+  const staffFailDefaultPeriod = (records,choices) => {
+    const graded=new Set();let current=-1;
+    records.forEach(record=>{
+      if(isGraduatedStudentRecord(record))return;
+      const student=deliveryImpactStudent(record,getCurrentStudySemesterIndex());
+      if(!student.recent)return;
+      let recordCurrent=-1;
+      staffFailureHistory(record).forEach(row=>{
+        const term=staffFailurePeriod(row);
+        if(staffAcademicResultGrade(row.result)){if(term.order>=0)graded.add(term.order);}
+        else if(student.current.includes(resolveLegacyCode(String(row.id||'').trim().toUpperCase()).mapped)&&(isCurrentEnrolmentGrade(row.result)||!String(row.result||'').trim()))recordCurrent=Math.max(recordCurrent,term.order>=0?term.order:choices[0][1]);
+      });
+      if(student.current.length)current=Math.max(current,recordCurrent>=0?recordCurrent:choices[0][1]);
+    });
+    const latestResult=Math.max(-1,...graded);
+    if(current>=0&&current>=latestResult)return (choices.find(([,order])=>order<current)||choices.at(-1))[0];
+    return (choices.find(([,order])=>graded.has(order))||choices[1]||choices[0])[0];
+  };
+  const showStaffRepeatFailureAlert = () => {
+    document.getElementById('staff-repeat-fail-alert')?.remove();
+    const period=staffFailDefaultPeriod(studentRecords,staffFailPeriodChoices());
+    const alerts=buildStaffFailRepeatRows(studentRecords).flatMap(row=>row.subjects
+      .filter(([,entry])=>[3,4].includes(entry.count)&&entry.semesters.some(term=>term.label===period))
+      .map(([code,entry])=>`${row.id} ${row.values[1]}: ${code} ${getSubjectName(code)} — ${entry.count===3?'3rd':'4th'} failure`));
+    if(!alerts.length)return;
+    const alert=document.createElement('section');alert.id='staff-repeat-fail-alert';alert.className='staff-reading-restriction';alert.setAttribute('role','alert');
+    alert.innerHTML=`<p><strong>Repeated failure review required: ${escapeHtml(period)}</strong></p><ul>${alerts.map(text=>`<li>${escapeHtml(text)}</li>`).join('')}</ul><button type="button" data-staff-tool="failRepeats">Go to Fail Repeats</button>`;
+    alert.querySelector('button').onclick=()=>{staffFailSettings.recent=true;staffFailSettings.period=period;};
+    staffToolsContent.prepend(alert);
+  };
   const renderStaffFailRepeats = () => {
+    document.getElementById('staff-workbook-rules').onclick=()=>summerPlannerPopup('Repeat failures rules',
+      '<p>Current students only: non-graduates with recent-semester study or current enrolments. Historical records alone do not qualify. There is one row per student who has failed a subject two or more times.</p>'+
+      '<p>Most fails is the highest lifetime failure count in one subject, including subjects later passed. All recorded history is used for these counts.</p>'+
+      '<p>Repeated failures in latest results only is checked by default. When checked, a student is shown if a subject with two or more lifetime failures has at least one failure in the selected Results period. The failures need not all occur in that period. Uncheck it to show all current students with repeated failures.</p>'+
+      '<p>Results period includes the current semester, even without results, and excludes periods more than two years old. It defaults to the latest completed results period, or the period before ongoing enrolments. A manually selected period is retained while available. The period filter applies only while the checkbox is checked.</p>'+
+      '<p>Double-click a student ID or name, or click History, to open student history. Click Repeated failures to see each repeated subject and all recorded failed semesters.</p>'+
+      '<p>Latest failure per subject shows its most recent failed semester and result date. Status now distinguishes passed since, currently enrolled and still outstanding; unclear pass dates are flagged for review. The unmarked/current-enrolments summary covers all current students with repeated failures, including those hidden by the period filter. It is not a count of additional failures.</p>');
     const headers=['Student ID','Name','Most fails','Repeated failures','Latest failure per subject','Status now','Current enrolments','History'];
     const all=buildStaffFailRepeatRows(studentRecords).sort((a,b)=>b.most-a.most||a.id.localeCompare(b.id,undefined,{numeric:true}));
-    const periods=new Map();
-    studentRecords.forEach(record=>staffFailureHistory(record).filter(row=>staffAcademicResultGrade(row.result)).forEach(row=>{const term=staffFailurePeriod(row);if(term.order>=0)periods.set(term.label,term.order);}));
-    const choices=[...periods].sort((a,b)=>b[1]-a[1]);
-    if(!periods.has(staffFailSettings.period))staffFailSettings.period=choices[0]?.[0]||'';
+    const choices=staffFailPeriodChoices();
+    if(!choices.some(([label])=>label===staffFailSettings.period))staffFailSettings.period=staffFailDefaultPeriod(studentRecords,choices);
     const rows=all.filter(row=>!staffFailSettings.recent||row.subjects.some(([,entry])=>entry.semesters.some(term=>term.label===staffFailSettings.period)));
     const unmarked=new Map();
     all.forEach(row=>row.values[6].split('\n').filter(Boolean).forEach(line=>{const term=line.slice(line.indexOf('(')+1,-1);const ids=unmarked.get(term)||new Set();ids.add(row.id);unmarked.set(term,ids);}));
     staffChaserSelectionAnchor=null;staffChaserSelecting=false;
-    staffToolsContent.innerHTML=`<p>Subjects failed two or more times, with one row per student. Most fails is the highest lifetime failure count in one subject, including subjects later passed. Click Repeated failures for all failed semesters.</p><div class="staff-tool-controls"><label><input type="checkbox" id="staff-fail-recent"${staffFailSettings.recent?' checked':''}> Repeated failures in latest results only</label><label>Results period <select id="staff-fail-period">${choices.map(([label])=>`<option${label===staffFailSettings.period?' selected':''}>${escapeHtml(label)}</option>`).join('')}</select></label></div>${unmarked.size?`<p class="staff-fail-current" role="status">Unmarked subjects / current enrolments among students with repeated failures: ${[...unmarked].map(([term,ids])=>`${escapeHtml(term)}: ${ids.size} student${ids.size===1?'':'s'}`).join('; ')}. See Current enrolments for subjects.</p>`:''}<p>${rows.length} of ${all.length} students with repeated failures.</p><details><summary>Columns</summary><div class="staff-graduate-columns">${headers.map((label,index)=>`<label><input type="checkbox" data-fail-column="${index}" checked> ${escapeHtml(label)}</label>`).join('')}</div></details><div id="staff-fail-results"><div class="staff-table-wrap" tabindex="0" aria-label="Repeated subject failures"><table data-summer-sort-table="Fail repeats"><thead><tr>${headers.map(label=>`<th scope="col" aria-sort="none"><button type="button" data-summer-sort data-column-label="${escapeHtml(label)}">${escapeHtml(label)}<span data-summer-sort-direction data-copy-exclude></span></button></th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.values.map((value,index)=>`<td style="white-space:pre-line" data-summer-sort-value="${escapeHtml(JSON.stringify(value))}">${index===3||index===7?`<button type="button" class="staff-fail-details" ${index===7?'data-fail-history':'data-fail-id'}="${escapeHtml(row.id)}" aria-haspopup="dialog">${escapeHtml(String(value))}</button>`:escapeHtml(String(value))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${rows.length?'':'<p>No students match this results period.</p>'}</div>`;
+    staffToolsContent.innerHTML=`<div class="staff-tool-controls"><label><input type="checkbox" id="staff-fail-recent"${staffFailSettings.recent?' checked':''}> Repeated failures in latest results only</label></div><div class="staff-tool-controls"><label>Results period <select id="staff-fail-period">${choices.map(([label])=>`<option${label===staffFailSettings.period?' selected':''}>${escapeHtml(label)}</option>`).join('')}</select></label></div>${unmarked.size?`<p class="staff-fail-current" role="status">Unmarked subjects / current enrolments among students with repeated failures: ${[...unmarked].map(([term,ids])=>`${escapeHtml(term)}: ${ids.size} student${ids.size===1?'':'s'}`).join('; ')}. See Current enrolments for subjects.</p>`:''}<p>${rows.length} of ${all.length} students with repeated failures.</p><details><summary>Columns</summary><div class="staff-graduate-columns">${headers.map((label,index)=>`<label><input type="checkbox" data-fail-column="${index}" checked> ${escapeHtml(label)}</label>`).join('')}</div></details><div id="staff-fail-results"><div class="staff-table-wrap" tabindex="0" aria-label="Repeated subject failures"><table data-summer-sort-table="Fail repeats"><thead><tr>${headers.map(label=>`<th scope="col" aria-sort="none"><button type="button" data-summer-sort data-column-label="${escapeHtml(label)}">${escapeHtml(label)}<span data-summer-sort-direction data-copy-exclude></span></button></th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.values.map((value,index)=>`<td${index<2?` data-fail-student="${escapeHtml(row.id)}" title="Double-click to open student history"`:""} style="white-space:pre-line" data-summer-sort-value="${escapeHtml(JSON.stringify(value))}">${index===3||index===7?`<button type="button" class="staff-fail-details" ${index===7?'data-fail-history':'data-fail-id'}="${escapeHtml(row.id)}" aria-haspopup="dialog">${escapeHtml(String(value))}</button>`:escapeHtml(String(value))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${rows.length?'':'<p>No students match this results period.</p>'}</div>`;
     const table=staffToolsContent.querySelector('table');sortSummerPlannerTable(table);
     document.getElementById('staff-fail-recent').onchange=event=>{staffFailSettings.recent=event.target.checked;renderStaffFailRepeats();};
     document.getElementById('staff-fail-period').onchange=event=>{staffFailSettings.period=event.target.value;renderStaffFailRepeats();};
+    const openHistory=id=>{
+      const record=findStudentRecordById(id);
+      if(record){applyStudentSearchSelection(record,{committed:false,skipReminder:true});showHistoryModal();}
+    };
+    document.getElementById('staff-fail-results').ondblclick=event=>{
+      const cell=event.target.closest('[data-fail-student]');if(!cell)return;
+      event.preventDefault();openHistory(cell.dataset.failStudent);
+    };
     document.getElementById('staff-fail-results').onclick=event=>{
       const history=event.target.closest('[data-fail-history]');
-      if(history){const record=findStudentRecordById(history.dataset.failHistory);if(record){applyStudentSearchSelection(record,{committed:false,skipReminder:true});showHistoryModal();}return;}
+      if(history){openHistory(history.dataset.failHistory);return;}
       const button=event.target.closest('[data-fail-id]');if(!button)return;
       const row=rows.find(row=>row.id===button.dataset.failId);if(!row)return;
       const values=row.subjects.map(([code,entry])=>[code,getSubjectName(code),entry.count,entry.semesters.slice().sort((a,b)=>b.order-a.order).map(period=>period.label).join(', ')]);
@@ -39055,7 +39126,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const content=document.createElement('div');content.className='summer-popup-content';content.innerHTML=html;dialog.append(content);
     const status=document.createElement('p');status.setAttribute('role','status');dialog.append(status);
     const actions=document.createElement('div');actions.className='staff-tool-controls modal-actions summer-popup-footer';
-    const copy=document.createElement('button');copy.type='button';copy.textContent='Copy';
+    const copy=document.createElement('button');copy.type='button';copy.textContent='Copy';copy.setAttribute('data-clipboard-popup-copy','');
     const copyContent=async()=>{if(copyAction ? await copyAction() : await copyPlainText(text||content.innerText))status.textContent='Copied.';};copy.onclick=copyContent;
     const close=document.createElement('button');close.type='button';close.textContent='Close';close.onclick=()=>dialog.close();actions.append(copy,close);dialog.append(actions);
     content.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault();});content.addEventListener('auxclick',e=>{if(e.button===1){e.preventDefault();void copyContent();}});
@@ -39344,7 +39415,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     staffToolsContent.querySelectorAll('[data-demand-count]').forEach(input=>input.onchange=()=>{demandSettings.all=false;demandSettings.counts=[...staffToolsContent.querySelectorAll('[data-demand-count]:checked')].map(input=>Number(input.dataset.demandCount));renderStaffSemesterDemand();});
     document.getElementById('demand-five').onchange=event=>{demandSettings.all=false;demandSettings.counts=event.target.checked?[1,2,3,4,5]:[];renderStaffSemesterDemand();};
     document.getElementById('demand-all').onchange=event=>{demandSettings.all=event.target.checked;renderStaffSemesterDemand();};
-    document.getElementById('staff-workbook-rules').onclick=()=>summerPlannerPopup('Next semester demand rules','<p>Only the current ongoing, non-graduate planning cohort is counted, once per student. New arrivals and historical-only records are excluded. Approved credits count as completed. The pass assumption applies only to dated, ungraded enrolments before the configured upcoming semester and never changes student records.</p><p>Subjects remaining is the smallest remaining total across compatible majors, or the locked major total. Students without a compatible major appear only under All students. Core requirements are required; major and elective counts show possible choices, not commitments. A student may appear in both option columns, but counts once in Total potential students. Elective capacity includes unspecified elective credits.</p><p>These are outstanding demand counts across all offerings, not a next-semester eligibility or graduation search. Prerequisites, corequisites, capstone entry, future chains, rotations and timetable clashes must be checked in the timetable validator before removing a low-demand subject. Zero demand alone does not override offering requirements.</p>');
+    document.getElementById('staff-workbook-rules').onclick=()=>summerPlannerPopup('Next semester subjects rules','<p>Only the current ongoing, non-graduate planning cohort is counted, once per student. New arrivals and historical-only records are excluded. Approved credits count as completed. The pass assumption applies only to dated, ungraded enrolments before the configured upcoming semester and never changes student records.</p><p>Subjects remaining is the smallest remaining total across compatible majors, or the locked major total. Students without a compatible major appear only under All students. Core requirements are required; major and elective counts show possible choices, not commitments. A student may appear in both option columns, but counts once in Total potential students. Elective capacity includes unspecified elective credits.</p><p>These are outstanding demand counts across all offerings, not a next-semester eligibility or graduation search. Prerequisites, corequisites, capstone entry, future chains, rotations and timetable clashes must be checked in the timetable validator before removing a low-demand subject. Zero demand alone does not override offering requirements.</p>');
     let actions=document.getElementById('staff-demand-copy-actions');
     if(!actions){actions=document.createElement('span');actions.id='staff-demand-copy-actions';actions.innerHTML='<button type="button" data-demand-copy="summary">Copy Core and Stream tables</button> <button type="button" data-demand-copy="all">Copy full subject list table</button>';document.getElementById('close-staff-workbook-cta').before(actions);actions.querySelectorAll('button').forEach(button=>button.onclick=()=>void copySemesterDemand(button.dataset.demandCopy==='all'));}
     actions.hidden=false;
@@ -39431,7 +39502,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     },()=>{
       if(revision!==nextSemesterRevision||!popup.dialog.isConnected)return;
       const views=rows.map(row=>({row,variants:row.variants.filter(variant=>variant.summerEligible)})).filter(view=>view.variants.length),codes=nextSemesterCodes(views),extra=codes.filter(code=>!mainCodes.has(code));
-      popup.content.innerHTML=`<p>Students have 10 or 11 subjects remaining and space for two Summer electives, or BIT352/BIT241 plus an elective. Two Summer subjects are required in the pathways shown. Completion is checked through ${context.term.year+1} Semester 1; five-subject finishes need CR evidence and approval.</p><p><strong>Subjects to run in ${escapeHtml(nextSemesterTermLabel(context.term))} for the pathways found:</strong> <button type=button data-next-summer-codes title='Show names and student demand for the recommended next-semester offerings.'>Show all</button> ${escapeHtml(codes.join(', ')||'No compatible pathway found yet')}</p><p><strong>Additional subjects beyond the main Next Semester list:</strong> <button type=button data-next-extra-codes title='Show names for offerings added by the Summer pathways beyond the main list.'>Show all</button> ${escapeHtml(extra.join(', ')||'None')}</p>${buildNextSemesterPlannerTable(views,context.term,true)}`;
+      popup.content.innerHTML=`<p>Students have 10 or 11 subjects remaining and space for two Summer electives, or BIT352/BIT241 plus an elective. Two Summer subjects are required in the pathways shown. Completion is checked through ${context.term.year+1} Semester 1; five-subject finishes need CR evidence and approval.</p><p><strong>Subjects to run in ${escapeHtml(nextSemesterTermLabel(context.term))} for the pathways found:</strong> <button type=button data-next-summer-codes title='Show names and student demand for the recommended next-semester offerings.'>Show all</button> ${escapeHtml(codes.join(', ')||'No compatible pathway found yet')}</p><p><strong>Additional subjects beyond the main Next semester students list:</strong> <button type=button data-next-extra-codes title='Show names for offerings added by the Summer pathways beyond the main list.'>Show all</button> ${escapeHtml(extra.join(', ')||'None')}</p>${buildNextSemesterPlannerTable(views,context.term,true)}`;
       popup.content.querySelector('[data-next-summer-codes]').onclick=()=>nextSemesterSubjectList('Summer pathway: next-semester subjects',codes,views);
       popup.content.querySelector('[data-next-extra-codes]').onclick=()=>nextSemesterSubjectList('Additional subjects for Summer pathways',extra,views);
       popup.content.querySelectorAll('[data-next-details]').forEach(button=>button.onclick=()=>{const view=views.find(item=>item.row.id===button.dataset.nextDetails);if(view)nextSemesterDetails(view);});
@@ -39465,7 +39536,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     const term=nextSemesterTerm(),following=nextSemesterFollowing(term);
     staffToolsContent.innerHTML=`<p id=next-semester-planning></p><div class=staff-tool-controls><button type=button id=next-semester-reload title='Reload student requirements and rerun the bounded prerequisite and completion checks.'>Reload</button><label>Planning period <select id=next-semester-period><option value=0>Configured upcoming semester</option><option value=1>Following regular semester</option></select></label><label>Cohort <select id=next-semester-cohort><option value=recent>Current planning cohort</option><option value=all>All non-graduates</option></select></label></div><div class=next-semester-assumptions><label><input id=next-semester-assume type=checkbox${nextSemesterSettings.assume?' checked':''}> <span>Assume dated, ungraded subjects before the planned semester will be passed</span></label><p id=next-semester-assumption-note></p></div><details open><summary>Filters</summary><fieldset id=next-semester-filters><legend>Subjects remaining</legend>${[1,2,3,4,5].map(count=>`<label><input type=checkbox data-next-count value=${count}${nextSemesterSettings.counts.includes(count)?' checked':''}>${count}</label>`).join('')}<label title='Show students with five to nine subjects remaining whose prerequisite chains or offering rotations threaten a finish across the two regular semesters.'><input type=checkbox id=next-semester-avoid${nextSemesterSettings.avoid?' checked':''}>Avoid Semester ${following.semester.slice(1)} problems</label></fieldset></details><div class=staff-tool-controls><button type=button id=next-semester-summer${term.semester==='S1'?'':' hidden'} title='These students will cross a Summer semester, opening the option of up to two Summer electives, or BIT352 or BIT241 plus an elective. Check students with 10 or 11 subjects remaining through the following Semester 1, preserving prerequisites and major/capstone requirements.'>2 Electives in Summer</button></div><p id=next-semester-status role=status></p><div id=next-semester-results></div>`;
     document.getElementById('next-semester-period').value=String(nextSemesterSettings.offset);document.getElementById('next-semester-cohort').value=nextSemesterSettings.cohort;
-    document.getElementById('staff-workbook-rules').onclick=()=>summerPlannerPopup('Next Semester rules','<p>This is preplanning before the timetable is entered. Passed subjects and approved named credits count once. Current enrolments remain outstanding unless the explicit pass assumption is selected. Major locks and recorded majors are respected; an unconfirmed major remains conditional.</p><p>The first problems column checks a finish in the planned semester for students with one to five subjects remaining. The neighbouring column checks the planned and following regular semesters for students with five to nine remaining. The two problems lists cover the cohort; the Subjects needed list follows the table filters. Recommendations can identify subjects to offer outside their saved rotation. No class-time or teacher timetable is assumed.</p><p>Four subjects per regular semester are normal. Five subjects are permitted only in the final semester, with the configured CR threshold and staff approval. Future-grade overload estimates are conditional. Capstone entry and consecutive regular-semester requirements are enforced. Time-limited searches are unverified; they do not prove that no pathway exists.</p><p>The Summer report checks two electives, or BIT352/BIT241 plus one elective, through Summer and the following Semester 1. Its subject list is one compatible offering recommendation, not proof that every listed subject is compulsory for every student. Elective options are alternatives.</p>');
+    document.getElementById('staff-workbook-rules').onclick=()=>summerPlannerPopup('Next semester students rules','<p>This is preplanning before the timetable is entered. Passed subjects and approved named credits count once. Current enrolments remain outstanding unless the explicit pass assumption is selected. Major locks and recorded majors are respected; an unconfirmed major remains conditional.</p><p>The first problems column checks a finish in the planned semester for students with one to five subjects remaining. The neighbouring column checks the planned and following regular semesters for students with five to nine remaining. The two problems lists cover the cohort; the Subjects needed list follows the table filters. Recommendations can identify subjects to offer outside their saved rotation. No class-time or teacher timetable is assumed.</p><p>Four subjects per regular semester are normal. Five subjects are permitted only in the final semester, with the configured CR threshold and staff approval. Future-grade overload estimates are conditional. Capstone entry and consecutive regular-semester requirements are enforced. Time-limited searches are unverified; they do not prove that no pathway exists.</p><p>The Summer report checks two electives, or BIT352/BIT241 plus one elective, through Summer and the following Semester 1. Its subject list is one compatible offering recommendation, not proof that every listed subject is compulsory for every student. Elective options are alternatives.</p>');
     staffToolsContent.querySelectorAll('[data-next-count]').forEach(input=>input.onchange=()=>{nextSemesterSettings.counts=[...staffToolsContent.querySelectorAll('[data-next-count]:checked')].map(input=>Number(input.value));nextSemesterSettings.avoid=false;document.getElementById('next-semester-avoid').checked=false;renderNextSemesterResults();});
     document.getElementById('next-semester-avoid').onchange=event=>{nextSemesterSettings.avoid=event.currentTarget.checked;renderNextSemesterResults();};
     document.getElementById('next-semester-reload').onclick=()=>{nextSemesterSettings.avoid=false;document.getElementById('next-semester-avoid').checked=false;runNextSemesterPlanner();};
@@ -39638,7 +39709,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     ['staff-workbook-email','staff-workbook-email-sazia'].forEach(id => actions.insertBefore(document.getElementById(id),document.getElementById('staff-workbook-save')));
     actions.before(staffToolsStatus);
     document.getElementById('staff-workbook-title').textContent = staffToolTitles[staffTool];
-    document.getElementById('staff-workbook-rules').hidden = !['summer','impact','next','capstone','graduates','demand'].includes(staffTool);
+    document.getElementById('staff-workbook-rules').hidden = !['summer','impact','next','capstone','graduates','demand','failRepeats'].includes(staffTool);
     if (staffTool === 'impact') document.getElementById('staff-workbook-rules').onclick = ()=>showTimetableRules(timetableValidation);
     syncStaffTriageSaveButton();
     document.getElementById('staff-workbook-email').hidden = staffTool !== 'stats';
@@ -39859,7 +39930,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     staffToolStatus(`Replaced StrataEnrolments with ${result.importedRows} rows; previous data and old trailing rows were removed. Refresh the workbook to update its calculated lists and stats.`);
     staffStrataRows = []; document.getElementById('staff-import-strata').disabled = true;
   };
-  document.addEventListener('click',event => { const button=event.target.closest('[data-staff-tool]');if(button) { event.preventDefault();if(button.id === 'open-workbook-tools') void showStaffTool(lastStaffTool.tools,true);else if(button.id === 'open-planning-tools') void showStaffTool(lastStaffTool.planning,true);else if(!staffToolsBusy) void showStaffTool(button.dataset.staffTool); } });
+  document.addEventListener('click',event => { const button=event.target.closest('[data-staff-tool]');if(button) { event.preventDefault();if(button.id === 'open-workbook-tools') void showStaffTool(lastStaffTool.tools,true);else if(button.id === 'open-planning-tools') void showStaffTool('impact',true);else if(!staffToolsBusy) void showStaffTool(button.dataset.staffTool); } });
   staffToolsContent?.addEventListener('input',event => {
     if (event.target.id === 'staff-reading-unit-codes') renderReadingUnitRows();
     if (event.target.matches('[data-semester-update-field],[data-reading-unit-field]')) { invalidateSemesterUpdate(); updateSemesterPriceDisplays(); }
@@ -40089,7 +40160,7 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       selections.forEach(code=>{const state=subjectState.get(code);if(state && !state.completed) state.toggled=true;});
       applySubjectStateToCells();conditionalRecompute({force:true,usePlanned:true});updateSelectedList();
     }
-    renderStaffTool();staffToolStatus('Reloaded the saved workbook.');
+    renderStaffTool();staffToolStatus('Reloaded the saved workbook.');showStaffRepeatFailureAlert();
   }
   async function refreshStaffWorkbook() {
     if(staffRefreshRunning) return;
@@ -40541,20 +40612,41 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
     }) || null;
   };
   const getMiddleClickSubject = (target,point=null) => {
-    if (getMiddleClickCardControl(target,point)) return null;
     if (target?.closest?.('.subject-tooltip, [role="tooltip"]')) return null;
-    let label = target?.closest?.('.subject-code, .subject-title');
-    const card = label?.closest('.subject-card') || target?.closest?.('.subject-card');
+    const option = target?.closest?.('.available-item[data-subject]');
+    if (option) {
+      const code = option.dataset.subject;
+      const name = getSubjectName(code) || option.querySelector('.avail-name')?.textContent || '';
+      const label = target.closest('.avail-code, .avail-name');
+      const schedule = option.querySelector('.avail-slot')?.textContent.trim() || '';
+      return {target:label||option,flashTargets:label?.matches('.avail-name') ? [option.querySelector('.avail-code'),label].filter(Boolean) : undefined,
+        text:label?.matches('.avail-code') ? code
+        : label ? `${code} ${name}`.trim() : [`${code} ${name}`.trim(),schedule].filter(Boolean).join(' ').replace(/\s+/g,' ')};
+    }
+    const labelSelector = '.subject-code, .subject-title, .course-map-code, .course-map-name';
+    let label = target?.closest?.(labelSelector);
+    const card = target?.closest?.('.subject-card[data-subject], .course-map-cell[data-subject], .course-map-cell[data-mirrored-subject]');
     if (!card) return null;
-    if (!label && point) label = [...card.querySelectorAll('.subject-code, .subject-title')].find(node=>{
+    if (!label && point) label = [...card.querySelectorAll(labelSelector)].find(node=>{
+      if (node.closest('.subject-tooltip, [role="tooltip"]')) return false;
       const rect=node.getBoundingClientRect();
       return rect.width>0 && rect.height>0 && point.clientX>=rect.left && point.clientX<=rect.right && point.clientY>=rect.top && point.clientY<=rect.bottom;
     });
-    const code = card.querySelector('.subject-code')?.textContent.match(/\b(?:BIT|USE)\d{3}\b/i)?.[0]?.toUpperCase()
-      || (/^(?:BIT|USE)\d{3}$/i.test(card.dataset.subject || '') ? card.dataset.subject.toUpperCase() : '');
+    const subjectCode = card.dataset.subject || card.dataset.mirroredSubject || '';
+    const code = card.querySelector('.subject-code, .course-map-code')?.textContent.match(/\b(?:BIT|USE)\d{3}\b/i)?.[0]?.toUpperCase()
+      || (/^(?:BIT|USE)\d{3}$/i.test(subjectCode) ? subjectCode.toUpperCase() : '');
     if (!code) return null;
-    const name = (card.querySelector('.subject-title')?.textContent || getPresetSubjectName(code)).replace(/\s+/g,' ').trim();
-    return {target:label||card,text:label?.matches('.subject-code') ? code : `${code} ${name}`.trim()};
+    const name = (card.querySelector('.subject-title, .course-map-name')?.textContent || getPresetSubjectName(code)).replace(/\s+/g,' ').trim();
+    if (label) return {target:label,
+      flashTargets:label.matches('.subject-code, .course-map-code') ? undefined : [card.querySelector('.subject-code, .course-map-code'),label].filter(Boolean),
+      text:label.matches('.subject-code, .course-map-code') ? code : `${code} ${name}`.trim()};
+    const text = [...card.childNodes].map(node=>{
+      if (node.nodeType === Node.TEXT_NODE) return node.textContent.trim();
+      if (node.nodeType !== Node.ELEMENT_NODE || node.matches('.subject-tooltip, [role="tooltip"], .hover-zone, [hidden], [data-copy-exclude]')) return '';
+      const style = getComputedStyle(node);
+      return style.display === 'none' || style.visibility === 'hidden' ? '' : (node.innerText || '').trim();
+    }).filter(Boolean).join('\n');
+    return {target:card,text};
   };
   const getMiddleClickTooltip = (target,point=null) => {
     const card = target?.closest?.('.subject-card');
@@ -40610,25 +40702,73 @@ Behaviour: subject selection, completion mode, prerequisite gating, tooltips, ti
       .replace(/<\/?(?:div|p|section|li|h[1-6]|tr)\b[^>]*>|<br\s*\/?>/gi, '\n'));
     if (text && await copyGraduationPanelContent(text, html)) flashCopyButton(target);
   };
+  const getClipboardClickTarget = target => {
+    const control = target?.closest?.('button, a, input, select, textarea');
+    if (control && (control.matches('[data-clipboard-copy], .student-email-copy, .full-details-copy-icon') ||
+      control.tagName === 'BUTTON' && (/\bcopy\b/i.test(control.id) || /(?:^|-)copy(?:-|$)/.test(control.className) ||
+        /^copy\b/i.test(control.getAttribute('aria-label') || '') || /^copy\b/i.test(control.textContent.trim())))) return control;
+    if (control) return null;
+    return target?.closest?.('[data-clipboard-copy], .student-summary-id-value, .student-summary-id, .timetable-title-student-id, .timetable-title-student-name, .course-map-triage-copy-target[data-triage-copy], .email-scripts-access-text, .full-details-line, [data-student-heading-copy], .subject-counts') || null;
+  };
+  const getAdditionalClipboardAction = target => {
+    const summary = target?.closest?.('.summer-summary [data-summary-value]');
+    if (summary) return {target:summary,run:()=>copyPlainText(summary.textContent).then(copied=>{if(copied)flashCopyButton(summary);})};
+    const detail = target?.closest?.('[data-summer-detail]');
+    if (detail) return {target:detail,run:()=>{
+      const codes=detail.dataset.summerCodes?.split(',').filter(Boolean)||[];
+      if(detail.dataset.summerDetail==='remaining')summerPlannerCodesPopup('Remaining subjects (electives are alternatives)',codes);
+      else void copyPlainText(codes.length?codes.map(summerSubjectLine).join('\n'):detail.textContent).then(copied=>{if(copied)flashCopyButton(detail);});
+    }};
+    const content = target?.closest?.('.summer-popup-content');
+    const copy = content?.closest('dialog')?.querySelector('[data-clipboard-popup-copy]');
+    if (copy) return {target:content,run:()=>{copy.click();flashCopyButton(content);}};
+    return null;
+  };
   document.addEventListener('mousedown', (event) => {
-    if (event.button !== 1 || (!getMiddleClickSubject(event.target,event) && !getMiddleClickTooltip(event.target,event))) return;
+    if (event.button !== 1 && !(event.button === 0 && event.ctrlKey)) return;
+    if (!getMiddleClickSubject(event.target,event) && !getClipboardClickTarget(event.target) &&
+      !getAdditionalClipboardAction(event.target) && !getMiddleClickTooltip(event.target,event)) return;
     event.preventDefault();
     event.stopPropagation();
   }, true);
-  document.addEventListener('auxclick', (event) => {
-    if (event.button !== 1) return;
+  const handleClipboardGesture = event => {
+    const action = getClipboardClickTarget(event.target);
+    const copyGesture = event.type === 'auxclick' ? event.button === 1 : event.button === 0 && event.ctrlKey;
+    if (!copyGesture) {
+      // Keep keyboard and programmatic activation available to the existing copy handlers.
+      if (event.type === 'click' && event.detail > 0 && action) {
+        event.preventDefault();event.stopImmediatePropagation();
+      }
+      return;
+    }
     const subject = getMiddleClickSubject(event.target,event);
     if (subject) {
-      event.preventDefault(); event.stopPropagation();
-      void copyPlainText(subject.text).then(copied=>{if(copied)flashCopyButton(subject.target);});
+      event.preventDefault(); event.stopImmediatePropagation();
+      void copyPlainText(subject.text).then(copied=>{if(copied)(subject.flashTargets||[subject.target]).forEach(flashCopyButton);});
+      return;
+    }
+    if (action) {
+      event.preventDefault();event.stopImmediatePropagation();
+      if (action.matches(':disabled, [aria-disabled="true"], .disabled')) return;
+      // Replay the original copy action once, without the Ctrl modifier.
+      event.target.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));
+      flashCopyButton(action);
+      return;
+    }
+    const additional = getAdditionalClipboardAction(event.target);
+    if (additional) {
+      event.preventDefault();event.stopImmediatePropagation();
+      void additional.run();
       return;
     }
     const tooltip = getMiddleClickTooltip(event.target,event);
     if (!tooltip) return;
     event.preventDefault();
-    event.stopPropagation();
+    event.stopImmediatePropagation();
     void copyMiddleClickTooltip(tooltip);
-  }, true);
+  };
+  document.addEventListener('auxclick',handleClipboardGesture,true);
+  document.addEventListener('click',handleClipboardGesture,true);
 
   subjectCountsEl?.addEventListener('click', (event) => {
     event.stopPropagation();
